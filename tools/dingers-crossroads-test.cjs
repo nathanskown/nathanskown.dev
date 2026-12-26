@@ -8,13 +8,13 @@ const copy = (c) => JSON.parse(JSON.stringify(c)), words = (o) => assert(!/undef
 const farm = make("cross-farm"), top = make("cross-top", 1);
 C.autopilot(farm, (c) => c.level === "AA" && c.season.played >= 5 && C.next(c).k === "schedule", { max: 9000 });
 C.autopilot(top, (c) => c.level === "MLB" && c.svc >= 1 && c.season.played >= 5 && C.next(c).k === "schedule", { max: 9000 });
-assert.equal(X.ROADS.length, 8); let answers = 0, echoes = 0;
+assert.equal(X.ROADS.length, 15); let answers = 0, echoes = 0;
 for (const e of X.ROADS) for (const [k] of e.choices(top, e.make(top, S.rng("q")).d)) for (const from of [farm, top]) for (let n = 0; n < 4; n++) {
   const c = copy(from); c.pending = []; c.scenes = []; c.offers = []; delete c.cross; c.seed += "|" + n; X.open(c, e.id);
   const ev = c.pending[0]; assert.equal(ev.choices.length, 3); words(ev); words(X.intro(c, ev)); assert.equal(X.intro(c, ev).at.length, X.intro(c, ev).cards.length);
   // the swing is never touched: contact, power, eye and speed read the same before and after
   const swing = JSON.stringify([c.r.con, c.r.pow, c.r.eye]);
-  C.resolve(c, ev.id, k); assert.equal(c.pending.length, 0); words(X.after(ev, k)); assert.equal(X.after(ev, k).cards.length, 1); answers++;
+  C.resolve(c, ev.id, k); assert.equal(c.pending.length, 0); words(X.after(ev, k, c)); assert.equal(X.after(ev, k, c).cards.length, 1); answers++;
   assert.equal(JSON.stringify([c.r.con, c.r.pow, c.r.eye]), swing, e.id); assert(c.cash >= 0 && c.fans >= 0 && c.fans <= 100);
   assert.deepEqual(X.share(copy(c), 1000, "Appearance fee"), 0);
   // it survives being saved, and it comes back

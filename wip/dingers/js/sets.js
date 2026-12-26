@@ -1,4 +1,4 @@
-/* Dingers: the places a career happens away from the diamond. Ten small film sets (career-sets.js adds seven more), built in code the first time a scene
+/* Dingers: the places a career happens away from the diamond. Ten small film sets (career-sets.js adds twelve more), built in code the first time a scene
    asks for one: a bedroom, a living room on draft night, the front yard on day three, the draft stage, a night bus, the manager's office, a clubhouse,
    the tunnel up to the field, a press room and the Hall. Pictures only: nothing here touches a pitch, a result or a save.
    While a set is up the ballpark isn't drawn at all, so these scenes cost less than the field does.
@@ -313,7 +313,7 @@
     if ((p.look.eyeBlack || C && C.smooth) && p.head.mat.tex) { const L = C && C.smooth ? { ...p.look, whiskers: null, hair: C.hair || p.look.hair } : p.look, v = L.face ?? Math.round((L.faceWidth ?? 0.288) * 1000) % 7, key = "clean|" + JSON.stringify([L.skin, L.hair, L.whiskers, v]); keep.face = p.head.mat.tex; p.head.mat.tex = stage.faceTex[key] ||= stage.r.texture(root.DingersHeads.paintFace({ skin: L.skin, hair: L.hair, whiskers: L.whiskers, eyeBlack: false, v }), true); }
   }
   function unwear(stage, p) {
-    const k = p.setKeep; if (!k) return; p.setKeep = null; if (p.noBrim) delete p.brim.hidden; if (p.noMark && p.capMark) delete p.capMark.hidden; p.noBrim = p.noMark = false;
+    const k = p.setKeep; if (!k) return; p.setKeep = null; if (p.lentMitt) { p.mitt = null; p.lentMitt = 0; } if (p.noBrim) delete p.brim.hidden; if (p.noMark && p.capMark) delete p.capMark.hidden; p.noBrim = p.noMark = false;
     p.look.helmet = k.helmet; p.lid.mesh = k.lid; p.lid.mat = k.lidMat; p.brim.mat = k.brimMat; if (p.capMark) p.capMark.mesh = k.mark;
     if (k.hair) p.hair.mat = k.hair; for (const it of p.shrunk || []) { it.model = M.ident(); it.nm = null; } p.shrunk = null;
     if (k.face) p.head.mat.tex = k.face; p.jerseyS.mat = k.jersey; p.armS.mat = k.arm; p.pantsS.mat = k.pants; p.sockS.mat = k.sock; p.handL.mat = k.handL; p.handR.mat = k.handR;
@@ -328,17 +328,18 @@
   // true while a set is showing
   SP.playSet = function (st) {
     const s = this.shotState, on = s && s.name === "set" && SETS[s.set] && this.batter && st.mode !== "play";
-    const key = on ? [s.set, s.key, s.dawn, s.mlb, s.champ, s.bare, s.stand, s.name1, s.club, s.wear, s.extra, s.act, s.cam === "aisle", s.over, s.medal, s.tv].join("|") : "";
+    const key = on ? [s.set, s.key, s.dawn, s.mlb, s.champ, s.bare, s.stand, s.name1, s.club, s.wear, s.extra, s.act, s.cam === "aisle", s.over, s.medal, s.tv, s.day, s.closed].join("|") : "";
     if (this.setNow && (!on || this.setNow.key !== key || this.setNow.batter !== this.batter)) {
       const old = this.setNow; this.setNow = null; old.shop.drop(); old.cast.forEach((p) => { unwear(this, p); if (p !== old.batter) p.hide(true); });
       if (!on) { this.toBox(); this.batter.hide(false); this.batter.bat.hidden = false; }
     }
     if (!on) return false;
     if (!this.setNow) {
-      const shop = Shop(this, { name: s.name1, num: s.num, club: s.club, kick: s.kick, first: s.first, dawn: s.dawn, clock: s.clock, mlb: s.mlb, champ: s.champ, bare: s.bare, act: s.act, cam: s.cam, over: s.over, medal: s.medal, tv: s.tv, extra: s.extra, stand: s.stand || (s.act && !["sit", "listen", "watch"].includes(s.act)), lines: s.lines });
+      const shop = Shop(this, { name: s.name1, num: s.num, club: s.club, kick: s.kick, first: s.first, dawn: s.dawn, clock: s.clock, mlb: s.mlb, champ: s.champ, bare: s.bare, act: s.act, cam: s.cam, over: s.over, medal: s.medal, tv: s.tv, day: s.day, closed: s.closed, extra: s.extra, stand: s.stand || (s.act && !["sit", "listen", "watch"].includes(s.act)), lines: s.lines });
       const mood = SETS[s.set](shop, shop.o); shop.finish();
       const extras = (EXTRAS[s.extra || (s.set === "office" && s.cam === "face" ? "" : NEXT[s.set])] || []).slice(0, (this.runners || []).length), cast = [this.batter, ...extras.map((e, i) => this.runners[i])];
       let cell = null; if (["phone", "ring", "read", "text"].includes(s.act)) { const lit = s.act === "read" || s.act === "text"; cell = { mesh: this.m.cube, mat: { col: lit ? [0.9, 1.05, 1.3] : [0.02, 0.02, 0.025], unlit: lit, spec: 0.7, shin: 60 }, model: M.ident(), nm: null, shadow: false }; shop.items.push(cell); }
+      if (s.set === "track" && this.m.mitt && this.gloveTex) { const it = this.batter.mitt = { mesh: this.m.mitt, mat: { col: [1, 1, 1], tex: this.gloveTex, mode: 21, spec: 0.105, shin: 19 }, model: M.ident(), nm: null, shadow: true }; this.batter.lentMitt = 1; shop.items.push(it); } // out in the field, a glove
       const light = { horizon: [0.05, 0.05, 0.06], fog: mood.fog || [0.02, 0.022, 0.03], fogD: mood.fogD || 0.0001, air: [0, 0, 0], shadowBox: { center: [0, 3, 0], ext: 13 }, ...mood, dir: V.norm(mood.dir), dir2: V.norm(mood.dir2) };
       cast.forEach((p, i) => wear(this, p, i ? (extras[i - 1].wear || extras[i - 1].coat ? extras[i - 1].wear || "coat" : ["bedroom", "bus", "living", "yard"].includes(s.set) ? "plain" : "") : CLOTHES[s.wear] || s.wear === "plain" ? s.wear : ""));
       this.setNow = { key, shop, light, cell, extras, cast, batter: this.batter };
@@ -392,5 +393,5 @@
     return Object.assign(S, { items, sky: null, fans: null, towers: [], show: 0, fx: [0, 0, 0], nPts: total, wall: [0, 0, 0, 0, 0], foul: [0, 0, 0], still: true, taps: S.eco ? 20 : 40, light: flick === 1 ? N.light : { ...N.light, col2: shade(N.light.col2, flick) } });
   };
   // for the tests, and for Career's extra places (career-sets.js)
-  root.DingersSets = { SETS, POSES, CAMS, EXTRAS, NEXT, Shop, kit: { room, jersey, words, css, nightView, panelLight, shade, sm, sit, OAK, WALNUT, STEEL, DARK, CREAM, WHITE, GOLD, BRASS, DISPLAY } };
+  root.DingersSets = { SETS, POSES, CAMS, EXTRAS, NEXT, Shop, kit: { room, jersey, words, css, nightView, panelLight, shade, sm, sit, CLOTHES, OAK, WALNUT, STEEL, DARK, CREAM, WHITE, GOLD, BRASS, DISPLAY } };
 })(self);

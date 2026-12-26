@@ -310,12 +310,17 @@
       <ul class="cr-trophies">${cut(caseT, ui, "case", 8).map(([k, n, how]) => { const t = car.trophies[k]; return `<li class="${t ? "is-got" : ""}">${t ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6H3Q3 16 12 16M23 6H29Q29 16 20 16"/><path fill="currentColor" d="M7 3H25Q25 17 18 19V24L24 26V29H8V26L14 24V19Q7 17 7 3"/><path fill="#754714" d="M16 6L17 9L21 9L18 11L19 15L16 13L13 15L14 11L11 9L15 9Z"/></svg>' : ""}<b>${esc(n)}</b> <small>${t ? `${t.y}, age ${t.age}` : esc(how)}</small></li>`; }).join("")}</ul>${rest(caseT, ui, "case", 8, "trophies")}
       ${car.awards.length ? `<h3 class="cr-h3">Awards <small>${car.awards.length}</small></h3><ul class="cr-news">${car.awards.slice().reverse().map((a) => `<li class="is-big"><small>${a.y}</small> ${esc(a.name.replace(/^a /, ""))}</li>`).join("")}</ul>` : ""}`;
   }
+  // the crossroads so far: what was asked, what you said, and how it turned out
+  function roads(car) {
+    const D = C.X.taken(car); if (!D.length) return "";
+    return `<h3 class="cr-h3">Crossroads</h3><ul class="cr-roads">${D.slice().reverse().map((d) => `<li><small>${d.y}</small><b>${esc(d.t)}</b><span>You chose: ${esc(d.c)}</span><i>${d.end ? `How it turned out: ${esc(d.end)}` : "Still to come"}</i></li>`).join("")}</ul><h3 class="cr-h3">Memories</h3>`;
+  }
   function book(car, ui) {
     const B = (car.book || []).slice().reverse();
     if (!B.length) return `<p class="cr-note">Your scrapbook fills up as you go: the draft, your first hit, every promotion, the call-up, the big nights.</p>`;
     const reels = [["draft","Draft night"],["retire","Farewell"],["hof","Induction"]].filter(([id]) => B.some(m => m.id === id) && (id !== "draft" || TM.byId[car.draft?.club]));
     return `${reels.length ? `<h3 class="cr-h3">Watch again</h3><div class="cr-reels">${reels.map(([id,label]) => `<button class="dg-btn" type="button" data-a="relive" data-v="${id}">▶ ${label}</button>`).join("")}</div>` : ""}
-      <p class="cr-note">${B.length} memories. Tap one to share it.</p><ul class="cr-book">${cut(B, ui, "book", 8).map((m) => `<li class="${m.gold ? "is-gold" : ""}"><button type="button" data-a="share" data-v="mem" data-id="${esc(m.id)}"><small>${m.y} · age ${m.age}${m.team ? ` · ${esc(m.team)}` : ""}</small><b>${esc(m.title)}</b><span>${esc(m.head)}</span><i>${esc(m.text || "")}</i>${m.stats ? `<em>${esc(m.stats)}</em>` : ""}</button></li>`).join("")}</ul>${rest(B, ui, "book", 8, "memories")}`;
+      <p class="cr-note">${B.length} memories. Tap one to share it.</p>${roads(car)}<ul class="cr-book">${cut(B, ui, "book", 8).map((m) => `<li class="${m.gold ? "is-gold" : ""}"><button type="button" data-a="share" data-v="mem" data-id="${esc(m.id)}"><small>${m.y} · age ${m.age}${m.team ? ` · ${esc(m.team)}` : ""}</small><b>${esc(m.title)}</b><span>${esc(m.head)}</span><i>${esc(m.text || "")}</i>${m.stats ? `<em>${esc(m.stats)}</em>` : ""}</button></li>`).join("")}</ul>${rest(B, ui, "book", 8, "memories")}`;
   }
   function archive(car, ui) {
     return `<ul class="cr-news">${cut(car.news.slice(0, 60), ui, "news", 12).map((n) => `<li class="is-${esc(n.kind || "x")}"><small>${n.y}</small> ${esc(n.t)}${n.by && L.REPORTERS[n.by] ? ` <small class="cr-by">${esc(L.REPORTERS[n.by].name)}</small>` : ""}</li>`).join("")}</ul>${rest(car.news.slice(0, 60), ui, "news", 12, "news")}`;
@@ -342,7 +347,7 @@
     return `<section class="cr-box cr-dev"><h3 class="cr-h3">Preview tools <small>${ui.sandbox ? "sandbox" : "off"}</small></h3>
       <p class="cr-note">${ui.sandbox ? "You're in a sandbox copy. Nothing here touches your real career, the daily challenge or any score." : "These run on a sandbox copy of your career. Your real save is kept apart."}</p>
       <div class="cr-grid2">${[["AA", "Jump to Double-A"], ["MLB", "Jump to the majors"], ["post", "Jump to October"], ["winter", "Jump to the winter"], ["retire", "Jump to retirement"], ["exit", "Leave the sandbox"]].map(([k, l]) => `<button type="button" class="dg-btn" data-a="dev" data-v="${k}">${l}</button>`).join("")}</div>
-      <h4 class="cr-h3">Play a crossroads</h4><div class="cr-grid2">${["table", "futures", "tell", "seat", "bench", "promise", "flag", "cork"].map((k) => `<button type="button" class="dg-btn" data-a="dev" data-v="cross:${k}">${k}</button>`).join("")}</div>
+      <h4 class="cr-h3">Play a crossroads</h4><div class="cr-grid2">${C.X.ROADS.map((e) => e.id).map((k) => `<button type="button" class="dg-btn" data-a="dev" data-v="cross:${k}">${k}</button>`).join("")}</div>
       <h4 class="cr-h3">Play a scene</h4><div class="cr-grid2">${["recruit", "draft", "bus", "promo", "back", "demote", "sponsor", "trade", "fa", "allstar", "call", "debut", "firstProHR", "firstMLBHR", "champ", "retire", "hof", "chapter"].map((k) => `<button type="button" class="dg-btn" data-a="dev" data-v="scene:${k}">${k}</button>`).join("")}</div></section>`;
   }
 

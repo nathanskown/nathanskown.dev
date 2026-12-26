@@ -1,8 +1,8 @@
-/* Dingers: Career mode's crossroads. Eight decisions real players face, each with something to lose either way. One plays at most
+/* Dingers: Career mode's crossroads. Fifteen decisions real players face, each with something to lose either way. One plays at most
    once a season: a short scene, the question asked over it, another short scene for what you chose, and then, weeks or
    years later, a third for how it turned out. People, places and companies are made up. Pictures live in sets.js.
    Nothing here touches an at-bat: choices move trust, the clubhouse, fans, money, confidence and the people around you.
-   Saved in car.cross: { done: { id: { k, y } }, due: [{ id, k, n, y, d }], y, n, cut }. A save from before this has none of it. */
+   Saved in car.cross: { done: { id: { k, y, t, c, end } }, due: [{ id, k, n, y, d }], y, n, cut }. A save from before this has none of it. */
 (function (root) {
   "use strict";
   const need = (n, f) => root[n] || (typeof require !== "undefined" ? require(f) : null);
@@ -82,7 +82,7 @@
         else if (d.ok) { H.trust(-0.3); H.chem(0.6); H.lead(1.5); H.news(`${d.who} was going to be released today. He wasn't. Nobody will say why.`); }
         else { H.trust(-0.7); H.chem(0.4); H.news(`${d.who} was released this morning. ${H.nm} went to bat for him and lost.`); } },
       later: { wake: { in: 16, run: (c, H, d) => { H.chem(0.3); H.form(0.05); return [["bedroom", "wide", "read", { clock: "10:12", wear: "plain" }], ["A letter", d.who, `He's coaching high school ball now, twenty minutes from home. ${say("You told me the truth when it cost you something. I tell my kids about that bus.")}`]]; } },
-        keep: { in: 16, run: (c, H, d) => { H.lead(1); return [["bedroom", "face", "text", { clock: "10:12", wear: "plain", up: 1 }], ["A text", d.who, `${say("I was mad for a month. Then I got a team of my own and had to keep a secret like that. I get it now.")} You read it standing up.`]]; } },
+        keep: { in: 16, run: (c, H, d) => { H.lead(1); return [["bedroom", "wide", "text", { clock: "10:12", wear: "plain", up: 1 }], ["A text", d.who, `${say("I was mad for a month. Then I got a team of my own and had to keep a secret like that. I get it now.")} You read it standing up.`]]; } },
         ask: { in: 8, run: (c, H, d) => { if (d.ok) { H.chem(0.8); H.trust(0.6); H.news(`${d.who}, nearly released last week, hit two homers last night.`); return [["clubhouse", "wide", "party", { up: 1, extra: "party" }], ["One week later", "Two homers", `${d.who} hits two out on the last night of his extra week. He keeps his job. He never finds out how close it was. You and the manager never mention it.`]]; }
           H.trust(0.4); return [["office", "face", "listen"], ["One week later", "The manager remembers", say("You were wrong to call me at two in the morning. You weren't wrong to call.")]]; } } } },
 
@@ -156,6 +156,134 @@
         report: { in: 12, run: (c, H, d) => { H.chem(0.7); H.lead(1); return [["clubhouse", "wide", "sit"], ["Twelve games later", "He's back", `${d.who} walks in, crosses the whole room, and sits down next to you. ${say("I'd have gone on doing it.")} It takes the room another week. It took him one day.`]]; } },
         bury: { in: 12, run: (c, H, d, r) => { if (r() < 0.5) { H.form(0.04); return [["batroom", "wide", "bench"], ["Twelve games later", "Nobody asked", `${d.who} keeps hitting. Every time the ball jumps off his bat, you listen to the sound it makes.`]]; }
           H.trust(-1); H.fans(-5); H.news(`${d.who}'s broken bat turned up. So did a photo of who threw it away.`, "big"); return [["press", "face", "talk"], ["Twelve games later", "Somebody kept the pieces", `A night janitor, a phone camera, a dumpster. The first question isn't about ${d.who}. It's about you.`]]; } } } },
+    { id: "wall", art: "ballpark", when: (c) => c.level !== "COL" && c.level !== "R" && ["LF", "CF", "RF"].includes(c.p.pos) && c.proGames >= 15,
+      open: [["track", "wide", "drift", { yaw: BACK }]], ask: ["track", "face", "drift", { yaw: BACK }],
+      make: (c, r) => ({ d: { who: ST.person(r) }, title: "Three steps from the wall" }),
+      cards: (c, d) => [["Ninth inning, two outs", "Going back", `Rookie ${d.who} has thrown every pitch tonight. He's one out from the best night of his life, and this one is over your head.`]],
+      text: () => `Dirt under your shoes. Then the wall. The padding is two inches thick, and what's behind it isn't padding.`,
+      choices: () => [["crash", "Go through the wall", "You'll probably catch it. You'll feel it tomorrow, or longer"], ["brace", "One hand out, find the wall first", "Safer. The ball may not wait for you"], ["pull", "Pull up and play the bounce", "Your body is worth more than one out. He'll be watching"]],
+      then: { crash: [["track", "wide", "crash", { yaw: BACK }], ["Ninth inning", "The whole wall shakes", "You don't remember the landing. You remember looking in your glove."]],
+        brace: [["track", "side", "reach", { yaw: BACK }], ["Ninth inning", "One hand, one glove", "Your bare hand finds the pad. Your glove goes up without you looking. For half a second nobody in the park breathes."]],
+        pull: [["track", "wide", "bounce", { yaw: BACK }], ["Ninth inning", "Off the top", "It hits the padding and drops at your feet. You throw it in. The rookie has both hands on his head."]] },
+      pick: (k, H, c, d, r) => {
+        d.ok = k === "crash" || (k === "brace" && r() < 0.55);
+        if (k === "crash") { H.chem(0.8); H.fans(5); H.bump("dur", -2); H.form(-0.05); H.news(`${H.nm} ran straight into the outfield wall and came down with the ball. The wall has a dent.`, "big"); }
+        else if (k === "brace") { H.lead(1); if (d.ok) { H.chem(0.5); H.fans(3); H.news(`${H.nm} found the wall with one hand and the last out with the other.`); } else { H.chem(0.1); H.news(`${H.nm} got a glove on it at the wall, and that was all. ${say("Nobody gets closer than that,")} said ${d.who}.`); } }
+        else { H.trust(0.5); H.chem(-0.6); H.news(`A ball off the wall cost ${d.who} the last out last night. ${H.nm} played the bounce.`); } },
+      later: { crash: { in: 7, run: (c, H, d, r) => { H.chem(0.3); if (r() < 0.6) { H.fans(3); return [["track", "wide", "look", { yaw: BACK }], ["Seven games later", "They left the dent", `The grounds crew was going to fix it. ${d.who} asked them not to. There's a strip of tape next to it now, with your number on it.`]]; }
+          H.bump("dur", -1); return [["trainer", "face", "sore"], ["Seven games later", "Still sore", `You can't lift a coffee cup with your left hand. ${d.who} brings you one every morning, with a straw in it. ${say("Would you do it again?")} You both know.`]]; } },
+        brace: { in: 7, run: (c, H, d) => { H.trust(0.5); return d.ok ? [["clubhouse", "face", "read"], ["Seven games later", "The ball", `${d.who} gives you the last-out ball. He's already written on it. ${say("One hand for the wall. One hand for me.")}`]] : [["clubhouse", "wide", "sit"], ["Seven games later", "He finishes one", `${d.who} gets his last out tonight, on a ground ball. He finds you first. ${say("Didn't need you to hit a wall this time.")}`]]; } },
+        pull: { in: 7, run: (c, H, d) => { H.chem(0.5); return [["dugout", "face", "rail", { yaw: BACK }], ["Seven games later", "He asks", `${d.who} leans on the rail next to you. ${say("Could you have got there?")} Maybe. ${say("Okay,")} he says. ${say("Thanks for not lying.")}`]]; } } } },
+
+    { id: "gate", art: "fans", when: (c) => c.level !== "COL" && c.level !== "R" && c.proGames >= 18,
+      open: [["office", "wide", "listen"]], ask: ["gate", "wide", "look", { wear: "plain", extra: "family" }],
+      make: (c, r) => ({ d: { kid: KIDS[Math.floor(r() * KIDS.length)], h: 6 + Math.floor(r() * 5) }, title: "They drove all night" }),
+      cards: (c, d) => [["The night before", "You're off tomorrow", `Manager ${c.crew.mgr} slides the lineup card over. Your name isn't on it. ${say("Your legs are gone. Sit one. That's not a question.")}`]],
+      text: (c, d) => `At the players' gate the next morning there's a dusty car and a hand-painted sign. It took them ${d.h} hours. ${d.kid} is seven and wearing your shirt. They have tickets for today only.`,
+      choices: () => [["ask", "Ask to play", "Go back on what the manager told you, tired legs and all"], ["hour", "Give them your morning", "You won't play, but they'll never forget it. Not much rest"], ["door", "Wave, and go rest", "It's what the day is for. They came a long way"]],
+      then: { ask: [["office", "face", "listen"], ["The manager's office", "One more time", `He looks at your legs. He looks out the window at the sign. He says a word you can't print.`]],
+        hour: [["dugout", "kid", "meet", { yaw: BACK - 0.55, over: 1, extra: "kid" }], ["Before the gates open", "The whole tour", (c, d) => `${d.kid} sits in every seat in the dugout. All of them. Then runs the bases, touches home, and asks if that counts.`]],
+        door: [["gate", "face", "wave", { wear: "plain", extra: "family" }], ["The players' gate", "A wave", "You sign the sign. You're inside in forty seconds. The door is heavier than usual."]] },
+      pick: (k, H, c, d) => {
+        d.ok = c.trust >= 0.2;
+        if (k === "ask") { if (d.ok) { H.fans(5); H.form(-0.07); H.trust(-0.2); H.news(`${H.nm} was off, and then wasn't. The manager blamed ${say("a very small lawyer at the gate.")}`); } else { H.trust(-0.6); H.fans(2); H.news(`${H.nm} asked back into the lineup and was told no, twice.`); } }
+        else if (k === "hour") { H.fans(4); H.lead(1); H.form(-0.02); H.news(`On a day off, ${H.nm} gave a full ballpark tour to one family from ${d.h} hours away.`); }
+        else { H.form(0.1); H.bump("dur", 1); H.news(`${H.nm} got a full day off, feet up, phone off.`); } },
+      later: { ask: { in: 11, run: (c, H, d) => { H.fans(3); return [["bedroom", "wide", "read", { clock: "9:20", wear: "plain" }], ["A letter, in crayon", d.kid, d.ok ? `It's a drawing of you, twice as tall as the ballpark. ${say("I saw you play. My dad slept the whole way home. Mom drove.")}` : `It's a drawing of you on the bench. You're waving. ${say("You asked. The man at the gate told us. That was nice.")}`]]; } },
+        hour: { years: 2, run: (c, H, d, r, y) => { H.fans(5); H.form(0.08); H.memory("x-gate", { kind: "first", title: "The family at the gate", head: `${d.h} hours each way`, text: `${d.kid} came back ${y} years later, still in your shirt.` }); return [["gate", "wide", "wave", { wear: "plain", extra: "family" }], [`${y} years later`, "The same dusty car", `Same gate, same sign, one number painted over. ${say("We moved,")} says ${d.kid}. ${say("It's only two hours now. We're going to come a lot.")}`]]; } },
+        door: { in: 11, run: (c, H, d, r) => { if (r() < 0.5) { H.form(0.05); return [["clubhouse", "face", "look", { stand: 1 }], ["Two weeks later", "Fresh legs", "You beat out a slow roller in the eighth. Your legs feel brand new. You think about the car for a second, and then you're on first."]]; }
+          H.fans(-2); H.lead(0.5); return [["clubhouse", "face", "text", { stand: 1 }], ["Two weeks later", "A photo", `Somebody posted it: ${d.kid} asleep against the gate, holding a signed sign. Nobody's angry. That's the worst part. You mail a bat.`]]; } } } },
+
+    { id: "winter", art: "airport", when: (c) => minors(c) && c.level !== "A" && c.proGames >= 25 && c.age <= 29,
+      open: [["clubhouse", "wide", "sit"]], ask: ["clubhouse", "face", "sit"],
+      make: (c, r) => ({ d: { who: ST.person(r) }, title: "Summer, twice" }),
+      cards: (c, d) => [["The end of a long road trip", "A postcard on your chair", `${d.who} played down there last winter. It's an island. The outfield fence is painted by hand, and behind it is the sea.`]],
+      text: () => `They want you for the winter season: forty games, starting two weeks after yours ends. You haven't been home since spring. Your body has some thoughts about it too.`,
+      choices: () => [["go", "Play all winter", "Loud crowds and forty more games. No rest at all"], ["rest", "Go home", "Sleep. Heal. Somebody else plays in the sun"], ["half", "Go for the first month", "Twenty games, then home for the holidays. The team may not like it"]],
+      then: { go: [["winter", "wide", "look", { wear: "winter", extra: "island" }], ["You say yes", "A preview", "That night you look up the ballpark. Four thousand seats, a brass band, and a rooster that nobody seems to own."]],
+        rest: [["yard", "wide", "look", plain], ["You say no", "Home, soon", "You picture it: your own bed, a lawn that needs cutting, and a phone that doesn't ring."]],
+        half: [["clubhouse", "face", "text", { stand: 1 }], ["You say maybe", "Until the holidays", `The answer takes two days to come back. ${say("One month. Then we find somebody who stays.")}`]] },
+      pick: (k, H) => {
+        if (k === "go") { H.rep(3); H.trust(-0.2); H.news(`${H.nm} will play winter ball this year: forty games, one island, no snow.`); }
+        else if (k === "rest") { H.trust(0.5); H.bump("dur", 1); H.news(`${H.nm} turned down winter ball. ${say("My plan is a couch,")} was the full statement.`); }
+        else { H.rep(1); H.news(`${H.nm} will play the first month of winter ball, then go home.`); } },
+      later: { go: { years: 1, run: (c, H, d, r) => { H.bump("cons", 2); H.fans(4); H.memory("x-winter", { kind: "first", title: "The winter on the island", head: "Forty games by the sea", text: "A brass band, a rooster, and a home run that landed in the water." });
+          if (r() < 0.6) { H.form(0.08); H.rep(3); return [["winter", "wide", "party", { wear: "winter", extra: "islandUp" }], ["Last winter", "Champions of the island", "They carried you to the beach. You still have sand in one of your gloves. You've never been so tired, or so sure you can play."]]; }
+          H.bump("dur", -2); H.form(-0.06); return [["winter", "face", "look", { wear: "winter", extra: "none" }], ["Last winter", "Game forty", "You loved every day of it. By the last week you were taping both knees. Spring came fast, and your legs noticed."]]; } },
+        rest: { years: 1, run: (c, H) => { H.form(0.1); H.bump("dur", 1); return [["yard", "face", "look", plain], ["Last winter", "Four months at home", "You fixed the gate. You learned to cook one thing. You showed up in spring before anyone else, and nothing hurt."]]; } },
+        half: { years: 1, run: (c, H, d, r) => { H.bump("cons", 1); H.form(0.05); return r() < 0.5 ? [["winter", "wide", "wave", { wear: "winter", extra: "island" }], ["Last winter", "Twenty games", "The band played you all the way to the taxi. You were home in time to carve the turkey. You carved it badly."]] : [["winter", "face", "look", { wear: "winter", extra: "none" }], ["Last winter", "They won it without you", `You watched the final on a phone, at your mom's table. ${d.who} sent a photo of the trophy with one empty chair next to it.`]]; } } } },
+
+    { id: "counter", art: "diner", when: (c) => c.level !== "COL" && c.cash >= 90000 && c.proGames >= 30,
+      open: [["diner", "booth", "talkTable", { wear: "plain", extra: "dot", day: 1 }]], ask: ["diner", "face", "read2", { wear: "plain", extra: "dot", day: 1 }],
+      make: () => ({ d: {}, title: "The last pie" }),
+      cards: (c) => [[c.p.town ? `An off day in ${c.p.town}` : "An off day at home", "Same booth", `Dot fed you after every game from age nine. She never once let your folks pay after a loss. She sits down across from you, and Dot never sits down.`]],
+      text: () => `The diner closes at the end of the month. She's not asking for anything. She's very careful to say so. The numbers are on a sheet of paper, and they aren't good.`,
+      choices: () => [["buy", "Buy half for $60,000", "You'd be partners. Most restaurants don't make it"], ["give", "Give her $15,000, no strings", "It might buy a year. You won't see it again"], ["listen", "Just listen", "It's not your job to save it. Order the pie"]],
+      then: { buy: [["diner", "booth", "write", { wear: "plain", extra: "dot", day: 1 }], ["Back of a place mat", "Partners", `She writes the whole contract on a place mat. Rule one: you don't touch the grill. There isn't a rule two.`]],
+        give: [["diner", "booth", "talkTable", { wear: "plain", extra: "dot", day: 1 }], ["Under the saucer", "Folded once", "She finds the check after you've stood up. She says your full name, all of it, the way your mother does."]],
+        listen: [["diner", "face", "read2", { wear: "plain", extra: "dot", day: 1 }], ["One more slice", "Forty-one years", "She tells you about the first day. You've never heard it. You're there until they turn the chairs up."]] },
+      pick: (k, H) => {
+        if (k === "buy") { H.cash(-60000, "Half of Dot's diner"); H.fans(3); H.news(`${H.nm} is now half-owner of a diner. The other half, Dot, says ${H.nm} is ${say("not allowed behind the counter.")}`); }
+        else if (k === "give") { H.cash(-15000, "Dot's diner"); H.form(0.04); H.news(`Dot's diner is staying open a while longer. Dot won't say how. ${H.nm} won't either.`); }
+        else { H.form(0.02); H.news(`Dot's diner is closing after forty-one years. ${H.nm} was one of the last to leave.`); } },
+      later: { buy: { years: 1, run: (c, H, d, r) => { if (r() < 0.55) { H.cash(95000, "Your half of Dot's diner"); H.fans(4); H.memory("x-diner", { kind: "first", title: "Half a diner", head: "The place mat contract", text: "It's framed by the register now. Rule one still stands." }); return [["diner", "booth", "talkTable", { wear: "plain", extra: "dot", day: 1 }], ["A year later", "A line out the door", `There's a sandwich named after you. It has too much on it. Dot slides over an envelope with your half: $95,000. ${say("Don't get used to it.")}`]]; }
+          H.lead(1); H.fans(2); return [["diner", "wide2", "talkTable", { wear: "plain", extra: "none", closed: 1 }], ["A year later", "Chairs up", `It lasted eleven more months. Your money's gone. Dot saved you the booth: the actual booth. It's in a truck outside. ${say("Best year we ever had,")} she says.`]]; } },
+        give: { years: 1, run: (c, H, d, r) => { H.fans(3); H.form(0.06); if (r() < 0.5) H.cash(15000, "From Dot"); else return [["bedroom", "wide", "read", { clock: "8:30", wear: "plain" }], ["A year later", "A photograph", `Dot's last day, the whole town on the sidewalk. On the back, in pencil: ${say("You gave us one more summer. Everybody knows. I told them.")}`]]; return [["diner", "booth", "talkTable", { wear: "plain", extra: "dot", day: 1 }], ["A year later", "Paid in full", `She counts out $15,000 in fives and tens. You tell her it was a gift. She tells you to hold out your hands.`]]; } },
+        listen: { years: 1, run: (c, H) => { H.form(0.04); return [["diner", "wide2", "listen", { wear: "plain", extra: "none", closed: 1 }], ["A year later", "For lease", "The new people haven't moved in yet. Somebody lets you sit in the booth for a minute. It still smells like coffee."]]; } } } },
+
+    { id: "posts", art: "phone", when: (c) => (c.level === "AAA" || big(c)) && c.fans >= 25 && c.age <= 31,
+      open: [["bedroom", "wide", "read", { clock: "6:55", dawn: 1, wear: "plain" }]], ask: ["bedroom", "face", "read", { clock: "6:55", dawn: 1, wear: "plain" }],
+      make: (c, r) => ({ d: { who: ST.person(r) }, title: "You were seventeen" }),
+      cards: () => [["6:55 a.m.", "214 messages", "You had a big night, so people got curious. Somebody scrolled all the way back. You'd forgotten the account existed."]],
+      text: (c, d) => `The posts are yours. They're cruel, and they're about a classmate: ${d.who}. You thought you were being funny. Two million people have read them since midnight.`,
+      choices: () => [["room", "Talk to the team first", "Stand up in the room before you face a camera. No script"], ["agent", "Let your agent write something", "Careful, quick and safe. It won't sound like you"], ["del", "Delete it all and say nothing", "It might blow over. Somebody already saved it"]],
+      then: { room: [["clubhouse", "wide", "talkUp", { up: 1 }], ["Before batting practice", "No script", "You say what you wrote, out loud. You say it was yours. Nobody helps you, and you're glad they don't."]],
+        agent: [["press", "face", "talk"], ["Noon", "A statement", `It has the word ${say("regret")} in it twice and the word ${say("sorry")} not at all. You read it off a card. You hear it as you read it.`]],
+        del: [["bedroom", "face", "read", { clock: "7:10", dawn: 1, wear: "plain" }], ["7:10 a.m.", "Are you sure?", "The phone asks if you're sure. You press yes. It's gone from your phone. It isn't gone."]] },
+      pick: (k, H, c, d) => {
+        if (k === "room") { H.fans(-3); H.chem(0.5); H.lead(1.5); H.news(`${H.nm} apologized to the team, then to the cameras, for cruel posts written at seventeen. ${say("I wrote them. There's no other half to this sentence.")}`, "big"); }
+        else if (k === "agent") { H.fans(-4); H.chem(-0.2); H.news(`${H.nm}'s agency released a statement about old posts. It was 90 words long.`); }
+        else { H.fans(-6); H.chem(-0.5); H.news(`${H.nm} deleted an old account this morning and took no questions.`); } },
+      later: { room: { in: 13, run: (c, H, d) => { H.fans(6); H.form(0.05); return [["tunnel", "face", "ring", { yaw: BACK }], ["Thirteen games later", d.who, `${d.who} teaches seventh grade now. You talk for an hour. ${say("I played your apology for my class. Then we talked about what you should've done at seventeen.")}`]]; } },
+        agent: { in: 13, run: (c, H, d) => { H.lead(1); H.fans(2); return [["bedroom", "wide", "read", { clock: "10:40", wear: "plain" }], ["Thirteen games later", "One line", `${d.who} wrote back to the statement: ${say("Is there a version where you say it?")} You write one yourself. It takes four tries. It's three sentences long.`]]; } },
+        del: { in: 13, run: (c, H, d, r) => { if (r() < 0.45) { H.form(-0.03); return [["clubhouse", "face", "look", { stand: 1 }], ["Thirteen games later", "It blew over", "Nobody asks anymore. You keep waiting for somebody to ask."]]; }
+          H.fans(-4); H.trust(-0.4); return [["press", "face", "talk"], ["Thirteen games later", "They kept a copy", `The first question is about the posts. The second one is about why you deleted them. The second one is harder.`]]; } } } },
+
+    { id: "sayso", art: "office", when: (c) => big(c) && c.svc >= 3 && c.season.played >= 8 && c.fans >= 30,
+      open: [["suite", "wide", "look", { yaw: BACK, wear: "plain" }]], ask: ["suite", "face", "listenUp", { yaw: BACK, wear: "plain" }],
+      make: (c, r) => { const sur = (n) => n.split(" ").pop(), who = ST.person(r); let next = ST.person(r); for (let i = 0; i < 12 && [who, c.crew.mgr, c.crew.mate || "", c.crew.coach || ""].some((n) => sur(n) === sur(next)); i++) next = ST.person(r); return { d: { who, next, mgr: c.crew.mgr }, title: "The owner's question" }; },
+      cards: (c, d) => [["The owner's suite, after the game", "Sit anywhere", `You've never been up here. The field looks like a toy. ${d.who}, who owns all of it, pours two glasses of water and doesn't drink either one.`]],
+      text: (c, d) => `${say(`I'm thinking of letting ${d.mgr} go. The players talk to you. Is it him?`)} ${d.mgr} wrote your name in the lineup this morning. He doesn't know you're here.`,
+      choices: (c, d) => [["back", "“He's the right manager”", "Put your name next to his. If it goes wrong, it's yours too"], ["go", "“It's time”", "It might help the club. It will get out who said it"], ["pass", "“That's your job, not mine”", "Stay out of it. Owners remember that as well"]],
+      then: { back: [["suite", "wide", "talkUp", { yaw: BACK, wear: "plain" }], ["The owner's suite", "Say why", "So you say why. You talk for ten minutes. You didn't know you had ten minutes in you."]],
+        go: [["suite", "face", "look", { yaw: BACK, wear: "plain", extra: "none" }], ["The owner's suite", "Two words", "The owner nods, as if you'd only confirmed the weather. Down on the field, one man is still picking up baseballs. You know who it is."]],
+        pass: [["tunnel", "wide", "walk"], ["The long way down", "No answer", `${say("That's an answer,")} says the owner, as the elevator closes. You think about it for eleven floors.`]] },
+      pick: (k, H, c, d) => {
+        if (k === "back") { H.lead(1.5); H.trust(0.5); H.news(`${d.mgr} is staying, the club says. ${say("The room spoke up for him.")}`, "big"); }
+        else if (k === "go") { H.chem(-0.6); H.lead(-0.5); H.news(`Reports: ownership is asking players about ${d.mgr}'s future.`, "big"); }
+        else { H.lead(0.3); H.news(`${H.nm} was seen leaving the owner's level last night, and said the view was ${say("very high up.")}`); } },
+      later: { back: { in: 10, run: (c, H, d, r) => { if (r() < 0.6) { H.chem(0.8); H.trust(0.8); return [["office", "wide", "listen"], ["Ten games later", "He heard", `${d.mgr} closes the door. ${say("I know what you said up there.")} He's quiet for a bit. ${say("You're still hitting where I tell you to hit.")}`]]; }
+          H.rep(-3); H.trust(0.5); return [["suite", "wide", "listenUp", { yaw: BACK, wear: "plain" }], ["Ten games later", "The same chair", `It's been a rough two weeks. ${say("You told me he was the one,")} says the owner. You say it again. This time it takes a little longer to say.`]]; } },
+        go: { in: 10, run: (c, H, d, r) => { const same = c.level === "MLB" && c.crew.mgr === d.mgr; if (same) c.crew.mgr = d.next; H.trust(same ? -0.5 : 0); H.chem(r() < 0.5 ? 0.6 : -0.3); H.news(same ? `${d.mgr} is out as manager. ${d.next} takes over tomorrow.` : `${d.mgr} is out as manager.`, "big"); return [["office", "wide", "listen", { extra: "none" }], ["Ten games later", "An empty desk", same ? `He's packed by noon. He shakes your hand last. ${say("No hard feelings,")} he says, and you can tell he knows. ${d.next} starts tomorrow, and doesn't owe you a thing.` : `You hear about it from a different clubhouse. You start a message to him. You don't know how to finish it.`]]; } },
+        pass: { in: 10, run: (c, H, d) => { H.trust(0.4); H.rep(1); return [["dugout", "face", "rail", { yaw: BACK }], ["Ten games later", "Still here", `${d.mgr} leans on the rail. ${say("Heard you went upstairs and didn't say a word.")} He spits out a seed. ${say("I've had worse defenses.")}`]]; } } } },
+
+    { id: "heir", art: "studio", when: (c) => big(c) && c.age >= 32 && c.svc >= 4,
+      open: [["cage", "wide", "look", { extra: "heir" }]], ask: ["cage", "face", "look", { extra: "heir" }],
+      make: (c, r) => ({ d: { who: ST.person(r), age: 20 + Math.floor(r() * 3) }, title: "The one who's coming for your job" }),
+      cards: (c, d) => [["The cage, 7:30 a.m.", `${d.who}, age ${d.age}`, `He plays your position. He's faster than you ever were. He's been in here since six, and he's getting beat inside on every pitch.`]],
+      text: (c, d) => `${say("What am I doing wrong?")} You know exactly what. You had the same hole, and it took you two years to close it. He could have your answer by breakfast.`,
+      choices: () => [["all", "Show him everything", "It's the right thing for the club. He might not need two years"], ["some", "Answer what he asks", "No more, no less. He has to know the right questions"], ["none", "“Ask the hitting coach”", "Nobody handed it to you. He'll remember that you said it"]],
+      then: { all: [["cage", "two", "talkUp", { extra: "heir" }], ["8:45 a.m.", "Move your back foot", "Two inches. That's all it is. The next ball sounds different, and he turns around with his mouth open."]],
+        some: [["cage", "wide", "look", { extra: "heir" }], ["8:05 a.m.", "Good question", "He asks about his hands. It isn't his hands. You tell him the truth about his hands."]],
+        none: [["tunnel", "wide", "walk"], ["7:40 a.m.", "Down the hall", "You can hear him the whole way down the tunnel. Jammed. Jammed. Jammed."]] },
+      pick: (k, H, c, d) => {
+        if (k === "all") { H.lead(2.5); H.chem(0.6); H.trust(0.4); H.news(`${d.who} has stopped getting beat inside. He says he had ${say("a very expensive lesson, for free.")}`); }
+        else if (k === "some") { H.lead(0.8); H.news(`${H.nm} and ${d.who} shared a cage this morning. Reports say there was conversation.`); }
+        else { H.form(0.05); H.lead(-0.8); H.chem(-0.3); H.news(`${d.who} is working on something in the cage. By himself.`); } },
+      later: { all: { in: 18, run: (c, H, d) => { H.fans(5); H.lead(1.5); H.memory("x-heir", { kind: "first", title: `What you gave ${d.who}`, head: "Two inches", text: "He tells everybody where he learned it." }); return [["dugout", "face", "railSmile", { yaw: BACK }], ["Eighteen games later", "He points at you", `${d.who} hits an inside fastball into the second deck. He rounds third and points at the dugout. Not at the bench. At you.`]]; } },
+        some: { in: 18, run: (c, H, d) => { H.lead(0.7); H.trust(0.3); return [["cage", "wide", "look", { extra: "heir" }], ["Eighteen games later", "The right question", `7:30 again. He's got a notebook now. ${say("Okay. It isn't my hands. Is it my feet?")} You put your coffee down.`]]; } },
+        none: { in: 18, run: (c, H, d, r) => { if (r() < 0.5) { H.lead(-0.5); return [["clubhouse", "wide", "sit"], ["Eighteen games later", "He figured it out", `Somebody else showed him. A pitcher, of all people. He nods at you in the hall now. It's a very polite nod.`]]; }
+          H.lead(1); H.chem(0.3); return [["cage", "two", "talkUp", { extra: "heir" }], ["Eighteen games later", "You go back", `He's still in there. He's still getting jammed. You stand it for four pitches. ${say("Move your back foot,")} you say.`]]; } } } },
   ];
   function cutScene(c, H) { const cut = box(c).cut; H.lead(0.5); return [["clubhouse", "face", "read", { mlb: 1 }], ["Your first big league check", `Minus ${Math.round(cut.pct * 100)}%`, `There's a second line on the stub now: Frontrow Futures. It'll be there on the next one, and the one after that. You remember what the first money felt like, too.`]]; }
   function kidScene(c, H, d, y, line, form) { H.form(form); H.fans(4); H.lead(1); H.memory("x-promise", { kind: "first", title: `${d.kid} comes to the game`, head: `${y} years after the phone call`, text: `A front-row seat, a jersey down to the knees, and one line: "${line}"` });
@@ -169,7 +297,8 @@
     const X = box(c), i = X.due.findIndex((q) => { const e = road(q.id), l = e && e.later[q.k]; if (!l) return true; return l.when ? l.when(c) : l.years ? c.year >= q.y + l.years && c.season.played >= 2 : c.n >= q.n + l.in; });
     if (i >= 0) {
       const q = X.due.splice(i, 1)[0], e = road(q.id), l = e && e.later[q.k]; if (!l) return false;
-      const [at, card] = l.run(c, H, q.d || {}, roll(c, q.id + "later"), c.year - q.y);
+      const did = X.done[q.id], [at, card] = l.run(c, H, q.d || {}, roll(c, q.id + "later"), c.year - q.y);
+      if (did) did.end = card[1]; // for the scrapbook
       (c.scenes || (c.scenes = [])).push({ id: "cross", art: e.art, at: [at], cards: [["set", ...card]] });
       return true;
     }
@@ -184,17 +313,20 @@
   }
   function resolve(c, ev, k, H) {
     const e = road(ev.cross); if (!e || !e.then[k]) return; const X = box(c), d = ev.d || {};
-    X.done[e.id] = { k, y: c.year }; e.pick(k, H, c, d, roll(c, e.id + "pick"));
+    X.done[e.id] = { k, y: c.year, t: ev.title, c: (ev.choices.find((x) => x[0] === k) || [])[1] || "" }; e.pick(k, H, c, d, roll(c, e.id + "pick"));
     if (e.later[k]) X.due.push({ id: e.id, k, n: c.n, y: c.year, d });
   }
   // the futures company's share comes out of big league pay the moment it lands: how much, or 0
   function share(c, amt, t) { const cut = c.cross && c.cross.cut; return cut && amt > 0 && c.level === "MLB" && /salary|bonus/i.test(t || "") ? Math.round(amt * cut.pct) : 0; }
   // for the screen: the scene before the question, and the one after an answer
   const intro = (c, ev) => { const e = road(ev.cross); return { id: "cross", art: e.art, at: e.open, cards: e.cards(c, ev.d || {}).map((x) => ["set", ...x]) }; };
-  const after = (ev, k) => { const e = road(ev.cross), [at, card] = e.then[k]; return { id: "cross", art: e.art, at: [at], cards: [["set", ...card]] }; };
+  const after = (ev, k, c) => { const e = road(ev.cross), [at, card] = e.then[k]; return { id: "cross", art: e.art, at: [at], cards: [["set", ...card.map((x) => (typeof x === "function" ? x(c, ev.d || {}) : x))]] }; };
   const ask = (ev) => road(ev.cross).ask;
 
-  const api = { ROADS, afterGame, open, resolve, share, intro, after, ask };
+  // the roads taken so far, for the scrapbook and the last day: what was asked, what you said, how it ended ("" until it does)
+  const taken = (c) => { const X = c.cross; return X ? Object.values(X.done).filter((d) => d.t).sort((a, b) => a.y - b.y) : []; };
+
+  const api = { taken, ROADS, afterGame, open, resolve, share, intro, after, ask };
   root.DingersCrossroads = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof self !== "undefined" ? self : globalThis);

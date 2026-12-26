@@ -646,7 +646,7 @@
       ${r.lines.map((t, i) => `<p class="${i ? "cr-note" : "cr-lead"}">${esc(t)}</p>`).join("")}
       ${r.moved.length ? `<ul class="cr-moved" aria-label="What changed">${r.moved.map(([up, t]) => `<li class="${up ? "is-up" : "is-down"}"><span aria-hidden="true">${up ? "▲" : "▼"}</span> ${esc(t)}</li>`).join("")}</ul>` : ""}
       <button type="button" class="dg-cta" data-a="resultOk">Continue</button>`;
-    paint(r.id || "result", r.title);
+    paint(r.id || "result", r.title, r.art);
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
   function renderChoice(ev) {
@@ -660,12 +660,13 @@
   }
   // a crossroads (career-crossroads.js): a short scene, then the question asked over the place it happens
   function renderCross(ev) {
-    if (!ev.seen) { ev.seen = 1; save(); return playScene(C.X.intro(car, ev)); }
+    if (!ev.seen) { ev.seen = 1; save(); if (prefs.scenes !== "short") return playScene(C.X.intro(car, ev)); }
+    const words = prefs.scenes === "short" ? `${C.X.intro(car, ev).cards.map((c) => c[3]).join(" ")} ${ev.text}` : ev.text; // with cutscenes off, the setup is told instead of shown
     const opts = `<div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
     if (A.hasStage) {
       A.shot("set", placeFor("cross", 0, C.X.ask(ev))); $("career").classList.add("is-scene"); boardKey = "";
-      body().innerHTML = `<div class="cr-scene is-ask" role="group" aria-labelledby="crH"><p class="cr-scene-kick">Crossroads</p><h2 class="cr-scene-big" id="crH" tabindex="-1">${esc(ev.title)}</h2><p class="cr-scene-txt">${esc(ev.text)}</p>${opts}</div>`;
-    } else { body().innerHTML = `${head(ev.title, "Crossroads")}<p class="cr-lead">${esc(ev.text)}</p>${opts}`; paint(ev.id, ev.title, C.X.intro(car, ev).art); }
+      body().innerHTML = `<div class="cr-scene is-ask" role="group" aria-labelledby="crH"><p class="cr-scene-kick">Crossroads</p><h2 class="cr-scene-big" id="crH" tabindex="-1">${esc(ev.title)}</h2><p class="cr-scene-txt">${esc(words)}</p>${opts}</div>`;
+    } else { body().innerHTML = `${head(ev.title, "Crossroads")}<p class="cr-lead">${esc(words)}</p>${opts}`; paint(ev.id, ev.title, C.X.intro(car, ev).art); }
     $("crH").focus({ preventScroll: true });
   }
   const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
@@ -831,7 +832,7 @@
       ["celebrate", "The parade", sc.mvp ? "And the World Series MVP" : "A parade", `Confetti in your hair for a week. ${p.town ? `A banner over Main Street in ${p.town}.` : "A banner over Main Street back home."} ${PP.kid ? `${PP.kid.name} is on someone's shoulders, holding a sign with your number.` : ""}`]];
     if (sc.id === "retire") return [
       ["home", "One last time", "The farewell", `One last walk to home plate. The whole park on its feet. You tip your cap to every section, the way they taught you in rookie ball.`],
-      ["locker", "The press conference", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`]];
+      ["locker", "The press conference", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`], ...(C.X.taken(car).length > 1 ? [["locker", "The last one out", "The roads you took", C.X.taken(car).slice(-3).map((d) => `${d.t}: ${/[?.!”]$/.test(d.c) ? d.c : d.c + "."}`).join(" ") + " You'd do most of it again."]] : [])];
     if (sc.id === "hof") return [["locker","Acceptance speech","The first thank-you",say(`I still remember ${car.book.find(m=>m.id==="debut")?.head || "that first trip to the plate"}. ${PP.roomie?.name || PP.colMate.name}, thanks for keeping me laughing. ${PP.coach?.name || cr.coach}, thanks for opening the cage early.`)],["celebrate", `Class of ${car.retired ? car.retired.hofYear : car.year + 5}`, "The Hall of Fame", `A bronze plaque with your face on it. A speech you rewrote eleven times. A front row full of the people who got you here.`]];
     if (sc.id === "call") return [
       ["locker", "11:48 p.m.", "The phone rings", `A hotel room on the road. You're half asleep. It's the manager, and he never calls this late.`],
@@ -848,7 +849,7 @@
     return [];
   }
   function playScene(sc) {
-    if (prefs.scenes === "short" && !BIG.includes(sc.id)) return sc.after ? sc.after() : render();
+    if (prefs.scenes === "short" && !BIG.includes(sc.id) && !(sc.id === "cross" && !sc.after)) return sc.after ? sc.after() : render();
     const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
     scene = { cards, i: 0, after: sc.after, id: sc.id, at: sc.at, art: sc.art };
     if (["champ", "hof", "firstMLBHR"].includes(sc.id)) { A.board({ big: sc.id === "champ" ? "CHAMPIONS" : sc.id === "hof" ? "HALL OF FAME" : "FIRST HOMER", sub: car.p.name.toUpperCase() }); A.celebrate(sc.id !== "firstMLBHR"); }
@@ -865,7 +866,7 @@
     back: [["office", "wide", "listen"], ["clubhouse", "wide", "look", { mlb: 1 }]],
     demote: [["office", "face", "listen"]], sponsor: [["office", "wide", "listen"], ["press", "photo", "wave"]], trade: [["clubhouse", "back", "look", { yaw: Math.PI }]],
     fa: [["press", "wide", "talk"]], allstar: [["clubhouse", "wide", "sit"]], champ: [null, ["clubhouse", "wide", "party", { champ: 1, extra: "party", up: 1 }], null],
-    retire: [null, ["press", "wide", "talk"]], hof: [["hall", "wide", "wave"], ["hall", "face", "cap"]], chapter: [["clubhouse", "face", "sit"]],
+    retire: [null, ["press", "wide", "talk"], ["clubhouse", "wide", "sit"]], hof: [["hall", "wide", "wave"], ["hall", "face", "cap"]], chapter: [["clubhouse", "face", "sit"]],
     call: [["bedroom", "wide", "phone", { clock: "11:48", wear: "plain" }], ["bedroom", "face", "phone", { clock: "11:49", wear: "plain" }], ["bedroom", "wide", "party", { clock: "11:51", wear: "plain", extra: "mate", up: 1 }], ["bedroom", "window", "window", { clock: "12:04", wear: "plain" }], ["tunnel", "wide", "walk"], ["clubhouse", "back", "look", { yaw: Math.PI, mlb: 1 }]],
     debut: [["clubhouse", "wide", "sit", { mlb: 1 }], null, ["clubhouse", "face", "look", { mlb: 1 }]],
   };
@@ -986,7 +987,7 @@
     if (k === "exit") { sandbox = false; KEY = LS; car = load(); note = "Back to your real career."; return render(); }
     if (!car) return;
     if (k.startsWith("cross:")) { // one crossroads, from its first scene to the answer
-      car = JSON.parse(JSON.stringify(car)); if (!car.club) car.club = "MIN"; car.level = ["flag", "promise", "cork"].includes(k.slice(6)) ? "MLB" : "AA"; C.setCrew(car); car.pending = []; car.scenes = []; car.offers = []; result = scene = null; view = null; tab = "home";
+      car = JSON.parse(JSON.stringify(car)); if (!car.club) car.club = "MIN"; car.level = ["flag", "promise", "cork", "sayso", "heir", "posts"].includes(k.slice(6)) ? "MLB" : "AA"; C.setCrew(car); car.pending = []; car.scenes = []; car.offers = []; result = scene = null; view = null; tab = "home";
       C.X.open(car, k.slice(6)); dress(); return render();
     }
     if (k.startsWith("scene:")) { // look at one cutscene, without playing up to it
@@ -1103,7 +1104,7 @@
     if (a === "go") { view = null; return render(); }
     if (a === "choose" && b.dataset.id==="summer"){C.resolve(car,"summer",v);save();view=null;return render();}
     if (a === "choose") { const ev = car.pending.find((e) => e.id === b.dataset.id), was = snap(car), pickT = (ev && (ev.choices.find((c) => c[0] === v) || [])[1]) || ""; C.resolve(car, b.dataset.id, v); was.id = ev ? ev.id : ""; result = outcome(was, ev ? ev.title : "Decision", pickT); save(); view = null;
-      if (ev && ev.cross) { $("career").classList.remove("is-scene"); A.shot("locker"); return playScene({ ...C.X.after(ev, v), after: () => render() }); }
+      if (ev && ev.cross) { result.art = C.X.intro(car, ev).art; $("career").classList.remove("is-scene"); A.shot("locker"); return playScene({ ...C.X.after(ev, v, car), after: () => render() }); }
       return render(); }
     if (a === "offer") { const was = snap(car); was.id = (car.offers && car.offers[0] && car.offers[0].kind) || "office"; C.answerOffer(car, v); if (car.stage !== "retired") result = outcome(was, (($("crH") || {}).textContent || "Your decision").trim(), (b.querySelector("b") || {}).textContent || ""); save(); view = null; return render(); }
     if (a === "resultOk") { result = null; return render(); }

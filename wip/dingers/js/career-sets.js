@@ -1,5 +1,6 @@
-/* Dingers: seven more film sets, for the crossroads (career-crossroads.js): the trainer's room, an all-night diner, the video
-   room, the dugout rail, a hospital, a jersey fitting and the bat room. Built the same way as the ten in sets.js and loaded
+/* Dingers: twelve more film sets, for the crossroads (career-crossroads.js): the trainer's room, a diner, the video room,
+   the dugout rail, a hospital, a jersey fitting, the bat room, the outfield wall, the players' gate, the owner's suite, an island
+   ballpark and the batting cage. Built the same way as the ten in sets.js and loaded
    only with Career mode. Pictures only: nothing here touches a pitch, a result or a save. */
 (function (root) {
   "use strict";
@@ -7,8 +8,13 @@
   const { SETS, POSES, CAMS, EXTRAS, NEXT, kit } = D, { V } = root.DGL;
   const { room, jersey, words, css, nightView, panelLight, shade, sm, OAK, WALNUT, STEEL, DARK, CREAM, WHITE, GOLD, BRASS } = kit;
   const stand = POSES.stand, sit = (t, y, k) => kit.sit(t, y, k), PI = Math.PI;
+  // a small-town main street in the morning, for the diner's window
+  const street = (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#7fb2dc"); q.addColorStop(0.7, "#e6e0cc"); g.fillStyle = q; g.fillRect(0, 0, W, H); const C = ["#a8553f", "#c9a66b", "#7d8f98", "#b9775a", "#8b6f58", "#c4b59a"]; for (let k = 0; k < 9; k++) { const x = (k * W) / 9, h = H * (0.38 + ((k * 37) % 20) / 100); g.fillStyle = C[k % 6]; g.fillRect(x, H * 0.82 - h, W / 9 - 3, h); g.fillStyle = "rgba(30,40,55,.75)"; for (let j = 0; j < 3; j++) g.fillRect(x + W * 0.012 + j * W * 0.031, H * 0.88 - h, W * 0.02, H * 0.12); g.fillRect(x + W * 0.012, H * 0.66, W * 0.085, H * 0.14); g.fillStyle = ["#1d6b4c", "#a3121c", "#24406e"][k % 3]; g.fillRect(x + W * 0.006, H * 0.62, W * 0.097, H * 0.045); } g.fillStyle = "#6d6a66"; g.fillRect(0, H * 0.82, W, H); g.fillStyle = "#d9d2c0"; g.fillRect(0, H * 0.82, W, H * 0.03); };
+  // a full grandstand under lights
+  const stands = (g, W, H) => { let q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#070d20"); q.addColorStop(1, "#26365f"); g.fillStyle = q; g.fillRect(0, 0, W, H); for (let d = 0; d < 3; d++) { const y = H * (0.3 + d * 0.24); g.fillStyle = ["#1b2440", "#222c4b", "#2a3557"][d]; g.fillRect(0, y, W, H * 0.24); g.fillStyle = "rgba(255,236,190,.5)"; g.fillRect(0, y - 3, W, 4); for (let k = 0; k < 1500; k++) { g.fillStyle = ["#93a4c4", "#c8b69c", "#6d7fa8", "#b9554c", "#e6e2d6"][(k * 7 + d) % 5]; g.fillRect((k * 97.3) % W, y + 6 + ((k * 31.7) % (H * 0.21)), 5, 5); } } };
   const NAVY = [0.02, 0.035, 0.11], SCARLET = [0.42, 0.02, 0.03];
 
+  Object.assign(kit.CLOTHES, { winter: { top: [0.015, 0.27, 0.3], legs: [0.72, 0.7, 0.64], lid: [0.58, 0.22, 0.02] }, dot: { top: [0.5, 0.12, 0.16], arm: 1, legs: [0.05, 0.055, 0.08], bare: 1, smooth: 1, hair: [0.42, 0.42, 0.43] } });
   Object.assign(SETS, {
     trainer(S, o) { // a padded table, a tub of ice and a wall of tape
       const wall = [0.3, 0.34, 0.35], z = o.act === "table" || o.act === "sore" ? 0 : -3.4; room(S, 20, 9.5, -7.5, 13, wall, [0.12, 0.13, 0.14], [0.34, 0.35, 0.35]);
@@ -35,11 +41,13 @@
       cup(1.15, 1.85); cup(-1.35, 2.7); S.post("gloss", -1.2, 2.7, 1.7, 0.46, 0.4, 0.04, WHITE, 24); S.turned("matte", -1.2, 2.74, 1.7, [[0.24, 0], [0.33, 0.15], [0.35, 0.17], [0.3, 0.19], [0.01, 0.15]], [0.55, 0.3, 0.1], 26); S.ball("gloss", -1.2, 2.84, 1.7, 0.27, [0.3, 0.02, 0.03], [1, 0.34, 1]); for (let k = 0; k < 3; k++) for (const ry of [0, PI / 2]) S.box("matte", -1.2 + (ry ? 0 : 0), 2.93, 1.7 + (ry ? 0 : (k - 1) * 0.16), 0.52, 0.03, 0.06, [0.6, 0.36, 0.14], ry); // coffee and pie
       S.box("matte", 0, 2.715, 1.95, 0.86, 0.03, 1.1, WHITE, 0.06); for (let k = 0; k < 7; k++) S.box("matte", 0.02, 2.735, 1.6 + k * 0.1, 0.6, 0.006, 0.02, [0.12, 0.12, 0.14], 0.06); S.box("matte", 0.1, 2.735, 2.4, 0.4, 0.006, 0.02, [0.5, 0.04, 0.03], 0.06); // the contract, and the line to sign on
       S.box("gloss", -2.1, 2.98, 2.2, 0.3, 0.56, 0.5, STEEL); S.turned("gloss", -1.95, 2.7, 2.95, [[0.13, 0], [0.15, 0.5], [0.05, 0.72]], red, 14);
-      S.sign(-3.4, 5.7, 1.4, 17, 5, 1024, (g, W, H) => { nightView(g, W, H, false); g.fillStyle = "#0a0f1c"; g.fillRect(0, H * 0.72, W, H); for (let k = 0; k < 26; k++) { const x = (k * 173) % W; const q = g.createRadialGradient(x, H * 0.8, 1, x, H * 0.8, 26); q.addColorStop(0, k % 3 ? "rgba(255,190,110,.8)" : "rgba(255,70,60,.8)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(x - 30, H * 0.8 - 30, 60, 60); } }, { glow: 1.1, ry: PI / 2 });
+      S.sign(-3.4, 5.7, 1.4, 17, 5, 1024, (g, W, H) => { if (o.day || o.closed) return street(g, W, H); nightView(g, W, H, false); g.fillStyle = "#0a0f1c"; g.fillRect(0, H * 0.72, W, H); for (let k = 0; k < 26; k++) { const x = (k * 173) % W; const q = g.createRadialGradient(x, H * 0.8, 1, x, H * 0.8, 26); q.addColorStop(0, k % 3 ? "rgba(255,190,110,.8)" : "rgba(255,70,60,.8)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(x - 30, H * 0.8 - 30, 60, 60); } }, { glow: 1.1, ry: PI / 2 });
       S.box("matte", -3.45, 1.55, 1.4, 0.3, 3.1, 24, [0.24, 0.17, 0.1]); for (const z of [-6, -1.8, 2.4, 6.6]) S.box("gloss", -3.3, 5.7, z, 0.2, 5, 0.18, STEEL);
-      S.sign(-3.18, 6.3, -1.2, 3.4, 1.7, 384, (g, W, H) => { g.clearRect(0, 0, W, H); g.lineWidth = 9; g.strokeStyle = "#ff5a4a"; g.strokeRect(12, 12, W - 24, H - 24); words(g, "OPEN", W / 2, H * 0.4, 88, "#ffd0a8", W * 0.8); words(g, "24 HOURS", W / 2, H * 0.74, 48, "#7fe0ff", W * 0.8); }, { glow: 2.6, cut: true, ry: PI / 2 });
+      S.sign(-3.18, 6.3, -1.2, 3.4, 1.7, 384, (g, W, H) => { g.clearRect(0, 0, W, H); if (o.closed) { g.fillStyle = "#f2ead6"; g.fillRect(0, 0, W, H); words(g, "FOR LEASE", W / 2, H * 0.5, 104, "#a3121c", W * 0.86); return; } g.lineWidth = 9; g.strokeStyle = "#ff5a4a"; g.strokeRect(12, 12, W - 24, H - 24); words(g, "OPEN", W / 2, H * 0.4, 88, "#ffd0a8", W * 0.8); words(g, "24 HOURS", W / 2, H * 0.74, 48, "#7fe0ff", W * 0.8); }, { glow: 2.6, cut: true, ry: PI / 2 });
       for (const z of [2.2, -4.9]) { S.post("matte", -0.4, 7, z, 0.03, 0.03, 2, DARK, 6); S.turned("gloss", -0.4, 6.5, z, [[0.85, 0], [0.3, 0.6], [0.1, 0.7]], red, 24); S.ball("glow", -0.4, 6.55, z, 0.24, [4, 3, 1.7]); S.lamps.push([[-0.4, 6.4, z], [1, 0.75, 0.42], 0.16, 3.4]); }
       S.box("gloss", 7.2, 1.8, -5.5, 1.6, 3.6, 9, STEEL); S.box("gloss", 7.2, 3.66, -5.5, 2.2, 0.14, 9.2, CREAM); for (let k = 0; k < 4; k++) { S.post("gloss", 5.2, 0, -8 + k * 2, 0.1, 0.1, 2.2, STEEL, 8); S.post("gloss", 5.2, 2.2, -8 + k * 2, 0.56, 0.56, 0.24, red, 20); }
+      if (o.closed) for (const z of [-0.3, -3.1, -6.6]) for (const x of [-1.6, 0.6]) { S.box("gloss", x, 1.7 + (z === -0.3 ? 40 : 1.6), z, 1.3, 0.16, 1.3, red); } // the rest of the room, packed up
+      if (o.day || o.closed) return { col: [2.2, 1.9, 1.5], dir: [0.86, -0.42, -0.2], col2: [0.7, 0.66, 0.6], dir2: [-0.6, -0.45, -0.5], sky: [0.3, 0.29, 0.27], gnd: [0.16, 0.12, 0.09] };
       return { col: [1.75, 1.3, 0.8], dir: [-0.25, -0.9, -0.3], col2: [0.5, 0.62, 1.15], dir2: [0.9, -0.25, -0.1], sky: [0.2, 0.17, 0.15], gnd: [0.1, 0.07, 0.05] };
     },
     video(S, o) { // one wall of screens, and nobody else awake
@@ -128,6 +136,72 @@
     },
   });
 
+  Object.assign(SETS, {
+    track(S, o) { // the last three steps: dirt, then padding, then not padding
+      const Z = o.act === "crash" ? -1.5 : o.act === "reach" ? -1.9 : -4.6, pad = shade(S.A, 0.7);
+      S.box("soft", 0, -0.1, 20 + Z, 160, 0.2, 40, [0.055, 0.2, 0.048]); for (let k = 0; k < 4; k++) S.box("soft", 0, 0.005, 14 + Z + k * 9, 160, 0.03, 4.5, [0.068, 0.235, 0.058]); S.box("soft", 0, 0.01, 4.8 + Z, 160, 0.05, 10.4, [0.3, 0.155, 0.075]);
+      for (let k = -9; k < 9; k++) { S.box("soft", k * 5 + 2.5, 4, Z - 0.45, 4.94, 8, 0.9, k % 2 ? pad : shade(pad, 0.9)); S.box("matte", k * 5, 4, Z - 0.02, 0.05, 8, 0.06, shade(pad, 0.4)); } S.box("matte", 0, 8.06, Z - 0.42, 90, 0.2, 1, [0.75, 0.55, 0.03]);
+      if (o.act === "crash") { S.ball("matte", 0.3, 4.4, Z + 0.02, 0.9, shade(pad, 0.78), [1, 1.15, 0.05]); } if (o.act === "look") { S.ball("matte", 1.9, 4.2, Z + 0.01, 1, shade(pad, 0.72), [1, 1.2, 0.05]); S.sign(3.5, 4.6, Z + 0.04, 1.3, 0.5, 192, (g, W, H) => { g.fillStyle = "#efe9d8"; g.fillRect(0, 0, W, H); words(g, "No. " + (o.num || ""), W / 2, H / 2 + 2, 50, "#1a1a1a", W * 0.9); }); }
+      S.sign(-9, 4.4, Z + 0.03, 5, 3, 256, (g, W, H) => { g.clearRect(0, 0, W, H); words(g, "386", W / 2, H / 2, 140, "#fff"); }, { cut: true });
+      S.sign(0, 21, Z - 12, 130, 26, 2048, stands, { glow: 1.05 }); S.sign(0, 19, 60, 170, 40, 2048, stands, { glow: 0.9, ry: PI }); for (const x of [-34, 4, 38]) for (let k = 0; k < 10; k++) S.ball("glow", x + (k % 5) * 1.7, 42 + (k / 5 | 0) * 1.7, 58, 0.75, [6, 5.8, 5.2]); for (let k = 0; k < 46; k++) { const x = -22 + (k % 23) * 2 + (k > 22 ? 1 : 0), y = 8.7 + (k > 22 ? 1.3 : 0), z = Z - 2 - (k > 22 ? 2 : 0), c = [[0.4, 0.4, 0.42], S.A, [0.45, 0.1, 0.08], [0.5, 0.42, 0.28], S.B][(k * 3) % 5]; S.ball("soft", x, y, z, 0.62, c, [1, 1.2, 0.7]); S.ball("matte", x, y + 1.05, z, 0.36, [[0.55, 0.33, 0.23], [0.24, 0.13, 0.08], [0.42, 0.25, 0.16]][k % 3]); S.ball("soft", x, y + 1.2, z - 0.06, 0.36, [S.A, [0.05, 0.03, 0.02], [0.2, 0.1, 0.04]][(k * 5) % 3]); }
+      S.box("matte", 0, 7.4, Z - 3.2, 90, 0.8, 5, DARK); S.post("gloss", 26, 0, Z - 0.6, 0.22, 0.22, 34, [0.8, 0.6, 0.04], 10);
+      if (o.act === "bounce") S.ball("matte", -1.5, 0.35, -1.2, 0.125, WHITE); if (o.act === "drift") S.ball("matte", 1.2, 8.8, -2.2, 0.125, WHITE);
+      return { col: [2.3, 2.25, 2.1], dir: [-0.3, -0.68, -0.66], col2: [0.75, 0.8, 1], dir2: [0.6, -0.4, 0.6], sky: [0.2, 0.22, 0.28], gnd: [0.13, 0.1, 0.07] };
+    },
+    gate(S, o) { // the players' entrance, ten in the morning
+      const brick = [0.23, 0.085, 0.055]; S.sign(0, 26, -46, 200, 60, 512, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#5f9fd6"); q.addColorStop(1, "#dfe9ea"); g.fillStyle = q; g.fillRect(0, 0, W, H); for (let k = 0; k < 18; k++) { g.fillStyle = "rgba(255,255,255,.3)"; g.beginPath(); g.ellipse((k * 61) % W, H * (0.25 + ((k * 17) % 30) / 100), 34, 7, 0, 0, 7); g.fill(); } }, { glow: 0.9 });
+      S.box("soft", 0, -0.1, 0, 120, 0.2, 80, [0.09, 0.09, 0.095]); S.box("matte", 0, 0.12, -6, 60, 0.4, 7, [0.27, 0.265, 0.25]); for (let k = 0; k < 6; k++) S.box("matte", -16 + k * 7, 0.02, 9, 0.24, 0.03, 9, WHITE);
+      S.box("matte", 0, 12, -11, 60, 24, 3, brick); for (let k = 0; k < 30; k++) S.box("matte", 0, 0.7 + k * 0.62, -9.48, 60, 0.05, 0.05, shade(brick, 0.55)); for (const x of [-16, -8.5, 8.5, 16]) { S.box("matte", x, 9, -9.2, 1.6, 18, 0.8, shade(brick, 1.25)); S.box("matte", x, 18.2, -9.2, 2.1, 0.6, 1.2, CREAM); } S.box("matte", 0, 11.4, -9.3, 60, 0.5, 0.7, CREAM);
+      for (const x of [-12.2, 12.2]) { S.box("matte", x, 6.4, -9.4, 3.8, 6, 0.2, CREAM); S.box("gloss", x, 6.4, -9.3, 3.3, 5.5, 0.14, [0.05, 0.08, 0.12]); S.box("matte", x, 6.4, -9.2, 0.14, 5.5, 0.1, CREAM); }
+      S.box("matte", 0, 4.2, -9.4, 6.4, 8, 0.3, CREAM); S.box("gloss", -1.45, 4, -9.2, 2.7, 7.4, 0.2, S.A); S.box("gloss", 1.45, 4, -9.2, 2.7, 7.4, 0.2, S.A); for (const s of [-1, 1]) S.box("gloss", s * 0.35, 4, -9, 0.12, 1.3, 0.16, BRASS);
+      S.sign(0, 9.7, -8.9, 9, 1.8, 640, (g, W, H) => { g.fillStyle = css(S.A); g.fillRect(0, 0, W, H); g.strokeStyle = css(S.B); g.lineWidth = 10; g.strokeRect(8, 8, W - 16, H - 16); words(g, "PLAYERS’ ENTRANCE", W / 2, H / 2 + 3, 82, "#fff", W * 0.86); }); S.box("matte", 0, 9.7, -9.05, 9.3, 2.1, 0.2, DARK);
+      for (let x = -9; x <= 9; x += 3) if (Math.abs(x) > 2) { S.post("gloss", x, 0, -2.6, 0.07, 0.07, 3.4, STEEL, 8); } for (const s of [-1, 1]) for (const y of [0.7, 2, 3.4]) S.box("gloss", s * 6, y, -2.6, 6, 0.08, 0.08, STEEL); // barriers
+      const body = [0.16, 0.27, 0.24], cx = 13.1, cz = 0.6, G = [0.03, 0.045, 0.06]; // an old station wagon, side on, bags on the roof
+      S.box("gloss", cx, 1.62, cz, 13, 1.35, 5, body); S.box("gloss", cx, 2.4, cz, 12.6, 0.35, 4.8, shade(body, 1.15)); S.box("matte", cx, 1.55, cz + 2.52, 12, 0.5, 0.05, [0.22, 0.11, 0.045]); S.box("gloss", cx + 1.1, 3.75, cz, 8.2, 0.24, 4.3, body);
+      S.box("gloss", cx + 1.1, 3.1, cz, 8, 1.15, 4.2, G); for (const x of [-2.9, -0.4, 2.2, 5.1]) for (const s of [-1, 1]) S.box("gloss", cx + x, 3.1, cz + s * 2.1, 0.26, 1.2, 0.12, body); S.box("gloss", cx, 1, cz, 13.4, 0.35, 5.1, STEEL);
+      for (const x of [-4.2, 4.2]) for (const s of [-1, 1]) { S.ball("matte", cx + x, 1, cz + s * 2.4, 1.02, DARK, [1, 1, 0.3]); S.ball("gloss", cx + x, 1, cz + s * 2.62, 0.56, STEEL, [1, 1, 0.3]); } for (const s of [-1, 1]) S.ball("glow", cx - 6.45, 1.85, cz + s * 1.8, 0.34, [1.6, 1.5, 1.2], [0.4, 1, 1.2]);
+      S.box("matte", cx + 0.2, 4.2, cz, 3, 0.7, 3.4, [0.3, 0.17, 0.07]); S.box("matte", cx + 3, 4.15, cz + 0.2, 2, 0.6, 2.8, [0.07, 0.12, 0.28]); S.ball("matte", cx - 1.9, 4.15, cz, 0.62, [0.4, 0.1, 0.06], [0.9, 0.8, 1.8]);
+      if (o.extra === "family") S.sign(2.62, 2.42, 0.1, 2.3, 1.15, 384, (g, W, H) => { g.fillStyle = "#f4efdf"; g.fillRect(0, 0, W, H); words(g, "WE DROVE ALL NIGHT", W / 2, H * 0.27, 46, "#a3121c", W * 0.9); words(g, "TO SEE No. " + (o.num || ""), W / 2, H * 0.66, 70, "#17305e", W * 0.88); }, { ry: -0.5 });
+      return { col: [2.4, 2.15, 1.75], dir: [-0.5, -0.72, -0.48], col2: [0.5, 0.58, 0.72], dir2: [0.6, -0.4, 0.55], sky: [0.34, 0.39, 0.46], gnd: [0.13, 0.12, 0.11], fog: [0.4, 0.46, 0.5], fogD: 0.0004 };
+    },
+    suite(S, o) { // up on the owner's level, with the whole field behind the glass
+      const wall = [0.075, 0.06, 0.05]; S.box("soft", 0, -0.1, 3, 24, 0.2, 20, [0.06, 0.05, 0.055]); S.box("soft", 0, 9.6, 3, 24, 0.2, 20, [0.13, 0.115, 0.1]); for (const s of [-1, 1]) S.box("matte", s * 12, 4.8, 3, 0.2, 9.6, 20, WALNUT); S.box("matte", 0, 4.8, 12.8, 24, 9.6, 0.2, WALNUT); for (let k = 0; k < 9; k++) S.box("matte", -10.6 + k * 2.65, 4.8, 12.66, 0.1, 9.4, 0.06, shade(WALNUT, 0.4));
+      S.sign(0, 5, -26, 74, 32, 2048, (g, W, H) => { stands(g, W, H * 0.62); g.fillStyle = "#1d6a2c"; g.fillRect(0, H * 0.58, W, H); for (let k = 0; k < 9; k++) if (k % 2) { g.fillStyle = "rgba(255,255,255,.05)"; g.beginPath(); g.moveTo(W * (k / 9), H); g.lineTo(W * (0.25 + k / 18), H * 0.58); g.lineTo(W * (0.25 + (k + 1) / 18), H * 0.58); g.lineTo(W * ((k + 1) / 9), H); g.fill(); } g.fillStyle = "#0d2c4c"; g.fillRect(0, H * 0.55, W, H * 0.035); g.fillStyle = "#b5733c"; g.beginPath(); g.moveTo(W * 0.5, H * 0.99); g.lineTo(W * 0.35, H * 0.8); g.quadraticCurveTo(W * 0.5, H * 0.63, W * 0.65, H * 0.8); g.closePath(); g.fill(); g.fillStyle = "#2a7d39"; g.beginPath(); g.moveTo(W * 0.5, H * 0.93); g.lineTo(W * 0.405, H * 0.81); g.lineTo(W * 0.5, H * 0.73); g.lineTo(W * 0.595, H * 0.81); g.closePath(); g.fill(); g.fillStyle = "#b5733c"; g.beginPath(); g.ellipse(W * 0.5, H * 0.82, W * 0.018, H * 0.014, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; for (const [x, y] of [[0.405, 0.81], [0.5, 0.73], [0.595, 0.81]]) g.fillRect(W * x - 5, H * y - 4, 10, 8);
+        for (const x of [0.14, 0.38, 0.62, 0.86]) { const b = g.createRadialGradient(W * x, H * 0.09, 3, W * x, H * 0.09, 120); b.addColorStop(0, "rgba(255,252,238,1)"); b.addColorStop(0.2, "rgba(255,246,220,.55)"); b.addColorStop(1, "rgba(255,246,220,0)"); g.fillStyle = b; g.fillRect(W * x - 120, 0, 240, H * 0.4); } }, { glow: 1.1 });
+      for (const x of [-12, -6, 0, 6, 12]) S.box("gloss", x, 4.8, -5.6, 0.16, 9.6, 0.3, DARK); S.box("gloss", 0, 0.5, -5.6, 24, 1, 0.4, WALNUT); S.box("gloss", 0, 9.2, -5.6, 24, 0.8, 0.4, WALNUT); S.box("gloss", 0, 3.3, -5.5, 24, 0.09, 0.12, BRASS);
+      S.box("gloss", -8.6, 1.6, 6, 3, 3.2, 7, WALNUT); S.box("gloss", -8.6, 3.28, 6, 3.3, 0.16, 7.3, [0.05, 0.05, 0.055]); for (let k = 0; k < 5; k++) S.turned("gloss", -8.8, 3.36, 3.6 + k * 0.8, [[0.14, 0], [0.15, 0.7], [0.05, 0.95], [0.05, 1.2]], [[0.05, 0.14, 0.06], [0.3, 0.16, 0.04], [0.5, 0.52, 0.55]][k % 3], 12);
+      const chair = (x, z, ry) => { S.box("gloss", x, 1.15, z, 2.8, 0.7, 2.6, [0.11, 0.045, 0.02], ry); S.box("gloss", x + Math.sin(ry) * -1.15, 2.4, z - Math.cos(ry) * 1.15, 2.8, 2.6, 0.5, [0.12, 0.05, 0.022], ry); }; chair(7.4, 5.4, -2.2);
+      S.box("gloss", 5.2, 1.3, 0.6, 2.2, 0.14, 2.2, WALNUT); S.post("gloss", 5.2, 0, 0.6, 0.6, 0.1, 1.3, BRASS, 12); for (const d of [-0.45, 0.4]) S.turned("gloss", 5.2 + d, 1.38, 0.6 + d * 0.5, [[0.16, 0], [0.19, 0.55], [0.17, 0.55], [0.15, 0.06]], [0.6, 0.68, 0.72], 16); // two glasses of water
+      S.box("gloss", 10.2, 1.8, -2.4, 2, 3.6, 2, WALNUT); S.turned("gloss", 10.2, 3.6, -2.4, [[0.6, 0], [0.5, 0.2], [0.16, 0.5], [0.2, 1], [0.62, 1.7], [0.66, 2.1], [0.6, 2.1]], GOLD, 26); S.lamps.push([[10.2, 7, -1.6], [1, 0.8, 0.5], 0.12, 4]);
+      for (const x of [-6, 0, 6]) { S.post("matte", x, 9.3, 3, 0.4, 0.4, 0.3, DARK, 16); S.ball("glow", x, 9.28, 3, 0.28, [3, 2.3, 1.4], [1, 0.3, 1]); }
+      return { col: [1.6, 1.25, 0.85], dir: [0.2, -0.9, -0.35], col2: [0.75, 0.88, 1.15], dir2: [0.15, -0.3, 0.92], sky: [0.17, 0.155, 0.15], gnd: [0.09, 0.075, 0.07] };
+    },
+    winter(S, o) { // forty games on an island: a hand-painted fence, a brass band, and the sea
+      S.sign(0, 26, -70, 260, 62, 1024, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#2b3f86"); q.addColorStop(0.42, "#d9688a"); q.addColorStop(0.72, "#ffb35c"); q.addColorStop(0.86, "#ffe0a0"); g.fillStyle = q; g.fillRect(0, 0, W, H); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(255,${150 + (k * 13) % 80},${120 + (k * 7) % 60},.32)`; g.beginPath(); g.ellipse((k * 137) % W, H * (0.18 + ((k * 23) % 45) / 100), 50 + (k * 11) % 60, 3 + (k % 4) * 1.6, 0, 0, 7); g.fill(); } const s = g.createRadialGradient(W * 0.6, H * 0.8, 4, W * 0.6, H * 0.8, 170); s.addColorStop(0, "rgba(255,252,225,1)"); s.addColorStop(0.14, "rgba(255,236,170,.95)"); s.addColorStop(1, "rgba(255,200,120,0)"); g.fillStyle = s; g.fillRect(0, 0, W, H); }, { glow: 1.05 });
+      S.sign(0, 5.4, -64, 260, 9, 1024, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#f2b27c"); q.addColorStop(0.3, "#2f8f9e"); q.addColorStop(1, "#125a75"); g.fillStyle = q; g.fillRect(0, 0, W, H); for (let k = 0; k < 260; k++) { g.fillStyle = k % 3 ? "rgba(255,235,190,.6)" : "rgba(255,255,255,.35)"; const near = Math.abs(((k * 71) % W) / W - 0.6) < 0.14; g.fillRect((k * 71) % W, (k * 29) % H, near ? 22 : 10, 1.6); } }, { glow: 0.95 });
+      S.box("soft", 0, -0.1, -8, 140, 0.2, 90, [0.075, 0.2, 0.05]); S.box("soft", 0, -0.02, 3, 70, 0.1, 15, [0.36, 0.2, 0.1]);
+      const PAINT = [[0.02, 0.28, 0.3], [0.6, 0.25, 0.03], [0.5, 0.06, 0.09], [0.62, 0.45, 0.06], [0.05, 0.13, 0.36]]; for (let k = 0; k < 17; k++) S.box("matte", -40 + k * 5, 3, -22, 4.94, 6, 0.4, PAINT[k % 5]);
+      S.sign(-9, 3.1, -21.75, 9.6, 4.4, 512, (g, W, H) => { g.clearRect(0, 0, W, H); words(g, "ISLA DEL SOL", W / 2, H * 0.36, 110, "#fff6dc", W * 0.92); words(g, "WINTER BALL", W / 2, H * 0.72, 74, "#fff6dc", W * 0.8); }, { cut: true }); S.sign(11, 3, -21.75, 4.4, 3, 256, (g, W, H) => { g.clearRect(0, 0, W, H); words(g, "330", W / 2, H / 2, 130, "#fff6dc"); }, { cut: true });
+      const palm = (x, z, h, a) => { for (let k = 0; k < 14; k++) { const u = k / 14; S.post("matte", x + Math.sin(u * 1.2) * a, u * h, z, 0.44 - u * 0.16, 0.4 - u * 0.16, h / 13, k % 2 ? [0.17, 0.1, 0.055] : [0.13, 0.077, 0.042], 8); } const X = x + Math.sin(1.2) * a; for (let f = 0; f < 11; f++) { const A = f * 0.571; for (let k = 1; k < 9; k++) { const u = k / 9; S.ball("matte", X + Math.cos(A) * u * 5.4, h + 0.6 + Math.sin(u * 2.6) * 1.2 - u * u * 3, z + Math.sin(A) * u * 5.4, 0.62 * (1.15 - u * 0.7), [0.03 + (f % 3) * 0.012, 0.13 + (f % 2) * 0.03, 0.035], [1.1, 0.3, 1.1]); } } for (let k = 0; k < 4; k++) S.ball("matte", X + Math.cos(k * 1.6) * 0.6, h - 0.1, z + Math.sin(k * 1.6) * 0.6, 0.42, [0.2, 0.1, 0.03]); };
+      palm(-20, -26, 17, -2); palm(-13.5, -29, 21, 1.6); palm(17.5, -27, 19, 2.2); palm(26, -25, 15, -1.6);
+      for (const s of [-1, 1]) { for (let k = 0; k < 4; k++) S.box("matte", s * (17 + k * 1.8), 1 + k * 1.3, -4, 1.8, 0.3, 24, PAINT[(k + (s > 0 ? 2 : 0)) % 5]); for (let k = 0; k < 44; k++) { const r = k % 4, x = s * (17 + r * 1.8), y = 2 + r * 1.3, z = -14.6 + Math.floor(k / 4) * 2 + (r % 2) * 0.7; S.ball("soft", x, y, z, 0.58, [PAINT[(k * 3) % 5], WHITE][k % 4 ? 0 : 1], [0.8, 1.2, 1]); S.ball("matte", x, y + 1, z, 0.34, [[0.24, 0.13, 0.08], [0.42, 0.25, 0.16], [0.3, 0.17, 0.1]][k % 3]); } }
+      for (let q = 0; q < 2; q++) for (let k = 0; k <= 26; k++) { const u = k / 26, x = -20 + u * 40, y = 13.4 - Math.sin(u * PI * 3) ** 2 * 1.5, z = -9 - q * 6; S.ball("glow", x, y - q * 0.6, z, 0.17, [[5, 3.6, 1.6], [4.6, 1.6, 1], [1.4, 3.4, 3.4]][k % 3]); } for (const s of [-1, 1]) for (const z of [-9, -15]) S.post("matte", s * 20, 0, z, 0.16, 0.12, 13.6, WALNUT, 8);
+      S.ball("matte", -6.4, 0.7, 1.6, 0.42, [0.42, 0.13, 0.03], [0.8, 0.9, 1.25]); S.ball("matte", -6.4, 1.2, 2.05, 0.2, [0.42, 0.13, 0.03]); S.ball("gloss", -6.4, 1.43, 2.05, 0.13, [0.6, 0.02, 0.02], [0.4, 1, 1.2]); S.ball("matte", -6.4, 1.05, 1.1, 0.32, [0.02, 0.07, 0.05], [0.4, 1.4, 0.8]); S.box("matte", -6.4, 1.2, 2.3, 0.08, 0.07, 0.18, [0.7, 0.45, 0.05]); for (const s of [-1, 1]) S.post("matte", -6.4 + s * 0.13, 0, 1.65, 0.03, 0.03, 0.4, [0.6, 0.4, 0.05], 6); // the rooster nobody owns
+      return { col: [2.7, 1.55, 0.8], dir: [-0.38, -0.36, 0.85], col2: [1, 0.72, 0.72], dir2: [0.35, -0.5, -0.78], sky: [0.34, 0.26, 0.32], gnd: [0.17, 0.11, 0.07], fog: [0.5, 0.3, 0.24], fogD: 0.0005 };
+    },
+    cage(S, o) { // the cage under the stands, before anyone else is up
+      const wall = [0.13, 0.135, 0.15]; room(S, 26, 11, -16, 13, wall, [0.03, 0.11, 0.055], [0.07, 0.07, 0.075]);
+      for (let k = 0; k < 12; k++) S.box("matte", 0, 0.5 + k * 0.92, -15.86, 26, 0.04, 0.05, shade(wall, 0.6)); S.box("matte", 0, 8.7, -15.8, 26, 0.7, 0.1, S.A);
+      const net = (x, y, z, w, h, ry) => S.sign(x, y, z, w, h, 1024, (g, W, H) => { g.clearRect(0, 0, W, H); g.strokeStyle = "#0c0e12"; g.lineWidth = 3.4; const p = 27; for (let a = 0; a <= W; a += p) { g.beginPath(); g.moveTo(a, 0); g.lineTo(a, H); g.stroke(); } for (let a = 0; a <= H; a += p) { g.beginPath(); g.moveTo(0, a); g.lineTo(W, a); g.stroke(); } }, { cut: true, ry }); net(-8, 5, -4, 22, 10, PI / 2); net(0, 5, -14.8, 16, 10, 0); for (const x of [-8, 8]) for (const z of [-14.8, -4, 6.8]) S.post("gloss", x, 0, z, 0.1, 0.1, 10, STEEL, 8); for (const x of [-8, 8]) S.box("gloss", x, 10, -4, 0.14, 0.14, 21.6, STEEL); S.box("gloss", 0, 10, -14.8, 16, 0.14, 0.14, STEEL);
+      S.box("matte", -3.1, 0.03, -1.6, 5.4, 0.06, 8.6, [0.2, 0.1, 0.05]); for (const x of [-4.9, -1.3]) S.box("matte", x, 0.07, -1.8, 0.16, 0.03, 6, WHITE); S.box("matte", -3.1, 0.08, -1.8, 1.4, 0.05, 1.2, WHITE);
+      S.post("gloss", 5.2, 0, -10.5, 0.8, 0.12, 3.4, STEEL, 10); S.box("gloss", 5.2, 4.2, -10.5, 1.4, 1.8, 2.2, S.A); for (const s of [-1, 1]) S.ball("matte", 5.2 + s * 0.45, 4.4, -9.3, 0.72, DARK, [0.28, 1, 1]); // the machine
+      S.turned("gloss", 4.8, 0, -0.8, [[0.8, 0], [0.95, 1.9], [0.86, 1.9]], [0.5, 0.52, 0.5], 22); for (let k = 0; k < 28; k++) S.ball("matte", 4.8 + Math.cos(k * 2.4) * 0.7 * Math.sqrt((k % 11) / 11), 1.9 + (k % 3) * 0.12, -0.8 + Math.sin(k * 2.4) * 0.7 * Math.sqrt((k % 11) / 11), 0.14, WHITE); for (let k = 0; k < 16; k++) S.ball("matte", -7 + ((k * 3.7) % 13), 0.14, -13 + ((k * 2.3) % 9), 0.13, WHITE);
+      S.box("matte", 2.3, 1.5, -13.6, 0.01, 0.01, 0.01, DARK); for (let k = 0; k < 5; k++) S.turned("gloss", 9.4 + k * 0.42, 0.1, -3, [[0.05, 0], [0.07, 0.1], [0.05, 0.4], [0.06, 1.4], [0.13, 2.4], [0.11, 2.8]], k % 2 ? OAK : DARK, 10); S.box("gloss", 10.2, 1.5, -3, 2.6, 0.12, 0.5, STEEL);
+      for (const z of [-9, -1.5]) for (const x of [-4, 4]) panelLight(S, x, 10.7, z, 4.6, 0.7);
+      return { col: [1.9, 1.95, 2], dir: [-0.28, -0.88, -0.38], col2: [0.6, 0.62, 0.7], dir2: [0.6, -0.3, 0.7], sky: [0.2, 0.21, 0.23], gnd: [0.06, 0.1, 0.07] };
+    },
+  });
+
   // up on the table: the feet don't reach the floor
   const table = (t) => ({ ...sit(t, 2.42), lean: 0.12, footL: [0.55, 0.62, 1.62], footR: [-0.55, 0.62 + 0.05 * Math.sin(t * 1.6), 1.56], gHand: [0.95, 2.75, 0.35], tHand: [-0.95, 2.75, 0.35], kneeOut: 0.3 });
   const rail = (t, k = 0) => ({ ...stand(t, k), pelvis: [0.03 * Math.sin(t * 0.5 + k), 3.36, -0.12], lean: 0.34, gHand: [0.72, 3.78, 1.1], tHand: [-0.72, 3.78, 1.1], footL: [0.5, 0, 0.35], footR: [-0.5, 0, -0.45], nod: -0.02, brow: 0.5, squint: 0.3 });
@@ -158,13 +232,24 @@
     meet: (t) => ({ ...stand(t), pelvis: [0, 3.15, 0.1], lean: 0.42, footL: [0.55, 0, 0.5], footR: [-0.5, 0, -0.5], gHand: [0.72, 2.75, 0.95], tHand: [-0.5, 3.1 + 0.05 * Math.sin(t * 1.7), 1.75], head: 0, nod: 0.3, smile: 0.7, brow: 0.35 }), // down to a child's height, a hand out
     lookUp: (t, k = 0) => ({ ...stand(t, k), nod: -0.3, smile: 0.7, brow: 0.6, tHand: V.lerp([-0.94, 2.78, 0.26], [-0.5, 4.3, 1.45], sm((t % 7 - 1) / 0.8)) }),
     talkUp: (t) => ({ ...stand(t), head: 0, gHand: [0.94, 2.78, 0.26], tHand: [-0.62 + 0.1 * Math.sin(t * 1.3), 3.7 + 0.08 * Math.sin(t * 2.1), 1.15], nod: 0.1, brow: 0.5 }),
+    drift: (t) => ({ ...stand(t), pelvis: [0, 3.35, 0], lean: -0.12, footL: [0.5, 0, -0.5], footR: [-0.5, 0, 0.55], gHand: [0.75, 5.7 + 0.05 * Math.sin(t * 2), 0.75], tHand: [-1.1, 3.6, 0.6], head: -0.15, nod: -0.5, brow: 0.8 }), // going back, looking straight up
+    crash: (t) => { const k = sm(t / 0.5), d = sm((t - 1.2) / 1.1); return { ...stand(t), pelvis: [0, 3.35 + 1.3 * k * (1 - d) - 1.9 * d, 0.3 * k - 0.25 * d], lean: 0.12 * k + 0.2 * d, footL: [0.6, 1.95 * k * (1 - d), -0.35 + 1.35 * d], footR: [-0.6, 1.6 * k * (1 - d), -0.7 + 1.4 * d], gHand: V.lerp([0.6, 7.2, 0.9], [0.9, 3.4, 0.8], d), tHand: V.lerp([-0.9, 5.2, 1], [-0.95, 1.6, 0.5], d), kneeOut: 0.3 + 0.4 * d, nod: -0.4 * (1 - d) + 0.35 * d, brow: 0.8, squint: 0.8 * d }; },
+    reach: (t) => ({ ...stand(t), pelvis: [0, 3.55 + 0.18 * sm(t / 0.8), 0.1], lean: 0.02, footL: [0.45, 0.22 * sm(t / 0.8), 0.2], footR: [-0.5, 0, -0.45], gHand: [0.7, 6.8, 0.8], tHand: [-0.8, 4.5, 1.3], head: 0.12, nod: -0.5, brow: 0.8 }), // one hand on the pad, one glove up
+    bounce: (t) => ({ ...stand(t), pelvis: [0, 2.75, 0], lean: 0.6, footL: [0.7, 0, 0.6], footR: [-0.7, 0, -0.5], gHand: [0.5, 1.7, 1.7], tHand: [-0.6, 1.7, 1.5], nod: 0.1, brow: 0.5 }),
+    listenUp: (t) => ({ ...stand(t), head: 0.14 * Math.sin(t * 0.5), nod: 0.04 + 0.04 * Math.sin(t * 1.4), brow: 0.5, squint: 0.15 }),
+    sign: (t, k = 0) => ({ ...stand(t, k), gHand: [0.62, 4.1 + 0.06 * Math.sin(t * 1.4 + k), 1.15], tHand: [-0.62, 4.1 + 0.06 * Math.sin(t * 1.4 + k), 1.15], nod: 0, smile: 0.7, brow: 0.3 }), // holding something up in both hands
     slump: (t, k = 0) => ({ ...sit(t, 1.72, k), lean: 0.55, gHand: [0.2, 2.5, 1.4], tHand: [-0.2, 2.5, 1.4], nod: 0.3, brow: 0.7 }),
   });
 
   CAMS.bus.aisle = [[2.9, 5.7, 8.7], [2.8, 5.4, 7.8], [2.5, 3.5, -0.6], 50, 1.75]; // you, and the seat across from you
   Object.assign(CAMS, {
+    track: { wide: [[8.4, 4.4, 5.4], [6.8, 4.2, 4.6], [0.3, 4.4, -2], 44, 1.2], face: [[3.4, 3.6, -3.9], [2.9, 3.8, -3.6], [0, 4.9, 0.2], 40], side: [[5.6, 4.4, 0.9], [4.7, 4.6, 0.7], [0.1, 5.3, -0.5], 40] },
+    gate: { wide: [[-4.6, 5.4, 13.5], [-3, 5.1, 11.6], [1.4, 3.7, -1.5], 42, 1.5], face: [[-2, 5, 7.6], [-1.6, 4.9, 6.6], [0.3, 4.4, 0], 34, 1.4] },
+    suite: { wide: [[6.4, 6.2, 11.4], [4.8, 5.8, 10], [-0.8, 4.4, -6], 44], face: [[2.2, 5, -5.2], [1.7, 4.95, -4.9], [-0.3, 5.05, 0], 40, 1.4] },
+    winter: { wide: [[4.6, 4, 12.6], [3, 4.2, 10.8], [-0.6, 5.2, -6], 46], face: [[2.6, 4.6, 7.4], [1.8, 4.7, 6.6], [0, 4.6, 0], 36] },
+    cage: { wide: [[7.2, 5.6, 9], [5.8, 5.3, 7.8], [-1.6, 3.9, -2], 42, 1.5], face: [[1.6, 5, 7.6], [1.2, 4.95, 6.8], [-0.9, 5, 0], 36, 1.4], two: [[2.6, 5.2, 9.2], [1.8, 5, 8.2], [-1.6, 3.9, -0.4], 42, 1.5] },
     trainer: { wide: [[7, 5.6, 9.6], [5.6, 5.2, 8], [0.4, 3.5, -0.6], 40, 1.7], face: [[3.2, 5, 6.2], [2.6, 4.9, 5.4], [-0.35, 4.25, 0.4], 36, 1.6] },
-    diner: { booth: [[8.4, 5, 4.4], [6.9, 4.7, 3.8], [-0.4, 3.5, 1.9], 42, 1.8], face: [[2.6, 4.9, 5.2], [2.2, 4.75, 4.6], [0, 3.9, 0.4], 36] },
+    diner: { booth: [[8.4, 5, 4.4], [6.9, 4.7, 3.8], [-0.4, 3.5, 1.9], 42, 1.8], face: [[2.6, 4.9, 5.2], [2.2, 4.75, 4.6], [0, 3.9, 0.4], 36], wide2: [[8.4, 5, 4.4], [6.9, 4.7, 3.8], [-0.4, 3.5, 1.2], 44] },
     video: { back: [[3.6, 5.8, 7.8], [2.4, 5.4, 6.4], [0, 4.7, -4], 44], face: [[2.2, 4.3, -5.4], [1.7, 4.3, -4.7], [0, 4, 0], 32] },
     dugout: { wide: [[5.6, 5.4, 5.6], [4.4, 5.2, 5], [-0.6, 4.3, -6], 48], face: [[2.6, 4.7, -7.2], [2, 4.7, -6.2], [0, 4.45, 0], 32], leap: [[6.6, 4.2, -9.5], [5.4, 3.6, -9], [0, 3.7, -1.8], 44], kid: [[-6.4, 4, -5.8], [-5.2, 3.8, -5], [0.6, 3.5, -1.1], 38, 1.9], scrum: [[2.8, 4.9, -10.5], [1.6, 4.8, -9], [0, 4.2, 0], 38, 1.6] },
     hospital: { wide: [[2.6, 5.4, 9.2], [1, 5.1, 7.8], [-1.6, 3.9, -0.6], 40], window: [[2.8, 5.1, -8.8], [1.6, 4.9, -7.8], [0, 4.3, 0], 38] },
@@ -173,6 +258,12 @@
   });
   Object.assign(EXTRAS, {
     none: [],
+    dot: [{ at: [-0.1, 0, 4.7], yaw: PI, act: "talkTable", wear: "dot", k: 1 }],
+    family: [{ at: [3, 0, -0.6], yaw: -0.5, act: "sign", k: 1, size: 0.62, wear: "kid" }, { at: [5.2, 0, -1.4], yaw: -0.5, act: "look", wear: "polo", k: 3 }],
+    owner: [{ at: [-3.1, 0, -0.4], yaw: PI - 0.7, act: "look", wear: "suit", k: 2 }],
+    island: [{ at: [-3.4, 0, -2.2], yaw: 0.5, act: "look", wear: "winter", k: 1 }, { at: [3.9, 0, -3], yaw: -0.4, act: "wave", wear: "winter", k: 3 }],
+    islandUp: [{ at: [-3, 0, -1.2], yaw: 0.4, act: "party", wear: "winter", k: 1 }, { at: [3, 0, -1.4], yaw: -0.4, act: "party", wear: "winter", k: 3 }, { at: [-5.6, 0, -3], yaw: 0.5, act: "party", wear: "winter", k: 4.6 }],
+    heir: [{ at: [-3.4, 0, -0.6], yaw: 1.05, act: "listenUp", k: 2 }],
     trainer: [{ at: [-1.9, 0, 2.05], yaw: 2.42, act: "tend", wear: "polo", k: 1 }],
     rep: [{ at: [-0.1, 0, 4.7], yaw: PI, act: "pitch", wear: "suit", k: 1 }],
     film: [{ at: [-3.6, 0, 1.6], yaw: PI - 0.3, act: "watch", k: 1 }, { at: [3.4, 0, 1.8], yaw: PI + 0.3, act: "watch", k: 3 }, { at: [5.8, 0, 0], yaw: PI + 0.5, act: "look", k: 2 }],
@@ -186,5 +277,5 @@
     star: [{ at: [-3.4, 0, -0.3], yaw: 1.2, act: "slump", k: 2 }],
     busUp: [{ at: [5.9, 0, 0.1], yaw: -0.5, act: "slump", k: 2 }],
   });
-  Object.assign(NEXT, { trainer: "trainer", diner: "rep", dugout: "bench", hospital: "sister", fitting: "tailor" });
+  Object.assign(NEXT, { trainer: "trainer", diner: "rep", dugout: "bench", hospital: "sister", fitting: "tailor", suite: "owner" });
 })(typeof self !== "undefined" ? self : globalThis);
