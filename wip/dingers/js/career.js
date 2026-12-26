@@ -17,6 +17,7 @@
   const W = need("DingersCareerWorld", "./career-world.js");
   const L = need("DingersCareerLife", "./career-life.js");
   const X = need("DingersCrossroads", "./career-crossroads.js"); // the big decisions (career-crossroads.js)
+  const Y = need("DingersCareerPlays", "./career-plays.js"); // live plays on the bases and in the field, round numbers, the season film
   const J=need("DingersJourney","./career-journey.js"), PIT=need("DingersPitching","./pitching.js");
   const VERSION = 4;
   const FAR = 99; // a lead sim.js can never reach: an at-bat that can't end the game (see innings.js)
@@ -544,6 +545,7 @@
     const sp = car.splits || (car.splits = {}), lateClose = sc.inn >= 7 && Math.abs(sc.us - sc.them) <= 1;
     for (const key of [`vs${sc.ph || "R"}`, g.home ? "home" : "away", lateClose ? "late" : null, g.post ? "post" : null]) if (key) add(sp[key] || (sp[key] = blank()), line);
     if (sc.ace) L.aceAB(car, res, { dist: res.dist });
+    if (res.kind === "HR" && res.dist && !g.post && (!car.season.long || res.dist > car.season.long.d)) car.season.long = { d: res.dist, by: sc.pitcher, opp: g.opp.full };
     if (res.kind === "HR" && res.dist && (!car.pr.longHR || res.dist > car.pr.longHR.d)) car.pr.longHR = { d: res.dist, y: car.year, lv: car.level };
     const pro = car.level !== "COL", big = car.level === "MLB", ctx = { team: teamFor(car, car.level).full, opp: g.opp.full, level: car.level };
     if (pro && res.hit && !car.book.some((m) => m.id === "proHit")) L.memory(car, "proHit", Object.assign({ kind: "first", title: "First professional hit", head: `${car.p.name} gets the first one`, text: `A ${(res.banner || "hit").toLowerCase()} off ${sc.pitcher}. The ball went straight to the dugout with a piece of tape on it.` }, ctx));
@@ -767,6 +769,7 @@
     if (!g.post) car.lvGames++;
     if (!g.post && car.level === "MLB" && car.mlbRunway > 0) car.mlbRunway--;
     records(car, line, recap);
+    if (!g.post) Y.mark(car, line, g.opp.full);
     recap.scouts = scoutNote(car, line, recap);
     const park = FARM_PARK[car.level] || (car.level==="COL" ? (g.home?car.collegeName:g.opp.full)+" Field" : S.parks?.byId[parkFor(car,g)]?.name);
     if (park) {
@@ -1548,6 +1551,7 @@
     // Old saves can already be at the end of a shortened return season.
     W.catchUp(car.league, Math.max(0, car.league.total - car.league.day));
     const Lb = leadersFor(car), ld = se.lead || {};
+    Y.gloveAward(car);
     if (me.pa >= 60) {
       if (ld.avgRank === 1) award(car, `${lg} batting champion`, "batTitle");
       if (ld.hrRank === 1 && me.hr > 0) award(car, `${lg} home run leader`, "hrTitle");
@@ -1599,7 +1603,7 @@
     else if (car.rival.club === opp && car.rival.level === "MLB") news(car, `The draft-class rivalry goes to October: ${car.p.name} vs. ${car.rival.name}.`, "big", "marv");
   }
   function champion(car) {
-    const P = car.post; P.champ = car.club; P.done = true; car.titles = (car.titles || 0) + 1;
+    const P = car.post; P.champ = car.club; P.done = true; car.titles = (car.titles || 0) + 1; car.ringOf = car.club;
     trophy(car, "champ"); car.fans = clamp(car.fans + 15, 0, 100);
     const pl = car.season.postLine || blank(), finals = car.season.seriesLine || blank(), mvp = finals.pa >= 8 && (slash(finals).ops >= 0.95 || finals.hr >= 3);
     if (mvp) award(car, "World Series MVP", "psMVP");
@@ -1638,6 +1642,8 @@
     car.stage = inMinors ? "minors" : "mlb"; car.lvGames = 0; startSeason(car);
     if (inMinors) arrive(car, car.level);
     captainCheck(car);
+    if (!inMinors && car.ringOf === car.club) car.scenes.push({ id: "rings", y: car.year - 1 }); // opening day, with the club you won it with
+    delete car.ringOf;
     const mt = L.mentorCheck(car);
     if (mt) {
       news(car, `The ${teamFor(car, "MLB").full} have asked ${car.p.name} to mentor ${mt.name}, a ${mt.age}-year-old ${{ C: "catcher", SS: "shortstop", CF: "center fielder", RF: "outfielder" }[mt.pos] || "infielder"} in ${LV[mt.level].name}. "You've been where he is," says the farm director.`, "big", "sunny");
@@ -1780,6 +1786,7 @@
       return winterStart(car);
     }
     clubWinter(car); // the big league club's winter, shown on the season-end screen
+    Y.gloveAward(car);
     // awards: the league's best, the best rookie, and the round numbers
     const lvs = Object.entries(car.season.byLevel).filter(([, x]) => x.pa >= 120).sort((a, b) => b[1].pa - a[1].pa);
     if (lvs.length) { const [lv, x] = lvs[0], o = slash(x);
@@ -1834,6 +1841,9 @@
     const d = fresh();
     if (!car.once) { car.once = {}; for (const [k, v] of Object.entries(car.flags || {})) if (v === true) car.once[k] = true; if (car.flags?.numberSwap && car.club) car.once["jersey" + car.club] = true; if (car.p?.nick) car.once.byline = true; }
     for (const f of car.feed || []) if (!Number.isInteger(f.likes)) f.likes = Math.max(0, Math.round(Number(f.likes) || 0));
+    if (!car.marks || !Number.isFinite(car.marks.h) || !Number.isFinite(car.marks.hr)) car.marks = Y.seen(car.mlb); // numbers already passed aren't celebrated late
+    if (car.plays && typeof car.plays !== "object") delete car.plays;
+    if (car.game && car.game.play && !Y.PLAYS[car.game.play.k]) delete car.game.play;
     if (car.cross && (!car.cross.done || typeof car.cross.done !== "object" || !Array.isArray(car.cross.due))) delete car.cross; // a damaged crossroads record starts over
     L.cleanFeed(car);
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
@@ -1920,11 +1930,11 @@
     return null;
   }
 
-  const api = { tidy, review, J, X, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
+  const api = { tidy, review, J, X, Y, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
-  L.bind(api); J.bind(api,L,S,ST,PIT);
+  L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareer = api;
 })(typeof self !== "undefined" ? self : this);

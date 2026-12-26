@@ -84,7 +84,44 @@
     const k=Math.max(0,(t-path.t0)/path.dt), i=Math.floor(k), a=path.pts[Math.min(i,path.pts.length-1)], b=path.pts[Math.min(i+1,path.pts.length-1)];
     return a.map((x,j)=>x+(b[j]-x)*(k-i));
   }
-  const api = {plan, frame, homerHeight, homerPath, homerAt};
+  /* A ball that stays in the park. Bounces are the ones measured on real fields: off the dirt it keeps about half its speed up,
+     off grass about a third, each hop is shorter and lower than the last, and it is always slowing down. Only for show: where
+     it is hit to, and whether it is an out, was settled before any of this. */
+  const SLOW=.3, DRAG=.16; // how much quicker than its average it leaves the bat: along the ground, through the air
+  const partAt=(bb,u)=>{ const a=bb.ground ? SLOW : DRAG; return u*(1+a-a*u); }; // the share of its distance covered at u of its time
+  const timeAt=(bb,k)=>{ const a=bb.ground ? SLOW : DRAG, b=1+a; return (b-Math.sqrt(Math.max(0,b*b-4*a*k)))/(2*a); }; // and back again
+  function hops(bb) { // where a grounder comes down, in feet from the plate, and how high it goes in between
+    if(bb._hops) return bb._hops;
+    const D=Math.hypot(bb.to.x,bb.to.y), r=(n)=>Math.abs(Math.sin(bb.to.x*3.17+bb.to.y*5.93+n*2.1)*911.3)%1;
+    const first=Math.min(D*.34,13+r(1)*24), list=[]; let x=first, L=24+r(2)*22, H=.8+r(3)*1.9;
+    while(H>.05 && x<D+200) { list.push([x,L,H]); x+=L; L*=.66; H*=.36; }
+    const out={first,list}; Object.defineProperty(bb,"_hops",{value:out,configurable:true}); return out;
+  }
+  const REST=.2; // the middle of a ball lying on the ground, as big as it is drawn
+  function groundZ(bb,k) {
+    const h=hops(bb), s=k*Math.hypot(bb.to.x,bb.to.y);
+    if(s<h.first) { const u=s/h.first; return bb.from.z+(REST-bb.from.z)*u*(.75+.25*u); }
+    for(const [x,L,H] of h.list) if(s<x+L) { const u=(s-x)/L; return REST+4*H*u*(1-u); }
+    return REST;
+  }
+  // after it lands: [feet from the plate, height] every sixtieth of a second, until it has all but stopped. wall: how far out the fence is
+  function runOn(bb,wall) {
+    const D=Math.hypot(bb.to.x,bb.to.y), T=Math.max(.6,(bb.dur||1500)/1000), dt=1/60, g=bb.ground ? 60 : Math.max(55,8*bb.h/(T*T)), pts=[];
+    let s=D, z=REST, v=D/T*(1-(bb.ground ? SLOW : DRAG)), w=0, n=0;
+    if(!bb.ground) { v*=.5; w=.3*Math.max(8,4*bb.h/T); }
+    else { const k=.97; w=Math.max(0,(groundZ(bb,1)-groundZ(bb,k))/((1-timeAt(bb,k))*T)); z=groundZ(bb,1); }
+    for(let t=0;t<4;t+=dt) {
+      pts.push([s,z]);
+      w-=g*dt; z+=w*dt; s+=v*dt;
+      if(z<=REST) { z=REST; if(-w>6) { w=-w*(n++ ? .42 : .36); v*=.76; } else w=0; }
+      if(z<=REST+.02) v-=Math.sign(v)*Math.min(Math.abs(v),(9+.85*Math.abs(v))*dt); // rolling: the grass slows it
+      if(s>wall-.4 && v>0) { s=wall-.4; v*=-.36; w=Math.max(w,3); } // off the fence and back
+      if(Math.abs(v)<1.5 && z<=REST+.02 && t>.5) { pts.push([s,REST]); break; }
+    }
+    return pts;
+  }
+  const runAt=(pts,t)=>{ const k=Math.max(0,Math.min(pts.length-1,t*60)), i=Math.min(pts.length-1,Math.floor(k)), j=Math.min(pts.length-1,i+1); return [0,1].map((n)=>pts[i][n]+(pts[j][n]-pts[i][n])*(k-i)); };
+  const api = {partAt, timeAt, groundZ, runOn, runAt, plan, frame, homerHeight, homerPath, homerAt};
   if(typeof module!=="undefined") module.exports=api;
   root.DingersBroadcast=api;
 })(typeof self==="undefined" ? globalThis : self);

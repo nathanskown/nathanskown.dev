@@ -236,6 +236,36 @@ for(const fps of [24,60]) for(const [bk,ground,ang,dist] of [["1B",false,0,220],
   assert(caught);
 }
 
+// A force out is made with a foot on the bag: when the ball gets there, one of his cleats is on it. At first, second (a double play) and home,
+// from every infielder, and when the first baseman takes it himself.
+for(const [ang,dist,dp,rb] of [[-18,135],[18,135],[-38,100],[4,52],[38,95],[-14,130,1,[1,0,0]],[17,130,1,[1,0,0]],[-30,100,0,[1,1,1]]]) {
+  const t=ang*Math.PI/180, on=rb||[0,0,0], ab={bh:"R",ph:"R",runners:on};
+  const bb={ground:true,out:true,dp:!!dp,reach:false,hr:false,bk:dp?"DP":"OUT",runs:0,rb:on,ra:dp?[0,0,0]:on,to:{x:dist*Math.sin(t),y:dist*Math.cos(t),z:0},h:0,dur:Math.max(900,dist*5.2)};
+  const man=()=>{const m=standIn(stage,{drawables:[]}); m.pose=function(q){this.q=q;}; return m;};
+  Object.assign(stage,{time:0,fielders:Array.from({length:7},man),pitcher:man(),catcher:man(),play:null,playKey:null,park:null,
+    fieldHome:[[60,88],[30,126],[-30,126],[-60,88],[-165,255],[0,305],[165,255]]});
+  stage.fielders.forEach((p,i)=>p.place([stage.fieldHome[i][0],0,-stage.fieldHome[i][1]],0,false)); stage.battery(ab);
+  const seen=new Set(); let want=null;
+  for(let e=0;e<6;e+=1/60) {
+    stage.time=e; bb.playTime=e; bb.u=Math.min(1,e*1000/bb.dur); stage.fieldPlay({mode:"play",bb,ab},1/60,0);
+    const pl=stage.play; want=want||(pl.carry?[{to:pl.carry,arr:pl.beat}]:pl.throws.map(q=>({to:q.to,arr:q.arr})));
+    for(const w of want) if(e>=w.arr && !seen.has(w.to)) { seen.add(w.to);
+      const p=stage.actor(pl.cover[w.to]), f=stage.forceSpot(w.to,pl.feed[w.to]).foot;
+      const near=Math.min(...["footL","footR"].map(k=>{const q=p.q[k],s=Math.sin(p.yaw),c=Math.cos(p.yaw),x=p.mirror?-q[0]:q[0];return Math.hypot(p.pos[0]+x*c+q[2]*s-f[0],-(p.pos[2]-x*s+q[2]*c)-f[1]);}));
+      assert(near<.45,"no foot on base "+w.to+" for a ball at "+ang+": "+near.toFixed(2)+" ft"); }
+  }
+  assert.equal(seen.size,want.length);
+}
+
+// The ball off the bat: always moving on, always slowing down, never under the ground, each hop lower than the last, and never through the fence.
+for(const ground of [true,false]) for(const dist of [60,120,210,330]) {
+  const bb={ground,h:ground?0:40,from:{x:0,y:1,z:2.5},to:{x:dist*.3,y:dist*.95,z:0},dur:Math.max(900,Math.min(2600,dist*5.2))};
+  let was=0,step=9; for(let u=.02;u<=1.0001;u+=.02) { const k=broadcast.partAt(bb,u); assert(k>was && k-was<=step+1e-9); assert(Math.abs(broadcast.timeAt(bb,k)-u)<1e-6); step=k-was; was=k; if(ground) assert(broadcast.groundZ(bb,k)>=.2-1e-9); }
+  const run=broadcast.runOn(bb,345), tops=[]; for(let i=1;i<run.length-1;i++) { assert(run[i][1]>=.2-1e-9 && run[i][0]<=345); if(run[i][1]>run[i-1][1] && run[i][1]>run[i+1][1] && run[i][1]>.3) tops.push(run[i][1]); }
+  tops.forEach((h,i)=>assert(!i || h<=tops[i-1]+.05));
+  assert(run.length>20);
+}
+
 // a slow roller by the mound is the pitcher's, not a 50-foot dash for the third baseman; the 3D park and the flat one line up the same way
 {
   const bb={ground:true,out:true,reach:false,hr:false,bk:"OUT",runs:0,rb:[0,0,0],ra:[0,0,0],to:{x:-6,y:89,z:0},dur:900};

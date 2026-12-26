@@ -853,7 +853,7 @@
     ["streak20", "Twenty straight", "Hit in 20 straight featured games"], ["daily", "Daily grind", "Complete 10 daily goals"], ["sweep", "Clean sweep", "All three daily goals in a day"],
     ["mattress", "Sleep is a skill", "Replace the minor league mattress"], ["kid", "Fan for life", "Make a young fan's day, twice"], ["million", "Millionaire", "Have $1 million in the bank"],
     ["farewell", "Farewell tour", "Retire"], ["hof", "Hall of Famer", "Get voted into the Hall of Fame"],
-    ["comeback", "The comeback", "Back to the majors on a minor league deal"], ["captain", "Captain", "Wear the C for your club"], ["mentor", "Mentor", "A prospect you mentored reaches the majors"], ["legacy", "Legacy", "Build something that outlasts the career"],
+    ["comeback", "The comeback", "Back to the majors on a minor league deal"], ["captain", "Captain", "Wear the C for your club"], ["mentor", "Mentor", "A prospect you mentored reaches the majors"], ["wallcatch", "Over the wall and back", "Take extra bases away with a leap at the wall"], ["glove", "Glove of the Year", "Win it at your position"], ["wheels", "Wheels", "Steal ten bases on your own call"], ["mile", "Round number", "Reach a milestone in the majors"], ["legacy", "Legacy", "Build something that outlasts the career"],
   ];
   if (ST && !ST.TROPHIES.some((t) => t[0] === MORE_TROPHIES[0][0])) ST.TROPHIES.push(...MORE_TROPHIES);
   function trophy(car, id) { if (K) K.trophy(car, id); }

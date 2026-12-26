@@ -3,7 +3,7 @@
   const {V}=root.DGL, D2R=Math.PI/180, TAU=Math.PI*2;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
   function sm(t){t=clamp(t,0,1);return t*t*(3-2*t);}
-  const {gaitOf,runPose}=root.DingersMotion;
+  const {gaitOf,underAt,runPose}=root.DingersMotion;
   const BASES = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
   const LEAD = [0, 12, 15, 9];
   const along = (b, d) => { // a point d feet past base b on the way around
@@ -29,7 +29,7 @@
     if(i<=start || i>finish) return runPose(ph,k,0,push);
     const weight=sm(1-Math.abs(delta)/19);
     // Align mid-stance with the bag without changing the play clock.
-    const target=TAU*(.155+delta/gaitOf(k).cycle);
+    const target=TAU*(underAt(k)+delta/gaitOf(k).cycle);
     const err=target-ph;
     return runPose(ph+weight*(err-Math.PI*Math.round(err/Math.PI)),k,
       i<finish ? .36*k*sm(1.18-Math.abs(delta+3)/24) : 0,push);

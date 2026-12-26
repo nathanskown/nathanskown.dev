@@ -10,6 +10,7 @@
     const o = {}; for (const k in a) o[k] = k in b ? lerpPose(a[k], b[k], t) : a[k];
     if (a.stride || b.stride) o.stride = lerp(a.stride || 0, b.stride || 0, t); // only a run has one
     for (const k of ["nod", "tuck", "kneel", "poleL", "poleR"]) if (o[k] == null && b[k] != null) o[k] = typeof b[k] === "number" ? b[k] * t : b[k]; // and not every pose says these
+    for (const k of ["toeL", "toeR"]) if (o[k] == null && b[k] != null) o[k] = b[k]; // counted only as far as it is a stride
     return o;
   }
   // Monotone Hermite curves keep velocity through intermediate keys without
@@ -227,30 +228,42 @@
     return { pelvis: [0, 2.75 - 0.35 * c + b, -0.1], hipYaw: 0, chestYaw: 0, lean: 0.35 + 0.3 * c, tilt: 0, footL: [0.95, 0, 0], footR: [-0.95, 0, 0], fyL: 0.3, fyR: -0.3,
       gHand: [0.42 + .1 * (1 - c), 2.62 - 0.2 * c, 1.02 + 0.2 * c], tHand: [-0.42 - .1 * (1 - c), 2.62 - 0.2 * c, 1.02 + 0.2 * c], head: 0, nod: -0.2 * c, kneeOut: 0.6, poleL: [1, -.7, -.5], poleR: [-1, -.7, -.5] };
   }
-  // One foot bears weight for 31% of the stride. Match the ground speed
-  // during support, then fold the heel up before the knee comes through.
-  function gaitOf(k) { return {cycle:lerp(6,12,clamp(k,0,1))}; }
+  /* ---------- running ----------
+     Built from how sprinters' legs are measured to move. The foot lands only a little ahead of the hips, travels straight back
+     under them at the speed of the ground, and pushes off the toe well behind with the leg nearly straight. Then the heel
+     folds up under the seat, the knee drives through high, and the shin swings out and starts back before the foot lands. */
+  function gaitOf(k) { return {cycle:lerp(6,12,clamp(k,0,1))}; } // feet covered in two steps
   function advanceGait(ph,dist,k) { return ph+TAU*dist/gaitOf(k).cycle; }
-  function footGait(ph,k) {
-    const t=ph/TAU-Math.floor(ph/TAU), stance=.31, A=gaitOf(k).cycle*stance/2;
-    if(t<stance) return {y:.02,z:A*(1-2*t/stance)};
-    const v=(t-stance)/(1-stance), lift=Math.sin(Math.PI*v);
-    return {y:.02+lift*lift*(.53+1.09*k)*(1.7-1.36*v),
-      z:A*(2*sm(v)-1)-.66*Math.sin(TAU*v)};
+  const THIGH=1.62, SHIN=1.55, overOf=(k,push)=>.2*k+.3*push; // how far the hips ride ahead of the feet's middle
+  const plantOf=(k)=>({front:lerp(.6,.85,k),back:lerp(1.2,1.72,k)}); // where the foot lands and leaves, from under the hip
+  const stanceOf=(k)=>{ const p=plantOf(k); return (p.front+p.back)/gaitOf(k).cycle; }; // the share of the stride a foot is down
+  const underAt=(k)=>(plantOf(k).front+overOf(k,0))/gaitOf(k).cycle; // when in the stride a foot is right where he is
+  const SWING=[[0,[-30,14]],[.14,[-27,56]],[.3,[-3,102]],[.43,[27,120]],[.56,[49,108]],[.7,[62,78]],[.83,[56,44]],[.93,[40,22]],[1,[20,16]]].map(([t,a])=>[t,{a}]);
+  // where one ankle is (y, z) and how far its toe points down, for a hip at this height
+  function footGait(ph,k,hipY,over) {
+    const t=ph/TAU-Math.floor(ph/TAU), st=stanceOf(k), pl=plantOf(k), HEEL=.42;
+    const heel=(v)=>sm((v-.42)/.58)*lerp(.75,1,k);
+    if(t<st) { const v=t/st, h=heel(v); return {y:.02+HEEL*h,z:over+pl.front-(pl.front+pl.back)*v,toe:1.02*h-.12*(1-sm(v/.18))}; }
+    const v=(t-st)/(1-st), high=lerp(.5,1,k), bend=lerp(.68,1,k);
+    const fk=(u)=>{ const [a,b]=keyed(SWING,u).a, q=(a>0?a*high:a*lerp(.8,1,k))*D2R, w=q-b*bend*D2R; return [hipY-THIGH*Math.cos(q)-SHIN*Math.cos(w)-.3,over+THIGH*Math.sin(q)+SHIN*Math.sin(w),w]; };
+    const p=fk(v), p0=fk(0), p1=fk(1), a=1-sm(v/.45), b=sm((v-.55)/.45); // meet the ground exactly where the other half left off
+    const y=p[0]+a*(.02+HEEL*heel(1)-p0[0])+b*(.02-p1[0]), z=p[1]+a*(over-pl.back-p0[1])+b*(over+pl.front-p1[1]);
+    const flex=lerp(-p[2]+.3,-p[2]*.5-.12,sm((v-.55)/.4)), toe=lerp(lerp(1.02*heel(1),flex,sm(v/.2)),-.12,sm((v-.86)/.14));
+    return {y:Math.max(.02,y),z,toe:clamp(toe,-.35,1.75)};
   }
   // push 1 is the first hard strides out of a standing start: a deep forward lean that comes up as he gets going
   // bank is the lean into a turn round a bag: the whole body goes over from the feet, hips inside them, the outside arm swinging
   // wide and high and the inside elbow tucked
   function runPose(ph,k,bank=0,push=0) {
-    const fL=footGait(ph,k), fR=footGait(ph+Math.PI,k);
-    const drive=Math.cos(ph+.6)*k, rise=Math.sin(ph-.94)**2;
+    const st=stanceOf(k), over=overOf(k,push), lead=TAU*(st+.72*(1-st)); // when the left knee is highest
+    const drive=Math.cos(ph-lead)*lerp(.55,1,k), y=lerp(3.3,3.38,k)-.075*k*Math.cos(2*(ph-Math.PI*st))-.2*push-.2*bank;
+    const hipY=y-.14-.1*bank, fL=footGait(ph,k,hipY,over), fR=footGait(ph+Math.PI,k,hipY,over);
     // the elbows stay bent about square: the hand comes up to the chin in front and back past the hip pocket
-    const over=.26*k+.3*push;
-    const hand=(side,d)=>[side*(.9-.17*d+.03*d*d),3.62+.66*d+.14*d*d-.34*push,.5+.86*d+over+.3*push];
+    const hand=(side,d)=>[side*(.88-.2*Math.max(0,d)-.06*d),3.86+.7*d+.22*d*d-.3*push,over+.52+.84*d-.1*d*d+.25*push];
     const wide=(p,x,y)=>[p[0]+x*bank,p[1]+y*bank,p[2]];
-    return {pelvis:[.06*Math.sin(ph)*k+.62*bank,2.98+.19*rise*k-.1*push-.2*bank,over], hipYaw:-.2*drive+.2*bank, chestYaw:.3*drive+.3*bank,
-      lean:.08+.15*k+.34*push,tilt:.04*drive+.86*bank,footL:[.27-.62*bank,fL.y,fL.z],footR:[-.27-.62*bank,fR.y,fR.z],
-      fyL:.04+.3*bank,fyR:-.04+.3*bank,gHand:wide(hand(1,-drive),.5,-.75),tHand:wide(hand(-1,drive),-.5,.6),head:-.26*drive+.3*bank,nod:-.2*push,kneeOut:.12,stride:clamp(k*2,0,1),
+    return {pelvis:[.05*Math.sin(ph-Math.PI*st+Math.PI/2)*k+.62*bank,y,over], hipYaw:-.17*drive+.2*bank, chestYaw:.24*drive+.3*bank,
+      lean:.07+.12*k+.34*push,tilt:.03*drive+.86*bank,footL:[.22-.62*bank,fL.y,fL.z],footR:[-.22-.62*bank,fR.y,fR.z],toeL:fL.toe,toeR:fR.toe,
+      fyL:.04+.3*bank,fyR:-.04+.3*bank,gHand:wide(hand(1,-drive),.5,-.75),tHand:wide(hand(-1,drive),-.5,.6),head:-.22*drive+.3*bank,nod:-.2*push,kneeOut:.12,stride:clamp(k*2,0,1),
       poleL:[.5,-.9,-1.1],poleR:[-.5,-.9,-1.1]};
   }
   // a leap at the wall: u 0 is the last stride, 1 is full stretch, glove above the padding
@@ -528,5 +541,5 @@
       tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
   }
   const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
-  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
+  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, underAt, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
 })(self);

@@ -7,7 +7,7 @@
     const once=c.once||(c.once={});
     if(once[key]) return;
     once[key]=true;
-    c.scenes.push({id:"chapter",title,a:C.tidy(a),b:C.tidy(b)});
+    c.scenes.push({id:"chapter",key,title,a:C.tidy(a),b:C.tidy(b)});
   }
   function start(c){
     if(c.summer?.year===c.year) return;

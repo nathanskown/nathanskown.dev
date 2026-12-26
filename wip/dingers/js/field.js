@@ -348,7 +348,7 @@
     const f = p.f, bb = p.bb; if (!f || bb.hr) return null;
     if (T < f.grab) {
       const t = T - bb.dur / 1000; if (f.out || t < 0) return null;
-      const r = 1 - Math.pow(1 - Math.min(1, t / f.rollT), 2); return { x: lerp(bb.to.x, f.stop[0], r), y: lerp(bb.to.y, f.stop[1], r), z: 0.2 };
+      const [s, z] = root.DingersBroadcast.runAt(f.path, Math.min(f.rollT, t)), D = Math.hypot(bb.to.x, bb.to.y) || 1; return { x: bb.to.x / D * s, y: bb.to.y / D * s, z };
     }
     let at = f.carry ? fielderAt(f, f.who, f.spot, T) : f.spot;
     for (const t of f.throws) {
@@ -529,8 +529,8 @@
     else if (st && st.bb) {
       const bb = st.bb, u = Math.min(1, bb.u);
       let zz = bb.hr ? root.DingersBroadcast.homerHeight(bb,u) : lerp(bb.from.z, play && play.f && play.f.out && !bb.ground ? 5.5 : bb.to.z, u) + 4 * bb.h * u * (1 - u);
-      if (bb.ground) zz = Math.max(0.2, lerp(bb.from.z, 0.2, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 2.5);
-      const w = { x: lerp(bb.from.x, bb.to.x, u), y: lerp(bb.from.y, bb.to.y, u), z: zz };
+      if (bb.ground) zz = root.DingersBroadcast.groundZ(bb, root.DingersBroadcast.partAt(bb, u));
+      const k = bb.hr || bb.foul ? u : root.DingersBroadcast.partAt(bb, u), w = { x: lerp(bb.from.x, bb.to.x, k), y: lerp(bb.from.y, bb.to.y, k), z: zz };
       this.drawBall(ctx, w, 1.15);
     }
     // the call ("Swing and a miss") is the card over the field, in app.js

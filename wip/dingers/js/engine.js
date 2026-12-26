@@ -146,7 +146,17 @@
 
   /* ---------- shaders ---------- */
   const NOISE = `
+
   float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  // who is in a seat, shared by the painted crowd and the 3D one (crowd.js) so nobody changes clothes as a camera moves in
+  float fanClub(float pocket){ return .2+.4*pocket; } // the share wearing the home colour, bunched in sections
+  vec3 fanShirt(vec2 c, float pocket, vec3 A, vec3 B){
+    float a=h21(c+7.3), b=h21(c+19.1), t=h21(c+3.1), p=fanClub(pocket); vec3 s;
+    if(a<p) s=A*1.5+vec3(.03); else if(a<p+.07) s=B*.9+.02;
+    else if(t<.2) s=vec3(.7,.68,.63); else if(t<.36) s=vec3(.33,.34,.37); else if(t<.52) s=vec3(.05,.055,.075); else if(t<.64) s=vec3(.1,.16,.3);
+    else if(t<.72) s=vec3(.42,.075,.07); else if(t<.8) s=vec3(.27,.4,.55); else if(t<.84) s=vec3(.55,.4,.14); else if(t<.89) s=vec3(.1,.22,.14); else if(t<.93) s=vec3(.48,.27,.3); else s=vec3(.33,.25,.18);
+    return s*(.62+.55*b); }
+  vec3 fanSkin(vec2 c){ return mix(vec3(.24,.115,.06),vec3(.82,.54,.4),h21(c+11.)); }
   float h31(vec3 p){p=fract(p*0.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -408,6 +418,29 @@
     return s<.035?1.:exp(-(s-.035)*30.);
   }
   float f_y(float y){ return fract(y); }
+  vec3 speck(vec2 u, vec2 cs, float pocket){ // one speck stands for the fan in the middle of a patch
+    vec2 c=floor(u/cs)*cs+floor(cs*.5); float k=h21(c+53.7);
+    return k<.3?fanSkin(c)*.95:k<.44?vec3(.028,.024,.026):fanShirt(c,pocket,uTA,uTB)*(.4+.75*h21(c+71.3)); }
+  // one fan, drawn head and shoulders. q: across the seat (0 its middle) and up from the foot of the row; a head reaches into the row behind
+  vec4 fan(vec2 c, vec2 q, float occ, float pocket, float up, float aa){
+    if(h21(c)>occ) return vec4(0.);
+    float h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7), h5=h21(c+43.3), h6=h21(c+61.9), t=uTime*(.5+h3*.8)+h2*40.;
+    q.x-=(h5-.5)*.26+sin(t)*.018; q.y-=(h6-.5)*.16+up*.24+sin(t*1.7)*.008*(1.+uExcite*3.); q/=.93+.17*h4;
+    vec3 shirt=fanShirt(c,pocket,uTA,uTB), skin=fanSkin(c), hair=h4<.4?vec3(.035,.026,.022):h4<.62?vec3(.13,.07,.035):h4<.74?vec3(.34,.22,.1):h4<.8?vec3(.34,.33,.32):h4<.93?uTA*.9+.01:uTB*.7;
+    // shoulders that slope to the neck, wider than the seat's half so neighbours touch
+    float w=.47*sqrt(clamp(1.-pow(max(q.y-.16,0.)/.44,2.4),0.,1.)), body=smoothstep(aa,-aa,abs(q.x)-w)*smoothstep(.6+aa,.6-aa,q.y)*step(-.3,q.y);
+    float side=clamp(abs(q.x)/.47,0.,1.); vec3 col=shirt*(1.12-.62*side*side)*mix(.3,1.1,smoothstep(-.12,.5,q.y));
+    col*=1.-.4*smoothstep(.08,.0,abs(q.x))*step(.75,h3); // an open jacket
+    vec2 hd=(q-vec2(0.,.79))/vec2(.205,.25); float r=length(hd), head=smoothstep(1.+aa*5.,1.-aa*5.,r);
+    float neck=smoothstep(.075+aa,.075-aa,abs(q.x))*step(.5,q.y)*step(q.y,.7);
+    col=mix(col,skin*.6,neck);
+    vec3 face=skin*(1.35-.4*r*r)*mix(.66,1.12,smoothstep(.58,.85,q.y));
+    float line=h6>.7?-.1:.18; // long hair comes down round the face
+    float top=smoothstep(line-.12-aa*3.,line+.12+aa*3.,hd.y+abs(hd.x)*(h6>.7?.75:.2)); face=mix(face,hair*(.75+.6*max(hd.y,0.)),top);
+    col=mix(col,face,head); float a=max(max(body,neck),head);
+    if(up>.02&&h3>.4){ float s=abs(q.x)-(.3+.12*clamp(q.y-.5,0.,.5)); float arm=smoothstep(.055+aa,.055-aa,abs(s))*step(.42,q.y)*smoothstep(1.12+aa,1.12-aa,q.y)*smoothstep(.02,.3,up); col=mix(col,q.y>.72?skin:shirt,arm); a=max(a,arm); }
+    return vec4(col,a);
+  }
   vec3 crowd(vec2 u, out float em){
     vec2 fw=fwidth(u); float px=max(fw.x,fw.y), far=smoothstep(.15,.5,px);
     float row=floor(u.y), rf=rowF(row), lit=rowLight(u.y)*(1.+uExcite*.18); // the park brightens as it erupts
@@ -422,18 +455,14 @@
     em=0.;
     vec3 haze=vec3(.014,.018,.042); // night air: the far rows sink into dark blue, never into grey fog
     // the section's average, used far away and blended in as seats get small
-    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22);
-    avg*=.56; { float g=1.-smoothstep(.8,1.8,px), a1=vn(u*vec2(.95,1.)+31.), a2=vn(u*vec2(.8,1.)+77.); // shaded people with dark gaps between them, still speckled when a seat is only a pixel or two
-      avg*=1.+g*(a1-.5)*1.7; avg+=g*(vec3(.32,.29,.26)*smoothstep(.72,.95,a2)+uTB*.4*smoothstep(.78,.96,1.-a2))*occ; }
+    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22)*.6;
+    // still a crowd when one fan is a pixel or less: specks of shirts, faces and hair, each covering a few seats, always the same seats
+    vec2 lod=max(log2(max(fw,vec2(1e-4))*1.5),0.), l0=floor(lod), lb=smoothstep(0.,1.,lod-l0); 
+    vec3 sp0=mix(speck(u,exp2(l0),pocket),speck(u,exp2(l0+vec2(1.,0.)),pocket),lb.x), sp1=mix(speck(u,exp2(l0+vec2(0.,1.)),pocket),speck(u,exp2(l0+1.),pocket),lb.x);
+    avg=mix(avg,mix(sp0,sp1,lb.y)*occ+seatCol()*(1.-occ)*.4,.78*(1.-.7*smoothstep(1.,5.,max(lod.x,lod.y))));
     avg=mix(avg,vec3(.082,.092,.12),aisle*.85);                       // stairs: lit concrete
     avg=mix(avg,vec3(.05,.058,.071),tier*.85);                           // walkway
     avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
-    // At oblique angles a whole row can become one long streak.
-    // Use the third (height) dimension to break up distant shirts.
-    vec2 cell=vec2((vW.x+vW.z)*.53,vW.y*.85);
-    float grain=vn(cell+vec2(vW.x*.19,0.));
-    float sparse=smoothstep(.12,.5,px)*(1.-smoothstep(.55,1.7,length(fwidth(cell))));
-    avg*=mix(1.,.52+.89*grain,sparse);
     avg*=lit;
     avg=mix(avg,haze,rf*.3);
     float real=uFan.y>1e6?0.:smoothstep(uFan.y,uFan.y*1.35,uFan.x/length(vW-uCam))*(1.-aisle)*(1.-tier)*(1.-portal); // bare concrete steps wherever 3D fans sit
@@ -467,36 +496,19 @@
       if(rm>=1. && f.y>.55 && f.y<.82 && fract(u.x*.25)<.06) col=vec3(.3,.3,.33); } // its posts
     else if(aisle>.5){ col=vec3(.16,.155,.15)*(f.y<.5?1.:.62);            // concrete steps: a lit tread, a shaded riser
       if(abs(sx-1.)<.06) col=vec3(.4,.4,.42); }                       // a handrail down the middle
-    else if(f.y<.1){ col=vec3(.06,.065,.08); }
-    else if(h>occ){ col=seat*(f.y<.6?1.:.6); }
     else {
       float ex=uExcite;
       float section=.76+.24*sin(uTime*4.+floor(u.x/12.)+row*.3);
       section+=.10*sin(uTime*7.+h*18.);
       section+=ex*.21*max(0.,sin(uTime*8.-row*.47));
-      float up=max(ex*section*step(.25,h2), wv*step(.35,h4));
-      float bob=sin(uTime*(2.2+h*3.)+h*40.)*(.025+ex*.07)+up*.16;
-      float pA=.32+.38*pocket;
-      vec3 shirt = h2<pA ? uTA*1.55+vec3(.02) : h2<pA+.09 ? uTB : h2<pA+.18 ? vec3(.74,.73,.7) : h2<pA+.44 ? mix(vec3(.04,.045,.06),vec3(.12,.13,.16),h3) : mix(vec3(.2,.19,.2),vec3(h3,h21(c+3.1),h21(c+5.7))*.55,.3);
-      shirt*=.75+.4*h3;
-      vec3 skin=mix(vec3(.22,.1,.05),vec3(.75,.48,.34),h21(c+11.));
-      float sy=f.y-bob;
-      float halfW=.37-max(0.,sy-.3)*.34;
-      float body=smoothstep(halfW+aa,halfW-aa,abs(f.x-.5))*smoothstep(.08-aa,.08+aa,sy)*smoothstep(.58+aa,.58-aa,sy);
-      vec2 hd=(f-vec2(.5,.71+bob))*vec2(1.,.9); float head=smoothstep(.155+aa,.155-aa,length(hd));
-      float cap=head*step(.62,h3)*smoothstep(.72+bob-aa,.72+bob+aa,f.y);
-      float arms=up*step(.4,h3)*(smoothstep(.06+aa,.06-aa,abs(f.x-.16))+smoothstep(.06+aa,.06-aa,abs(f.x-.84)))*step(.55+bob,f.y)*step(f.y,.98);
-      // round shoulders, light from above, and a dark gap between neighbours: people, not stickers
-      float round_=clamp(1.-pow(abs(f.x-.5)/max(halfW,.05),2.)*.6,0.,1.); shirt*=round_*mix(.42,1.25,smoothstep(.1,.56,sy));
-      shirt*=1.-.4*smoothstep(.09,.0,abs(f.x-.5))*step(.8,h4)*step(.2,sy); // open jackets
-      skin*=mix(.7,1.2,smoothstep(.6,.84,f.y-bob));
-      seat*=.3;
-      col=mix(seat*(f.y<.6?1.:.6),shirt,clamp(max(body,arms),0.,1.)); col=mix(col,skin*.85,head); 
-      vec3 top_=h4<.45?uTA*.8:h4<.7?vec3(.035,.025,.02):h4<.85?vec3(.2,.11,.05):uTB*.7; float hair=head*smoothstep(.76+bob-aa,.76+bob+aa,f.y);
-      col=mix(col,top_,max(cap,hair*.9));
+      float keen=ex*section, up=max(keen*step(.25,h2), wv*step(.35,h4)), bob=up*.16;
+      col=seat*mix(.16,.42,f.y); // an empty chair in the shade of the row in front
+      vec4 A=fan(c,vec2(f.x-.5,f.y),occ,pocket,up,aa); col=mix(col,A.rgb,A.a);
+      if(row>=1.&&rm>=1.){ vec2 d=c-vec2(0.,1.); float e2=h21(d+7.3), e4=h21(d+29.7); // heads from the row in front come up over their knees
+        vec4 B=fan(d,vec2(f.x-.5,f.y+1.),occ,pocket,max(keen*step(.25,e2),wv*step(.35,e4)),aa); col*=1.-.45*B.a*(1.-B.a); col=mix(col,B.rgb,B.a); }
       // a phone held up at the face: a small white pop that fades, never the whole fan lighting up
       float k=popFlash(c,.0006+ex*.01,3.);
-      if(k>.01){ vec2 ph=(f-vec2(h3<.5?.34:.66,.7+bob))/vec2(1.,.9); float pd=smoothstep(.09+aa,.03,length(ph));
+      if(k>.01&&h<=occ){ vec2 ph=(f-vec2(h3<.5?.34:.66,.7+bob))/vec2(1.,.9); float pd=smoothstep(.09+aa,.03,length(ph));
         col=mix(col,vec3(.9),k*smoothstep(.12,.06,length(ph))*.35); if(pd>.02) em=7.+k*pd; }
     }
     col=mix(col*lit,haze,rf*.3);

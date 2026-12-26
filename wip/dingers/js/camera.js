@@ -276,6 +276,8 @@
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     } else if (s.name === "set") { // a room away from the park (sets.js)
       ({ eye, at, fov } = this.setCam(s, t, aspect, st));
+    } else if (s.name === "live") { // a career play in the field or on the bases (career-live.js)
+      ({ eye, at, fov } = this.liveCam());
     } else if (s.name === "locker") {
       const b = this.batter ? this.batter.pos : P(-2.9, 0.4, 0), a = drift * 0.35 + 1.2, R = 11;
       eye = V.add(b, [Math.sin(a) * R, 4.2 + Math.sin(drift * 0.4) * 0.6, Math.cos(a) * R]); at = V.add(b, [0, 3.4, 0]); fov = 40;

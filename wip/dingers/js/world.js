@@ -1630,7 +1630,7 @@ return [o, V.cross(Y, Z), Y, Z];
     for (const [s, hip, knee, ank, fy] of [["L", hipL, kneeL, ankL, Q.fyL || 0], ["R", hipR, kneeR, ankR, Q.fyR || 0]]) {
       const fd = V.rotY([0, 0, 1], fy), fl = V.rotY([1, 0, 0], fy);
       // Rock onto the spikes as the heel rises, then point the toe in recovery.
-      const pitch=Math.min(.93-.59*sm((ank[2]+.1)/.85),Math.max(0,ank[1]-.3)*1.19);
+      const rock=Math.min(.93-.59*sm((ank[2]+.1)/.85),Math.max(0,ank[1]-.3)*1.19), pitch=Q["toe"+s]==null ? rock : lerp(rock,Q["toe"+s],Q.stride||0); // a runner's stride says exactly how his foot turns
       const fore=V.add(V.mul(fd,Math.cos(pitch)),[0,-Math.sin(pitch),0]);
       const top=V.add(V.mul(fd,Math.sin(pitch)),[0,Math.cos(pitch),0]);
       frame(this["foot"+s], V.add(V.sub(ank,V.mul(top,.18)),V.mul(fore,.22)),
@@ -1812,7 +1812,24 @@ return [o, V.cross(Y, Z), Y, Z];
     };
     for (const sf of [P, Bt, Sk, Je, Ar]) { sf.normals(); if (sf === P) sf.meltNormals();
       if (sf === Je && !far) { const arms = coneDist(sleeves.flatMap((p) => [[p[0], p[1], 0.2, 0.242], [p[1], p[2], 0.242, 0.232]]));
-        Je.seam(0, 0.45, 0.97, 0.085, arms); Je.seam(1, 0, 0.9, 0.085, torsoDist); Je.seam(2, 0, 0.9, 0.085, torsoDist); } this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c); }
+        Je.seam(0, 0.45, 0.97, 0.085, arms); Je.seam(1, 0, 0.9, 0.085, torsoDist); Je.seam(2, 0, 0.9, 0.085, torsoDist); } }
+    // cloth presses flat against cloth: any bit of a sleeve or an arm that would be inside the shirt lies on top of it instead
+    if (!far) for (const [sf, first, from, full, gap] of [[Je, 1, 0.34, 0.55, 0.035], [Ar, 0, 0.34, 0.48, 0.05]]) for (let k = 0; k < 2; k++) {
+      const g = sf.grids[first + k], G = Je.grids[0], JP = Je.p;
+      for (let i = Math.ceil(from * (g.R - 1)); i < g.R; i++) { const w = sstep(from, full, i / (g.R - 1)); for (let j = 0; j <= g.S; j++) {
+        const o = (g.o + i * (g.S + 1) + j) * 3, x = sf.p[o] - base[0], y = sf.p[o + 1] - base[1], z = sf.p[o + 2] - base[2], t = (x * T[0] + y * T[1] + z * T[2]) / axL; if (t < 0.03 || t > 0.86) continue;
+        const e = t * Math.pow(1 - t, 4), px = x - kick[0] * e, py = y - kick[1] * e, pz = z - kick[2] * e; if (px * px + py * py + pz * pz - (t * axL) ** 2 > 0.8) continue;
+        const c = t * TN, m = Math.min(TN - 1, Math.floor(c)), h = c - m, b = m * 11; for (let n = 0; n < 9; n++) tv[n] = TB[b + n] + (TB[b + 11 + n] - TB[b + n]) * h;
+        const u0 = (px * tv[0] + py * tv[1] + pz * tv[2] - tv[8]) / tv[6], v0 = (px * tv[3] + py * tv[4] + pz * tv[5]) / tv[7], rho = Math.sqrt(u0 * u0 + v0 * v0); if (rho > 1.3 || rho < 0.05) continue;
+        const a = ((Math.atan2(v0, u0) / TAU + 1) % 1) * G.S, a0 = Math.floor(a), a1 = a - a0, r = t * (G.R - 1), r0 = Math.min(G.R - 2, Math.floor(r)), r1 = r - r0, at = (I, A) => { // where the shirt really is there, seams and folds and all
+          const q = (G.o + I * (G.S + 1) + A % G.S) * 3, X = JP[q] - G.cc[I * 3], Y = JP[q + 1] - G.cc[I * 3 + 1], Z = JP[q + 2] - G.cc[I * 3 + 2];
+          return Math.hypot((X * tv[0] + Y * tv[1] + Z * tv[2] - tv[8]) / tv[6], (X * tv[3] + Y * tv[4] + Z * tv[5]) / tv[7]); };
+        const edge = lerp(lerp(at(r0, a0), at(r0, a0 + 1), a1), lerp(at(r0 + 1, a0), at(r0 + 1, a0 + 1), a1), r1) + gap; if (rho >= edge) continue;
+        const go = (edge / rho - 1) * w, du = u0 * tv[6] * go, dv = v0 * tv[7] * go;
+        for (let n = 0; n < 3; n++) sf.p[o + n] += tv[n] * du + tv[3 + n] * dv;
+      } }
+    }
+    for (const sf of [P, Bt, Sk, Je, Ar]) this.st.r.updateMesh(sf.mesh, sf.p, sf.n, sf.c);
   };
 
   /* ---------- looks ---------- */
@@ -1864,7 +1881,7 @@ return [o, V.cross(Y, Z), Y, Z];
     const roadFront = chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), roadShirt = shirt(roadFront);
     // the battery wear numbers: you look at the catcher's back all game, and the pitcher's in the replays. Made up, never a name
     const digits = [...String(opp.id || opp.name)].reduce((a, ch) => a + ch.charCodeAt(0), 0), numbered = (n, club, word, small) => { const ink = club.house ? fill : club.a, rim = club.house ? edge : club.b; return shirt(word, backDecal("", n, ink, rim), small, n, ink, rim); };
-    const catcherShirt = numbered(6 + digits % 39, top ? team : opp, top ? front : roadFront), pitcherShirt = top ? homeShirt : numbered(46 + digits % 21, opp, roadFront);
+    const catcherShirt = numbered(6 + digits % 39, top ? team : opp, top ? front : roadFront), pitcherShirt = top && c.you == null ? homeShirt : top ? numbered(47 + digits % 21, team, front) : numbered(46 + digits % 21, opp, roadFront);
     const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
     const oppCap = opp.cap ? kitTexture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st)) : null;
     // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
@@ -1873,10 +1890,11 @@ return [o, V.cross(Y, Z), Y, Z];
     this.homeWall = { wall: team.wall, ivy: team.ivy }; this.paintWall();
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
+    const mine = { build:c.face?.build, inches:c.face?.height, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0] }; // your own face and build, at bat or (c.you: which fielder) in the field
     this.batter = new Person(this, top ? this.lookFor(opp, false, {
       helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
     }) : this.lookFor(team, true, {
-      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, build:c.face?.build, inches:c.face?.height, stance:c.face?.stance, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0],
+      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, stance: c.face?.stance, ...mine,
     }), { role: "batter", face: true });
     const fld = top ? team : opp;
     // everyone else wears one too: seven fielders and three runners, no two alike on a club
@@ -1890,11 +1908,11 @@ return [o, V.cross(Y, Z), Y, Z];
     });
     this.oppA = h(opp.a);
     this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble", shirt: pitcherShirt }), { role: "pitcher", face: true });
-    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: catcherShirt, whiskers: null }), { role: "catcher", face: true });
+    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: catcherShirt, whiskers: null }, c.you === 8 ? { ...mine, shirt: homeShirt } : null), { role: "catcher", face: true });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump", face: true });
     this.fielders = [];
-    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }), { role: "field", face: true, shadow: k < 4 }));
+    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: true, shadow: k < 4 }));
     // base runners: the club at bat, batting helmets on, one for each base
     const bat = top ? opp : team;
     this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
@@ -2689,23 +2707,25 @@ return [o, V.cross(Y, Z), Y, Z];
       }
     }
     // the ball
-    let ballW = null;
+    let ballW = this.live?.ballW || null; // a career play in the park (career-live.js)
     const after = this.play && this.play.free ? this.heldBall(this.play) : null; // the card is up but the play isn't over
     if (after) { ballW = after; this.trace(after); }
     else if (this.homerFx && this.play?.free && this.play.hr && !st.bb) { this.homerFx.over += dt; ballW = root.DingersBroadcast.homerAt(this.homerFx.path, this.homerFx.path.T + this.homerFx.over); this.trace(ballW); } // still bouncing behind the card
     if (ab && st.mode === "play") {
       if (st.bb) {
         const bb = st.bb, pl = this.play && this.play.key === `${bb.to.x}|${bb.to.y}|${bb.dur}` ? this.play : null;
+        const BC = root.DingersBroadcast;
         // an out ends in a glove: a grounder stops where the fielder cuts it off, a fly or liner is caught about chest high
         // Rewind only the displayed ball during the showcase close-up.
         const progress = st.replay == null ? bb.u : Math.max(0, st.swing - CONTACT) * 0.13;
         const u = clamp(progress, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? (pl && pl.how ? { fly: 6.2, run: pl.liner ? 3.2 : 5.9, dive: 1, liner: 4.7 }[pl.how] || 4.5 : 4.5) : bb.to.z;
         let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
         if (bb.hr) z=root.DingersBroadcast.homerHeight(bb,u); else this.homerFx = null;
-        if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
-        ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
+        if (bb.ground) z = BC.groundZ(bb, BC.partAt(bb, u));
+        const k = bb.hr || bb.foul ? u : BC.partAt(bb, u); // it leaves the bat quicker than it lands
+        ballW = P(lerp(bb.from.x, bb.to.x, k), lerp(bb.from.y, bb.to.y, k), z);
         if (bb.hr && st.replay == null && u > (bb.uW || 1) * 0.6) ballW = this.homerBall(bb, u, dt) || ballW;
-        if (pl && !pl.out && bb.u >= 1 && !bb.hr) { const r = 1 - Math.pow(1 - clamp((pl.T - bb.dur / 1000) / pl.rollT, 0, 1), 2); ballW = P(lerp(bb.to.x, pl.stop[0], r), lerp(bb.to.y, pl.stop[1], r), 0.2 + Math.abs(Math.sin(r * 9)) * (1 - r) * 1.2); } // a hit rolls on
+        if (pl && pl.path && bb.u >= 1) { const [s, h] = BC.runAt(pl.path, Math.min(pl.rollT, pl.T - Math.max(0.6, bb.dur / 1000))), D = Math.hypot(bb.to.x, bb.to.y) || 1; z = h; ballW = P(bb.to.x / D * s, bb.to.y / D * s, h); } // a hit bounces and rolls on until it is picked up, off the fence if it gets there
         const held = pl && pl.grab != null ? this.heldBall(pl) : null;
         if (st.replay != null) {
           this.tracer.length = 0;
@@ -2715,12 +2735,17 @@ return [o, V.cross(Y, Z), Y, Z];
           }
         }
         else if (held) ballW = held;
-        else if (pl && pl.out && pl.grab != null && pl.T > pl.grab - 0.14) ballW = V.lerp(ballW, this.actor(pl.who).gloveW || this.actor(pl.who).handsW.L, sm((pl.T - pl.grab + 0.14) / 0.14)); // into the glove
+        else if (pl && pl.grab != null && pl.T > pl.grab - 0.4 && !bb.hr) { // the last of its flight bends by the few inches between where it was headed and the glove, so it never jumps
+          const D = Math.hypot(bb.to.x, bb.to.y) || 1, j = pl.out && bb.ground ? BC.partAt(bb, pl.cu) : 1;
+          const mark = pl.out ? P(lerp(bb.from.x, bb.to.x, j), lerp(bb.from.y, bb.to.y, j), bb.ground ? BC.groundZ(bb, j) : endZ) : [ballW[0], ballW[1], ballW[2]];
+          if (pl.path) { const [s, h] = BC.runAt(pl.path, pl.rollT); mark[0] = bb.to.x / D * s; mark[1] = h; mark[2] = -bb.to.y / D * s; }
+          ballW = V.add(ballW, V.mul(V.sub(this.actor(pl.who).gloveW || this.actor(pl.who).handsW.L, mark), sm((pl.T - pl.grab + (pl.out ? 0.4 : 0.2)) / (pl.out ? 0.4 : 0.2)))); ballW[1] = Math.max(0.2, ballW[1]);
+        }
         if (st.replay != null || held) this.trace(ballW);
         else { const tl = this.tracer[this.tracer.length - 1]; if (!st.slow || !tl || V.len(V.sub(tl, ballW)) > 1.5) this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift(); }
         // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
         const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();
-        const hitGround = (p) => { const kind = this.surface(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u));
+        const hitGround = (p) => { const kind = this.surface(p[0], -p[2]);
           if (kind === "grass") this.dust(p, 3, { kind: "dirt", a: 0.18, size: 1, speed: 2, life: 0.6 });
           else if (kind === "chalk") this.dust(p, 18, { kind, a: 0.2, size: 1, speed: 5.5, up: 1.6, life: 0.8 });
           else this.dust(p, 12, { kind, a: 0.5, size: 1.8, speed: 4, up: 2.2 }); };
@@ -2786,7 +2811,7 @@ return [o, V.cross(Y, Z), Y, Z];
     // The virtual batting camera looks through the battery to keep low strikes visible.
     const shot = this.shotState;
     const portrait = shot?.name === "mug" && shot.who === "batter";
-    const cutaway = portrait || shot && (["follow","relay","bag"].includes(shot.name) || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
+    const cutaway = portrait || shot && (["follow","relay"].includes(shot.name) || shot.name === "bag" && shot.base !== 4 || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
       (shot.name === "track" && (st.bb?.reach || this.time - shot.t0 < 0.28)));
     // Keep the plate lens unobstructed from pitch selection through contact.
     const here = shot && shot.name === "plate" && !st.bb && !st.frozen && st.s != null && st.s >= 1;
@@ -2821,7 +2846,7 @@ return [o, V.cross(Y, Z), Y, Z];
         const e=show ? show.act==="stroll" ? strollPose(0) : actPose(show.who,show.act,show.t) : null, k=e ? sm(show.w) : 0;
         if(e) face[0]=Math.max(face[0],0)+e.smile*k;
         face[2]=e ? e.brow*k : 0; face[3]=e ? e.squint*k : 0;
-        if(this.setNow && player.setFace) { const q=player.setFace; face[0]=q.smile||0; face[2]=q.brow||0; face[3]=q.squint||0; }
+        if((this.setNow || this.live) && player.setFace) { const q=player.setFace; face[0]=q.smile||0; face[2]=q.brow||0; face[3]=q.squint||0; }
       }
       if(player.jerseyS?.mat.p) {
         const wear=player.jerseyS.mat.p;
