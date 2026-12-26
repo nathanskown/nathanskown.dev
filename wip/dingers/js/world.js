@@ -2193,7 +2193,7 @@ return [o, V.cross(Y, Z), Y, Z];
     this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); // a step off the plate keeps the sightline open
     this.batter.look.flapSide = 1;
     this.battery(ab);
-    this.ump.place(P(R ? -1.9 : 1.9, -7.2, 0), Math.PI, false);
+    this.ump.place(P(R ? 0.3 : -0.3, -6.1, 0), Math.PI, false);
   };
 
   /* ---------- jumbotron and ribbon ---------- */
@@ -2485,21 +2485,21 @@ return [o, V.cross(Y, Z), Y, Z];
   };
   SP.toBox = function () { const R = this.ab.bh !== "L"; this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); };
 
-  // The plate umpire and his calls. From behind the plate he would hide the pitch, so he only steps out beside the catcher, on the
-  // side away from the batter, once the pitch is over, and he is gone again before the next one. Strike three has its own shot.
+  // The plate umpire and his calls. From behind the plate he would hide the pitch, so he only appears, straight behind the
+  // catcher as this camera sees it, once the pitch is over, and he is gone again before the next one. Strike three has its own shot.
   // With nobody else in blue, he also makes the call when a play is shown at a bag. He only ever repeats what the rules decided.
   const PLATE_CALL = { B: "ball", CS: "strike", SW: "strike", K: "strikeout", KL: "looking", F: "foul", BB: "walk" };
   SP.umpire = function (st) {
-    const U = this.ump, shot = this.shotState || {}, side = this.ab && this.ab.bh === "L" ? -1 : 1, home = { at: [side * -1.9, -7.2], yaw: Math.PI, key: "home" };
+    const U = this.ump, shot = this.shotState || {}, side = this.ab && this.ab.bh === "L" ? -1 : 1, home = { at: [side * 0.3, -6.1], yaw: Math.PI, key: "home" };
     let on = null, want = home, call = null;
     if (st.reducedMotion || !this.ab || st.mode === "home" || st.mode === "day") { this.umpSay = null; }
     else {
       const said = PLATE_CALL[st.call];
       if (said && ["plate", "punch", "pitch"].includes(shot.name) && !(st.bb && !st.bb.foul)) {
         call = { name: said, key: `${this.ab.bi}|${said}` };
-        if (shot.name === "plate") { // his signalling arm stays inside a phone's narrow picture
-          want = { at: [side * 2.55, -4.2], yaw: Math.PI + (side > 0 ? 0.75 : -0.5), key: "step" + side }; on = true; }
-        else if (shot.name === "punch") { want = { at: [side * 2.9, -4.6], yaw: Math.PI + side * 0.3, key: "ring" }; on = true; }
+        if (shot.name === "plate") {
+          want = { at: [side * 0.3, -6.1], yaw: Math.PI, key: "step" + side }; on = true; }
+        else if (shot.name === "punch") { want = { at: [side * 1.2, -5.9], yaw: Math.PI + side * 0.3, key: "ring" }; on = true; }
       } else if (shot.name === "plate") on = false;
       const pl = this.play, bag = (b, from, far2, across, name, key) => { // just past the bag, as this camera sees it
         const [x, y] = BASES[b], d = V.norm([x - from[0], 0, y - from[1]]), at = [x + d[0] * far2 + d[2] * across, y + d[2] * far2 - d[0] * across], f = P(x - at[0], y - at[1], 0);
