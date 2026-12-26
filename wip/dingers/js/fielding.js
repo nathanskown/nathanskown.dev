@@ -116,6 +116,15 @@
       st0.yaw = cur + clamp(dyaw * (1 - Math.exp(-dt * (pose ? 16 : 9))), -11 * dt, 11 * dt); // a body can only spin so fast
       p.place(w, st0.yaw, p.mirror);
       const stand = readyPose(this.time + i * 1.3, pl ? 0 : crouch);
+      if(!pl&&!st.reducedMotion&&!pose){
+        const loose=1-clamp(crouch||0,0,1), phase=this.time*(.83+i*.047)+i*2.36;
+        const rock=.082*Math.sin(phase)*loose, scan=Math.pow(Math.max(0,Math.cos(phase*.54)),8)*loose;
+        stand.pelvis[0]+=rock;
+        stand.chestYaw+=rock*.43;
+        stand.head+=scan*(i%2?.26:-.26)-rock*.25;
+        stand.gHand[1]+=.075*Math.sin(phase*1.71)*loose;
+        stand.tHand[0]-=scan*.16;
+      }
       let q = st0.vk > 0.05 ? lerpPose(stand, runPose(st0.ph, Math.min(1, st0.vk * 1.15), 0, pl ? 0.8 * (1 - sm(st0.go / 0.55)) : 0), clamp(st0.vk * 3, 0, 1)) : stand;
       if (pose) {
         q = lerpPose(q, pose, pk);

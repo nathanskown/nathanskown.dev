@@ -1604,3 +1604,46 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-x::after { transform: rotate(-45deg); }
 .dg-team { padding-inline: 0; }
 .dg-team small { font: 700 var(--fs-xs)/1.05 var(--display); letter-spacing: .01em; padding: 0; } /* condensed, so the longest club name fits its tile */
+
+/* Night broadcast. Keep the field's interactive rectangle and the pitch controls fixed. */
+.dg { --studio:#091527; --studio-edge:#9ccbff38; --paper:#f1f6ff; --brass:#ffce76; }
+.dg .dg-feature {
+  border:1px solid #afcff758;border-radius:8px;
+  background:linear-gradient(0deg,#031226 2%,#07142a00 56%),
+    linear-gradient(99deg,#051125f5 3%,#091b31d9 44%,#0e233c12 85%),
+    url('../img/tile-career.jpg?v=30') 87% 38% / cover;
+  box-shadow:inset 0 1px #e7fdff36,0 16px 34px #01071580;
+}
+.dg .dg-feature-top {align-items:center;color:var(--brass);text-shadow:0 1px 4px #030710}
+#careerSlotNo {background:#061327db;border:1px solid var(--studio-edge);padding:3px 7px;border-radius:3px;color:var(--paper);font-size:12px}
+#careerHero {text-shadow:0 2px 14px #04112e;letter-spacing:-.035em}
+#careerPitch {max-width:min(30ch,72%);color:#eaf4ff;text-shadow:0 1px 4px #010714}
+.dg #careerBtn {background:linear-gradient(110deg,#ffe094,#ffb145 85%);box-shadow:inset 0 2px #fff6ce85}
+.dg #careerBtn:hover {background:#ffe6a3}
+.dg .dg-menu {background:linear-gradient(132deg,#142741fa,#08152afa 62%);border:1px solid var(--studio-edge);border-radius:8px}
+.dg .dg-menu::before {height:2px;background:linear-gradient(90deg,#b4d9ff,transparent 85%)}
+.dg .dg-jam-h {letter-spacing:.19em;color:var(--brass)}
+.dg .dg-bug {box-shadow:0 5px 16px #01071250,0 0 0 1px #b5d2ff53;border-radius:5px}
+.dg .dg-bug-score span {box-shadow:inset 0 1px #ffffff26,inset 0 -2px #01081c40;text-shadow:0 1px 3px #0008}
+.dg .dg-bug .dg-bug-count {background:linear-gradient(#f9fcff,#cad8e8);color:#061125}
+.dg .dg-bug-count b {font-variant-numeric:tabular-nums}
+.dg .dg-matchup,.dg .dg-abtag {background:#061324ef;color:#eff6ff;border:1px solid #9ac9ff38;border-radius:3px}
+.dg .dg-abtag {color:#ffdc97}
+.dg .dg-lower {background:linear-gradient(106deg,#041328fa 25%,#122644f7 76%,#13243b80),var(--ta);border-left:4px solid var(--brass);box-shadow:inset 0 1px #d9edff69,inset 0 -2px #829cc080}
+.dg .dg-lower small {color:var(--brass)}
+.dg .dg-lower strong {text-shadow:0 2px 3px #01071680;letter-spacing:-.018em}
+.dg .dg-lower span {color:#d4e5f8;font-variant-numeric:tabular-nums}
+.dg .dg-result {background:linear-gradient(115deg,#142c48f7,#071428fa 70%);border:1px solid #b0cfff45;box-shadow:0 12px 40px #01061380,inset 0 2px #c0dcff61}
+.dg .dg-r-banner {letter-spacing:-.018em;text-wrap:balance}
+.cr-body .cr-head {border-bottom:1px solid var(--studio-edge);padding-bottom:8px}
+.cr-body .cr-head .cr-kick {color:var(--brass);letter-spacing:.14em}
+.cr-body .cr-head h2 {letter-spacing:-.024em;text-wrap:balance}
+.cr-body .cr-next {background:linear-gradient(116deg,#2648699e,#101f3766);padding:12px;border:1px solid #b1d9ff4d;box-shadow:inset 3px 0 #ffcc72;border-radius:5px}
+.cr-body .cr-tabs button[aria-selected=true] {background:linear-gradient(0deg,#253e61,#14243c);color:#ffe09a;box-shadow:inset 0 3px var(--brass)}
+.cr-body .cr-box,.cr-body .cr-deal {border-top:1px solid #a2c9f94d}
+.cr-body .cr-opt {border:1px solid #a5c8f836;background:linear-gradient(110deg,#1f3653,#102139);border-radius:5px}
+.cr-body .cr-opt:enabled:hover {border-color:#a5c8f8a8}
+.cr-body .cr-opt small {color:#ccdbed}
+.cr-body .cr-quote {border-left:2px solid var(--brass);padding-inline-start:11px}
+@media (max-height:520px){.cr-body .cr-next {padding:6px 9px} #careerPitch {max-width:none}}
+@media (forced-colors:active){.cr-body .cr-tabs button[aria-selected=true]{outline:2px solid Highlight;outline-offset:-3px}}

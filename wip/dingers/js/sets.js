@@ -129,9 +129,18 @@
       const A = css(S.A), B = css(S.B);
       S.sign(0, 7.2, -7.6, 21, 10.5, 1024, (g, W, H) => {
         const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, A); q.addColorStop(1, "#070b18"); g.fillStyle = q; g.fillRect(0, 0, W, H);
-        g.globalAlpha = 0.16; g.fillStyle = "#fff"; for (let k = -4; k < 14; k++) { g.beginPath(); g.moveTo(k * 90, H); g.lineTo(k * 90 + 210, 0); g.lineTo(k * 90 + 238, 0); g.lineTo(k * 90 + 28, H); g.fill(); } g.globalAlpha = 1;
-        g.fillStyle = B; g.fillRect(0, H - 22, W, 22); g.fillRect(0, 0, W, 8);
-        words(g, o.kick || "THE DRAFT", W / 2, H * 0.17, 46, "#fff", W * 0.9); words(g, o.name || "ON THE CLOCK", W / 2, H * 0.47, 168, "#fff", W * 0.9, "italic 900"); words(g, o.club || "", W / 2, H * 0.75, 62, "#fff", W * 0.86);
+        // The player stands in front of the lower right of this wall in the wide shot.
+        g.fillStyle = "rgba(4,10,26,.52)"; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 7; ++i) {
+          g.fillStyle = i === 2 ? B : "rgba(255,255,255,.085)";
+          const x = W - 316 + 56*i;
+          g.beginPath(); g.moveTo(x,H); g.lineTo(x+215,0); g.lineTo(x+249,0); g.lineTo(x+34,H); g.fill();
+        }
+        g.fillStyle = B; g.fillRect(0,H-14,W,14); g.fillRect(0,0,W,7);
+        g.fillStyle = "rgba(0,0,0,.46)"; g.fillRect(0,H*.60,W*.55,H*.24);
+        words(g, o.kick || "THE DRAFT", W*.49, H*.15, 46, "#f2d295", W*.74);
+        words(g, o.name || "ON THE CLOCK", W*.49, H*.386, 132, "#fff", W*.88, "italic 900");
+        words(g, o.club || "", W*.28, H*.72, 54, "#fff", W*.47);
       }, { glow: 1.05 });
       for (const s of [-1, 1]) { S.sign(s * 15.6, 7.2, -5.6, 7.6, 10.5, 384, (g, W, H) => { g.fillStyle = A; g.fillRect(0, 0, W, H); g.fillStyle = B; g.beginPath(); g.moveTo(0, H); g.lineTo(W, H * 0.45); g.lineTo(W, H * 0.6); g.lineTo(0, H * 1.15); g.fill(); words(g, o.num || "", W / 2, H * 0.36, 260, "#fff", W * 0.85); }, { glow: 0.85, ry: -s * 0.42 }); S.box("glow", s * 10.9, 7.2, -7.2, 0.14, 10.8, 0.14, shade(S.B, 2.2)); }
       for (let x = -18; x <= 18; x += 4.5) { S.box("matte", x, 14.4, 1, 4.5, 0.18, 0.18, STEEL); S.box("matte", x, 15.4, 1, 4.5, 0.18, 0.18, STEEL); S.box("matte", x, 14.9, 1, 0.12, 1, 0.12, STEEL); S.post("matte", x, 13.2, 1, 0.42, 0.34, 0.9, DARK, 12); S.box("glow", x, 13.17, 1, 0.5, 0.05, 0.5, [5, 4.8, 4.2]); S.lamps.push([[x, 13.1, 1], [1, 0.96, 0.85], 0.22, 5]); }
@@ -163,7 +172,10 @@
       S.box("gloss", -7.7, 2.1, -5.2, 2, 4.2, 2.4, STEEL); for (let k = 0; k < 3; k++) { S.turned("gloss", -7.7 + (k - 1) * 0.55, 4.2, -5, [[0.16, 0], [0.05, 0.12], [0.05, 0.4], [0.2, 0.75], [0.17, 0.75]], k % 2 ? GOLD : [0.55, 0.57, 0.6], 14); }
       S.box("matte", 0, 3.2, -6.35, 2.3, 3.6, 0.35, DARK); panelLight(S, -3, 9.4, 0, 3.6, 1.8); panelLight(S, 3, 9.4, 0, 3.6, 1.8);
       S.lamps.push([[3, 3.8, -3.4], [1, 0.8, 0.45], 0.12, 3]);
-      S.box("matte", 0, 1.55, 0, 2.1, 0.3, 2, DARK); S.box("matte", 0, 3, -0.0 - 0.95 + 1.9, 0.01, 0.01, 0.01, DARK); for (const x of [-0.9, 0.9]) for (const z of [-0.85, 0.85]) S.post("gloss", x, 0, z, 0.06, 0.06, 1.5, STEEL, 8);
+      if (!o.stand) {
+        S.box("matte", 0, 1.55, 0, 2.1, 0.3, 2, DARK);
+        for (const x of [-0.9, 0.9]) for (const z of [-0.85, 0.85]) S.post("gloss", x, 0, z, 0.06, 0.06, 1.5, STEEL, 8);
+      }
       return { col: [1.75, 1.55, 1.25], dir: [0.4, -0.8, -0.3], col2: [0.6, 0.62, 0.72], dir2: [-0.4, -0.35, 0.8], sky: [0.27, 0.26, 0.26], gnd: [0.12, 0.1, 0.08] };
     },
     clubhouse(S, o) { // your stall. Steel cages in the low minors, walnut and light in the majors
@@ -334,6 +346,12 @@
   SP.setCam = function (s, t, aspect, st) {
     const views = CAMS[s.set] || CAMS.clubhouse, c = views[s.cam] || views.wide, k = st.reducedMotion ? 0.6 : 1 - Math.pow(1 - clamp(t / 9, 0, 1), 2), tall = clamp(1.35 / Math.max(0.6, aspect), 1, 1.75);
     let eye = V.lerp(c[0], c[1], k), at = c[2].slice();
+    // A shallow lateral dolly reveals the foreground props as the lens pushes in.
+    // Ease to rest on both ends. Portrait close-ups keep their original eyeline.
+    if(!st.reducedMotion && c===views.wide && s.act!=="walk"){
+      const slide=Math.sin(Math.PI*k)*(s.set==="bus"?.12:.44);
+      eye[0]+=slide; eye[1]-=.14*slide;
+    }
     if (aspect < 0.9 && c === views.wide) { at = V.lerp(at, [0, 3.6, 0], 0.45); eye = V.lerp(eye, at, 0.2); } // on a phone, nearer to the person than the room
     if (s.act === "walk" && this.batter) { eye = V.add(eye, [0, 0, this.batter.pos[2]]); at = V.add(at, [0, 0, this.batter.pos[2]]); }
     // a narrow screen steps back a little and opens up; a wide one keeps the lens it was framed with
@@ -344,6 +362,13 @@
     const N = this.setNow, items = N.shop.items.slice(); for (const p of N.cast) items.push(...p.drawables);
     let n = 0; const pt = (p, col, a, size) => { n = this.point(n, p, col, a, size); };
     for (const [p, col, a, size] of N.shop.lamps) pt(p, col, a, size);
+    // Small dust motes in the pools of light on stage and in the locker room.
+    if(!S.eco && !st.reducedMotion && ["clubhouse","draft","office"].includes(this.shotState.set)){
+      for(let i=0;i<24;i++){
+        const a=i*2.4, t=this.time*.23+a;
+        pt([Math.cos(a)*6+.24*Math.sin(t),3.8+2.9*Math.sin(a*1.86)+.21*Math.sin(t*.78),-3+2*Math.sin(a)], [1,.79,.47],.24,.036);
+      }
+    }
     for (const p of N.cast) { pt([p.pos[0], 0.07, p.pos[2]], [0.01, 0.01, 0.012], -0.34, 3.2); }
     if (N.shop.flashes && !st.reducedMotion) { const f = Math.floor(this.time * 2.3), r = Math.abs(Math.sin(f * 91.7)); if (r > 0.45 && (this.time * 2.3) % 1 < 0.16) pt([-9 + r * 18, 3.6 + r, 13.5], [0.9, 0.95, 1], 0.7, 1.8); } // one soft camera flash at a time, never the whole screen
     const total = n + this.stepParts(0, n), flick = N.light.flick && !st.reducedMotion ? 1 + N.light.flick * Math.max(0, Math.sin(this.time * 2.1)) ** 8 : 1;

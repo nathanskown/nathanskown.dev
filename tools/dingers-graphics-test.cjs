@@ -8,6 +8,24 @@ global.document = { createElement: () => ({ getContext: () => pen }) };
 for (const f of ["engine", "heads", "teams", "animation", "baserunning", "broadcast", "fielding", "camera", "world", "sets"]) require(J + f + ".js");
 const H = self.DingersHeads, SP = self.DingersStage.Stage.prototype, { SETS, POSES, CAMS, EXTRAS } = self.DingersSets, { Person } = self.__poses;
 
+// Breathing only affects the set. The stretch and both handednesses keep their release point.
+const { deliver, pitcherPose } = self.DingersMotion;
+for (const ph of ["L", "R"]) for (const runners of [[], [1]]) {
+  const ab = { ph, runners };
+  assert.deepEqual(deliver(0, 0, ab, 2, true), pitcherPose(0, 0));
+  assert.notDeepEqual(deliver(0, 0, ab, 2, false).pelvis, pitcherPose(0, 0).pelvis);
+  for (const w of [.15, .17, .35, .75, 1]) {
+    assert.deepEqual(deliver(w, 0, ab, 2, false), deliver(w, 0, ab, 5, true));
+  }
+  assert.deepEqual(deliver(1, 0, ab, 2, false), pitcherPose(1, 0));
+}
+// A hard cut to the plate should leave no semi-transparent gear over the zone.
+const player = { seen: 1, drawables: [{}, {}], hide(hidden) { this.hidden = hidden; } };
+SP.crew(player, true, .2);
+assert(player.hidden && player.drawables.every(it => it.diss === 1));
+SP.crew(player, false, .2);
+assert(!player.hidden && player.drawables.every(it => it.diss === 0));
+
 // a shape: no holes in the numbers, unit normals, no index past the end
 let verts = 0;
 function sound(g, name, far = 3) {

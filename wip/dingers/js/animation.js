@@ -382,7 +382,14 @@
       q.head-=lift*(stretch?.28:style);
       q.lean+=lift*(stretch?.12:.035);
     }
-    if(!w && !f && !steady) q.pelvis[1]+=.024*Math.sin(time*2.8);
+    if(!f && !steady && w<.15){
+      // Exhale into the set, then blend to the authored delivery well before release.
+      const a=1-sm(w/.15), breath=a*Math.sin(time*2.25), rock=a*Math.sin(time*1.34);
+      q.pelvis=V.add(q.pelvis,[.042*rock,.022*breath,0]);
+      const lift=[.025*rock,.044*breath,.021*breath];
+      q.gHand=V.add(q.gHand,lift); q.tHand=V.add(q.tHand,lift);
+      q.nod=(q.nod||0)+.024*breath;
+    }
     return q;
   }
 

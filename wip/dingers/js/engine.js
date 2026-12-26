@@ -241,7 +241,7 @@
     else wvv=sin(3.14159*(q.x*.94+q.y*.34)/22.)*sin(3.14159*(q.y*.94-q.x*.34)/11.)*1.8;                                // long bricks
     float ck=.5-.5*clamp(wvv*ke*.45,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.0215,.056,.0125), g2=vec3(.043,.098,.021); // real turf under lights is a deep, slightly yellow green, never neon
+    vec3 g1=vec3(.014,.047,.017), g2=vec3(.030,.077,.026); // real turf under lights is a deep, slightly yellow green, never neon
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.))); gFlip=mix(1.-m,m,flip);
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
@@ -286,7 +286,7 @@
       float line_=dot(p-uFoul.xy,vec2(-t.y,t.x)); gap=mix(117.7-length(q-vec2(0.,55.)),line_,smoothstep(uFoul.y-12.,uFoul.y+12.,q.y));
       if(abs(ang)<50.) gap=min(gap,wallR-r+(abs(ang)>47.?14.:0.)); }
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : uFoul.x>0. ? soft(15.-gap,aw) : 0.;
-    vec3 clay=vec3(.192,.078,.040)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
+    vec3 clay=vec3(.154,.062,.033)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
@@ -319,7 +319,13 @@
       clay*=1.+.2*(vn(q*2.3+4.)-.5)+.16*(vn(q*vec2(.7,.5)+9.)-.5); // damp and dry patches
       clay=mix(clay,vec3(dot(clay,vec3(.4,.4,.2)))*vec3(1.35,1.,.78),.22*vn(q*.6+2.)); }
     // Windrows and uneven color across the cut, with darker soil at the grass lip.
-    grass*=.92+.13*vn(q*vec2(.24,.047));
+    // Perpendicular return passes leave faint tire tracks at the edges of the cut.
+    vec2 lanes=vec2(q.x+q.y,q.y-q.x)*.707107;
+    float wheel=abs(fract(lanes.x/15.+.5)-.5)*15.;
+    float tire=1.-smoothstep(.08,.18+fq,abs(wheel-.66));
+    grass*=(.95+.08*vn(q*vec2(.24,.047)))*(1.-.09*tire*(1.-smoothstep(.13,.68,fq)));
+    float dew=vn(lanes*vec2(.45,.024));
+    grass*=mix(vec3(.90,.96,.96),vec3(1.06,1.04,1.),dew);
     // Rake lines and alternating cleat impressions in the base paths.
     vec2 lane=vec2(abs(q.x),abs(q.y-63.64));
     lane=vec2(lane.x+lane.y,lane.x-lane.y)*.707107;
@@ -419,9 +425,15 @@
     vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22);
     avg*=.56; { float g=1.-smoothstep(.8,1.8,px), a1=vn(u*vec2(.95,1.)+31.), a2=vn(u*vec2(.8,1.)+77.); // shaded people with dark gaps between them, still speckled when a seat is only a pixel or two
       avg*=1.+g*(a1-.5)*1.7; avg+=g*(vec3(.32,.29,.26)*smoothstep(.72,.95,a2)+uTB*.4*smoothstep(.78,.96,1.-a2))*occ; }
-    avg=mix(avg,vec3(.15,.145,.14),aisle*.85);                       // stairs: lit concrete
-    avg=mix(avg,vec3(.09,.09,.1),tier*.85);                           // walkway
+    avg=mix(avg,vec3(.082,.092,.12),aisle*.85);                       // stairs: lit concrete
+    avg=mix(avg,vec3(.05,.058,.071),tier*.85);                           // walkway
     avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
+    // At oblique angles a whole row can become one long streak.
+    // Use the third (height) dimension to break up distant shirts.
+    vec2 cell=vec2((vW.x+vW.z)*.53,vW.y*.85);
+    float grain=vn(cell+vec2(vW.x*.19,0.));
+    float sparse=smoothstep(.12,.5,px)*(1.-smoothstep(.55,1.7,length(fwidth(cell))));
+    avg*=mix(1.,.52+.89*grain,sparse);
     avg*=lit;
     avg=mix(avg,haze,rf*.3);
     float real=uFan.y>1e6?0.:smoothstep(uFan.y,uFan.y*1.35,uFan.x/length(vW-uCam))*(1.-aisle)*(1.-tier)*(1.-portal); // bare concrete steps wherever 3D fans sit
@@ -498,7 +510,7 @@
     float dome=pow(1.-e,7.);
     float dusk=smoothstep(.12,.35,uHorizon.r)*(1.-.55*uWeather);
     c+=dusk*(vec3(.36,.10,.03)*exp(-abs(e-.05)*11.)+vec3(.10,.035,.085)*exp(-abs(e-.2)*7.))*(.75-.45*d.x);
-    c+=uHorizon*dome*.85 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
+    c+=uHorizon*dome*.68 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
     // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
     { float mag=h21(floor(sp)+7.), sz=.05+.1*mag*mag*mag; c+=step(.989,s)*smoothstep(sz,0.,length(fs+(vec2(mag,h21(floor(sp)+2.))-.5)*.6))*mix(vec3(1.,.86,.7),vec3(.75,.86,1.),h21(floor(sp)+3.))*smoothstep(.06,.45,e)*(.35+1.7*mag*mag)*(.85+.15*sin(uTime*(1.+3.*mag)+s*900.)); } // a few bright ones, many faint
@@ -518,8 +530,12 @@
     float under=uEco<.5?clamp((cloud-fbm(cp+vec2(.10,.16))-.25*.5)*2.6+.5,0.,1.):.5; // the side of each cloud facing the last light
     vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
     lit += uHorizon*.72*pow(1.-e,5.);
-    lit*=(.45+1.1*under)*mix(.46,1.,smoothstep(0.,.5,dusk)); // on a clear night the clouds are only just there lit+=dusk*vec3(.52,.16,.07)*under*under*pow(1.-e,3.5)*(.8-.5*d.x);
+    lit*=(.40+1.04*under)*mix(.43,1.,smoothstep(0.,.5,dusk));
+    lit+=dusk*vec3(.52,.16,.07)*under*under*pow(1.-e,3.5)*(.8-.5*d.x);
     c=mix(c,lit,cl*(.58+.34*uWeather)*(1.-disc*.75));
+    // The last light skims cloud edges along the western horizon.
+    float west=pow(max(0.,dot(d,normalize(vec3(-.64,.07,-.79)))),5.);
+    c+=vec3(.34,.081,.021)*west*exp(-abs(e-.087)*13.)*(1.-cl*.71)*(1.-uWeather*.55);
     c+=vec3(.043,.055,.075)*uWeather*dome;
     return c;
   }
@@ -542,17 +558,17 @@
         float sd=fd.x<0.?-1.:1.; vec2 e=vec2((fd.x*sd-.37)/.162,fd.y-.058); float ax=abs(e.x);
         float aa=max(fwidth(e.y),.0015);
         float blink=1.-smoothstep(.03,.085,abs(mod(uTime+uP.y,4.7)-2.35)), narrow=clamp(uP.w,0.,1.)*.45;
-        float arch=max(0.,1.-pow(ax,2.3)), tilt=.010*e.x;
-        float up=tilt+.050*arch*(1.-blink*1.2)*(1.-narrow)-.012*blink, lo=tilt-.037*arch*(1.-narrow*.7)-.004*blink;
+        float arch=max(0.,1.-pow(ax,2.15)), tilt=.007*e.x;
+        float up=tilt+.042*arch*(1.-blink*1.2)*(1.-narrow)-.012*blink, lo=tilt-.033*arch*(1.-narrow*.7)-.004*blink;
         float open=smoothstep(-aa,aa,up-e.y)*smoothstep(-aa,aa,e.y-lo)*step(ax,1.);
         vec2 g=vec2(uP2.x*sd*.30,uP2.y*.022), i=vec2((e.x-g.x+.04)/.50,(e.y-g.y-.010)/.0515); float ir=length(i), ia=fwidth(ir)+.02;
-        vec3 ic=uP2.z<.5?vec3(.075,.032,.014):uP2.z<1.5?vec3(.10,.17,.24):uP2.z<2.5?vec3(.13,.085,.03):vec3(.07,.12,.06);
-        vec3 ball=vec3(.60,.575,.55)*(1.-.35*ax*ax); ball=mix(ball,vec3(.42,.2,.17),smoothstep(.75,1.,-e.x)*.7);
+        vec3 ic=uP2.z<.5?vec3(.075,.032,.014):uP2.z<1.5?vec3(.042,.077,.096):uP2.z<2.5?vec3(.13,.085,.03):vec3(.07,.12,.06);
+        vec3 ball=vec3(.43,.394,.35)*(1.-.35*ax*ax); ball=mix(ball,vec3(.42,.2,.17),smoothstep(.75,1.,-e.x)*.7);
         float an=atan(i.y,i.x); vec3 iris=ic*(.7+.9*smoothstep(1.,.35,ir))*(.8+.4*vn(vec2(an*7.,ir*3.))); iris+=ic*1.1*smoothstep(.3,-.9,i.y)*smoothstep(.35,.7,ir);
-        iris*=1.-.75*smoothstep(.78,1.,ir); iris=mix(iris,vec3(.006),1.-smoothstep(.40-ia,.40+ia,ir));
+        iris*=1.-.75*smoothstep(.78,1.,ir); iris=mix(iris,vec3(.006),1.-smoothstep(.53-ia,.53+ia,ir));
         ball=mix(ball,iris,1.-smoothstep(1.-ia,1.+ia,ir));
         ball*=mix(.42,1.,smoothstep(0.,.045,up-e.y)); // the lid's own shadow
-        ball+=vec3(1.5)*(1.-smoothstep(.10,.24,length(i-vec2(-.30*sd,.36))))*(1.-blink)+vec3(.25)*(1.-smoothstep(.06,.18,length(i-vec2(.34*sd,-.34))));
+        ball+=vec3(.95)*(1.-smoothstep(.10,.24,length(i-vec2(-.30*sd,.36))))*(1.-blink)+vec3(.25)*(1.-smoothstep(.06,.18,length(i-vec2(.34*sd,-.34))));
         float lash=(1.-smoothstep(.007,.015+aa,abs(e.y-up-.004)))*(1.-smoothstep(1.,1.08,ax)), low=(1.-smoothstep(.002,.008+aa,abs(e.y-lo)))*(1.-smoothstep(.95,1.05,ax));
         float fold=(1.-smoothstep(.003,.012+aa,abs(e.y-tilt-.075*pow(max(0.,1.-ax*ax*.8),.5)+.01)))*(1.-smoothstep(.9,1.1,ax));
         base*=1.-.36*fold*(1.-blink); base=mix(base,ball,open); base=mix(base,vec3(.02,.013,.011),lash*.9); base*=1.-.4*low; }
@@ -563,7 +579,14 @@
         #define BUMP(P) (vn((P)*fr)*.6+vn((P)*fr*3.7+9.)*.38*fine)
         float h0=BUMP(q); vec2 g=vec2(BUMP(q+vec2(e,0.))-h0,BUMP(q+vec2(0.,e))-h0)/e; g/=1.+.35*length(g);
         N=normalize(N-vec3(g.x,0.,g.y)*k*mix(.10,.2,gDirt)*(1.-.5*gChalk)); base*=mix(1.,.72+.56*h0,k*.8*(1.-.7*gChalk)); } }
-    else if(uMode==2){ float e; base=crowd(vU,e); em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
+    else if(uMode==2){ float e; base=crowd(vU,e);
+      // Lit stair noses and pools of warm aisle lighting on the distant decks.
+      float stair=1.-smoothstep(.65,1.,abs(mod(vU.x,18.)-1.));
+      float edge=1.-smoothstep(.035,.18,abs(fract(vU.y)-.13));
+      float dots=stair*edge*(1.-smoothstep(.30,.88,fwidth(vU.y)));
+      em+=vec3(.31,.21,.10)*dots;
+      base*=.8+.16*smoothstep(.1,.9,fract(vU.y*.25));
+      em+=e>6.5?vec3(1.,.97,.92)*4.5*(e-7.):base*e; spec=.02; }
     else if(uMode==3){ o=vec4(sky(normalize(vW-uCam))*uOut,1.); return; } // alpha: how far away (1 = sky), for the focus blur
     else if(uMode==4){ vec2 g=fract(vU*uP.xy); float on=step(.12,g.x)*step(g.x,.88)*step(.12,g.y)*step(g.y,.88);
       o=vec4((uEmis*on+vec3(.04))*uOut,dc()); return; }
@@ -588,7 +611,15 @@
         vec3 leaf=mix(vec3(.012,.045,.01),vec3(.07,.17,.03),mix(.42,a*.55+b*.45,mid))*(.75+.5*big);
         leaf*=1.-fine*.45*smoothstep(.45,.2,vn(w*11.)); base=mix(brick,leaf,cover)*mix(.5,1.,smoothstep(0.,2.5,y)); spec=.04; }
       if(y>H-1.05) base=vec3(.95,.72,.08); else if(y>H-1.3) base*=.45; }
-    else if(uMode==6){ o=vec4(texture(uTex,vU+vec2(uP.x,0.)).rgb*uEmis.x*uOut,dc()); return; }
+    else if(uMode==6){
+      vec2 uv=vU+vec2(uP.x,0.);
+      vec3 screen=texture(uTex,uv).rgb*uEmis.x;
+      vec2 pitch=uv*vec2(textureSize(uTex,0))*.5;
+      float resolved=1.-smoothstep(.26,.6,length(fwidth(pitch)));
+      float led=1.-smoothstep(.29,.53,length(fract(pitch)-.5));
+      screen*=1.+resolved*(led-.55)*.58;
+      o=vec4(screen*uOut,dc()); return;
+    }
     else if(uMode==8){ vec3 p=normalize(vL); float th=atan(p.z,p.x); float sm=p.y-.62*cos(2.*th)*sqrt(max(0.,1.-p.y*p.y))*.95;
       float seam=line(sm,.034);
       float stitch=th*9.55+abs(sm)*2.8;
@@ -641,8 +672,13 @@
         base*=1.-.2*line(y-collar+.012,.0025)*step(.4,fract(vU.x*150.))*detail;
         float hx=min(x,.5-x); // front and back alike
         if(uP.y<.01){ // plain shirts get a line of piping from the collar over the shoulder; pinstripes don't need it
-          vec2 a=vec2(.088,.95), b=vec2(.215,.70)-a, w=vec2(hx,y)-a; float k=clamp(dot(w,b)/dot(b,b),0.,1.);
-          float pd=length((w-b*k)*vec2(1.,.55)); base=mix(base,uP2.rgb*vC,line(pd,.0042)*.9);
+          // A curved raglan seam runs continuously under the sleeve, without floating endpoints.
+          float sweep=smoothstep(.58,.98,y);
+          float pd=abs(hx-(.249-.165*sweep));
+          float band=smoothstep(.56,.68,y)*(1.-smoothstep(.93,.967,y))*detail;
+          base*=1.-.16*line(pd,.006)*band;
+          base=mix(base,uP2.rgb*vC,line(pd,.0028)*band*.46);
+          base*=1.-.16*line(pd-.006,.0016)*dash*band;
         }
         // breathable panels under the arms: rows of tiny holes, seen only up close
         float side=smoothstep(.205,.215,hx)*smoothstep(.2,.26,y)*(1.-smoothstep(.6,.66,y));
@@ -664,7 +700,10 @@
       for(int k=0;k<6;k++){ // each bank of lights shows up as its own small bright panel, bent round the shell
         vec3 t=normalize(vec3((k%2==0?-1.:1.)*(k<2?285.:k<4?265.:260.),215.,k<2?-148.:k<4?86.:-450.));
         vec3 sx=normalize(cross(vec3(0.,1.,0.),t)), sy=cross(t,sx); float f=dot(refl,t); vec2 q=abs(vec2(dot(refl,sx),dot(refl,sy)));
-        strip+=step(0.,f)*(1.-smoothstep(.13,.25,q.x))*(1.-smoothstep(.06,.13,q.y))*(k<2?.62:.3); }
+        // Lamp rows reflected in the clear coat, filtered as the player recedes.
+        vec2 bulb=q*vec2(33.,28.);
+        float cells=(1.-smoothstep(.23,.48,length(fract(bulb)-.5)))*(1.-smoothstep(.35,1.,length(fwidth(bulb))));
+        strip+=(.73+.85*cells)*step(0.,f)*(1.-smoothstep(.13,.25,q.x))*(1.-smoothstep(.06,.13,q.y))*(k<2?.62:.3); }
       em+=vec3(.9,1.,1.15)*strip;
       if(uEco<.5){ float hz=refl.y; vec3 env=mix(vec3(.03,.07,.015),vec3(.02,.025,.06),smoothstep(-.05,.02,hz)); // turf below, stands around, sky above
         float bowl=smoothstep(0.,.04,hz)*(1.-smoothstep(.2,.3,hz)); env+=bowl*uTA*.12*(.5+vn(vec2(atan(refl.x,refl.z)*22.,hz*60.)));
@@ -784,15 +823,18 @@
     if(uSurf==1) c=mix(c,base*(amb+.82*uL1C*d1*sh+.76*uL2C*d2),.75);
     if(uSurf==3){
       // a face lit like a portrait: one warm side, one cool side, the cap's shade across the brow, light bleeding through the skin
-      float key=max(0.,(n1+.42)/1.42), brim=smoothstep(.62,.16,vL.y)*.62+.38, under=smoothstep(-.95,-.3,vL.y);
+      float key=max(0.,(n1+.38)/1.38), brim=(1.-smoothstep(-.08,.31,vL.y))*.75+.25, under=smoothstep(-.95,-.3,vL.y);
       vec3 li=vec3(.34,.33,.36)*mix(.55,1.,under)+.66*uL1C*key*mix(.6,1.,sh)*brim+.46*uL2C*d2;
       li+=vec3(.20,.05,.02)*smoothstep(-.5,.1,n1)*(1.-smoothstep(.1,.6,n1)); li+=vec3(.10,.05,.025)*max(-N.y,0.);
-      c=base*li;
+      // Soft occlusion across the eye sockets and under the jaw. Keep the catchlights.
+      float socket=length((abs(vL.x)-.135)*vec2(6.,0.)+vec2(0.,(vL.y-.03)*11.));
+      li*=.84+.16*smoothstep(.0,1.,socket);
+      c=base*li*vec3(1.02,.961,.91);
       c+=uL1C*.05*pow(max(dot(N,H1),0.),22.)*brim+uL1C*.05*pow(max(dot(N,H1),0.),90.)*brim;
     }
     if(uSurf==3){
       float rim=pow(1.-clamp(dot(N,Vd),0.,1.),3.);
-      c+=.09*rim*vec3(.76,.78,1.) + vec3(1.,.83,.72)*.045*pow(max(dot(N,H1),0.),30.);
+      c+=.067*rim*vec3(.65,.83,1.) + vec3(1.,.83,.72)*.045*pow(max(dot(N,H1),0.),30.);
     }
     if(uMode==13){
       vec3 refl=reflect(-Vd,N);
@@ -800,6 +842,14 @@
       c+=vec3(.55,.71,.96)*bank*.39+uSky*.18*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
+    if(uMode==21 && uEco<.5){
+      // Leather has a grainy topcoat, burnished along the pocket and binding.
+      vec2 pore=vU*186.;
+      float fade=1.-smoothstep(.3,1.4,length(fwidth(pore)));
+      float patina=vn(pore*.09);
+      c*=vec3(1.,.95,.92)*(.86+.22*patina+.18*fade*(vn(pore)-.5));
+      c+=vec3(.16,.092,.046)*pow(max(dot(N,H1),0.),32.)*(.4+patina);
+    }
     if(uSurf==4){ vec3 T=normalize(vec3(0.,-1.,0.)+N*N.y); T=normalize(T+vec3(.25,0.,.25)*(vn(vU*vec2(260.,9.))-.5)); float th=dot(T,H1), tb=dot(T,H2); // each strand shines across its length, not at a point
       c+=(uL1C*pow(max(1.-th*th,0.),38.)*.05*sh+uL2C*pow(max(1.-tb*tb,0.),20.)*.05)*(.4+base*4.)*(.5+.9*vn(vU*vec2(340.,6.))); }
     if(uSurf==1 || uSurf==2){
@@ -816,7 +866,7 @@
       c+=vec3(.5,.6,.85)*rim*.16; }
     if(uMode==1){ // turf shines toward the lights at a low angle, brighter on the stripes that lie away from you
       float graze=pow(1.-clamp(Vd.y,0.,1.),4.), toL=0.; vec3 fl=normalize(vec3(-Vd.x,0.,-Vd.z)); toL=.55+.45*dot(fl,normalize(vec3(uL2D.x,0.,uL2D.z))*-1.);
-      c+=(1.-gDirt)*graze*(.25+.75*gFlip)*vec3(.055,.085,.03)*(.6+toL)*mix(.35,1.,sh);
+      c+=(1.-gDirt)*graze*(.25+.75*gFlip)*vec3(.034,.067,.033)*(.6+toL)*mix(.35,1.,sh);
       c+=gDirt*graze*vec3(.05,.03,.02)*sh; }
     if(uMode==1){ float near=1.-smoothstep(60.,170.,length(vW.xz-vec2(0.,-55.)));
       if(near>0.){ float t=towerShadow(normalize(vec3(.55,.74,.4)))+towerShadow(normalize(vec3(-.62,.7,-.36)))+towerShadow(normalize(vec3(.64,.68,-.37)));
@@ -934,12 +984,12 @@
       c+=on*(vec3(.22,.36,.8)*exp(-e.y*260.)*exp(-e.x*3.4)*.55+vec3(.5,.55,.7)*exp(-e.y*700.)*exp(-e.x*6.)*.5); }
     c*=uExp;
     // grade: cool, deep shadows against warm, bright light
-    lum=dot(c,vec3(.2126,.7152,.0722)); c*=mix(vec3(.80,.94,1.16),vec3(1.035,1.,.965),smoothstep(.0,.42,lum));
+    lum=dot(c,vec3(.2126,.7152,.0722)); c*=mix(vec3(.77,.942,1.19),vec3(1.025,1.,.98),smoothstep(.0,.42,lum));
     c=film(c);
     c=pow(c,vec3(1./2.2));
     c=mix(c,c*c*(3.-2.*c),.34); // contrast
     float l=dot(c,vec3(.2126,.7152,.0722)), sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); c=max(mix(vec3(l),c,uSat+.13*(1.-sat)),0.); // muted colours gain most, strong ones stay put
-    vec2 d=vU-.5; c*=1.-dot(d,d)*.62;
+    vec2 d=vU-.5; c*=1.-dot(d,d)*.43;
     c+=(h(vU*uRes+fract(uTime)*91.)-.5)*.011*uGrain;
     c=mix(c,vec3(1.),uFlash);
     c*=1.-uFade;
@@ -1183,7 +1233,8 @@
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadowTexN); gl.uniform1i(p.u("uShadowN"), 2); gl.uniformMatrix4fv(p.u("uLVN"), false, lvn); gl.uniform1f(p.u("uNear"), near); gl.uniform1i(p.u("uTaps"), S.taps || 12);
     gl.uniform1i(p.u("uTex"), 0);
-    const order = S.sky ? [S.sky].concat(S.items) : S.items;
+    // Let opaque geometry reject covered sky fragments before running the cloud shader.
+    let sky = S.sky;
     let lastMat = null, ghost = false; const fading = [];
     const draw = (it) => {
       const m = it.mat;
@@ -1215,11 +1266,12 @@
       for (const it of fading) { const k = 1 - it.diss; gl.blendColor(0, 0, 0, k); gl.blendFuncSeparate(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA, k > 0.5 ? gl.ONE : gl.ZERO, k > 0.5 ? gl.ZERO : gl.ONE); draw(it); } // alpha is a distance: it's taken whole from whichever shows more
       gl.disable(gl.BLEND); ghost = false; fading.length = 0; lastMat = null;
     };
-    for (const it of order) {
+    for (const it of S.items) {
       if (it.hidden || it.culled) continue;
-      if (it.mat.blend) drawFading(); // the net hangs in front of everyone
+      if (it.mat.blend) { if (sky) {draw(sky);sky=null;} drawFading(); } // the net hangs in front of everyone
       if (it.diss > 0) fading.push(it); else draw(it);
     }
+    if (sky) draw(sky);
     drawFading();
     gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW);
     // 3. additive sprites

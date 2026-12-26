@@ -29,7 +29,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("()=>DingersCareerLoad()")
         page.click("#careerBtn")
         try:
-            for w,h in [(320,568),(375,812),(390,844),(740,360)]:
+            for w,h in [(320,568),(375,812),(390,844),(430,932),(740,360),(768,1024),(1366,768),(1920,1080)]:
                 page.set_viewport_size({"width":w,"height":h})
                 for tab in ["player","club","stats","feed","more","home"]:
                     page.click("#crTab-"+tab)

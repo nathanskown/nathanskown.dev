@@ -91,11 +91,16 @@
 
   function signCanvas(t, accent) { // a wall sign: dark board, a colour band on the left, pale condensed lettering sized to fit
     const c = canvas(1024, 192), x = c.getContext("2d");
-    x.fillStyle = "#03050a"; x.fillRect(0, 0, 1024, 192); // very dark: the park's floodlights brighten it a lot
-    x.fillStyle = accent; x.fillRect(0, 0, 54, 192); x.fillRect(54, 176, 970, 16);
+    const ink=x.createLinearGradient(0,0,930,192);
+    ink.addColorStop(0,"#010919"); ink.addColorStop(.65,"#061329"); ink.addColorStop(1,"#040819");
+    x.fillStyle = ink; x.fillRect(0, 0, 1024, 192); // very dark: the park's floodlights brighten it a lot
+    x.fillStyle = accent; x.fillRect(0, 0, 18, 192); x.fillRect(18, 181, 1006, 11);
+    x.save(); x.transform(1,0,-.30,1,0,0);
+    for(let j=0;j<3;j++){ x.globalAlpha=1-j*.25; x.fillRect(67+j*18,0,11,192); }
+    x.restore();
     x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 6; x.strokeRect(3, 3, 1018, 186);
     let fs = 112; x.font = `800 ${fs}px ${DISPLAY}`; while (x.measureText(t).width > 900 && fs > 40) { fs -= 4; x.font = `800 ${fs}px ${DISPLAY}`; }
-    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2efe4"; x.fillText(t, 54 + 970 / 2, 90); return c;
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2efe4"; x.fillText(t, 558, 90, 846); return c;
   }
 
   /* ---------- the stage ---------- */
@@ -107,9 +112,9 @@
     this.light = {
       horizon: [.14,.07,.055],
       // warm stadium key from the first-base side, cool sky fill from behind the plate
-      dir: V.norm([0.46, -0.84, -0.28]), col: [2.75, 2.24, 1.6],
-      dir2: V.norm([-0.22, -0.42, 0.88]), col2: [0.62, 0.74, 1.05],
-      sky: [0.17, 0.22, 0.38], gnd: [0.15, 0.10, 0.055], fog: [0.04, 0.048, 0.085], fogD: 0.00066,
+      dir: V.norm([0.46, -0.84, -0.28]), col: [2.43, 2.12, 1.82],
+      dir2: V.norm([-0.22, -0.42, 0.88]), col2: [0.52, 0.70, 1.02],
+      sky: [0.135, 0.188, 0.315], gnd: [0.15, 0.10, 0.055], fog: [0.04, 0.048, 0.085], fogD: 0.00066,
       shadowBox: { center: P(0, 45, 0), ext: 105 },
     };
     this.cam = { eye: P(0, -14, 8.2), at: P(0, 45, 3.2), fov: 26 };
@@ -422,6 +427,11 @@
       return this.add(r.mesh(g), mt, M.ident());
     };
     const steel = mat({ col: [0.035, 0.04, 0.055], spec: 0.35, shin: 30 });
+    // Continuous LED fascia and narrow fascia returns. These join the pro bowl
+    // visibility group, so a trip back to rookie ball has no floating light strips.
+    band(0,55,66,294,163.9,65.35,65.92,mat({col:[.045,.08,.14],emis:[.065,.31,.52]}));
+    band(0,55,66,294,163.9,75.08,75.55,mat({col:[.15,.11,.065],emis:[.76,.38,.095]}));
+    ring(0,55,66,294,163.72,165,65.26,65.26,steel);
     // the upper deck's back wall: a lit concourse of suites and windows
     band(0, 55, 66, 294, 305, 160, 190, mat({ mode: 10, p: [110, 3, 0, 0], spec: 0.1 }));
     // the concourse between the decks: a lit back wall behind the last row, under the slab of the deck above
@@ -537,7 +547,10 @@
       this.towers.push(V.add(top, [0, 12, 0]));
       // Tapered lattice stanchions below the lamp banks, batched across all towers.
       const joint=(j,sign)=>V.add(base,V.add([0,80+(H-80)*j/6,0],V.mul(side,sign*(9-.65*j))));
+      // Anchor the lattice to the pole below the first cross piece.
+      for(const sign of [-1,1])brace(V.add(base,[0,53,0]),joint(0,sign),.56);
       for(let j=0;j<6;j++) for(const sign of [-1,1]){
+        if(sign===1)brace(joint(j,1),joint(j,-1),.33);
         brace(joint(j,sign),joint(j+1,sign),.56);
         brace(joint(j,sign),joint(j+1,-sign),.26);
       }
@@ -1301,7 +1314,7 @@
     const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
     const belt = mat({ col: [0.035, 0.035, 0.042], spec: 0.08, shin: 12, mode: 17, p2: look.pants.concat(1) });
     st.gloveTex = st.gloveTex || st.r.texture(gloveTex(), true);
-    const glove = mat({ col: [1, 1, 1], tex: st.gloveTex, spec: .085, shin: 15 });
+    const glove = mat({ col: [1, 1, 1], tex: st.gloveTex, mode: 21, spec: .105, shin: 19 });
     const add = (k, mesh, mt, s) => { const it = st.add(mesh, mt, null, sh && s !== false); this[k] = it; return it; };
     // sculpted surfaces: hips and pant legs, socks, jersey torso and sleeves, arms
     const lo = this.role === "field" ? 0.6 : 1, R = (n) => Math.max(6, Math.round(n * lo));
@@ -2108,7 +2121,13 @@
       x.lineWidth = 8; x.strokeStyle = "#000"; x.strokeText(b.big, W / 2, H / 2 - 6, W - 30); x.fillStyle = "#fff"; x.fillText(b.big, W / 2, H / 2 - 6, W - 30);
       if (b.sub) { x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#000"; x.fillText(b.sub, W / 2, H - 13, W - 24); }
     } else {
-      x.fillStyle = css(A, 0.85); x.fillRect(0, 0, W, 46);
+      const head=x.createLinearGradient(0,0,W,0);
+      head.addColorStop(0,css(A,.9)); head.addColorStop(.66,"#071024"); head.addColorStop(1,"#111c2e");
+      x.fillStyle=head; x.fillRect(0,0,W,46);
+      x.fillStyle=css(B); x.fillRect(0,44,W,2);
+      x.save(); x.transform(1,0,-.32,1,0,0);
+      for(let j=0;j<4;j++){ x.globalAlpha=.67-j*.14; x.fillRect(221+12*j,0,7,44); }
+      x.restore();
       x.font = `italic 900 36px ${DISPLAY}`; x.textAlign = "left"; x.fillStyle = "#fff"; x.fillText("DINGERS", 14, 24);
       x.textAlign = "right"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = css(B); x.fillText(b.no || "", W - 14, 25);
       if (b.count) {
@@ -2631,12 +2650,15 @@
     this.victory=!!st.victory;
     // The virtual batting camera looks through the battery to keep low strikes visible.
     const shot = this.shotState;
-    const cutaway = shot && (["follow","relay","bag"].includes(shot.name) || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
+    const portrait = shot?.name === "mug" && shot.who === "batter";
+    const cutaway = portrait || shot && (["follow","relay","bag"].includes(shot.name) || shot.name === "locker" || shot.name === "plate" || shot.name === "replay" ||
       (shot.name === "track" && (st.bb?.reach || this.time - shot.t0 < 0.28)));
-    // From behind the plate the catcher waits in his crouch, fades out as the windup starts so every low pitch can be seen,
-    // and is back for the catch. The umpire is too close to this camera to show
-    const here = shot && shot.name === "plate" && !st.bb && !st.frozen && (!(st.wind > 0) || (st.s != null && st.s >= 1)) && !(st.s != null && st.s < 1);
-    this.crew(this.catcher, cutaway && !here, dt); this.crew(this.ump, this.umpOn == null ? cutaway : !this.umpOn, dt);
+    // Keep the plate lens unobstructed from pitch selection through contact.
+    const here = shot && shot.name === "plate" && !st.bb && !st.frozen && st.s != null && st.s >= 1;
+    const plateLens = portrait || shot?.name === "plate";
+    const hideUmp = portrait || (this.umpOn == null ? cutaway : !this.umpOn);
+    this.crew(this.catcher,cutaway && !here,plateLens && !here ? .2 : dt);
+    this.crew(this.ump,hideUmp,plateLens && hideUmp ? .2 : dt);
     // Cull the entire player from the current shot, never just his uniform from
     // the previous shot. A runner's head and clothes must move on the same frame.
     const span=Math.hypot(this.cv.clientWidth/Math.max(1,this.cv.clientHeight)

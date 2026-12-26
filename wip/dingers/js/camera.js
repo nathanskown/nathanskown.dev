@@ -121,7 +121,7 @@
       const side = this.ab?.ph === "L" ? -1 : 1;
       const u = sm(t/2.2);
       eye = P(side*lerp(9,5,u),lerp(43,45,u),lerp(3,4.1,u));
-      at = P(0,60.5,4.05); fov = 25;
+      at = P(0,60.5,3.98); fov = 23.7;
       if (t >= 2.2) this.shot("plate");
     } else if (s.name === "reaction") {
       const p=this.pitcher.pos, k=sm(t/1.8);
@@ -305,12 +305,12 @@
       const p = s.who === "batter" ? this.batter : ((this.fielders || [])[s.who == null ? 5 : s.who] || this.batter);
       const h = p && p.headW ? p.headW : P(0, 200, 5.4);
       const face = (p && p.faceDir) || (p ? V.rotY([0, 0, 1], p.yaw || 0) : [0, 0, 1]);
-      eye = V.add(h, V.add(V.mul(face, 6.2), [0, 0.7, 0]));
+      eye = V.add(h, V.add(V.mul(V.rotY(face,.20), 6.6), [0, 0.28, 0]));
       at = V.add(h, [0, -0.55, 0]); fov = 24;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(drift * 0.09);
       if (this.parkTier) { eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52; } // small parks have no bowl to stand in
-      else { eye = seat(AISLE[1] + 0.4 + a * 0.3, lerp(18.5, 17, st.reducedMotion ? 1 : 1 - Math.exp(-t / 5)), 6.9); at = P(a * 14, 330, -28); fov = 60; } // on the stairs, so nobody stands up in front of you
+      else { eye = seat(AISLE[1] + 0.4 + a * 0.3, lerp(18.5, 17, st.reducedMotion ? 1 : 1 - Math.exp(-t / 5)), 17); at = P(a * 14, 330, -20); fov = 57; } // on the stairs, so nobody stands up in front of you
       const k = st.reducedMotion || !this.parkTier ? 1 : clamp(t / 1.4, 0, 1); // in the big parks it is a cut: a move would fly through the crowd
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
     }
@@ -329,9 +329,11 @@
     // broadcast focus: on the reaction close-up the batter is sharp and the park behind goes soft; at the plate only the
     // far stands and the city soften a touch (the pitcher, the ball and the fielders all stay sharp); other shots stay crisp
     const dofGoal = s.name === "punch" ? 1 : s.name === "replay" ? (st.trot ? 0 : 0.8 * (1 - sm((st.since || 0) / 300))) : s.name === "plate" ? 0.45 : s.name === "pitch" ? 0.3 : 0, pp = this.r.post;
-    const portrait = s.name === "follow" || s.name === "mound" || (s.name === "walkup" && s.v === 2) || (s.name === "opener" && ["arm", "bat"].includes(s.beats[this.beat().i]?.cam));
-    pp.dof = lerp(pp.dof || 0, portrait ? .64 : dofGoal, 1 - Math.exp(-dt * 6));
-    pp.focus = portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
+    const portrait = s.name === "mug" || (s.name === "locker" && s.portrait) || s.name === "follow" || s.name === "mound" || (s.name === "walkup" && s.v === 2) || (s.name === "opener" && ["arm", "bat"].includes(s.beats[this.beat().i]?.cam));
+    // A change of lens must never leave the plate with the previous close-up focus.
+    const closeLens = (s.name==="set" && (s.cam==="face" || s.cam==="boss")) || s.name==="mug" || (s.name==="locker" && s.portrait==="face");
+    pp.dof = closeLens ? .97 : portrait ? lerp(pp.dof || 0,.74,1-Math.exp(-dt*9)) : dofGoal;
+    pp.focus = closeLens || portrait || s.name === "punch" || s.name === "replay" ? V.len(V.sub(at, eye)) + 4 : 380;
     const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
     this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * widen)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
