@@ -565,11 +565,15 @@
   function hold() {
     if (!isInn() && !isDerby()) return;
     const gs = game.gs, m = game.mode;
-    if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m); } // it's over: count it even if you leave before the final card
+    if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m, game.key); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
     store.held = Object.assign({}, store.held, { [m]: { key: game.key, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
-  function drop(m) { if (store.held && store.held[m]) { delete store.held[m]; save(); } }
+  // key: only that game (another tab may have left a different one here)
+  function drop(m, key) {
+    const h = store.held && store.held[m]; if (!h || (key && h.key !== key)) return;
+    store.heldGone = Object.assign({}, store.heldGone, { [m]: { key: h.key, at: Date.now() } }); delete store.held[m]; save();
+  }
   function heldLine(m) {
     const h = heldOf(m), gs = h && h.gs; if (!h) return "";
     if (m === "derby") { const left = PIT.derby.OUTS - gs.outs; return `${gs.score} point${gs.score === 1 ? "" : "s"}, ${left} out${left === 1 ? "" : "s"} left`; }
@@ -631,7 +635,7 @@
     ourTurn();
   }
   function startInnings(park) {
-    if (heldOf("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
+    sync(); if (heldOf("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
     if (!store.team) return openClub("uni", () => startInnings(park));
     const pin = park || new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : nextStop();
     const key = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = I.setup(key);
@@ -748,7 +752,7 @@
   const pts = (n) => `${n} point${n === 1 ? "" : "s"}`;
   // park: one of the eight, for a round of your own. Without it, today's derby: the same park and pitches for everyone
   function startDerby(park, challenge) {
-    if (heldOf("derby") && !confirm("Replace your unfinished Derby round? Cancel to keep it.")) return;
+    sync(); if (heldOf("derby") && !confirm("Replace your unfinished Derby round? Cancel to keep it.")) return;
     if (!store.team) return openClub("uni", () => startDerby(park, challenge));
     const key = challenge || (park ? `derby-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${park}` : PIT.derby.daily(today())), pk = parkOf(key).id;
     game = { mode: "derby", key, sc: PIT.derby.setup(key), gs: PIT.derby.newState(), log: [], day: null, auto: false, idle: 0 }; drop("derby");

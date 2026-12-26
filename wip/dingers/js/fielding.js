@@ -15,6 +15,7 @@
   const RUN = 24, REACT = 0.22, FLAT_OUT = 130; // the last is only a ceiling, on the play's quickened clock
   const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
   const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0,60.5]]; // beside each bag, on the infield side: the runner gets the bag
+  const OPEN = [null, [-1, 0], [0, -1], [1, 0], [0, 1]]; // the way in from each bag toward the middle of the diamond, clear of both base lines
   const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
   const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   SP.menOn = function () { return !!(this.ab && this.ab.runners && this.ab.runners.some(Boolean)); };
@@ -69,6 +70,13 @@
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
       else if (base > 0) { // covering a bag
         if (T > REACT + 0.08) { goal = base===6 ? pl.cutoff : STAND[base]; speed = pl.runs[base];
+          if (base < 5) { // somebody is coming through or stopping here: the bag and the lane to it are his, so wait a stride inside
+            const mine = pl.throws.some((t) => t.to === base) && pl.out, by = pl.visits || [];
+            if (!mine && by[base]) goal = [BAG[base][0] + OPEN[base][0] * 4.2, BAG[base][1] + OPEN[base][1] * 4.2];
+            else if (mine && base === 1) goal = [BAG[1][0] - 2.8, BAG[1][1] - 0.2]; // the stretch comes off the infield side of first, not across the runner's lane
+            else if (mine && base === 2) goal = [-2.3, BAG[2][1] - 1.3]; // a tag or the pivot at second or third: on the far side of the bag from the runner sliding in
+            else if (mine && base === 3) goal = [BAG[3][0] + 1.3, BAG[3][1] - 2.3];
+          }
           const held = base < 4 && (this.runners || [])[base - 1]; // a runner is staying on this bag: give him the bag and stand beside him, not in his lap
           if (held?.rs && !held.rs.gone && held.rs.d < 6 && !pl.throws.some((t) => t.to === base)) goal = [BAG[base][0] + (goal[0] - BAG[base][0]) * .8 - (goal[1] - BAG[base][1]) * 1.1, BAG[base][1] + (goal[1] - BAG[base][1]) * .8 + (goal[0] - BAG[base][0]) * 1.1]; } else goal = st0.at;
       } else if(pl?.backup?.who===i && T>REACT){
@@ -252,6 +260,9 @@
       const c = pl.throws.find((q) => q.to === b), by = c ? c.arr : T + 1.1;
       pl.runs[b] = clamp(far(this.spotOf(pl.cover[b]), STAND[b]) / Math.max(0.2, by - 0.32 - REACT - 0.08), 14, COVER * 1.1);
     }
+    // the bags a runner who is safe stops at or runs through on this play (not one he is only standing on)
+    pl.visits=[1,2,3,4].map(b=>Object.entries(runs.plan).some(([from,r])=>+from<b && r.to>=b && !(r.out && r.to===b)) || !!bb.reach && !bb.hr && Number(bb.bk?.[0]||1)>=b);
+    pl.visits.unshift(false);
     pl.end = Math.max(last ? last.arr : grab, pl.beat);
     if(bb.walkoff && !out){
       pl.throws=[];

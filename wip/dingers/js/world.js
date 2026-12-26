@@ -17,7 +17,7 @@
   const DISPLAY = "'Bahnschrift','DIN Alternate','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif";
 
   const {actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, slidePose, popPose, catcherPose, umpPose, deliver, styleSwing}=root.DingersMotion;
-  if (/[?&]debug\b/.test(location.search)) self.__poses = { Person, runPose, batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
+  if (/[?&]debug\b/.test(location.search)) self.__poses = { Person, shed: (...a) => shed(...a), runPose, batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   /* ---------- canvases for decals, the jumbotron and the ribbon board ---------- */
   function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -1259,7 +1259,7 @@
             r = clamp(r - d, 0, 0.8);
           }
           len[v] = d < 0 && share < stop ? r * 0.9 : r;
-          if (Math.abs(d) < 0.06) { x -= gx * d; y -= gy * d; z -= gz * d; }
+          { const m = (Math.abs(d) < 0.06 ? d : 0) + (gi ? 0 : 0.012); x -= gx * m; y -= gy * m; z -= gz * m; } // the seat sits a hair inside the legs, so the stripe down a leg is never broken up where they share a surface
           P[o] += (x - P[o]) * wt; P[o + 1] += (y - P[o + 1]) * wt; P[o + 2] += (z - P[o + 2]) * wt;
           G[o] = gx; G[o + 1] = gy; G[o + 2] = gz;
           C[o] += (1 - C[o]) * wt; C[o + 1] = C[o + 2] = C[o];
@@ -1303,7 +1303,7 @@
     const sh = o.shadow !== false;
     const jersey = mat({ col: look.jersey, mode: 12, tex: look.shirt, p: [22, look.pin ? 0.85 : 0, 0, 0],
       p2: look.under.concat(-1), spec: 0.05 }); // the last number: where round the sleeve the patch sits (see sculpt), -1 for none
-    const pants = mat({ col: look.pants, spec: 0.06, mode: 18, p: [look.pin ? 0.6 : 0, this.role === "ump" || look.pin ? 0 : 0.9, 0, 0.5], p2: look.under.concat(1) }); // pinstripes to match the shirt, or piping down the side
+    const pants = mat({ col: look.pants, spec: 0.06, mode: 18, p: [look.pin ? 0.6 : 0, this.role === "ump" || look.pin ? 0 : 0.9, 0.75, 0.5], p2: look.under.concat(0.25) }); // pinstripes to match the shirt, or piping down the side
     const under = mat({ col: look.under, spec: 0.1, p: [0, 0, 0, 0.7] });
     const skin = mat({ col: look.skin, spec: 0.18, shin: 26, surf: 2 });
     const sock = mat({ col: look.socks, spec: 0.05, p: [0, 0, 0, 0.85] });
@@ -1352,6 +1352,8 @@
     if (look.capTex && this.role !== "catcher") add("capMark", look.helmet ? m.helmetMark : m.capMark, mat({ tex: look.capTex, alphaTest: 0.35, spec: 0.1 }), false);
     this.look = look;
   }
+  // points over a fielder's glove (feet, its own axes): heel, palm, each fingertip, web and thumb, following its cupped shape
+  const MITT_AT = [[-0.22, -0.44], [0.16, -0.44], [-0.26, -0.15], [0.02, -0.15], [0.24, -0.1], [-0.27, 0.2], [0, 0.2], [0.3, 0.2], [0.42, 0.28], [-0.26, 0.56], [-0.11, 0.66], [0.05, 0.69], [0.2, 0.62], [0.34, 0.56]].flatMap(([x, y]) => { const z = -1.05 * (x - 0.03) ** 2 - 0.34 * Math.max(0, y + 0.05) ** 2; return y < 0.4 ? [[x, y, z + 0.05], [x, y, z - 0.03]] : [[x, y, z]]; }).concat([[0.45, 0.27, -0.32], [0.43, 0.13, -0.24]]);
   const PP = Person.prototype;
   PP.place = function (pos, yaw, mirror) {
     if (this.pos && (V.len(V.sub(pos, this.pos)) > 4 || this.mirror !== !!mirror)) this.bend = this.bent = null; // a cut, not a move
@@ -1396,7 +1398,13 @@
       hipYaw: near(turn(q.hipYaw) - Q.hipYaw), chestYaw: near(turn(q.chestYaw) - Q.chestYaw), fyL: near(turn(q["fy" + L] || 0) - (Q.fyL || 0)), fyR: near(turn(q["fy" + R] || 0) - (Q.fyR || 0)),
       lean: q.lean - Q.lean, tilt: s0 * s1 * (q.tilt || 0) - (Q.tilt || 0), head: s0 * s1 * (q.head || 0) - (Q.head || 0), nod: (q.nod || 0) - (Q.nod || 0), kneeOut: (q.kneeOut || 0.3) - (Q.kneeOut || 0.3) };
   };
-  const shed = (Q, off, k) => { const q = Object.assign({}, Q); for (const n in off) q[n] = Array.isArray(off[n]) ? V.add(q[n], V.mul(off[n], k)) : (q[n] || 0) + off[n] * k; return q; };
+  // Hands carried across the body travel round the front of the chest and apart, not straight through it.
+  const shed = (Q, off, k) => {
+    const q = Object.assign({}, Q); for (const n in off) q[n] = Array.isArray(off[n]) ? V.add(q[n], V.mul(off[n], k)) : (q[n] || 0) + off[n] * k;
+    const mid = 4 * k * (1 - k), fwd = V.rotY([0, 0, 1], q.chestYaw), out = V.rotY([1, 0, 0], q.chestYaw);
+    for (const [n, s] of [["gHand", 1], ["tHand", -1]]) if (off[n]) q[n] = V.add(q[n], V.add(V.mul(fwd, 0.8 * mid * Math.min(1, V.len(off[n]) / 1.5)), V.mul(out, s * 0.7 * mid * Math.min(1, V.len(off[n]) / 1.5))));
+    return q;
+  };
   PP.pose = function (Q, bat) {
     const asked = Q;
     // shorter legs: drop the hips so the knees bend more, and leave the hands where the poses put them so a swing still meets the ball
@@ -1501,9 +1509,57 @@
       }
       return [sh, el, hd];
     };
-    let elL, elR;
+    let elL, elR; const shL0 = shL;
     [shL, elL, hL] = arm("eL", shL, hL, poleL, 1, !!bat);
     [shR, elR, hR] = arm("eR", shR, hR, poleR, -1, !!bat && !(bat.free > 0.4));
+    // where the glove sits on the hand: its middle and its three axes (Z is the back of it, the pocket faces the other way)
+    const mittFrame = (hL, elL) => {
+      const back = this.role === "pitcher"; let o = V.add(V.add(hL, V.mul(u, back ? -0.12 : 0.1)), V.mul(f, back ? 0.2 : 0.1));
+      // no mirrored frames (they'd light the glove from inside): the pitcher gets the mirrored mesh, fielders a half turn
+      if (back) {
+        // Cup the glove around the forearm with the heel over the wrist.
+        const axis = V.norm(V.sub(hL, elL));
+        const Y = V.norm(V.add(V.mul(u, .94), V.add(V.mul(axis, .32), V.mul(l, -.12))));
+        const X = V.norm(V.cross(Y, f)), Z = V.cross(X, Y);
+        return [V.add(hL, V.add(V.mul(Y, .125), V.mul(Z, .074))), V.mul(X, 1.12), V.mul(Y, .87), V.mul(Z, 1.19)];
+      }
+      if (this.role === "catcher") return [o, V.mul(l, -1), u, V.mul(f, -1)];
+      // A wrist only bends so far: the glove carries on along the forearm, opening upward for a high ball and downward for a low
+      // one, with the pocket turned toward the play
+      const arm = V.norm(V.sub(hL, elL)), high = sm((hL[1] - 2.3) / 1.9);
+      const open = 1 - (Q.stride || 0); // on the run it just rides along on the forearm
+      const Y = V.norm(V.add(V.add(arm, V.mul(f, open * 5 * high * (1 - high))), V.add(V.mul(up, open * (2.1 * high - 0.35)), V.mul(l, open * 0.3 * (1 - high))))); // turning up from low to high it swings through straight ahead
+      // the palm faces in when he reaches straight ahead, and the forearm rolls it toward the play as the fingers go up or down
+      const w = V.cross(f, Y), w1 = V.cross(w, V.mul(l, -1)), palm = V.add(V.add(V.mul(l, -1), w1), V.mul(V.cross(w, w1), 1 / Math.max(0.1, 1 + V.dot(f, Y))));
+      const roll = clamp(V.dot(Y, u) * 1.5, -1, 1), a = open * Math.PI / 2 * roll * (1.5 - 0.5 * roll * roll);
+      const Z = V.norm(V.mul(V.add(V.mul(palm, Math.cos(a)), V.mul(V.cross(Y, palm), Math.sin(a))), -1));
+      o = V.add(hL, V.add(V.mul(Y, 0.27), V.mul(Z, -0.05))); // the wrist goes in at the heel
+return [o, V.cross(Y, Z), Y, Z];
+    };
+    // The glove is as solid as he is: it stays off his chest, face and legs, and his bare hand rests in the pocket or beside the
+    // glove, never through the leather. The pitcher holds the glove out past the ball; a fielder's bare hand does the moving.
+    if (this.mitt && this.role !== "catcher") {
+      const pit = this.role === "pitcher", ask = hL;
+      const through = (F, p, r) => { // how far p has to move out of the pocket side to be clear of the leather
+        const d = V.sub(p, F[0]), [x, y, z] = [1, 2, 3].map((k) => V.dot(d, F[k]) / V.dot(F[k], F[k]));
+        const cx = clamp(x, -0.45, 0.45), cy = clamp(y, -0.5, 0.7), e = Math.hypot((x - (pit ? -0.06 : 0.06)) / (0.4 + r), (y - 0.08) / (0.62 + r)), dz = z + 1.05 * cx * cx + 0.34 * Math.max(0, cy + 0.05) ** 2;
+        return Math.max(0, (dz + r + 0.075) * V.len(F[3])) * sm((1.5 - e) / 0.55) * sm((0.5 - dz) / 0.25); // it starts to give way before the hand arrives, so nothing jumps
+      };
+      const bare = (F) => { const dir = V.norm(V.sub(hR, elR)); return Math.max(through(F, V.add(hR, V.mul(dir, 0.1)), 0.11), through(F, hR, 0.13), through(F, V.lerp(hR, elR, 0.16), 0.12), through(F, V.lerp(hR, elR, 0.34), 0.12)); };
+      for (let n = 0; n < 7; n++) {
+        const F = mittFrame(hL, elL); let worst = 0.006, at = null;
+        for (const q of MITT_AT) { const p = V.add(F[0], V.add(V.mul(F[1], pit ? -q[0] : q[0]), V.add(V.mul(F[2], q[1]), V.mul(F[3], q[2])))), d = depth(p, 0.05, "hand"); if (d > worst) { worst = d; at = p; } }
+        let move = [0, 0, 0];
+        if (at) { const e = 0.02, g = [0, 1, 2].map((k) => { const a = at.slice(), b = at.slice(); a[k] += e; b[k] -= e; return depth(b, 0.05, "hand") - depth(a, 0.05, "hand"); }), m = Math.hypot(...g); if (m > 1e-6) move = V.mul(g, Math.min(worst, 0.3) / m); }
+        const over = bare(F); if (pit && over > 0.004) move = V.add(move, V.mul(V.norm(F[3]), over));
+        if (V.len(move) < 0.006) break;
+        hL = V.add(hL, move); [shL, elL, hL] = arm("eL", shL0, reach(shL0, hL), poleL, 1, false);
+      }
+      for (let n = 0; n < 4; n++) {
+        const F = mittFrame(hL, elL), over = bare(F); if (over < 0.006) break;
+        [shR, elR, hR] = arm("eR", shR, reach(shR, V.add(hR, V.mul(V.norm(F[3]), -over))), poleR, -1, false);
+      }
+    }
 
     const set = (it, mtx) => { if (!it) return; it.model = mtx; it.nm = null; };
     const seg = (it, a, b, r) => set(it, segment(W(a), W(b), r));
@@ -1564,29 +1620,7 @@
       } else set(this["hand" + s], segment(W(V.sub(hd, V.mul(dir, 0.16))), W(V.add(hd, V.mul(dir, 0.2))), 0.15));
     }
     if (this.mitt) { // the pitcher shows the back of the glove to the plate; fielders and the catcher show the pocket
-      const back = this.role === "pitcher"; let o = V.add(V.add(hL, V.mul(u, back ? -0.12 : 0.1)), V.mul(f, back ? 0.2 : 0.1));
-      // no mirrored frames (they'd light the glove from inside): the pitcher gets the mirrored mesh, fielders a half turn
-      if(back){
-        // Cup the glove around the forearm with the heel over the wrist.
-        const axis=V.norm(V.sub(hL,elL));
-        const Y=V.norm(V.add(V.mul(u,.94),V.add(V.mul(axis,.32),V.mul(l,-.12))));
-        const X=V.norm(V.cross(Y,f)), Z=V.cross(X,Y);
-        frame(this.mitt,V.add(hL,V.add(V.mul(Y,.125),V.mul(Z,.074))),
-          V.mul(X,1.12),V.mul(Y,.87),V.mul(Z,1.19));
-      } else if (this.role === "catcher") frame(this.mitt,o,V.mul(l,-1),u,V.mul(f,-1));
-      else {
-        // A wrist only bends so far: the glove carries on along the forearm, opening upward for a high ball and downward for a low
-        // one, with the pocket turned toward the play
-        const arm = V.norm(V.sub(hL, elL)), high = sm((hL[1] - 2.3) / 1.9);
-        const open = 1 - (Q.stride || 0); // on the run it just rides along on the forearm
-        const Y = V.norm(V.add(V.add(arm, V.mul(f, open * 5 * high * (1 - high))), V.add(V.mul(up, open * (2.1 * high - 0.35)), V.mul(l, open * 0.3 * (1 - high))))); // turning up from low to high it swings through straight ahead
-        // the palm faces in when he reaches straight ahead, and the forearm rolls it toward the play as the fingers go up or down
-        const w = V.cross(f, Y), w1 = V.cross(w, V.mul(l, -1)), palm = V.add(V.add(V.mul(l, -1), w1), V.mul(V.cross(w, w1), 1 / Math.max(0.1, 1 + V.dot(f, Y))));
-        const roll = clamp(V.dot(Y, u) * 1.5, -1, 1), a = open * Math.PI / 2 * roll * (1.5 - 0.5 * roll * roll);
-        const Z = V.norm(V.mul(V.add(V.mul(palm, Math.cos(a)), V.mul(V.cross(Y, palm), Math.sin(a))), -1));
-        o = V.add(hL, V.add(V.mul(Y, 0.27), V.mul(Z, -0.05))); // the wrist goes in at the heel
-        frame(this.mitt, o, V.cross(Y, Z), Y, Z);
-      }
+      const [o, X, Y, Z] = mittFrame(hL, elL); frame(this.mitt, o, X, Y, Z);
       this.gloveW = W(o); // the pocket, so a catch can put the ball in the glove instead of beside it
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
@@ -1623,6 +1657,10 @@
     J.legs.forEach(([hip, knee, ank], k) => {
       const pts = [W(V.add(V.mul(V.sub(hip, J.pel), 0.8), V.add(J.pel, [0, 0.1, 0]))), W(knee), W(ank)], path = bentPath(pts, 0.32); // the thigh starts up inside the seat
       const mid = V.lerp(pts[0], pts[2], 0.5), kf = V.sub(pts[1], mid), ref = V.len(kf) > 0.05 ? V.norm(kf) : hf; // the knee's front
+      { // the stripe stays down the outside of the leg, whichever way the knee turns
+        const ax = V.norm(V.sub(pts[1], pts[0])), N = V.norm(V.sub(ref, V.mul(ax, V.dot(ref, ax)))), B = V.cross(ax, N), out = V.mul(hl, k ? -1 : 1), a = ((Math.atan2(V.dot(out, B), V.dot(out, N)) / TAU) + 1) % 1, m = this.pantsS.mat;
+        if (k) m.p2[3] = a; else m.p[2] = a;
+      }
       const pantEnd = this.look.pantEnd || .70, sockA = pantEnd-.09, bent = clamp(1 - V.dot(V.norm(V.sub(pts[1], pts[0])), V.norm(V.sub(pts[2], pts[1]))), 0, 1) * 1.6;
       let bend = bent;
       const calf = (x) => 0.21 + 0.05 * bump(x, 0.66, 0.08) - 0.08 * sstep(0.78, 0.97, x), over = (x) => sstep(0.52, 0.62, x), calves = (x, a) => 0.12 * (ab(a, Math.PI - 0.5, 0.45) + ab(a, Math.PI + 0.5, 0.45)) * bump(x, 0.67, 0.06);
@@ -1651,7 +1689,11 @@
     // the drawn collar closes in round the neck (the last inch only; what keeps the arms clear of the shirt is unchanged)
     const torso = (t) => { const q = torsoShape(t), k = sstep(0.84, 1, t); if (k) { q[0] = lerp(q[0], 0.226, k); q[1] = lerp(q[1], 0.232, k); } return q; };
     const twist=V.dot(J.hl,J.f);
-    Je.sweep(0, (t) => V.lerp(base, nk, t), (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), torso, (t, a) => 0.055 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
+    // the tail is tucked in: it leaves the belt square to the hips and only then bends with the back, so it can't lift off the belt
+    const rise = V.sub(nk, base), kick = V.sub(V.mul(V.norm(V.sub(top, bot)), V.len(rise)), rise);
+    const trunk = (t) => V.add(V.lerp(base, nk, t), V.mul(kick, t * Math.pow(1 - t, 4)));
+    const shirt = (t) => { const q = torso(t), k = 1 - 0.12 * (1 - sstep(0, 0.045, t)); q[0] *= k; q[1] *= k; return q; }; // the very bottom edge turns in under the belt
+    Je.sweep(0, trunk, (t) => V.norm(V.lerp(hf, f, sstep(0, 0.75, t))), shirt, (t, a) => 0.055 * (ab(a, 0.6, 0.5) + ab(a, -0.6, 0.5)) * bump(t, 0.62, 0.09) - 0.05 * (ab(a, 0.6, 0.6) + ab(a, -0.6, 0.6)) * bump(t, 0.52, 0.03)
       + 0.07 * (ab(a, Math.PI - 0.6, 0.45) + ab(a, Math.PI + 0.6, 0.45)) * bump(t, 0.73, 0.09) - 0.05 * ab(a, Math.PI, 0.14) * sstep(0.15, 0.3, t) * (1 - sstep(0.8, 0.9, t))
       + 0.06 * (ab(a, Math.PI / 2, 0.5) + ab(a, -Math.PI / 2, 0.5)) * bump(t, 0.5, 0.14) + 0.025 * ab(a, 0, 0.05) * (1 - sstep(0.85, 0.95, t))
       + 0.012 * Math.sin(a * 9) * bump(t, 0.07, 0.05) + 0.015 * Math.sin(a * 5 + t * 6) * bump(t, 0.3, 0.12)
@@ -1987,8 +2029,8 @@
       const step=Math.min(end-r.d,sp*brake*strideDt); r.d += step; r.ph = advanceGait(r.ph, step, bb.trot ? 0.7 : hr ? 0.7 : 0.9); at = null; dir = was; }
     // the first stretch starts from the batter's box, not the plate
     const d = r.d, k = clamp(d / 90, 0, 1);
-    if (d <= 90) at = [lerp(box[0], 63.6, k) + (out && d > 76 ? (d - 76) * 0.05 : 0), lerp(box[1], 63.6, k)];
-    else if (out) at = [63.6 + (d - 90) * 0.7, 63.6 + (d - 90) * 0.15];
+    if (d <= 90) at = [lerp(box[0], 63.6, k) + (out && d > 70 ? (d - 70) * 0.06 : 0), lerp(box[1], 63.6, k)];
+    else if (out) at = [64.8 + (d - 90) * 0.7, 63.6 + (d - 90) * 0.15];
     else at = along(1, d - 90);
     if(!out) at=roundBag(at,d,0,to);
     if(r.d>=end && (hr || out)){
@@ -2374,7 +2416,7 @@
       if (said && ["plate", "punch", "pitch"].includes(shot.name) && !(st.bb && !st.bb.foul)) {
         call = { name: said, key: `${this.ab.bi}|${said}` };
         if (shot.name === "plate") { // his signalling arm stays inside a phone's narrow picture
-          want = { at: [side > 0 ? 1.95 : -2.45, -3.2], yaw: Math.PI + (side > 0 ? 0.75 : -0.5), key: "step" }; on = true; }
+          want = { at: [side * 2.55, -4.2], yaw: Math.PI + (side > 0 ? 0.75 : -0.5), key: "step" + side }; on = true; }
         else if (shot.name === "punch") { want = { at: [side * 2.9, -4.6], yaw: Math.PI + side * 0.3, key: "ring" }; on = true; }
       } else if (shot.name === "plate") on = false;
       const pl = this.play, bag = (b, from, far2, across, name, key) => { // just past the bag, as this camera sees it
@@ -2394,7 +2436,7 @@
     else if (!call && !(U.seen > 0 && on === false)) this.umpSay = null;
     const a = this.umpAt, s = this.umpSay; this.umpOn = on;
     U.place(P(a.at[0], a.at[1], 0), a.yaw, false);
-    if (s) { const f = U.local(P(63.6, 63.6, 0)); U.pose(umpCall(s.name, this.time - s.t0 - (a.key === "step" ? 0.1 : 0), Math.atan2(f[0], f[2]))); }
+    if (s) { const f = U.local(P(63.6, 63.6, 0)); U.pose(umpCall(s.name, this.time - s.t0 - (a.key.startsWith("step") ? 0.1 : 0), Math.atan2(f[0], f[2]))); }
     else U.pose(a.key.startsWith("bag") ? umpCall("out", 0) : umpPose(st.reducedMotion ? 0 : this.time));
   };
 

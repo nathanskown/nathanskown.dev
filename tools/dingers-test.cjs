@@ -621,5 +621,13 @@ for(const park of S.parks.PARKS) {
   a.store.inn={w:1,l:0,parks:{p1:[1,0]},trip:["p1"],trips:0,highs:{p1:4}}; a.save();
   b.store.jname="AGAIN"; b.store.ranks=[{date:"2026-12-02",rank:3,best:9}]; b.save(); a.save();
   const both=JSON.parse(disk["dingers.v2"]); assert.equal(both.inn.w,1); assert.equal(both.inn.highs.p1,4); assert.equal(both.ranks.length,1);
-  console.log("Saves: damaged files open, two tabs keep both sets of games");
+  // a half-finished game survives the other tab's save, its later copy wins, and a finished one never comes back
+  const half=(key,at)=>({key,at,gs:{runners:[0,0,0]}});
+  a.store.held.innings=half("k1",100); a.save(); b.save(); assert.equal(JSON.parse(disk["dingers.v2"]).held.innings.key,"k1");
+  a.store.held.innings=half("k1",200); a.save(); b.save(); assert.equal(b.store.held.innings.at,200);
+  b.store.held.derby=half("d1",150); b.save(); a.save(); assert.equal(a.store.held.derby.key,"d1");
+  delete a.store.held.innings; a.store.heldGone.innings={key:"k1",at:300}; a.save(); assert.equal(a.store.held.innings,undefined);
+  b.save(); assert.equal(b.store.held.innings,undefined,"a finished game came back from the other tab"); assert.equal(b.store.held.derby.key,"d1");
+  b.store.held.innings=half("k2",250); b.save(); a.save(); assert.equal(a.store.held.innings.key,"k2","a different game was dropped");
+  console.log("Saves: damaged files open, two tabs keep both sets of games and half-finished ones");
 }

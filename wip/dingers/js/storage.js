@@ -12,7 +12,7 @@
   // Preserve earlier day records. Ignore malformed optional history or
   // interrupted rounds rather than preventing startup for the whole profile.
   const object=v=>v && typeof v==="object" && !Array.isArray(v);
-  for(const key of ["days","gear","held","derbyParks"]) if(!object(store[key]))store[key]={};
+  for(const key of ["days","gear","held","heldGone","derbyParks"]) if(!object(store[key]))store[key]={};
   for(const key of ["rounds","ranks"])store[key]=Array.isArray(store[key])?store[key].filter(object):[];
   for(const key of ["derby","derbyDay"]) if(store[key]!=null && !object(store[key]))delete store[key];
   // one damaged setting must not stop the game from opening
@@ -49,6 +49,16 @@
       for(const [id,v] of Object.entries(other.inn.highs||{}))highs[id]=Math.max(highs[id]||0,v);
       store.inn=Object.assign({},late,{highs});
     }
+    // A half-finished game: the later copy wins. A finished or replaced one leaves a note of when it ended, so an older copy in
+    // another tab can't bring it back (and count it twice).
+    if(object(other.heldGone)) for(const [m,g] of Object.entries(other.heldGone))
+      if(object(g) && (g.at||0)>(store.heldGone[m]?.at||0))store.heldGone[m]=g;
+    if(object(other.held)) for(const [m,h] of Object.entries(other.held)){
+      if(!object(h?.gs) || typeof h.key!=="string" || !Array.isArray(h.gs.runners))continue;
+      if(!store.held[m] || (h.at||0)>(store.held[m].at||0))store.held[m]=h;
+    }
+    for(const [m,g] of Object.entries(store.heldGone))
+      if(store.held[m] && store.held[m].key===g?.key && (store.held[m].at||0)<=(g.at||0))delete store.held[m];
     if(Array.isArray(other.ranks)){
       const byDate={};
       for(const e of [...other.ranks,...store.ranks])if(object(e))byDate[e.date]=better(e,byDate[e.date],"best");

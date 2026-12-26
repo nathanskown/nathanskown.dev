@@ -724,7 +724,7 @@
     else if(uMode==18){ // trousers: pinstripes like the shirt, or a line of piping down the outside of each leg
       float leg=floor(vU.x*.5+.01), n=leg<.5?20.:12., a=fract(vU.x);
       float st=line(fract(a*n)-.5,.045)*(1.-smoothstep(.15,.4,fwidth(vU.x*n)));
-      float sd=leg<.5?9.:leg<1.5?abs(a-.75):abs(a-.25);
+      float sd=leg<.5?9.:abs(fract(a-(leg<1.5?uP.z:uP2.w)+.5)-.5); // uP.z and uP2.w: where the outside of each leg is
       base=mix(base,uP2.rgb*vC,max(st*uP.x,line(sd,.011)*uP.y));
     }
     else if(uMode==14){

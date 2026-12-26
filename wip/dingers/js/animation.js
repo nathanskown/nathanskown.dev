@@ -188,29 +188,33 @@
   // tall back leg; the hands part as the hips drift; the front foot lands with the throwing arm up at shoulder height; the hips
   // open while the chest stays shut; the forearm lays back as the chest comes round; release out in front over a firm front leg.
   const PK = [
-    [0, { pelvis: [0, 3.36, 0], hipYaw: 0, chestYaw: 0, lean: 0.08, tilt: 0, footL: [0.42, 0, -0.05], footR: [-0.42, 0, 0], fyL: 0.1, fyR: -0.1, gHand: [0.16, 4.35, 0.8], tHand: [-0.1, 4.3, 0.72], head: 0, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
-    [0.18, { pelvis: [-0.04, 3.36, 0], hipYaw: -0.4, chestYaw: -0.4, lean: 0.06, tilt: 0, footL: [0.22, 0.12, 0.2], footR: [-0.4, 0, -0.08], fyL: -0.5, fyR: -1.3, gHand: [-0.12, 4.45, 0.78], tHand: [-0.3, 4.4, 0.66], head: 0.4, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
-    [0.48, { pelvis: [-0.12, 3.44, -0.08], hipYaw: -1.42, chestYaw: -1.5, lean: 0.04, tilt: -0.03, footL: [-1.12, 1.86, 0.38], footR: [-0.35, 0, -0.1], fyL: -1.3, fyR: -1.5, gHand: [-0.88, 4.5, 0.14], tHand: [-0.84, 4.45, -0.1], head: 1.42, nod: 0, kneeOut: 0.2, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
-    [0.61, { pelvis: [-0.12, 3.22, 0.42], hipYaw: -1.42, chestYaw: -1.52, lean: 0.06, tilt: -0.05, footL: [-0.62, 0.92, 1.5], footR: [-0.38, 0, -0.08], fyL: -1.25, fyR: -1.5, gHand: [-0.72, 4.1, 1.05], tHand: [-0.82, 3.5, -0.08], head: 1.45, nod: 0, kneeOut: 0.25, poleL: [0.8, -1.1, 0.1], poleR: [-0.9, -1, -0.2] }],
-    [0.72, { pelvis: [-0.06, 3.0, 1.45], hipYaw: -1.2, chestYaw: -1.46, lean: 0.05, tilt: -0.04, footL: [0.05, 0.36, 3.75], footR: [-0.42, 0, 0], fyL: -0.8, fyR: -1.48, gHand: [-0.3, 4.62, 3.05], tHand: [-0.7, 3.5, -0.62], head: 1.4, nod: 0, kneeOut: 0.35, poleL: [0.6, -1, -0.3], poleR: [-1, 0.2, -0.8] }],
+    [0, { pelvis: [0, 3.36, 0], hipYaw: 0, chestYaw: 0, lean: 0.08, tilt: 0, footL: [0.42, 0, -0.05], footR: [-0.42, 0, 0], fyL: 0.1, fyR: -0.1, gHand: [0.17, 4.31, 1.06], tHand: [-0.1, 4.3, 0.72], head: 0, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
+    [0.18, { pelvis: [-0.04, 3.36, 0], hipYaw: -0.4, chestYaw: -0.4, lean: 0.06, tilt: 0, footL: [0.22, 0.12, 0.2], footR: [-0.4, 0, -0.08], fyL: -0.5, fyR: -1.3, gHand: [-0.25, 4.4, 1.12], tHand: [-0.3, 4.4, 0.66], head: 0.4, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
+    [0.48, { pelvis: [-0.12, 3.44, -0.08], hipYaw: -1.42, chestYaw: -1.5, lean: 0.04, tilt: -0.03, footL: [-1.12, 1.86, 0.38], footR: [-0.35, 0, -0.1], fyL: -1.3, fyR: -1.5, gHand: [-1.2, 4.46, 0.18], tHand: [-0.84, 4.45, -0.1], head: 1.42, nod: 0, kneeOut: 0.2, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
+    [0.61, { pelvis: [-0.12, 3.22, 0.42], hipYaw: -1.42, chestYaw: -1.52, lean: 0.06, tilt: -0.05, footL: [-0.62, 0.92, 1.5], footR: [-0.38, 0, -0.08], fyL: -1.25, fyR: -1.5, gHand: [-1.02, 4.1, 1.12], tHand: [-0.82, 3.5, -0.08], head: 1.45, nod: 0, kneeOut: 0.25, poleL: [0.8, -1.1, 0.1], poleR: [-0.9, -1, -0.2] }],
+    [0.72, { pelvis: [-0.06, 3.0, 1.45], hipYaw: -1.2, chestYaw: -1.46, lean: 0.05, tilt: -0.04, footL: [0.05, 0.36, 3.75], footR: [-0.42, 0, 0], fyL: -0.8, fyR: -1.48, gHand: [-0.44, 4.62, 3.15], tHand: [-0.7, 3.5, -0.62], head: 1.4, nod: 0, kneeOut: 0.35, poleL: [0.6, -1, -0.3], poleR: [-1, 0.2, -0.8] }],
     [0.82, { pelvis: [0, 2.86, 2.42], hipYaw: -0.62, chestYaw: -1.28, lean: 0.04, tilt: -0.02, footL: [0.3, 0, 5.1], footR: [-0.45, 0.02, 0.12], fyL: -0.12, fyR: -1.35, gHand: [0.42, 4.72, 3.95], tHand: [-0.98, 5.3, 0.58], head: 1.22, nod: 0, kneeOut: 0.35, poleL: [0.8, -1.1, 0.2], poleR: [-1.6, 0.1, -0.3] }],
-    [0.905, { pelvis: [-0.1, 2.88, 2.98], hipYaw: -0.02, chestYaw: -0.42, lean: 0.12, tilt: 0.1, footL: [0.3, 0, 5.1], footR: [-0.5, 0.16, 0.42], fyL: 0, fyR: -1, gHand: [0.9, 4.1, 3.85], tHand: [-1.82, 5.02, 1.9], head: 0.42, nod: 0, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.6] }],
-    [0.955, { pelvis: [-0.22, 2.94, 3.22], hipYaw: 0.1, chestYaw: -0.02, lean: 0.34, tilt: 0.22, footL: [0.3, 0, 5.1], footR: [-0.52, 0.32, 0.7], fyL: 0.05, fyR: -0.8, gHand: [0.88, 3.95, 4.1], tHand: [-1.72, 5.72, 3.72], head: 0.06, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.7] }],
-    [1, { pelvis: [-0.35, 3.0, 3.42], hipYaw: 0.18, chestYaw: 0.32, lean: 0.6, tilt: 0.3, footL: [0.3, 0, 5.1], footR: [-0.55, 0.55, 1.05], fyL: 0.1, fyR: -0.6, gHand: [0.92, 3.7, 4.5], tHand: [-1.3, 5.9, 5.4], head: -0.24, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.3], poleR: [-1.6, 0.1, 0.2] }],
+    [0.905, { pelvis: [-0.1, 2.88, 2.98], hipYaw: -0.02, chestYaw: -0.42, lean: 0.12, tilt: 0.1, footL: [0.3, 0, 5.1], footR: [-0.5, 0.16, 0.42], fyL: 0, fyR: -1, gHand: [0.84, 4.08, 4.2], tHand: [-1.82, 5.02, 1.9], head: 0.42, nod: 0, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.6] }],
+    [0.955, { pelvis: [-0.22, 2.94, 3.22], hipYaw: 0.1, chestYaw: -0.02, lean: 0.34, tilt: 0.22, footL: [0.3, 0, 5.1], footR: [-0.52, 0.32, 0.7], fyL: 0.05, fyR: -0.8, gHand: [0.88, 3.92, 4.45], tHand: [-1.72, 5.72, 3.72], head: 0.06, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.7] }],
+    [1, { pelvis: [-0.35, 3.0, 3.42], hipYaw: 0.18, chestYaw: 0.32, lean: 0.6, tilt: 0.3, footL: [0.3, 0, 5.1], footR: [-0.55, 0.55, 1.05], fyL: 0.1, fyR: -0.6, gHand: [0.98, 3.64, 4.8], tHand: [-1.3, 5.9, 5.4], head: -0.24, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.3], poleR: [-1.6, 0.1, 0.2] }],
   ];
   // the arm slows down across the body, over a bent-over trunk and a front leg that holds; the back leg swings up behind
   const PF = [
     [0, PK[PK.length - 1][1]],
     [.13,{pelvis:[-.3,2.98,3.66],hipYaw:.36,chestYaw:.68,lean:.86,tilt:.26,
       footL:[.3,0,5.1],footR:[-.62,1.32,1.4],fyL:.12,fyR:-.35,
-      gHand:[1.16,3.42,4.7],tHand:[-.2,4.05,6.5],head:-.5,nod:-.12,kneeOut:.3,poleL:[.8,-1.1,-.3],poleR:[-1.4,.1,-.3]}],
+      gHand:[1.24,3.4,4.86],tHand:[-.2,4.05,6.5],head:-.5,nod:-.12,kneeOut:.3,poleL:[.8,-1.1,-.3],poleR:[-1.4,.1,-.3]}],
     [.3,{pelvis:[-.22,2.97,3.86],hipYaw:.55,chestYaw:.98,lean:1.04,tilt:.16,
       footL:[.3,0,5.1],footR:[-.62,2.3,1.75],fyL:.16,fyR:0,
       gHand:[1.72,3.1,4.42],tHand:[1.12,2.72,5.96],head:-.72,nod:-.24,kneeOut:.3,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
     [.5,{pelvis:[-.12,2.95,4],hipYaw:.6,chestYaw:1.02,lean:.98,tilt:.08,
       footL:[.32,0,5.1],footR:[-.62,2.15,2.45],fyL:.2,fyR:.1,
       gHand:[1.7,3.05,4.55],tHand:[1.34,2.5,5.62],head:-.76,nod:-.2,kneeOut:.32,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
-    [1, { pelvis: [-0.05, 2.98, 4.3], hipYaw: 0, chestYaw: 0, lean: 0.42, tilt: 0, footL: [0.75, 0, 5.0], footR: [-0.85, 0, 4.5], fyL: 0.2, fyR: -0.2, gHand: [0.5, 3.45, 5.5], tHand: [-0.42, 3.4, 5.4], head: 0, nod: 0, kneeOut: 0.5, poleL: [0.9, -1.2, -0.2], poleR: [-0.9, -1.2, -0.2] }],
+    // the bare hand comes back round in front of the glove, not through it
+    [.76,{pelvis:[-.08,2.96,4.16],hipYaw:.26,chestYaw:.46,lean:.68,tilt:.03,
+      footL:[.54,0,5.05],footR:[-.76,.75,3.7],fyL:.2,fyR:-.06,
+      gHand:[1.34,2.98,4.92],tHand:[.24,2.98,6.1],head:-.34,nod:-.08,kneeOut:.42,poleL:[1,-1,-.3],poleR:[-.95,-.6,.1]}],
+    [1, { pelvis: [-0.05, 2.98, 4.3], hipYaw: 0, chestYaw: 0, lean: 0.42, tilt: 0, footL: [0.75, 0, 5.0], footR: [-0.85, 0, 4.5], fyL: 0.2, fyR: -0.2, gHand: [0.66, 3.42, 5.5], tHand: [-0.52, 3.38, 5.36], head: 0, nod: 0, kneeOut: 0.5, poleL: [0.9, -1.2, -0.2], poleR: [-0.9, -1.2, -0.2] }],
   ];
   // One curve through release keeps the throwing arm moving into the finish.
   const delivery = PK.concat(PF.slice(1).map(([t,q])=>[1+t*.48,q]));
@@ -266,15 +270,15 @@
       : { pelvis: [0, 1.98+.42*g, -0.45+.1*g], hipYaw: 0, chestYaw: 0, lean: 1.02-.3*g, tilt: 0, footL: [1.25, 0, 0.3], footR: [-1.2, 0, 0], fyL: 0.45, fyR: -0.45, gHand: V.lerp([0.16, 0.5, 1.7],[.18,2.75,1.3],g), tHand: V.lerp([-0.2, 0.92, 1.62],[-.2,2.78,1.3],g), head: 0, nod: .14, kneeOut: 1, poleL:[1,-.4,-.2], poleR:[-1,-.4,-.2] };
   }
   // ball in hand, before he throws: both hands together at the chest, feet turning
-  const GATHER = { pelvis: [0, 3.12, 0], hipYaw: -.75, chestYaw: -.85, lean: .12, tilt: 0, footL: [.45, 0, .5], footR: [-.4, 0, -.4], fyL: -.4, fyR: -1.1, gHand: [-.42, 4.25, .74], tHand: [-.62, 4.2, .56], head: .85, nod: 0, kneeOut: .4, poleL: [.9,-1.1,-.1], poleR: [-.9,-1.1,-.1] };
+  const GATHER = { pelvis: [0, 3.12, 0], hipYaw: -.75, chestYaw: -.85, lean: .12, tilt: 0, footL: [.45, 0, .5], footR: [-.4, 0, -.4], fyL: -.4, fyR: -1.1, gHand: [-.74, 4.16, 1.04], tHand: [-.62, 4.2, .56], head: .85, nod: 0, kneeOut: .4, poleL: [.9,-1.1,-.1], poleR: [-.9,-1.1,-.1] };
   // A throw, u 0 to 1, the ball leaving at .56: hands apart and side-on with the front foot stepping at the target; the elbow up at
   // the shoulder as the foot lands; the hips, then the chest, turn under a laid-back forearm; release out in front of the cap;
   // and the arm finishes down across the front thigh.
   const THROW = [
       [0, { pelvis: [0, 3.12, -.1], hipYaw: -1.2, chestYaw: -1.4, lean: .04, tilt: -.04, footL: [.1, .34, .95], footR: [-.2, 0, -.55], fyL: -.7, fyR: -1.4, gHand: [-.1, 4.62, 1.55], tHand: [-.66, 3.55, -1], head: 1.35, nod: 0, kneeOut: .35, poleL: [.6,-1,-.2], poleR: [-1,.1,-.8] }],
       [.24, { pelvis: [0, 2.98, .3], hipYaw: -.62, chestYaw: -1.18, lean: .03, tilt: 0, footL: [.32, 0, 1.6], footR: [-.28, .03, -.5], fyL: -.15, fyR: -1.25, gHand: [.3, 4.66, 1.95], tHand: [-1.02, 5.38, -1.2], head: 1.12, nod: 0, kneeOut: .35, poleL: [.6,-1,-.2], poleR: [-1.6,.1,-.3] }],
-      [.42, { pelvis: [-.1, 2.99, .62], hipYaw: 0, chestYaw: -.36, lean: .1, tilt: .1, footL: [.34, 0, 1.6], footR: [-.34, .14, -.3], fyL: 0, fyR: -1, gHand: [.86, 4.25, 1.4], tHand: [-1.78, 5.2, -.28], head: .34, nod: 0, kneeOut: .3, poleL: [.8,-1.1,-.2], poleR: [-1.6,.05,.6] }],
-      [.56, { pelvis: [-.3, 3.02, .9], hipYaw: .15, chestYaw: .26, lean: .42, tilt: .22, footL: [.34, 0, 1.6], footR: [-.4, .4, 0], fyL: .08, fyR: -.7, gHand: [.92, 3.85, 1.8], tHand: [-1.12, 5.6, 3.1], head: -.2, nod: 0, kneeOut: .3, poleL: [.8,-1.1,-.3], poleR: [-1.6,.1,.2] }],
+      [.42, { pelvis: [-.1, 2.99, .62], hipYaw: 0, chestYaw: -.36, lean: .1, tilt: .1, footL: [.34, 0, 1.6], footR: [-.34, .14, -.3], fyL: 0, fyR: -1, gHand: [.8, 4.22, 1.78], tHand: [-1.78, 5.2, -.28], head: .34, nod: 0, kneeOut: .3, poleL: [.8,-1.1,-.2], poleR: [-1.6,.05,.6] }],
+      [.56, { pelvis: [-.3, 3.02, .9], hipYaw: .15, chestYaw: .26, lean: .42, tilt: .22, footL: [.34, 0, 1.6], footR: [-.4, .4, 0], fyL: .08, fyR: -.7, gHand: [.98, 3.8, 2.08], tHand: [-1.12, 5.6, 3.1], head: -.2, nod: 0, kneeOut: .3, poleL: [.8,-1.1,-.3], poleR: [-1.6,.1,.2] }],
       [.74, { pelvis: [-.24, 2.98, 1.05], hipYaw: .32, chestYaw: .74, lean: .72, tilt: .16, footL: [.34, 0, 1.6], footR: [-.48, .8, .2], fyL: .1, fyR: -.4, gHand: [1.32, 3.35, 1.95], tHand: [.3, 3.4, 3.72], head: -.55, nod: -.08, kneeOut: .3, poleL: [1,-.8,-.4], poleR: [-1.4,.1,-.2] }],
       [1, { pelvis: [-.1, 2.98, 1.15], hipYaw: .4, chestYaw: .9, lean: .74, tilt: .08, footL: [.36, 0, 1.6], footR: [-.55, .55, .95], fyL: .12, fyR: -.15, gHand: [1.5, 3.1, 1.95], tHand: [1.22, 2.66, 3.02], head: -.62, nod: -.06, kneeOut: .35, poleL: [1,-.8,-.4], poleR: [-1,.2,.6] }],
   ];
@@ -283,7 +287,7 @@
   const THROWS = { outfield: THROW };
   const vary = (o) => THROW.map(([t, q], i) => [t, o[i] ? { ...q, ...o[i] } : q]);
   THROWS.infield = vary([{ tHand: [-.82, 4, -.82], pelvis: [0,2.98,-.1], lean: .12 }, { tHand: [-1.12, 5.12, -1], pelvis: [0,2.86,.3], lean: .12 }, { tHand: [-1.86, 4.9, -.1], pelvis: [-.06,2.88,.6], lean: .2, tilt: .04 }, { tHand: [-1.52, 4.98, 3.02], pelvis: [-.16,2.9,.86], lean: .5, tilt: .06 }, { pelvis: [-.16,2.9,1], tilt: .06 }, { pelvis: [-.05,2.9,1.1] }]);
-  THROWS.double = vary([{ chestYaw: -1, hipYaw: -.8, head: .98, gHand: [-.18, 4.4, 1.15], tHand: [-.98, 4.55, .02], footL: [.2, .2, .55], fyL: -.4 }, { chestYaw: -.95, head: .92, tHand: [-1.28, 5.36, -.72], gHand: [.42, 4.4, 1.6], footL: [.34, 0, 1.15], pelvis: [0,3.1,.2] }, { footL: [.36, 0, 1.15], pelvis: [-.08,3.1,.42], gHand: [.86, 4.3, 1.2] }, { footL: [.36, 0, 1.15], pelvis: [-.26,3.12,.68], tHand: [-1.12, 5.68, 2.84] }, { footL: [.36, 0, 1.15], pelvis: [-.2,3.1,.8], lean: .56, tHand: [.12, 3.62, 3.4], gHand: [1.28, 3.5, 1.62] }, { footL: [.38, 0, 1.15], footR: [-.5, .3, .7], pelvis: [-.08,3.1,.86], lean: .5, chestYaw: .8, tHand: [1.02, 3.02, 2.6], gHand: [1.42, 3.3, 1.55] }]);
+  THROWS.double = vary([{ chestYaw: -1, hipYaw: -.8, head: .98, gHand: [-.18, 4.4, 1.15], tHand: [-.98, 4.55, .02], footL: [.2, .2, .55], fyL: -.4 }, { chestYaw: -.95, head: .92, tHand: [-1.28, 5.36, -.72], gHand: [.42, 4.4, 1.6], footL: [.34, 0, 1.15], pelvis: [0,3.1,.2] }, { footL: [.36, 0, 1.15], pelvis: [-.08,3.1,.42], gHand: [.82, 4.28, 1.58] }, { footL: [.36, 0, 1.15], pelvis: [-.26,3.12,.68], tHand: [-1.12, 5.68, 2.84] }, { footL: [.36, 0, 1.15], pelvis: [-.2,3.1,.8], lean: .56, tHand: [.12, 3.62, 3.4], gHand: [1.28, 3.5, 1.62] }, { footL: [.38, 0, 1.15], footR: [-.5, .3, .7], pelvis: [-.08,3.1,.86], lean: .5, chestYaw: .8, tHand: [1.02, 3.02, 2.6], gHand: [1.42, 3.3, 1.55] }]);
   const throwPose = (u, kind) => keyed(THROWS[kind] || THROW, u);
   // taking a throw: square to it, glove out in front
   const RECV = { pelvis: [0, 2.95, 0.25], hipYaw: 0, chestYaw: 0, lean: 0.28, tilt: 0, footL: [0.5, 0, 1.1], footR: [-0.4, 0, -0.45], fyL: 0.1, fyR: -0.4, gHand: [0.24, 4.35, 2.1], tHand: [-0.2, 4.1, 1.72], head: 0, nod: 0, kneeOut: 0.4, poleL: [.8,-1,0], poleR: [-.8,-1,0] };
@@ -467,15 +471,15 @@
       [1.2,B({hand:[.16,4.2,1.3],az:-6,el:86,head:.1,nod:-.13,lean:.03,brow:.5,squint:.3})],
       [1.6,B({hand:[.1,4.1,1.24],az:-14,el:80,head:1.3,brow:1,squint:.35})],[2.1,B({hand:[-.7,4.1,.7],az:-100,el:58,head:1.45,brow:1,squint:.3})]],
     // bat on the shoulder, eyes shut, one long breath
-    breath: [[0,B({hand:[-.5,4.02,.78],az:-150,el:38,head:.8})],[.7,B({pelvis:[0,3.18,-.12],lean:-.02,hand:[-.5,4.2,.76],az:-150,el:42,head:.75,nod:-.2,squint:1,brow:-.6})],
-      [1.45,B({pelvis:[0,3.04,-.1],lean:.15,hand:[-.5,3.96,.8],az:-150,el:36,head:.9,nod:.16,squint:.9,brow:0,smile:-.2})],
-      [1.75,B({hand:[-.55,4,.78],az:-145,el:40,head:1.35,brow:.8,squint:.2,smile:-.4})],[2.1,B({hand:[-.7,4.1,.7],az:-120,el:52,head:1.45,brow:.9,squint:.2,smile:-.4})]],
+    breath: [[0,B({hand:[-.5,4.3,.82],az:-150,el:48,head:.8})],[.7,B({pelvis:[0,3.18,-.12],lean:-.02,hand:[-.5,4.42,.8],az:-150,el:50,head:.75,nod:-.2,squint:1,brow:-.6})],
+      [1.45,B({pelvis:[0,3.04,-.1],lean:.15,hand:[-.5,4.26,.86],az:-150,el:47,head:.9,nod:.16,squint:.9,brow:0,smile:-.2})],
+      [1.75,B({hand:[-.55,4.28,.82],az:-145,el:49,head:1.35,brow:.8,squint:.2,smile:-.4})],[2.1,B({hand:[-.7,4.1,.7],az:-120,el:52,head:1.45,brow:.9,squint:.2,smile:-.4})]],
     // bat on the shoulder, staring the pitcher down
-    glare: [[0,B({hand:[-.5,4.02,.78],az:-150,el:38,head:.6,nod:.2})],[.55,B({hand:[-.5,4.04,.78],az:-150,el:38,head:1.05,nod:.1,brow:.7,smile:-.5})],
-      [1.3,B({hand:[-.5,4.04,.78],az:-152,el:39,head:1.3,nod:.06,tilt:-.05,brow:1.2,squint:.45,smile:-.9})],
+    glare: [[0,B({hand:[-.5,4.3,.82],az:-150,el:48,head:.6,nod:.2})],[.55,B({hand:[-.5,4.32,.82],az:-150,el:48,head:1.05,nod:.1,brow:.7,smile:-.5})],
+      [1.3,B({hand:[-.5,4.32,.82],az:-152,el:49,head:1.3,nod:.06,tilt:-.05,brow:1.2,squint:.45,smile:-.9})],
       [2.1,B({hand:[-.7,4.1,.7],az:-125,el:52,head:1.45,nod:0,brow:1.2,squint:.45,smile:-.9})]],
   };
-  const ARM_STAND = { pelvis:[0,3.15,0], hipYaw:0, chestYaw:0, lean:.08, tilt:0, footL:[.45,0,-.1], footR:[-.45,0,0], fyL:0, fyR:0, gHand:[.32,4.1,.82], tHand:[-.05,4.15,.8], head:0, nod:0, kneeOut:.3, smile:0, brow:0, squint:0 };
+  const ARM_STAND = { pelvis:[0,3.15,0], hipYaw:0, chestYaw:0, lean:.08, tilt:0, footL:[.45,0,-.1], footR:[-.45,0,0], fyL:0, fyR:0, gHand:[.34,4.02,1.15], tHand:[-.05,4.15,.8], head:0, nod:0, kneeOut:.3, smile:0, brow:0, squint:0 };
   const A = (o) => ({ ...ARM_STAND, ...o });
   const ARM_ACTS = {
     // bends in for the sign, ball hidden behind the back, and nods
@@ -483,16 +487,17 @@
       [1.05,A({pelvis:[0,2.95,-.2],lean:.67,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.3,brow:1.1,squint:.5,smile:-.6})],
       [1.25,A({pelvis:[0,2.95,-.2],lean:.67,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.02,brow:1.1,squint:.5,smile:-.6})],
       [1.45,A({pelvis:[0,2.95,-.2],lean:.66,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.3,brow:1.1,squint:.4,smile:-.4})],
+      [1.75,A({pelvis:[0,3.04,-.1],lean:.36,gHand:[.62,3.5,1.1],tHand:[-1.12,3.2,.12],nod:-.1,brow:1,squint:.35,smile:-.4})],
       [2.2,A({lean:.12,brow:1,squint:.3,smile:-.4})]],
     // works the ball in both hands, looking down, then up from under the cap
-    rub: [[0,A({nod:.34,gHand:[.36,3.72,1],tHand:[.02,3.86,1.06]})],[.3,A({nod:.38,gHand:[.42,3.7,1],tHand:[-.1,3.98,1.08],tilt:.03})],[.6,A({nod:.38,gHand:[.32,3.76,1],tHand:[.08,3.82,1.06],tilt:-.03})],
-      [.9,A({nod:.36,gHand:[.42,3.7,1],tHand:[-.1,3.98,1.08],tilt:.03,brow:.5})],[1.35,A({nod:.05,brow:1.1,squint:.4,smile:-.5})],[2.2,A({nod:0,brow:1.2,squint:.45,smile:-.7})]],
+    rub: [[0,A({nod:.34,gHand:[.38,3.63,1.3],tHand:[.02,3.86,1.06]})],[.3,A({nod:.38,gHand:[.45,3.59,1.36],tHand:[-.1,3.98,1.08],tilt:.03})],[.6,A({nod:.38,gHand:[.35,3.67,1.31],tHand:[.08,3.82,1.06],tilt:-.03})],
+      [.9,A({nod:.36,gHand:[.45,3.59,1.36],tHand:[-.1,3.98,1.08],tilt:.03,brow:.5})],[1.35,A({nod:.05,brow:1.1,squint:.4,smile:-.5})],[2.2,A({nod:0,brow:1.2,squint:.45,smile:-.7})]],
     // strike three: spins off with a low fist pump and a shout
     pump: [[0,A({gHand:[.5,3.9,.9],tHand:[-.75,3.6,.7]})],[.28,A({pelvis:[0,2.92,-.05],lean:.3,tHand:[-1.02,4.5,.75],gHand:[.8,3.6,.75],kneeOut:.5,brow:.8,squint:.4,smile:.3})],
       [.5,A({pelvis:[0,2.7,-.1],lean:.46,tHand:[-.86,2.95,.95],gHand:[.86,3.1,.8],nod:-.1,kneeOut:.7,footL:[.8,0,.3],footR:[-.7,0,-.2],brow:1.1,squint:.6,smile:1})],
       [.72,A({pelvis:[0,2.78,-.1],lean:.4,tHand:[-.92,3.3,.95],gHand:[.86,3.1,.8],kneeOut:.65,footL:[.8,0,.3],footR:[-.7,0,-.2],brow:1.1,squint:.6,smile:1})],
       [.94,A({pelvis:[0,2.7,-.1],lean:.46,tHand:[-.86,2.95,.95],gHand:[.86,3.1,.8],kneeOut:.7,footL:[.8,0,.3],footR:[-.7,0,-.2],brow:1.1,squint:.5,smile:.9})],
-      [1.7,A({gHand:[.4,3.9,.9],tHand:[-.95,2.95,.3],brow:.6,squint:.2,smile:.5})],[2.4,A({gHand:[.4,3.95,.86],tHand:[-.4,3.95,.9],brow:.4,smile:.3})]],
+      [1.7,A({gHand:[.5,3.82,1.2],tHand:[-.95,2.95,.3],brow:.6,squint:.2,smile:.5})],[2.4,A({gHand:[.43,3.84,1.3],tHand:[-.4,3.95,.9],brow:.4,smile:.3})]],
     // points up at the sky, then taps his chest with the glove
     sky: [[0,A({tHand:[-.7,3.6,.7]})],[.45,A({tHand:[-.5,6.35,.45],gHand:[.7,3.1,.6],nod:-.35,lean:-.04,smile:.3})],[1.1,A({tHand:[-.48,6.4,.42],gHand:[.7,3.1,.6],nod:-.38,lean:-.05,smile:.4})],
       [1.6,A({tHand:[-.95,2.95,.3],gHand:[.12,4.35,.72],nod:.12,smile:.3})],[1.85,A({tHand:[-.95,2.95,.3],gHand:[.2,4.3,.95],nod:.1,smile:.3})],[2.05,A({tHand:[-.95,2.95,.3],gHand:[.12,4.35,.72],nod:.05,smile:.3})],[2.6,A({smile:.2})]],
@@ -504,7 +509,7 @@
   function strollPose(ph) {
     const q=runPose(ph,.1), sway=Math.sin(ph);
     const low=(f)=>[f[0],f[1]*.42,f[2]];
-    return { ...q, footL:low(q.footL), footR:low(q.footR), pelvis:[q.pelvis[0]+.05*sway,3.06+.03*Math.cos(2*ph),0], lean:.03, tilt:.03*sway, hand:[.72,3.98+.03*Math.cos(2*ph),.86], az:176, el:34, free:1,
+    return { ...q, footL:low(q.footL), footR:low(q.footR), pelvis:[q.pelvis[0]+.05*sway,3.06+.03*Math.cos(2*ph),0], lean:.03, tilt:.03*sway, hand:[.8,4.2+.03*Math.cos(2*ph),.9], az:176, el:46, free:1,
       tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
   }
   const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
