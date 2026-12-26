@@ -2506,7 +2506,7 @@
       if (!liveWas) liveWas = stage.ab;
       const field = o.side === "field", you = field ? { "1B": 0, "2B": 1, SS: 2, "3B": 3, LF: 4, CF: 5, RF: 6, C: 8 }[o.pos] : null, key = "live|" + JSON.stringify([o.team.id, o.opp.id, you, o.name, o.num]);
       if (castKey !== key) { stage.setCast({ top: field, you, team: o.team, opp: o.opp, gear: gear3D(), face: o.face, name: o.name, number: o.num }); castKey = key; stage.setAB({ ...liveWas, runners: [0, 0, 0], shift: "none", top: field, bh: "R", ph: "R" }); }
-      stage.shot("live", { play: o.play, side: o.side, pos: o.pos, pick: o.pick || "", onEnd: o.onEnd });
+      stage.shot("live", { play: o.play, side: o.side, pos: o.pos, pick: o.pick || "", onEnd: o.onEnd, still: o.still });
     },
     livePick(pick, onEnd) { const s = stage?.shotState; if (s && s.name === "live") { s.pick = pick; s.onEnd = onEnd; } },
     get inCareerPlay() { return app.dataset.screen === "play" && isCareer(); },

@@ -162,7 +162,7 @@
     active = id;
     KEY = LS = slotKey(id);
     LSB = slotKey(id,"bak");
-    car = load();
+    car = load(); scene = result = null; playing = false; // nothing half-watched follows you into another career
     ui.feedLimit = 6;
     form = offers = scene = shareView = null;
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
@@ -205,7 +205,7 @@
     if (car.game && car.live?.gs?.over && car.live.log?.length) {
       const { sc, gs, log } = car.live;
       C.recordPA(car, sc, gs, log);
-      if (car.game.debut) C.finishDebut(car);
+      if (car.game.debut) C.finishDebut(car); else C.Y.maybe(car, car.game, sc);
       save();
     }
     if (Sync.clash() && !clashLater) return renderClash();
@@ -227,6 +227,7 @@
     if (nx.k === "winter") return renderWinter();
     if (nx.k === "postEnd") return renderPostEnd();
     if (nx.k === "seasonEnd") return renderSeasonEnd();
+    if (nx.k === "game" && car.game.play && !car.game.play.done) return renderPlay(car.game);
     if (nx.k === "game" && view !== "hub") return renderGame();
     return renderHub();
   }
@@ -494,15 +495,58 @@
       <p class="cr-note cr-crowd">${(g.crowd || 0).toLocaleString("en-US")} in the stands${g.ace ? ` · ${esc(L.people(car).ace.name)} is pitching` : ""}</p>
       ${C.spotlight(car,g)?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
       <ol class="cr-pas">${rows}</ol>
+      ${g.play && g.play.pick ? `<p class="cr-note"><b>${esc(C.ord(g.play.inn))} inning, ${C.Y.PLAYS[g.play.k].side === "run" ? "on the bases" : "in the field"}:</b> ${esc(C.Y.end(g.play).big)}</p>` : ""}
       ${done ? `<button type="button" class="dg-cta" data-a="final">See the final</button>` : live ? `<p class="cr-sit">You left in the middle of this at-bat (count ${live.gs.b}-${live.gs.s}).</p><button type="button" class="dg-cta" data-a="resume">Finish the at-bat</button><button type="button" class="dg-btn" data-a="simLive">Let the sim take this one</button>` : `
         <p class="cr-sit"><b>${esc(sc2.title)}</b>${esc(sc2.goal)}. ${esc(sc2.pitcher)} on the mound, a ${sc2.ph === "R" ? "righty" : "lefty"} up to ${sc2.velo + 1} mph.${car.age >= 30 ? ` Your bat speed: ${batSpeed(car)} mph${car.age >= 33 ? ", a tick slower than your prime" : ""}.` : ""}</p>
         <button type="button" class="dg-cta" data-a="stepIn">Step in</button>
         <button type="button" class="dg-btn" data-a="simPA">Let the sim bat for you</button>`}
       <button type="button" class="dg-btn" data-a="hub">Back to the clubhouse</button>`;
   }
+  /* ---------- a play on the bases or in the field, between two at-bats (career-plays.js decides, career-live.js shows it) ---------- */
+  let playing = false; // the clip is running
+  function livePark(k, pos, pick, onEnd, still) {
+    const LK = lookP(car.p), g = car.game;
+    A.livePlay({ play: k, side: C.Y.PLAYS[k].side, pos, pick, onEnd, still, team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g ? g.opp : null), name: lastName(car.p.name), num: car.p.num, face: LK.face });
+  }
+  const pickWord = (pl) => pl.pick === "hold" ? "hold" : pl.won ? "won" : "lost";
+  function renderPlay(g) {
+    const pl = g.play, q = C.Y.view(car, pl), pos = car.p.pos;
+    if (pl.pick) { playing = false; return playEnd(g); }
+    const opts = `<div class="cr-list">${q.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="playPick" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`, kick = `${C.ord(pl.inn)} inning · ${q.kick}`;
+    if (A.hasStage) {
+      livePark(pl.k, pos); $("career").classList.add("is-scene"); boardKey = "";
+      body().innerHTML = `<div class="cr-scene is-ask" role="group" aria-labelledby="crH"><p class="cr-scene-kick">${esc(kick)}</p><h2 class="cr-scene-big" id="crH" tabindex="-1">${esc(q.title)}</h2><p class="cr-scene-txt">${esc(q.text)}</p>${opts}</div>`;
+    } else { body().innerHTML = `${head(q.title, kick)}<p class="cr-lead">${esc(q.text)}</p>${opts}`; paint("play", q.title, "ballpark"); }
+    $("crH").focus({ preventScroll: true });
+  }
+  function playPick(v) {
+    const g = car.game, pl = g && g.play; if (!pl || pl.pick || !C.Y.decide(car, g, v)) return; save();
+    if (!A.hasStage || A.calm || prefs.scenes === "short") return playEnd(g); // no moving picture wanted: straight to how it ended
+    playing = true; $("career").classList.add("is-scene");
+    body().innerHTML = `<div class="cr-play-skip"><button type="button" class="dg-btn" id="crPlaySkip" data-a="playSkip">Skip</button></div>`;
+    // walked away in the middle: leave the home screen alone, the answer is waiting when they come back
+    const done = () => { if (!playing || !car || !car.game || car.game.play !== pl) return; if ($("crPlaySkip")?.offsetParent) playEnd(car.game); else playing = false; };
+    A.livePick(pickWord(pl), done); setTimeout(done, 16000); $("crPlaySkip").focus({ preventScroll: true });
+  }
+  function playEnd(g) {
+    const pl = g && g.play; if (!pl) return render(); const e = C.Y.end(pl), ran = playing; playing = false;
+    if (A.hasStage) { if (!ran || A.calm) livePark(pl.k, car.p.pos, pickWord(pl), null, true); $("career").classList.add("is-scene"); boardKey = ""; if (pl.won) A.board({ big: e.big.toUpperCase().replace(/[!.]/g, ""), sub: car.p.name.toUpperCase() }); }
+    const sb = pl.k === "steal2" && pl.won ? " That's a stolen base in the box score." : "", go = `<div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="playOk">Continue</button></div>`;
+    body().innerHTML = A.hasStage ? `<div class="cr-scene" role="group" aria-labelledby="crH"><p class="cr-scene-kick">${esc(C.ord(pl.inn))} inning</p><h2 class="cr-scene-big" id="crH" tabindex="-1">${esc(e.big)}</h2><p class="cr-scene-txt" role="status">${esc(e.text + sb)}</p>${go}</div>`
+      : `${head(e.big, `${C.ord(pl.inn)} inning`)}<p class="cr-lead" role="status">${esc(e.text + sb)}</p>${go}`;
+    if (!A.hasStage) paint("play", e.big, "ballpark");
+    body().querySelector(".dg-cta").focus({ preventScroll: true });
+  }
+  function playOk() { const g = car.game; if (g && g.play) g.play.done = 1; save(); parkBack(); render(); }
+  function parkBack() { $("career").classList.remove("is-scene"); if (A.hasStage) { A.livePlay(null); A.shot("locker"); } dress(); boardUp(); }
   // a scouting number only: age shows here and in the simulated games, never in the swing you take
   const batSpeed = (c) => Math.round(66 + (c.r.pow - 20) / 60 * 10 + (c.r.con - 20) / 60 * 3);
-  function stepIn() { const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); }
+  function stepIn() {
+    const g = car.game, sc = C.moment(car, g), go = () => { car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); };
+    const d = C.Y.duel(car, sc, g); if (!d || prefs.scenes === "short") return go();
+    const LK = lookP(car.p); A.dress({ team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear }); // their colors on the mound
+    save(); playScene({ ...d, after: go });
+  }
   function play(live) {
     const g = live.sc.summer?{label:"Career Derby",opp:P.myTeam(car)}:car.game, t = P.myTeam(car), LK = lookP(car.p);
     A.careerAB({ song: car.p.song, sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
@@ -528,6 +572,7 @@
     if (!car || !car.game) return A.goHome();
     C.recordPA(car, game.sc, game.gs, game.log);
     if (car.game.debut) { C.finishDebut(car); save(); A.leave(); return open(); }
+    C.Y.maybe(car, car.game, game.sc);
     save(); A.leave(); dressedFor = ""; open();
   }
 
@@ -722,6 +767,7 @@
       ${C.review(car)?`<article class="cr-paper-extra"><b>The Diamond Dispatch · ${esc(se.year)}</b><h3>${esc(car.p.name)} in review</h3><p>${esc(C.review(car))}</p></article>`:""}
       <p class="cr-note">Team record: ${record.w}-${record.l}.${r ? (r.in ? ` You're in: the No. ${r.seed} seed.` : " Not enough to make the playoffs.") : " Over the winter you'll grow a little, most of all while you're young."}</p>
       ${mlb ? "" : winterBox()}
+      ${C.Y.film(car) ? `<button type="button" class="dg-btn" data-a="film">Watch your season</button>` : ""}
       <button type="button" class="dg-cta" data-a="nextSeason">${mlb ? (r && r.in ? "On to October" : "On to the winter") : `On to ${se.year + 1}`}</button>`;
   }
   function renderPostEnd() {
@@ -784,9 +830,18 @@
   function scenesFor(sc) {
     if(sc.id==="chapter") return [["locker","Career",sc.title,sc.a],["celebrate","Afterward",sc.title,sc.b]];
     if (sc.id === "cross") return sc.cards;
+    if (sc.id === "film") return sc.cards;
+    if (sc.id === "duel") return sc.cards.map((c) => [c[3] === "arm" ? "reaction" : "locker", c[0], c[1], c[2]]);
     const p = car.p, nm = p.name, first = nm.split(/\s+/)[0], town = p.town || "your hometown", col = C.COL[car.college], cr = car.crew || {};
     const club = TM.byId[sc.id === "draft" ? car.draft.club : car.club], clubF = club ? `${club.city} ${club.name}`.trim() : "";
     const t = C.teamFor(car, car.level), say = (x) => `“${x}”`, PP = L.people(car);
+    if (sc.id === "mile") { const N = sc.n.toLocaleString("en-US"), one = sc.stat === "hr" ? "home run" : "hit", most = sc.n >= (sc.stat === "hr" ? 500 : 3000);
+      return [
+        ["celebrate", `Career ${one} number ${N}`, `${N}`, `${sc.here ? `It came tonight, against the ${sc.opp}. They stopped the game and threw the ball into your dugout.` : `It came on the road while the season rolled on. Tonight is the first time the home crowd gets to say something about it.`} ${most ? "Everybody in the park knows what that number means." : "The number stays on the board for a full minute."}`],
+        ["locker", "They won't sit down", "The curtain call", `${L.pv(car, { showman: "You're up the steps before anyone has to push you.", quiet: "Someone has to push you up the steps.", grinder: "You'd rather bat. The bench coach points at the steps.", clown: "You check behind you, as if they mean somebody else." })} Cap off, one turn, and back down to a row of high fives.`]]; }
+    if (sc.id === "rings") return [
+      ["celebrate", `Opening Day, ${car.year}`, "The banner goes up", `${sc.y} is stitched across it in letters you can read from the bleachers. One at a time, they call your names.`],
+      ["locker", "In a small wooden box", "Your ring", `Your name is on one side and ${sc.y} is on the other. ${cr.mate ? `${cr.mate} has already dropped theirs twice.` : "It's heavier than it looks."} Then somebody says there's a game to play.`]];
     if (sc.id === "recruit") return [
       ["home", "Last spring", `${town}, 6:12 a.m.`, `Your phone buzzes on the nightstand. Unknown number. You almost don't answer.`],
       ["locker", "The call", `${col.name} ${col.nick}`, `${say(`This is Coach ${cr.mgr || "Hollis"}. We've watched you since you were fifteen. We've got a scholarship with your name on it.`)} Your mom is already crying in the kitchen.`],
@@ -853,12 +908,20 @@
   function playScene(sc) {
     if (prefs.scenes === "short" && !BIG.includes(sc.id) && !(sc.id === "cross" && !sc.after)) return sc.after ? sc.after() : render();
     const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
-    scene = { cards, i: 0, after: sc.after, id: sc.id, at: sc.at, art: sc.art };
+    scene = { cards, i: 0, after: sc.after, id: sc.id, at: sc.at || (sc.id === "chapter" ? CHAPTER_AT[sc.key] : null), art: sc.art };
+    if (sc.id === "mile") { A.board({ big: sc.n.toLocaleString("en-US"), sub: sc.stat === "hr" ? "CAREER HOME RUNS" : "CAREER HITS" }); A.celebrate(true); }
+    if (sc.id === "rings") A.board({ big: `${sc.y} CHAMPIONS`, sub: "RING NIGHT" });
+    if (sc.id === "duel") A.board({ big: L.people(car).ace.name.split(/\s+/).pop().toUpperCase(), sub: "NOW PITCHING" });
     if (["champ", "hof", "firstMLBHR"].includes(sc.id)) { A.board({ big: sc.id === "champ" ? "CHAMPIONS" : sc.id === "hof" ? "HALL OF FAME" : "FIRST HOMER", sub: car.p.name.toUpperCase() }); A.celebrate(sc.id !== "firstMLBHR"); }
     renderScene();
   }
   // where each card of a scene takes place: [set, view, what your player does, extras]. Anything not listed stays at the park
+  const CHAPTER_AT = {
+    rafters: [["numbers", "wide", "lookUp", { yaw: 2.75 }], ["numbers", "face", "cap"]],
+    statue: [["statue", "wide", "lookUp", { yaw: 2.75 }], ["statue", "close", "look", { yaw: 0.35 }]],
+  };
   const PLACE = {
+    mile: [null, ["dugout", "face", "wave", { yaw: Math.PI }]], rings: [null, ["clubhouse", "face", "look", { mlb: 1 }]], duel: [null, ["dugout", "face", "look", { yaw: Math.PI }]],
     recruit: [["bedroom", "wide", "phone", { clock: "6:12", dawn: 1, wear: "plain" }], ["bedroom", "face", "phone", { clock: "6:12", dawn: 1, wear: "plain" }], ["bedroom", "wide", "look", { clock: "9:40", wear: "plain", up: 1, extra: "mate" }], ["bus", "wide", "window", { wear: "plain" }]],
     draft: [["living", "wide", "watch", { wear: "plain" }], ["draft", "wide", "stand", { hide: 1 }], ["draft", "face", "wave", { named: 1 }], ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]],
     draft2: [["living", "wide", "watch", { wear: "plain" }], ["living", "face", "watch", { wear: "plain" }], ["living", "wide", "party", { wear: "plain", up: 1 }], ["bedroom", "wide", "read", { clock: "11:30", wear: "plain" }]], // rounds 3 to 10: a conference call, no stage
@@ -898,14 +961,17 @@
     }
     if (farewell) A.board({ big: "THANK YOU", sub: car.p.name.toUpperCase() });
     const place = A.hasStage ? placeFor(scene.id, scene.i, scene.at && scene.at[scene.i]) : null;
-    if (place) A.shot("set", place);
+    if (scene.live) { scene.live = 0; A.livePlay(null); dress(); }
+    if (c[0].startsWith("play:")) { // the season film shows the real play again
+      if (A.hasStage) { scene.live = 1; livePark(c[0].slice(5), car.p.pos, "won", null, A.calm); }
+    } else if (place) A.shot("set", place);
     else if (ceremony) {
       A.shot("locker", { portrait: farewell && last ? "face" : "full", ceremony, personality: car.p.personality });
     } else if (c[0] === "locker") {
       A.shot("locker", { portrait: ["full", "face", "back"][scene.i % 3] });
     } else if (c[0] === "celebrate" && ["promo","bus","call"].includes(scene.id)) {
       A.shot("celebrate", { venueReveal:true });
-    } else A.shot(c[0]);
+    } else A.shot(["open", "long", "end"].includes(c[0]) ? "celebrate" : c[0] === "best" ? "locker" : c[0]);
     $("career").classList.add("is-scene");
     const ribbon = reveal ? `<div class="cr-selection" style="--ink-team:${A.fillOf(team.a)};--trim-team:${team.b}">
       <b>#${esc(car.p.num)}</b><span>Selected by<strong>${esc(P.clubFull(car.draft.club))}</strong></span></div>`
@@ -921,7 +987,7 @@
     const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
   }
   const SCENE_ART = { recruit: "college", draft: "draft", bus: "bus", promo: "ballpark", call: "phone", debut: "ballpark", firstProHR: "ballpark", firstMLBHR: "ballpark", champ: "fans", retire: "ballpark", hof: "press", chapter: "city" };
-  function sceneEnd() { const after = scene && scene.after; if (scene?.id === "draft") dress(); scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
+  function sceneEnd() { const after = scene && scene.after; if (scene?.id === "draft") dress(); if (scene?.live) { A.livePlay(null); dress(); } scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
 
   /* ---------- draft night ---------- */
   function renderDraft() {
@@ -1063,6 +1129,10 @@
     if (a === "play") { view = null; C.startGame(car); save(); return render(); }
     if (a === "simGame") { const g = C.startGame(car); while (g.i < C.PAS) C.simPA(car, g); return finish(); }
     if (a === "simAhead") return simAhead();
+    if (a === "playPick") return playPick(v);
+    if (a === "playSkip") return playEnd(car.game);
+    if (a === "playOk") return playOk();
+    if (a === "film") { const cards = C.Y.film(car); return cards ? playScene({ id: "film", cards }) : render(); }
     if (a === "stepIn") return stepIn();
     if (a === "resume") return play(car.live);
     if (a === "simLive" || a === "simPA") {

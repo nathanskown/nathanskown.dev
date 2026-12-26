@@ -42,6 +42,7 @@
     if (o.stride) o.stride = lerp(o.stride, 0, k);
     return o;
   }
+  SP.plantFoot = plantFoot;
   SP.menOn = function () { return !!(this.ab && this.ab.runners && this.ab.runners.some(Boolean)); };
   SP.actor = function (i) { return i < 7 ? this.fielders[i] : i === 7 ? this.pitcher : this.catcher; };
   SP.spotOf = function (i) { return i < 7 ? this.fieldHome[i] : i === 7 ? [0, 56.2] : [0, -2.6]; };
@@ -99,7 +100,7 @@
         } else if (pl.carry && T > (pl.grab || 0) + 0.2) { goal = this.forceSpot(pl.carry, pl.spot).at; speed = 30; if (T > pl.beat + 0.5) goal = st0.at; } // first baseman, ball in hand, steps on the bag himself
         else if (pl.how === "dive" && T > pl.grab - 0.3) {
           if (T < pl.grab + 1.15) { const w = T - pl.grab; pose = divePose(w < 0 ? 0.5 + w / 0.6 : w < 0.16 ? 0.5 + w / 0.64 : w < 0.45 ? 0.75 : 0.75 + (w - 0.45) / 1.6); pk = Math.min(sm((w + 0.3) / 0.14), 1 - sm((w - 0.85) / 0.3)); }
-          if (!pl.skid && T > pl.grab + 0.12) { pl.skid = true; const d = P(st0.at[0] + pl.look[0] * 2, st0.at[1] + pl.look[1] * 2, 0.1); this.dust(d, 16, { kind: this.surface(st0.at[0], st0.at[1]) === "grass" ? "chalk" : "dirt", a: 0.35, size: 1.7, speed: 5, up: 1.6, life: 0.8 }); }
+          if (!pl.skid && T > pl.grab + 0.12) { pl.skid = true; const d = P(st0.at[0] + pl.look[0] * 2, st0.at[1] + pl.look[1] * 2, 0.1); this.dust(d, 16, { kind: this.surface(st0.at[0], st0.at[1]) === "grass" ? "grass" : "dirt", a: 0.35, size: 1.7, speed: 5, up: 1.6, life: 0.8 }); }
         } else if (pl.how === "run") { // one hand, without breaking stride
           run1 = Math.min(sm((T - pl.grab + 0.36) / 0.26), 1 - sm((T - pl.grab - 0.12) / 0.35));
         } else if ((pl.how === "fore" || pl.how === "back") && T > pl.grab - 0.32 && T < pl.grab + 0.28) { pose = reachPose(pl.how === "fore" ? 1 : -1, (T - pl.grab) / 0.26); pk = sm((T - pl.grab + 0.32) / 0.26);

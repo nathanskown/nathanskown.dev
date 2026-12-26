@@ -15,7 +15,30 @@
   const NAVY = [0.02, 0.035, 0.11], SCARLET = [0.42, 0.02, 0.03];
 
   Object.assign(kit.CLOTHES, { winter: { top: [0.015, 0.27, 0.3], legs: [0.72, 0.7, 0.64], lid: [0.58, 0.22, 0.02] }, dot: { top: [0.5, 0.12, 0.16], arm: 1, legs: [0.05, 0.055, 0.08], bare: 1, smooth: 1, hair: [0.42, 0.42, 0.43] } });
+  Object.assign(kit.CLOTHES, { bronze: { cast: [0.2, 0.115, 0.045] } });
   Object.assign(SETS, {
+    numbers(S, o) { // the wall behind home plate where a club keeps the numbers nobody will wear again
+      const brick = [0.16, 0.06, 0.04]; S.box("soft", 0, -0.1, 2, 166, 0.2, 40, [0.13, 0.13, 0.135]); S.box("soft", 0, 11, -9, 166, 22, 0.4, brick);
+      for (let r = 0; r < 22; r++) S.box("matte", 0, 0.4 + r * 0.8, -8.79, 166, 0.05, 0.02, shade(brick, 0.55)); for (let r = 0; r < 22; r++) for (let k = 0; k < 66; k++) S.box("matte", -81 + k * 2.5 + (r % 2) * 1.25, 0.8 + r * 0.8, -8.79, 0.05, 0.8, 0.02, shade(brick, 0.55));
+      S.box("matte", 0, 3.1, -8.7, 166, 0.5, 0.3, shade(CREAM, 0.7)); S.box("matte", 0, 14.2, -8.6, 166, 0.8, 0.7, shade(S.A, 0.9)); S.box("matte", 0, 13.7, -8.5, 166, 0.18, 0.75, S.B);
+      const mine = String(o.num || 27), others = ["4", "9", "17", "21", "33", "44"].filter((n) => n !== mine).slice(0, 5);
+      const disc = (x, y, d, n, name, main) => { S.box("matte", x, y, -8.68, d * 0.1, d * 0.1, 0.1, STEEL); S.sign(x, y, -8.45, d, d, main ? 512 : 256, (g, W) => { g.clearRect(0, 0, W, W); g.fillStyle = css(S.B); g.beginPath(); g.arc(W / 2, W / 2, W * 0.49, 0, 7); g.fill(); g.fillStyle = "#f4f1e8"; g.beginPath(); g.arc(W / 2, W / 2, W * 0.45, 0, 7); g.fill(); g.strokeStyle = css(S.A); g.lineWidth = W * 0.018; g.beginPath(); g.arc(W / 2, W / 2, W * 0.42, 0, 7); g.stroke(); words(g, n, W / 2, W * (name ? 0.45 : 0.53), W * 0.48, css(shade(S.A, 0.45)), W * 0.66); if (name) words(g, name, W / 2, W * 0.76, W * 0.105, css(shade(S.A, 0.45)), W * 0.6); }, { cut: true, spec: 0.25 });
+        S.box("matte", x, y + d / 2 + 0.85, -8.2, 0.5, 0.2, 0.9, DARK); S.lamps.push([[x, y + d / 2 + 0.5, -7.8], [1, 0.88, 0.62], main ? 0.24 : 0.1, main ? 6 : 3]); };
+      disc(0, 8.4, 6, mine, o.name || "", true); [-11.6, -6.4, 6.4, 11.6, 16.8].forEach((x, i) => disc(x, 8, 3.7, others[i], "", false));
+      for (const s of [-1, 1]) { S.post("gloss", s * 4.6, 0, -4.6, 0.36, 0.3, 0.12, BRASS); S.post("gloss", s * 4.6, 0.1, -4.6, 0.07, 0.07, 2.9, BRASS, 10); S.ball("gloss", s * 4.6, 3.1, -4.6, 0.15, BRASS); } for (let q = 0; q < 18; q++) S.ball("matte", -4.6 + (q + 0.5) * 0.511, 2.75 - Math.sin(((q + 0.5) / 18) * PI) * 0.7, -4.6, 0.12, S.A, [1.8, 1, 1]);
+      return { col: [2.2, 1.95, 1.6], dir: [0.3, -0.72, -0.62], col2: [0.55, 0.62, 0.85], dir2: [-0.5, -0.4, 0.76], sky: [0.21, 0.22, 0.27], gnd: [0.1, 0.09, 0.09] };
+    },
+    statue(S, o) { // the plaza outside the gates, on a clear morning
+      const stone = [0.42, 0.39, 0.34], brick = [0.2, 0.075, 0.05]; S.box("soft", 0, -0.1, 0, 172, 0.2, 60, [0.27, 0.25, 0.23]); for (let i = -9; i <= 22; i++) for (let j = -5; j < 6; j++) if ((i + j) & 1) S.box("matte", i * 3.2, 0.004, j * 3.2, 3.14, 0.012, 3.14, [0.22, 0.205, 0.19]);
+      S.box("soft", 0, 11, -22, 172, 22, 0.6, brick); S.box("matte", 0, 4.4, -21.6, 172, 0.4, 0.3, stone); S.box("matte", 0, 17, -21.6, 172, 0.6, 0.5, stone); S.sign(0, 32, -26, 230, 38, 512, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#5d9bd6"); q.addColorStop(1, "#cfe3ee"); g.fillStyle = q; g.fillRect(0, 0, W, H); for (let k = 0; k < 9; k++) { g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse((k * 149) % W, H * (0.2 + ((k * 37) % 40) / 100), 46, 7, 0, 0, 7); g.fill(); } }, { glow: 1.15 });
+      for (let k = -5; k <= 10; k++) { const x = k * 8; S.sign(x, 7.6, -21.62, 4.8, 13, 192, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = "#04070c"; g.beginPath(); g.moveTo(0, H); g.lineTo(0, W / 2); g.arc(W / 2, W / 2, W / 2, PI, 0); g.lineTo(W, H); g.fill(); g.strokeStyle = "#39445a"; g.lineWidth = 5; for (let q = 1; q < 6; q++) { g.beginPath(); g.moveTo((W * q) / 6, W * 0.2); g.lineTo((W * q) / 6, H); g.stroke(); } }, { cut: true }); S.box("matte", x + 4, 9, -21.4, 1.1, 18, 0.8, shade(brick, 0.8)); }
+      S.box("matte", 0, 14.8, -21.2, 26, 2.4, 0.3, S.A); S.sign(0, 14.8, -21, 25, 2.2, 1024, (g, W, H) => { g.fillStyle = css(S.A); g.fillRect(0, 0, W, H); words(g, String(o.club || "").toUpperCase(), W / 2, H / 2, 74, "#fff", W * 0.92, "italic 900"); });
+      S.box("gloss", 0, 0.35, -5.6, 7.4, 0.7, 6.6, shade(stone, 0.75)); S.box("gloss", 0, 2.2, -5.6, 5, 3.2, 4.4, [0.06, 0.06, 0.065]); S.box("gloss", 0, 3.88, -5.6, 5.4, 0.24, 4.8, shade(stone, 0.8));
+      S.sign(0, 2.25, -3.38, 4.2, 2.3, 640, (g, W, H) => { g.fillStyle = "#4b2f14"; g.fillRect(0, 0, W, H); g.strokeStyle = "#e0b873"; g.lineWidth = 8; g.strokeRect(12, 12, W - 24, H - 24); words(g, o.name || "", W / 2, H * 0.33, 118, "#ffe2a6", W * 0.86); words(g, `NUMBER ${o.num || ""}`, W / 2, H * 0.62, 54, "#ffe7b8", W * 0.8, "700"); words(g, String(o.club || "").toUpperCase(), W / 2, H * 0.81, 42, "#e7bf83", W * 0.84, "700"); }, { spec: 0.5 });
+      const bz = kit.CLOTHES.bronze.cast; S.turned("gloss", -0.62, 8.75, -5.55, [[0.02, 0], [0.09, 0.02], [0.06, 0.12], [0.05, 0.9], [0.07, 1.5], [0.115, 2.1], [0.115, 2.7], [0.07, 2.84], [0.01, 2.86]], bz, 14);
+      for (const x of [-9.5, 9.5]) { S.box("matte", x, 0.8, -9, 5, 1.6, 2.4, stone); for (let k = 0; k < 11; k++) S.ball("matte", x - 2 + (k % 6) * 0.8, 1.9 + (k % 3) * 0.2, -9.4 + (k % 2) * 0.8, 0.62, [0.03, 0.075 + (k % 3) * 0.015, 0.025]); }
+      return { col: [2.7, 2.45, 2.05], dir: [0.52, -0.62, -0.58], col2: [0.55, 0.68, 0.95], dir2: [-0.6, -0.4, 0.66], sky: [0.34, 0.39, 0.46], gnd: [0.17, 0.15, 0.13] };
+    },
     trainer(S, o) { // a padded table, a tub of ice and a wall of tape
       const wall = [0.3, 0.34, 0.35], z = o.act === "table" || o.act === "sore" ? 0 : -3.4; room(S, 20, 9.5, -7.5, 13, wall, [0.12, 0.13, 0.14], [0.34, 0.35, 0.35]);
       S.box("matte", 0, 3.4, -7.35, 20, 0.5, 0.12, S.A); S.box("matte", 0, 3.06, -7.34, 20, 0.14, 0.12, S.B);
@@ -222,6 +245,7 @@
     [2.6, () => ({ ...stand(0), pelvis: [0, 2.9, 2.9], lean: 0.6, footL: [0.4, 0, 3.7], footR: [-0.45, 0.35, 1.7], gHand: [1.2, 3.1, 2.6], tHand: [-1, 3.6, 4], brow: 0.8, nod: -0.25 })],
     [3.5, (t) => ({ ...stand(t), pelvis: [0, 3.25, 4.6], lean: 0.28, footL: [0.55, 0, 4.1], footR: [-0.5, 0, 5.4], gHand: [1.25, 3.3, 5.2], tHand: [-1.2, 3.5, 5.5], brow: 0.8, squint: 0.4, nod: -0.1 })]];
   Object.assign(POSES, {
+    cast: () => ({ ...stand(0), pelvis: [0, 3.2, 0], lean: 0.16, footL: [1.15, 0, 0.2], footR: [-1.15, 0, -0.2], kneeOut: 0.35, gHand: [-0.5, 4.72, 0.72], tHand: [-0.66, 5.02, 0.62], head: 0.25, poleL: [0.7, -0.8, 0.3], poleR: [-1.2, 0.1, -0.2] }), // a hitter waiting on one, for good
     table, rail,
     sore: (t) => ({ ...table(t), gHand: [0.32, 3.42, 1.42], tHand: [-0.62, 2.9, 0.75], nod: 0.24, brow: 0.7, squint: 0.35 + 0.5 * Math.max(0, Math.sin(t * 1.1)) ** 6 }), // holding the wrist out
     tend: (t, k = 0) => ({ ...stand(t, k), lean: 0.28, gHand: [0.2, 3.5 + 0.03 * Math.sin(t * 1.6), 1.42], tHand: [-0.22, 3.34, 1.46], nod: 0.34, brow: 0.2 }),
@@ -257,6 +281,8 @@
     gate: { wide: [[-4.6, 5.4, 13.5], [-3, 5.1, 11.6], [1.4, 3.7, -1.5], 42, 1.5], face: [[-2, 5, 7.6], [-1.6, 4.9, 6.6], [0.3, 4.4, 0], 34, 1.4] },
     suite: { wide: [[6.4, 6.2, 11.4], [4.8, 5.8, 10], [-0.8, 4.4, -6], 44], face: [[2.2, 5, -5.2], [1.7, 4.95, -4.9], [-0.3, 5.05, 0], 40, 1.4] },
     winter: { wide: [[4.6, 4, 12.6], [3, 4.2, 10.8], [-0.6, 5.2, -6], 46], face: [[2.6, 4.6, 7.4], [1.8, 4.7, 6.6], [0, 4.6, 0], 36] },
+    numbers: { wide: [[-6.8, 4.6, 13], [-4.6, 4.8, 11.4], [0, 6.2, -5], 46, 1.4], face: [[2.6, 5, 7.6], [2, 4.9, 6.6], [0, 5.2, -1], 38] },
+    statue: { wide: [[-7.6, 4.2, 13.6], [-5.2, 4.6, 12], [0, 5.9, -4], 46, 1.4], close: [[4.8, 3.4, 9.6], [3.6, 4, 8.6], [0, 6, -3.6], 46, 1.4] },
     cage: { wide: [[7.2, 5.6, 9], [5.8, 5.3, 7.8], [-1.6, 3.9, -2], 42, 1.5], face: [[1.6, 5, 7.6], [1.2, 4.95, 6.8], [-0.9, 5, 0], 36, 1.4], two: [[2.6, 5.2, 9.2], [1.8, 5, 8.2], [-1.6, 3.9, -0.4], 42, 1.5] },
     trainer: { wide: [[7, 5.6, 9.6], [5.6, 5.2, 8], [0.4, 3.5, -0.6], 40, 1.7], face: [[3.2, 5, 6.2], [2.6, 4.9, 5.4], [-0.35, 4.25, 0.4], 36, 1.6] },
     diner: { booth: [[8.4, 5, 4.4], [6.9, 4.7, 3.8], [-0.4, 3.5, 1.9], 42, 1.8], face: [[2.6, 4.9, 5.2], [2.2, 4.75, 4.6], [0, 3.9, 0.4], 36], wide2: [[8.4, 5, 4.4], [6.9, 4.7, 3.8], [-0.4, 3.5, 1.2], 44] },
@@ -268,6 +294,7 @@
   });
   Object.assign(EXTRAS, {
     none: [],
+    bronze: [{ at: [0, 4, -5.6], yaw: 0.15, act: "cast", wear: "bronze", k: 0 }],
     dot: [{ at: [-0.1, 0, 4.7], yaw: PI, act: "talkTable", wear: "dot", k: 1 }],
     family: [{ at: [3, 0, -0.6], yaw: -0.5, act: "sign", k: 1, size: 0.62, wear: "kid" }, { at: [5.2, 0, -1.4], yaw: -0.5, act: "look", wear: "polo", k: 3 }],
     owner: [{ at: [-3.1, 0, -0.4], yaw: PI - 0.7, act: "look", wear: "suit", k: 2 }],
@@ -287,5 +314,5 @@
     star: [{ at: [-3.4, 0, -0.3], yaw: 1.2, act: "slump", k: 2 }],
     busUp: [{ at: [5.9, 0, 0.1], yaw: -0.5, act: "slump", k: 2 }],
   });
-  Object.assign(NEXT, { trainer: "trainer", diner: "rep", dugout: "bench", hospital: "sister", fitting: "tailor", suite: "owner" });
+  Object.assign(NEXT, { trainer: "trainer", diner: "rep", dugout: "bench", statue: "bronze", hospital: "sister", fitting: "tailor", suite: "owner" });
 })(typeof self !== "undefined" ? self : globalThis);

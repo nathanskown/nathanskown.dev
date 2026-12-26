@@ -238,6 +238,19 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
   game in Safari or Chrome first. The backup is offered after three games, then once more 40 games later.
 - Tests: `node --test worker/test/dingers-career.test.mjs`.
 
+## Live plays, milestones, rival, rings and the season film (Dec 26)
+- **Live plays** (`career-plays.js` decides, `career-live.js` acts them out in the park): at most one a game, after an at-bat you
+  played yourself, on the bases or at your position. Never when a run is riding on it, so the score, the box score (except a stolen
+  base) and the swing never change. The chance on the button is the chance used, and leaving mid-play never gives a second try.
+- A clip is a script: actors with timed marks, looks and poses, and a ball. `bag:` and `step:` plant a foot on a base. Two cameras at most.
+  With reduced motion or short scenes it goes straight to a still picture of how it ended; without 3D it is words and a drawing.
+- **Round numbers** (`Y.MARKS`): a countdown on Home when close, then a scene and a curtain call. Older saves are never told about ones
+  already passed. **Rings** on the next Opening Day with the same club. **Rival** card once a game. **Season film** at season's end.
+  New sets: `numbers` and `statue` in `career-sets.js`. Set pieces must stay within 90 feet of the middle (the graphics test checks).
+- The far crowd is drawn as small heads and shoulders (`speck` in `engine.js`), near seats as real 3D people (`crowd.js`).
+- Slow-motion replays after homers only play by themselves if "Slow-motion replays" is on in Settings. A homer is three angles at most.
+- Tests: `node tools/dingers-plays-test.cjs`.
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.

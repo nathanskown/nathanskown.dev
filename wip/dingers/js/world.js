@@ -1908,11 +1908,11 @@ return [o, V.cross(Y, Z), Y, Z];
     });
     this.oppA = h(opp.a);
     this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble", shirt: pitcherShirt }), { role: "pitcher", face: true });
-    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: catcherShirt, whiskers: null }, c.you === 8 ? { ...mine, shirt: homeShirt } : null), { role: "catcher", face: true });
+    this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: catcherShirt, whiskers: null }, c.you === 8 ? { ...mine, skin: SKINS[mine.skin], shirt: homeShirt } : null), { role: "catcher", face: true });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump", face: true });
     this.fielders = [];
-    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: true, shadow: k < 4 }));
+    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, skin: SKINS[mine.skin], faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: true, shadow: k < 4 }));
     // base runners: the club at bat, batting helmets on, one for each base
     const bat = top ? opp : team;
     this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
@@ -2112,10 +2112,9 @@ return [o, V.cross(Y, Z), Y, Z];
       const step=Math.min(end-r.d,sp*brake*strideDt); r.d += step; r.ph = advanceGait(r.ph, step, bb.trot ? 0.7 : hr ? 0.7 : 0.9); at = null; dir = was; }
     // the first stretch starts from the batter's box, not the plate
     const d = r.d, k = clamp(d / 90, 0, 1);
-    if (d <= 90) at = [lerp(box[0], 63.6, k) + (out && d > 70 ? (d - 70) * 0.06 : 0), lerp(box[1], 63.6, k)];
-    else if (out) at = [64.8 + (d - 90) * 0.7, 63.6 + (d - 90) * 0.15];
-    else at = along(1, d - 90);
-    if(!out) at=roundBag(at,d,0,to);
+    const line = (d) => { const k = clamp(d / 90, 0, 1), at = d <= 90 ? [lerp(box[0], 63.6, k) + (out && d > 70 ? (d - 70) * 0.06 : 0), lerp(box[1], 63.6, k)] : out ? [64.8 + (d - 90) * 0.7, 63.6 + (d - 90) * 0.15] : along(1, d - 90); return out ? at : roundBag(at, d, 0, to); };
+    at = line(d);
+    if (dir && dt > .35) { dir = line(Math.max(0, d - .3)); r.yaw = null; } // the picture cut ahead: he is already running the way he's going
     if(r.d>=end && (hr || out)){
       dir=r.at || at;
       const exitDt = r.exit ? dt : Math.min(dt,.05);
@@ -2302,7 +2301,7 @@ return [o, V.cross(Y, Z), Y, Z];
     }
   };
   // dust: soft clouds that hide what's behind them (negative alpha), drifting up and spreading as they fade
-  const DUST = { dirt: [0.62, 0.38, 0.22], track: [0.4, 0.29, 0.21], chalk: [1.35, 1.35, 1.3] };
+  const DUST = { dirt: [0.62, 0.38, 0.22], track: [0.4, 0.29, 0.21], grass: [0.24, 0.36, 0.16], chalk: [1.35, 1.35, 1.3] };
   SP.dust = function (at, n, o) {
     if(this.eco) n=Math.ceil(n*.55);
     o = o || {}; const col = DUST[o.kind || "dirt"];

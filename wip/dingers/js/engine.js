@@ -418,9 +418,15 @@
     return s<.035?1.:exp(-(s-.035)*30.);
   }
   float f_y(float y){ return fract(y); }
-  vec3 speck(vec2 u, vec2 cs, float pocket){ // one speck stands for the fan in the middle of a patch
-    vec2 c=floor(u/cs)*cs+floor(cs*.5); float k=h21(c+53.7);
-    return k<.3?fanSkin(c)*.95:k<.44?vec3(.028,.024,.026):fanShirt(c,pocket,uTA,uTB)*(.4+.75*h21(c+71.3)); }
+  // far away one figure stands for a small patch of seats: still a head over a pair of shoulders with shadow round it, never a flat tile
+  vec3 speck(vec2 u, vec2 cs, float pocket, vec2 fw){
+    vec2 g=u/cs; g.x+=.5*mod(floor(g.y),2.); vec2 ci=floor(g), aa=clamp(fw/cs,.02,.45); vec2 c=floor((ci+vec2(.5-.5*mod(ci.y,2.),.5))*cs);
+    float k=h21(c+53.7), k2=h21(c+71.3); vec2 q=g-ci-vec2(.5+(k-.5)*.22,.03+(k2-.5)*.16);
+    vec3 shirt=fanShirt(c,pocket,uTA,uTB)*(.62+.8*k2), skin=fanSkin(c)*1.25, hair=k<.45?vec3(.03,.026,.028):k<.75?uTA*.8+.01:vec3(.16,.1,.06);
+    float body=smoothstep(.43+aa.x*.5,.43-aa.x*.5,abs(q.x))*smoothstep(.56+aa.y*.5,.56-aa.y*.5,q.y);
+    vec2 h=(q-vec2(0.,.7))/vec2(.23,.25); float head=smoothstep(1.+max(aa.x,aa.y)*2.,1.-max(aa.x,aa.y)*2.,length(h));
+    vec3 col=mix(shirtAvg()*.16,shirt*mix(.45,1.15,smoothstep(-.05,.5,q.y)),body);
+    return mix(col,mix(skin,hair,smoothstep(-.1,.45,h.y)),head)*1.22; }
   // one fan, drawn head and shoulders. q: across the seat (0 its middle) and up from the foot of the row; a head reaches into the row behind
   vec4 fan(vec2 c, vec2 q, float occ, float pocket, float up, float aa){
     if(h21(c)>occ) return vec4(0.);
@@ -457,8 +463,8 @@
     // the section's average, used far away and blended in as seats get small
     vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22)*.6;
     // still a crowd when one fan is a pixel or less: specks of shirts, faces and hair, each covering a few seats, always the same seats
-    vec2 lod=max(log2(max(fw,vec2(1e-4))*1.5),0.), l0=floor(lod), lb=smoothstep(0.,1.,lod-l0); 
-    vec3 sp0=mix(speck(u,exp2(l0),pocket),speck(u,exp2(l0+vec2(1.,0.)),pocket),lb.x), sp1=mix(speck(u,exp2(l0+vec2(0.,1.)),pocket),speck(u,exp2(l0+1.),pocket),lb.x);
+    vec2 lod=max(log2(max(fw,vec2(1e-4))*2.7),0.), l0=floor(lod), lb=smoothstep(.2,.8,lod-l0); 
+    vec3 sp0=mix(speck(u,exp2(l0),pocket,fw),speck(u,exp2(l0+vec2(1.,0.)),pocket,fw),lb.x), sp1=mix(speck(u,exp2(l0+vec2(0.,1.)),pocket,fw),speck(u,exp2(l0+1.),pocket,fw),lb.x);
     avg=mix(avg,mix(sp0,sp1,lb.y)*occ+seatCol()*(1.-occ)*.4,.78*(1.-.7*smoothstep(1.,5.,max(lod.x,lod.y))));
     avg=mix(avg,vec3(.082,.092,.12),aisle*.85);                       // stairs: lit concrete
     avg=mix(avg,vec3(.05,.058,.071),tier*.85);                           // walkway

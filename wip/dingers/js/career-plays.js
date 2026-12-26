@@ -19,7 +19,7 @@
       won: ["Safe at third", "You pop up off the slide with dirt to your elbows. The coach is slapping his knees."], lost: ["Out at third", "He threw a dart. You were out by the length of a shoe."], held: ["You pull up", "You stop on the bag at second. The inning ends there."] },
     dive: { side: "field", at: IF, base: .52, by: "fld", kick: "A shot to your side", title: "It's off the bat fast",
       text: () => `Two out, nobody on. A hard grounder is heading for the hole, a long step out of reach.`,
-      go: ["Lay out for it", "Full stretch, then throw from your knees"], hold: ["Knock it down", "Keep it in the infield"],
+      go: ["Lay out for it", "Full stretch, then up and throw"], hold: ["Knock it down", "Keep it in the infield"],
       won: ["What a play", "Flat out, up, and a strike across the diamond. The pitcher waits to bump your glove."], lost: ["Just past you", "It ticks off the end of the glove and rolls into the outfield."], held: ["You smother it", "No throw. A single, and nothing more than that."] },
     dp: { side: "field", at: ["2B", "SS"], base: .6, by: "fld", kick: "Runner coming hard", title: "One away, or two?",
       text: () => `A grounder to the other side of the infield, and the feed is on its way to you at the bag. The runner from first is about to slide.`,
@@ -123,7 +123,7 @@
     out.push(["open", `${s.year}`, s.team, `${line.g} games. ${line.h} hits. One very long summer.`]);
     if (s.long) out.push(["long", "The longest one", `${s.long.d} feet`, `Off ${s.long.by}, against the ${s.long.opp}. They're still looking for the ball.`]);
     const c = (s.live && s.live.clips || []).filter((x) => x.won); for (const x of c.slice(-2)) out.push([`play:${x.k}`, `Against the ${x.opp}`, PLAYS[x.k].won[0], PLAYS[x.k].won[1]]);
-    if (s.best) out.push(["best", "The best night", `${s.best.line.h} for ${s.best.line.ab}${s.best.line.hr ? `, ${s.best.line.hr} homer${s.best.line.hr === 1 ? "" : "s"}` : ""}`, `Against ${s.best.opp}${s.best.line.rbi ? `, with ${s.best.line.rbi} batted in` : ""}. ${s.best.quote || ""}`.trim()]);
+    if (s.best) out.push(["best", "The best night", `${s.best.line.h} for ${s.best.line.ab}${s.best.line.hr ? `, ${s.best.line.hr} homer${s.best.line.hr === 1 ? "" : "s"}` : ""}`, `Against ${car.level === "COL" ? "" : "the "}${s.best.opp}${s.best.line.rbi ? `, with ${s.best.line.rbi} batted in` : ""}. ${s.best.quote || ""}`.trim()]);
     out.push(["end", "The last page", `${H.f3(o.avg)} · ${line.hr} HR · ${line.rbi} RBI`, o.ops >= .85 ? "A year people will bring up when they talk about you." : o.ops >= .7 ? "A solid year. You know exactly which at-bats you want back." : "Not the year you wanted. The cage opens in January."]);
     return out;
   }

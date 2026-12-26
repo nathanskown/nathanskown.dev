@@ -32,7 +32,12 @@
 
   /* ---------- Home: what's next, where you stand, today's goals, the paper, the feed ---------- */
   function home(car, ui) {
-    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) : ready(car)}${division(car)}${paper(car, 1)}${feed(car, 2)}`;
+    return `${car.level === "COL" ? showcase(car) : car.level === "MLB" ? race(car) + chase(car) : ready(car)}${division(car)}${paper(car, 1)}${feed(car, 2)}`;
+  }
+  // a round number close enough to feel
+  function chase(car) {
+    const x = C.Y.chase(car); if (!x) return ""; const N = x.n.toLocaleString("en-US");
+    return `<section class="cr-box"><h3 class="cr-h3">${N} career ${x.word} <small>${x.left} to go</small></h3><div class="cr-ready">${meter(x.pct, 100, "", `${x.v} of ${x.n} career ${x.word}`)}<b>${x.v.toLocaleString("en-US")}</b></div><p class="cr-note">Regular-season big league ${x.word}. They'll stop the game when you get there.</p></section>`;
   }
   // the standings table: your division in the majors; in the minors your league, then the big league club's division
   function divTable(d, me, cap) {

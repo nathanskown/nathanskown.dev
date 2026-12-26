@@ -1124,6 +1124,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-scene-kick { margin: 0; font: 800 var(--fs-xs)/1.2 var(--display); letter-spacing: calc(.12em*var(--ls,1)); text-transform: uppercase; color: var(--gold); }
 .cr-scene-big { margin: 0; font: italic 900 30px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; animation: dg-rise .5s var(--ease) both; }
 .cr-scene-txt { margin: 0; font-size: var(--fs-lg); line-height: 1.5; animation: dg-rise .6s .12s var(--ease) both; }
+.cr-play-skip { display: flex; justify-content: flex-end; padding: 10px; } .cr-play-skip .dg-btn { width: auto; min-width: 88px; min-height: 44px; background: #101d30e6; }
 .cr-scene-dots { margin: 0; display: flex; gap: 6px; }
 .cr-scene-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
 .cr-scene-dots i.is-on { background: var(--gold); }

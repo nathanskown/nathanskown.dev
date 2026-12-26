@@ -305,6 +305,7 @@
     p.handL.mat = p.handR.mat = { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.handL.mesh = p.handR.mesh = stage.m.hand; p.handL.fine = p.handR.fine = null;
     if (how && !CLOTHES[how]) { const coat = how === "coat", top = coat ? shade(stage.teamA, 0.55) : p.role === "batter" ? shade(stage.teamA, 0.8) : [0.3, 0.3, 0.31], cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(top); p.armS.mat = coat ? cloth(top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.pantsS.mat = p.sockS.mat = cloth(coat ? [0.05, 0.05, 0.055] : [0.017, 0.026, 0.05]); }
     const C = CLOTHES[how];
+    if (C && C.cast) { keep.all = p.drawables.map((it) => [it, it.mat, it.hidden]); for (const it of p.drawables) it.mat = { ...it.mat, tex: null, col: C.cast, mode: 0, spec: 0.42, shin: 30, p: [0, 0, 0, 0.3], p2: [0, 0, 0, -1] }; return; } // cast in bronze
     if (C && C.hair && p.hair) { keep.hair = p.hair.mat; p.hair.mat = { ...p.hair.mat, col: C.hair }; }
     if (C && C.top) {
       const cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(C.top); p.pantsS.mat = p.sockS.mat = cloth(C.legs); p.armS.mat = C.arm ? cloth(C.top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 };
@@ -313,7 +314,7 @@
     if ((p.look.eyeBlack || C && C.smooth) && p.head.mat.tex) { const L = C && C.smooth ? { ...p.look, whiskers: null, hair: C.hair || p.look.hair } : p.look, v = L.face ?? Math.round((L.faceWidth ?? 0.288) * 1000) % 7, key = "clean|" + JSON.stringify([L.skin, L.hair, L.whiskers, v]); keep.face = p.head.mat.tex; p.head.mat.tex = stage.faceTex[key] ||= stage.r.texture(root.DingersHeads.paintFace({ skin: L.skin, hair: L.hair, whiskers: L.whiskers, eyeBlack: false, v }), true); }
   }
   function unwear(stage, p) {
-    const k = p.setKeep; if (!k) return; p.setKeep = null; if (p.lentMitt) { p.mitt = null; p.lentMitt = 0; } if (p.noBrim) delete p.brim.hidden; if (p.noMark && p.capMark) delete p.capMark.hidden; p.noBrim = p.noMark = false;
+    const k = p.setKeep; if (!k) return; p.setKeep = null; if (k.all) for (const [it, mat] of k.all) it.mat = mat; if (p.lentMitt) { p.mitt = null; p.lentMitt = 0; } if (p.noBrim) delete p.brim.hidden; if (p.noMark && p.capMark) delete p.capMark.hidden; p.noBrim = p.noMark = false;
     p.look.helmet = k.helmet; p.lid.mesh = k.lid; p.lid.mat = k.lidMat; p.brim.mat = k.brimMat; if (p.capMark) p.capMark.mesh = k.mark;
     if (k.hair) p.hair.mat = k.hair; for (const it of p.shrunk || []) { it.model = M.ident(); it.nm = null; } p.shrunk = null;
     if (k.face) p.head.mat.tex = k.face; p.jerseyS.mat = k.jersey; p.armS.mat = k.arm; p.pantsS.mat = k.pants; p.sockS.mat = k.sock; p.handL.mat = k.handL; p.handR.mat = k.handR;
