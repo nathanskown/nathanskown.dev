@@ -469,13 +469,14 @@
     const dugDark = mat({ col: [0.012, 0.014, 0.02], spec: 0 }), dugBench = mat({ col: [0.05, 0.05, 0.06], spec: 0.1 });
     const trim = mat({ col: [0.75, 0.76, 0.78], emis: [0.18, 0.18, 0.2], spec: 0.6, shin: 50 });
     const rail = mat({ col: [0.6, 0.62, 0.66], spec: 0.8, shin: 60 });
+    this.dugTop = []; // the home dugout's roof: lifted out of the way when the camera is under it (railMates)
     for (const [a0, a1] of [[94, 121], [239, 266]]) {
       dugArc(a0, a1, 105.5, 117.6, 0.03, 0.03, [0, 1, 0], dugDark);                    // the sunken floor in shadow
       dugArc(a0, a1, 116.8, 116.8, 0, 5.6, null, dugDark);                              // back wall
       dugArc(a0, a1, 113.5, 113.5, 0, 1.6, null, dugBench); dugArc(a0, a1, 113.5, 115.2, 1.6, 1.6, [0, 1, 0], dugBench); // the bench
-      dugArc(a0, a1, 104.8, 117.8, 6.1, 6.1, [0, 1, 0], this.dugRoof);                  // roof
-      dugArc(a0, a1, 104.8, 104.8, 5.3, 6.15, null, this.dugRoof);                      // roof front
-      dugArc(a0, a1, 104.75, 104.75, 5.3, 5.55, null, trim);                            // a pale lip under the roof edge
+      const lid = [dugArc(a0, a1, 104.8, 117.8, 6.1, 6.1, [0, 1, 0], this.dugRoof),                  // roof
+        dugArc(a0, a1, 104.8, 104.8, 5.3, 6.15, null, this.dugRoof),                      // roof front
+        dugArc(a0, a1, 104.75, 104.75, 5.3, 5.55, null, trim)]; if (a0 === 94) this.dugTop = lid;                            // a pale lip under the roof edge
       dugArc(a0, a1, 105.6, 105.6, 2.9, 3.25, null, rail);                              // the rail fans lean on
       for (const e of [a0, a1]) { const t = e * D2R; this.add(m.cube, this.dugRoof, M.trs(P(Math.sin(t) * 111.3, 55 + Math.cos(t) * 111.3, 3.05), -t, [0.5, 6.1, 13])); } // end walls
       for (let e = a0 + 3; e < a1; e += 3) { const t = e * D2R; this.add(m.tube, rail, segment(P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 0), P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 3.2), 0.12)); }
@@ -1311,7 +1312,7 @@
     st.shoeTex = st.shoeTex || {};
     st.shoeTex[shoeKey] = st.shoeTex[shoeKey] || st.r.texture(shoeTex(shoes));
     const cleat = mat({ tex: st.shoeTex[shoeKey], spec: 0.22, shin: 34 });
-    const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.08, shin: look.lidShin || 90 });
+    const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.035, shin: look.helmet ? look.lidShin || 90 : 12 });
     const belt = mat({ col: [0.035, 0.035, 0.042], spec: 0.08, shin: 12, mode: 17, p2: look.pants.concat(1) });
     st.gloveTex = st.gloveTex || st.r.texture(gloveTex(), true);
     const glove = mat({ col: [1, 1, 1], tex: st.gloveTex, mode: 21, spec: .105, shin: 19 });
@@ -1339,7 +1340,7 @@
     }
     if (o.face) {
       st.hairTex = st.hairTex || st.r.texture(hairMask(), true);
-      add("hair", m.hair, mat({ col: look.hair || [0.03, 0.02, 0.015], tex: st.hairTex, alphaTest: 0.5, spec: 0.05, shin: 12, surf: 4 }), false); // no shadow: the clear part of the shell must not darken the face
+      add("hair", m.hair, mat({ col: look.hair || [0.03, 0.02, 0.015], tex: st.hairTex, alphaTest: 0.5, spec: 0.05, shin: 12, surf: 4, p2: [...look.skin, 0] }), false); // no shadow: the clear part of the shell must not darken the face
       for (const sd of ["L", "R"]) {
         add("ear" + sd, m.ear, flesh, false);
       }
@@ -1842,7 +1843,10 @@ return [o, V.cross(Y, Z), Y, Z];
       faceWidth: [.288,.299,.282,.293][i], faceHeight: [.45,.44,.456,.447][i]
     }));
     this.runners.forEach((p) => p.hide(true));
-    this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners];
+    // two of the home club's reserves, caps on, for the look past them from the dugout (railMates)
+    this.reserves = this.parkTier ? [] : [0, 1].map((k) => new Person(this, this.lookFor(team, true, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: true }));
+    this.reserves.forEach((p) => p.hide(true)); this.railOn = false;
+    this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners, ...this.reserves];
     for (const player of this.people) {
       player.drawables = Object.values(player).filter(item => item?.mesh?.vao);
       for (const item of player.drawables) item.who = player;
@@ -2362,6 +2366,23 @@ return [o, V.cross(Y, Z), Y, Z];
     this.strolling = !!on;
     return this.act;
   };
+  // The look out from the home dugout: two reserves lean on the rail in front of the camera, which would otherwise be looking at
+  // the underside of the roof, and the net is left out so the field, the seats and the lights are all in the picture.
+  SP.railMates = function (st) {
+    const s = this.shotState, b = s && s.name === "opener" && s.beats[this.beat().i], on = !!b && b.cam === "dugout" && !!this.reserves && this.reserves.length > 0;
+    if (on !== !!this.railOn) {
+      this.railOn = on; for (const it of this.dugTop || []) it.hidden = on; if (this.netItem) this.netItem.hidden = on;
+      for (const p of this.reserves || []) p.hide(!on);
+    }
+    if (!on) return;
+    const t = st.reducedMotion ? 0 : this.time;
+    this.reserves.forEach((p, i) => {
+      const a = [102.4, 99.2][i] * D2R, R = [107.05, 107.2][i], sway = Math.sin(t * 0.9 + i * 2), k = i ? 1 : -1;
+      p.place(P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), Math.atan2(-Math.sin(a), Math.cos(a)) , false);
+      p.pose({ pelvis: [0.05 * k + 0.02 * sway, 3.36, -0.12], hipYaw: 0.05 * k, chestYaw: 0.1 * k, lean: 0.34 + 0.015 * sway, tilt: 0.03 * k, footL: [0.5, 0, i ? 0.5 : -0.2], footR: [-0.5, 0, i ? -0.25 : 0.45], fyL: 0.2, fyR: -0.2,
+        gHand: [0.62, 3.36, 1.47], tHand: [-0.62, 3.36, 1.47], head: 0.5 + 0.12 * Math.sin(t * 0.5 + i * 3), nod: -0.04 + 0.02 * sway, kneeOut: 0.2, poleL: [1.2, -0.6, -0.2], poleR: [-1.2, -0.6, -0.2] });
+    });
+  };
   // The real fans near this camera (crowd.js). Never in the batting or pitching view: what you see behind a pitch stays exactly as it was.
   SP.seatFans = function (st, ball) {
     const C = root.DingersCrowd, name = this.shotState?.name, F = this.fans ||= { keys: ["", "", ""], tense: 0, sad: 0 };
@@ -2378,7 +2399,7 @@ return [o, V.cross(Y, Z), Y, Z];
     F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = st.gantry && s.reach || null; F.beatNo = b;
     F.beat = this.time * 2; F.opp = this.oppA;
     // people with somewhere to be: the reserves along both dugout rails, and vendors working the stairs
-    const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
+    const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: this.railOn && !side ? 0 : 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
     if (!this.parkTier) for (let j = 0; j < 8; j++) {
       const k = 2 + j * 2, a = (62 + (18 * k + 1) / 1.412) * D2R, w = calm ? 0.4 : (this.time * 0.021 + j * 0.37) % 2, up = w < 1, row = 1.5 + 22 * (up ? w : 2 - w), R = 118 + 3 * row, d = up ? 1 : -1; // up one way, down the other
       near.push([...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 5 + 1.325 * row), Math.sin(a) * d, -Math.cos(a) * d, 1, j, -1]);
@@ -2447,10 +2468,11 @@ return [o, V.cross(Y, Z), Y, Z];
     this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
     if (this.fx) { const k = Math.exp(-dt * 2.6); this.fx = this.fx.map((v) => (v < 0.002 ? 0 : v * k)); }
     { const on = !st.reducedMotion && this.showT0 != null && this.time - this.showT0 < 11 && st.mode !== "home"; this.showK = lerp(this.showK || 0, on ? 1 : 0, 1 - Math.exp(-dt * 1.8)); } // the spotlights of a home run show, fading in and out
+    this.railMates(st);
     for (const [i,bench] of this.benches.entries()) {
       const roar=st.victory ? 1 : this.excite;
       const rise = st.reducedMotion ? 0 : roar * (st.victory?.44:.29) * (.5+.5*Math.sin(this.time*9+i*2));
-      bench.model = M.trs([0,rise,0],0,1); bench.hidden = !!(this.fans?.on && this.fans.mates); // their full-size stand-ins are on the rail (seatFans)
+      bench.model = M.trs([0,rise,0],0,1); bench.hidden = !!(this.fans?.on && this.fans.mates) || !i && !!this.railOn; // their full-size stand-ins are on the rail (seatFans)
     }
     if (this.boardFx) { const ft = this.time - this.boardFx.t0, step = Math.floor(ft * 20); // about 20 redraws a second, for 6 seconds
       if (ft > 6) this.boardFx = null; else if (step !== this.boardFx.last) { this.boardFx.last = step; this.drawBoard(this.boardB, ft); } }
@@ -2849,7 +2871,7 @@ return [o, V.cross(Y, Z), Y, Z];
       }
     };
     feet(this.batter); feet(this.pitcher); feet(this.catcher); feet(this.ump);
-    (this.fielders || []).forEach(feet); (this.runners || []).forEach(feet);
+    (this.fielders || []).forEach(feet); (this.runners || []).forEach(feet); if (this.railOn) this.reserves.forEach(feet);
     if (ballW) { const hk = clamp(1 - ballW[1] / 36, 0, 1); if (hk > 0.08) shade([ballW[0], 0.06, ballW[2]], 1.1 + 0.8 * (1 - hk), 0.45 * hk); }
     // particles, written after the frame's own points
     const total = n + this.stepParts(dt, n);

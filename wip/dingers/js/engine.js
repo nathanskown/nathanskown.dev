@@ -553,7 +553,7 @@
         fd.y-=min(uP.x,0.)*(1.-smoothstep(.04,.17,abs(fd.y+.43)))*(1.-smoothstep(.2,.4,x))*(.055*smoothstep(.02,.26,x)-.01);
         float q=length(fd); uv=q>1e-4?.5+fd/q*asin(min(q,1.))/1.6*.5*(r>.98?r/.98:1.):uv; if(r>.95) uv=vU;
       }
-      vec4 t=texture(uTex,uv); base*=t.rgb; alpha=t.a; if(alpha<uAlphaTest) discard;
+      vec4 t=texture(uTex,uv); base*=uSurf==4?t.rrr:t.rgb; if(uSurf==4) base=mix(uP2.rgb*vec3(1.3,1.17,1.05),base,t.b); alpha=t.a; if(alpha<uAlphaTest) discard;
       if(uSurf==3 && fd.x<2. && vL.z>0.){ // the eyes: lids that blink and narrow, a wet ball behind them, an iris that looks where uP2.xy points
         float sd=fd.x<0.?-1.:1.; vec2 e=vec2((fd.x*sd-.37)/.162,fd.y-.058); float ax=abs(e.x);
         float aa=max(fwidth(e.y),.0015);
@@ -730,6 +730,12 @@
     else if(uMode==14){
       float panel=abs(fract(vU.x*6.)-.5);
       base*=1.-.28*(1.-smoothstep(.008,.035,panel))*(1.-smoothstep(.01,.08,fwidth(vU.x)));
+      // cloth, not plastic: two rows of stitching beside each seam, a sewn eyelet in each panel and the weave
+      float px=fwidth(vU.x*6.)+fwidth(vU.y), sharp=1.-smoothstep(.012,.05,px);
+      float row=smoothstep(.012,.0,abs(panel-.055))*step(.3,fract(vU.y*46.))*step(.14,vU.y)*step(vU.y,.9);
+      vec2 eye=vec2((panel-.5)*.62,(vU.y-.66)*.8); float ring=length(eye);
+      base*=1.+sharp*(.3*row+.35*smoothstep(.012,.0,abs(ring-.03))-.7*smoothstep(.02,.012,ring));
+      base*=.93+.14*mix(.5,vn(vU*vec2(420.,190.)),1.-smoothstep(.002,.01,px));
     }
     else if(uMode==15){
       float grain=vn(vec2(vU.x*44.,vL.y*2.));

@@ -7,6 +7,7 @@
   "use strict";
   const TAU = Math.PI * 2, FACE_TH = 1.6; // the texture covers the head out to this angle from straight ahead
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
   const hump = (v, c, s) => Math.exp(-((v - c) * (v - c)) / (s * s));
   const curve = (xs, ys) => (x) => { // a smooth line through points
     let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++;
@@ -106,23 +107,32 @@
   }
 
   /* ---------- hair, ears, neck ---------- */
-  const hairLine = (z) => 0.17 + 0.45 * sstep(0.22, 0.62, z) - 0.72 * sstep(-0.16, -0.62, z); // forehead, above the ears, down to the nape
+  // forehead, above the ears, close in behind them, then down to the nape
+  const hairLine = (z) => 0.17 + 0.45 * sstep(0.22, 0.62, z) - 0.4 * sstep(-0.03, -0.34, z) - 0.24 * sstep(-0.2, -0.7, z);
   function hairGeo() {
-    return grid(48, 40, (u, v) => {
+    return grid(64, 56, (u, v) => {
       const t = (v - 0.5) * Math.PI, a = u * TAU, y = Math.sin(t), c = Math.cos(t), x = Math.cos(a) * c, z = Math.sin(a) * c, q = skull(x, y, z);
-      const d = 0.03 + 0.03 * sstep(0.1, -0.6, z) * sstep(-0.6, -0.1, y), l = Math.hypot(...q) || 1;
+      const up = y - hairLine(z), back = sstep(0.1, -0.5, z); // clipped to the skin at the edge, fuller toward the crown
+      const d = lerp(0.03, 0.01 + 0.036 * sstep(0, 0.4, up) + 0.004 * Math.sin(x * 9 + y * 4) * Math.sin(y * 13 - x * 5) * sstep(0.12, 0.4, up), back), l = Math.hypot(...q) || 1;
       return [q[0] + (q[0] / l) * d, q[1] + (q[1] / l) * d * 0.6, q[2] + (q[2] / l) * d];
     }, true);
   }
   function hairMask() { // where the hair is, and its strands
-    const W = 768, H = 512, c = canvas(W, H), x = c.getContext("2d"), img = x.createImageData(W, H);
+    const W = 1024, H = 768, c = canvas(W, H), x = c.getContext("2d"), img = x.createImageData(W, H);
+    const rnd = (i, j) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const noise = (a, b, wrap) => { const i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, p = f * f * (3 - 2 * f), s = g * g * (3 - 2 * g), w = (k) => ((k % wrap) + wrap) % wrap;
+      return lerp(lerp(rnd(w(i), j), rnd(w(i + 1), j), p), lerp(rnd(w(i), j + 1), rnd(w(i + 1), j + 1), p), s); };
     for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
       const u = (px + 0.5) / W, v = 1 - (py + 0.5) / H, t = -Math.PI / 2 + Math.PI * v, r = Math.cos(t), X = r * Math.cos(u * TAU), Y = Math.sin(t), Z = r * Math.sin(u * TAU);
-      const strand = Math.sin(u * 900 + Math.sin(v * 40) * 3) * 0.5 + 0.5, fuzz = Math.sin(u * 2311 + v * 517) * Math.sin(v * 1871 - u * 313) * 0.014;
+      const back = sstep(0.05, -0.3, Z), lean = u + 0.02 * back * (v - 0.4) * Math.sin(v * 9 + u * 25); // the strands fall, but not dead straight
+      const fine = noise(lean * 420, v * 46, 420), lock = noise(lean * 74, v * 13 + 40, 74), short = noise(u * 512, v * 190 + 90, 512);
       const burn = Math.abs(X) > 0.6 ? 0.3 * sstep(0.09, 0.15, Z) * (1 - sstep(0.24, 0.36, Z)) : 0; // sideburns, ahead of the ears
       const round = 0.07 * hump(Z, -0.04, 0.14) * sstep(0.5, 0.8, Math.abs(X));                      // cut round the ears
-      const a = clamp((Y - (hairLine(Z) - burn + round) + fuzz) / 0.035 + 0.5, 0, 1), o = (py * W + px) * 4, sh = 150 + 105 * (0.6 + 0.4 * strand) * (0.75 + 0.25 * sstep(-0.3, 0.9, Y));
-      img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.min(255, sh); img.data[o + 3] = Math.round(a * 255);
+      const h = Y - (hairLine(Z) - burn + round) + 0.03 * back * (noise(u * 60, 7, 60) - 0.5), wide = lerp(0.05, 0.4, back); // behind, a barber's taper: thin at the edge, thick higher up
+      const thick = sstep(-0.012, wide, h), a = clamp((lerp(1.25, 9, back) * thick - lerp(fine, short, 0.6 * back) * 0.8 - 0.02) * 4 + 0.5, 0, 1) * (h > -0.012 ? 1 : 0);
+      const sh = (128 + 74 * fine + 54 * lock) * (0.78 + 0.22 * sstep(-0.3, 0.9, Y)), o = (py * W + px) * 4;
+      img.data[o] = img.data[o + 1] = Math.min(255, sh); img.data[o + 2] = 255 * lerp(1, clamp(0.16 + 1.05 * thick + 0.5 * (0.5 - short) * (1 - thick), 0, 1), back); // blue: how much hair covers the skin (engine.js, uSurf 4)
+      img.data[o + 3] = Math.round(a * 255);
     }
     x.putImageData(img, 0, 0); return c;
   }

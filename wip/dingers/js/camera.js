@@ -44,9 +44,9 @@
     // from the top of the outfield seats, sinking toward the grass
     crane(u, t, v) { const s = v % 2 ? 1 : -1, g = lerp(u, sm(u), 0.5);
       return { eye: V.lerp(P(s * 210, 330, 128), P(s * 120, 232, 46), g), at: V.lerp(P(0, 40, 10), P(0, 24, 6), g), fov: 46 }; },
-    // the top step of the dugout, past the reserves on the rail
-    dugout(u, t, v) { const s = v % 2 ? -1 : 1, a = (d) => 180 + s * d;
-      return { eye: inBowl(a(lerp(81.4, 81.9, u)), lerp(113.4, 111.6, u), 5.3), at: V.lerp(inBowl(a(72), 104, 3.9), P(0, 20, 3), 0.25 + 0.35 * sm(u)), fov: 29 }; },
+    // the top step of the home dugout, past two reserves on the rail: the plate, the far seats and the lights beyond them
+    dugout(u, t, v) { const g = lerp(u, sm(u), 0.5), far = v % 2;
+      return { eye: inBowl(far ? lerp(99.5, 99.8, g) : lerp(101, 100, g), lerp(114.6, 113.2, g), 5.5), at: far ? P(-4, 22, 12) : P(4, 6, 11.5), fov: 40 }; },
     // turned round on the crowd, from the front of the seats
     fans(u, t, v) { const a = [140, 217, 128, 231][v % 4], d = v % 2 ? -1 : 1;
       return { eye: inBowl(a + d * lerp(-4, -1.5, u), 110, lerp(10.4, 11.6, u)), at: seat(a + d * lerp(4, 5.5, u), 3.2, 3.5), fov: 19 }; },
