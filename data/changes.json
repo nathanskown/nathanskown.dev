@@ -1,6 +1,22 @@
 {
- "updated": "2026-12-26T07:34:17+00:00",
+ "updated": "2026-12-26T16:08:20+00:00",
  "items": [
+  {
+   "at": "2026-12-26T16:07:37+00:00",
+   "msg": "Dingers: slow-motion replays stay on by default, and a homer with one goes hit, seats, replay"
+  },
+  {
+   "at": "2026-12-26T16:03:54+00:00",
+   "msg": "Dingers: live plays, milestones, rival, rings, retired number, statue and a season film; a crowd that reads as people far away"
+  },
+  {
+   "at": "2026-12-26T16:03:54+00:00",
+   "msg": "Dingers: a crowd of people, real running form, feet on the bag, a ball that bounces like one"
+  },
+  {
+   "at": "2026-12-26T16:03:54+00:00",
+   "msg": "Dingers: a homer is three camera angles at most, and smoother"
+  },
   {
    "at": "2026-12-26T07:31:47+00:00",
    "msg": "Dingers: the plate umpire stands straight behind the catcher when making the call"
@@ -64,22 +80,6 @@
   {
    "at": "2026-12-25T19:28:15+00:00",
    "msg": "Dingers: broadcast look, catch camera, better faces, runner fix"
-  },
-  {
-   "at": "2026-12-25T19:28:15+00:00",
-   "msg": "Dingers: sculpted heads, new caps, hands and turf"
-  },
-  {
-   "at": "2026-12-25T16:35:48+00:00",
-   "msg": "Dingers: 3D fans, stadium sound and new cinematic moments"
-  },
-  {
-   "at": "2026-12-25T16:35:48+00:00",
-   "msg": "Dingers graphics: fine shadows, layered turf, granular clay, real cloth folds, stadium structure, broadcast motion blur"
-  },
-  {
-   "at": "2026-12-25T16:35:48+00:00",
-   "msg": "Dingers: firmer front leg, real slides, leaning turns, new catches, out calls you can see"
   }
  ]
 }
