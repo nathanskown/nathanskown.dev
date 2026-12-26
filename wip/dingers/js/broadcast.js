@@ -22,11 +22,12 @@
     const landed = elapsed >= plan.land + (plan.watch||0);
     const time = elapsed + (landed ? plan.cut : 0);
     let shot = null;
-    if (plan.relay && time >= plan.relay.rel-.16) shot = {name:"relay"};
+    if (plan.base === 4) { if (landed) shot = {name:"follow",base:0}; } // a homer: up with the ball, where it lands, the trot. Nothing else
+    else if (plan.relay && time >= plan.relay.rel-.16) shot = {name:"relay"};
     else if (plan.base && plan.scorer && plan.score>plan.arrival+.7 &&
              time>=plan.score-1.35 && time<plan.score+.28)
       shot={name:"tag",base:plan.scorer.base};
-    else if (plan.base && landed) shot = {name:"follow",base:plan.base===4?0:plan.base};
+    else if (plan.base && landed) shot = {name:"follow",base:plan.base};
     else if (plan.tag && elapsed >= plan.land+.22) shot = {name:"tag"};
     else if (!plan.base) {
       const play = plan.throws.find(t => time>=t.arr-.54 && time<t.arr+.38);

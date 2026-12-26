@@ -210,6 +210,12 @@ for (const fps of [24,60,120]) {
   const relay=broadcast.plan(double,stage.planPlay(double),false);
   assert(relay.relay.rel>=relay.arrival);
   assert.equal(broadcast.frame(relay,relay.relay.rel-relay.cut).shot.name,"relay");
+  // a homer is three pictures at most: up with the ball, where it lands (camera.js), then the trot. No tag or throw cuts in, even with men on
+  for (const rb of [[0,0,0],[1,0,1],[1,1,1]]) {
+    const hr=broadcast.plan({bk:"HR",hr:true,reach:true,dur:2300,rb,ra:[0,0,0],runs:1+rb.filter(Boolean).length,to:{x:0,y:420}},{end:0,throws:[]}), seen=[];
+    for (let t=0;t<hr.duration/1000;t+=.02) { const n=broadcast.frame(hr,t).shot; if (n && n.name+n.base!==seen.at(-1)) seen.push(n.name+n.base); }
+    assert.deepEqual(seen,["follow0"]);
+  }
 }
 
 // Whoever goes after the ball is standing where it comes down when it does, on fast and slow phones, even when the broadcast cuts ahead.

@@ -2457,7 +2457,7 @@ return [o, V.cross(Y, Z), Y, Z];
     F.look = ball || (st.mode === "play" ? P(0, 25, 4) : P(0, 120, 8));
     const s = this.shotState, calm = st.reducedMotion;
     const b = s.beats && s.beats[this.beat().i], ease = (v, to, k) => (calm ? 0 : cut || F.beatNo !== b ? to : lerp(v, to, k)); // a cut lands on people already on their feet
-    F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = st.gantry && s.reach || this.homerFx?.reach || null; F.beatNo = b;
+    F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = this.homerFx?.reach || null; F.beatNo = b;
     F.beat = this.time * 2; F.opp = this.oppA;
     // people with somewhere to be: the reserves along both dugout rails, and vendors working the stairs
     const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: this.railOn && !side ? 0 : 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
@@ -2846,9 +2846,9 @@ return [o, V.cross(Y, Z), Y, Z];
     if (ballW) {
       const spin = (st.s != null && !st.bb ? st.s : this.time * (st.slow || 1)) * (ab ? ({ FF: 40, SI: 38, CT: 36, SL: 44, CU: 42, CH: 30, SP: 20 }[ab.pitch.t] || 30) : 30);
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
-      const held = !st.gantry && !st.slow && !st.bb && st.s == null; // in the pitcher's hand it is nearer its real size
+      const held = !st.slow && !st.bb && st.s == null; // in the pitcher's hand it is nearer its real size
       const out = held ? sm(((st.wind || 0) - 0.86) / 0.14) : 1; // full size and full glow by the moment it leaves his fingers
-      const r = st.gantry ? .31 : st.slow ? 0.14 : st.bb ? 0.18 : 0.14 + 0.12 * out, c = Math.cos(spin), s2 = Math.sin(spin);
+      const r = st.slow ? 0.14 : st.bb ? 0.18 : 0.14 + 0.12 * out, c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
       // Keep the ball round and preserve seam rotation. The fading trail carries the motion.
       const offPlate = st.outside && !st.bb;
@@ -2885,9 +2885,8 @@ return [o, V.cross(Y, Z), Y, Z];
     }
     // A gold core fades into the club colour on home runs.
     const gold = st.bb?.hr && !st.bb.sad && !st.reducedMotion; // sad: they hit it, not you
-    if(st.gantry && ballW) n=this.point(n,ballW,[1,.86,.52],2.5,1.8);
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
-    const tk = this.eco ? (st.slow?4:2) : st.slow ? 9 : 3, tz = st.slow && !st.gantry ? 0.35 : 1; // close up in the replay: finer, closer dots
+    const tk = this.eco ? (st.slow?4:2) : st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
     let seen = null;
     for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
       const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;

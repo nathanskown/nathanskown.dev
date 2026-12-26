@@ -39,7 +39,7 @@
   // Shots from inside the stadium. u runs 0 to 1 over the shot, t is its seconds, v picks a side
   const STAND = {
     // coming down the stairs to your seat, the field opening up over everybody's heads
-    aisle(u, t, v, still) { const a = AISLE[v % 2], g = lerp(u, sm(u), 0.6), row = lerp(23, 9.5, g), bob = still ? 0 : Math.sin(t * 6.2) * 0.09 * (1 - sm((u - 0.8) / 0.2));
+    aisle(u, t, v, still) { const a = AISLE[v % 2], g = lerp(u, sm(u), 0.6), row = lerp(23, 9.5, g), bob = still ? 0 : Math.sin(t * 6.2) * 0.03 * (1 - sm((u - 0.8) / 0.2));
       return { eye: seat(a, row, 5.7 + bob), at: V.lerp(seat(a, row - 16, 5), P(0, 150, 14), sm((u - 0.05) / 0.6)), fov: 52 }; },
     // from the top of the outfield seats, sinking toward the grass
     crane(u, t, v) { const s = v % 2 ? 1 : -1, g = lerp(u, sm(u), 0.5);
@@ -49,7 +49,7 @@
       return { eye: inBowl(far ? lerp(99.5, 99.8, g) : lerp(101, 100, g), lerp(114.6, 113.2, g), 5.5), at: far ? P(-4, 22, 12) : P(4, 6, 11.5), fov: 40 }; },
     // turned round on the crowd, from the front of the seats
     fans(u, t, v) { const a = [140, 217, 128, 231][v % 4], d = v % 2 ? -1 : 1;
-      return { eye: inBowl(a + d * lerp(-4, -1.5, u), 110, lerp(10.4, 11.6, u)), at: seat(a + d * lerp(4, 5.5, u), 3.2, 3.5), fov: 19 }; },
+      return { eye: inBowl(a + d * lerp(-3, -2, u), 110, lerp(10.8, 11.4, u)), at: seat(a + d * lerp(4, 4.8, u), 3.2, 3.5), fov: 19 }; },
   };
   SP.shot = function (name, o) {
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
@@ -60,6 +60,7 @@
     if (name === "plate" && this.shotState && (this.shotState.name === "opener" || (this.shotState.name === "walkup" && this.shotState.v === 2))) { this.cutHome(); return; } // out of a face-on shot it's a clean cut
     const now = { eye: this.cam.eye, at: this.cam.at, fov: this.baseFov || this.cam.fov };
     const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
+    if (name === "plate" && this.shotState && V.len(V.sub(raw.eye, P(0, -18, 8))) > 60) { this.cutHome(); return; } // from out in the park, a clean cut: a glide would fly the length of the field
     if (name === "track") this.trackAt = null;
     this.shotState = Object.assign({ delayLift: name === "track" && this.shotState?.name === "plate", name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
   };
@@ -115,7 +116,7 @@
       }
       if (b.cam === "arm" || b.cam === "bat") { const dn = this.view.h < 420 ? 0.95 : 0.35; at = V.add(at, [0, -dn, 0]); eye = V.add(eye, [0, -dn * 0.4, 0]); } // faces sit above the caption
     } else if (s.name === "fans") { // the crowd takes it in, behind the result card
-      ({ eye, at, fov } = STAND.fans(1 - Math.exp(-t / 3), t, s.v || 0));
+      ({ eye, at, fov } = STAND.fans(st.reducedMotion ? .5 : sm(t / 9), t, s.v || 0));
     } else if (s.name === "mound") {
       // Long lens from the first/third-base well. Pitch immediately overrides it.
       const side = this.ab?.ph === "L" ? -1 : 1;
@@ -166,9 +167,9 @@
         fov=aspect<1?36:30;
       } else {
       // Low rail camera travels with the runner, easing around the outside shoulder.
-      const b = this.batter.pos, u = sm((st.cheer || 0)/1.5);
-      const yaw = this.batter.yaw + lerp(.77,st.victory?-.36:.28,u);
-      const radius = lerp(13.8,st.victory?15.2:11.4,u);
+      const b = this.batter.pos, u = s.near = Math.max(s.near || 0, sm((st.cheer || 0)/1.5)), won = s.won ||= !!st.victory; // it keeps its place when the card comes up
+      const yaw = this.batter.yaw + lerp(.77,won?-.36:.28,u);
+      const radius = lerp(13.8,won?15.2:11.4,u);
       eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u),Math.cos(yaw)*radius]);
       at = V.add(b,[0,3.45,0]); fov = 34;
       }
@@ -205,7 +206,7 @@
       // Extrapolate a short distance from the smoothed track. Ease off near a catch.
       const lead = st.bb && !ground ? .29 * (1-sm((st.bb.u-.64)/.32)) : 0;
       const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
-      eye = V.lerp(s.from.eye, goal, k); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), st.bb && !ground && !st.bb.foul && st.bb.h > 60 ? Math.max(k, sm(t / 0.1)) : k); // a towering fly: look up with it at once, or it leaves the top of the picture
+      eye = V.lerp(s.from.eye, goal, s.cut || ground ? k : sm((t - 0.05) / 1.1)); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), st.bb && !ground && !st.bb.foul && st.bb.h > 60 ? Math.max(k, sm(t / 0.1)) : k); // a towering fly: look up with it at once, or it leaves the top of the picture
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       // a fly ball that gets caught: cut to field level for the last stretch, so the fielder settling under it and the
       // catch fill the picture (from behind home the fielder is a dot and the scoreboard is the subject)
@@ -217,25 +218,21 @@
         at = [p[0], clamp((ball[1] - 5) * 0.25 + 4.6, 4.2, aspect < 1 ? 9 : 7.4), p[2]];
         fov = aspect < 1 ? 36 : 31;
       }
-      // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
-      if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
-        const uW = this.play.uW || 0.82, near = this.play.leap ? 1 - sm(Math.abs((st.bb.u || 0) - uW) / 0.22) : 0;
-        if (near > 0) { // from the very first inch: starting part-way in made the camera hop
-          const spot = this.fielders[this.play.who].pos, R = Math.hypot(spot[0], spot[2]) || 1, ix = -spot[0] / R, iz = -spot[2] / R, side = spot[0] >= 0 ? 1 : -1; // on the grass side of him, never in the wall
-          eye = V.lerp(eye, [spot[0] + ix * 24 + iz * side * 9, 9, spot[2] + iz * 24 - ix * side * 9], near);
-          at = V.lerp(at, [spot[0], 11, spot[2]], near);
-          fov = lerp(fov, 38, near);
+      // a home run: one cut, as it goes over the wall (a touch sooner when somebody leaps for it), to one camera on the grass in front of the wall. It stands still and turns with
+      // the ball, over the fielder and into the seats, until it settles
+      const hr = st.bb && st.bb.hr, fx = hr && this.homerFx?.key === `${st.bb.to.x}|${st.bb.to.y}|${st.bb.dur}` ? this.homerFx : null, B = root.DingersBroadcast;
+      if (hr && (s.stand || fx && Math.min(1, st.bb.u || 0) * fx.path.T + fx.over > fx.path.t0 - (this.play?.leap ? 0.5 : 0.1))) { // once out there it stays out there
+        const p = s.stand ? s.stand.path : fx.path;
+        if (!s.stand) {
+          const L = Math.hypot(st.bb.to.x, st.bb.to.y) || 1, ux = st.bb.to.x / L, uy = st.bb.to.y / L, wR = L * (st.bb.uW || (this.play && this.play.uW) || 0.82);
+          const hg = this.park && S.parks && !this.parkTier ? S.parks.height(this.park, clamp(Math.atan2(ux, uy) / D2R, -45, 45)) : 10, sd = ux > 0 ? -1 : 1, back = 100 + hg, gone = p.hits[0] && p.hits[0].p[1] < 12 && V.len([p.hits[0].p[0], 0, p.hits[0].p[2]]) > wR + 25;
+          const land = B.homerAt(p, p.land), eye0 = P(ux * (wR - back) + uy * sd * 26, uy * (wR - back) - ux * sd * 26, hg * 1.25 + (gone ? 88 : 14));
+          s.stand = { path: p, eye: eye0, land, at: V.lerp(ball, land, 0.35), fov: clamp(4200 / Math.max(50, V.len(V.sub(land, eye0))), 17, 34) * (aspect < 1 ? 1.25 : 1) };
         }
-        // then stay out there: from the grass in front of the wall, look up after it into the seats until it settles
-        const fx = this.homerFx, B = root.DingersBroadcast;
-        const early = this.play.leap ? 0 : 0.6; // nobody near it: cut out there while it is still coming down
-        if (fx && Math.min(1, st.bb.u || 0) * fx.path.T + fx.over > fx.path.t0 - early) {
-          const p = fx.path, tm = Math.min(1, st.bb.u) * p.T + fx.over, k2 = this.play.leap ? sm((tm - p.t0) / 0.42) : 1, L = Math.hypot(st.bb.to.x, st.bb.to.y) || 1, ux = st.bb.to.x / L, uy = st.bb.to.y / L;
-          const wR = L * uW, hg = this.park && S.parks && !this.parkTier ? S.parks.height(this.park, clamp(Math.atan2(ux, uy) / D2R, -45, 45)) : 10, sd = ux > 0 ? -1 : 1, back = 62 + hg, gone = p.hits[0] && p.hits[0].p[1] < 12 && V.len([p.hits[0].p[0], 0, p.hits[0].p[2]]) > wR + 30; // over the seats altogether: look down on it from higher up
-          const land = B.homerAt(p, p.land), e2 = P(ux * (wR - back) + uy * sd * 26, uy * (wR - back) - ux * sd * 26, hg * 1.25 + (gone ? 88 : 14));
-          eye = V.lerp(eye, e2, k2); at = V.lerp(at, V.lerp(ball, land, sm((tm - p.land + 0.5) / 0.5) * 0.6), k2);
-          fov = lerp(fov, clamp(3000 / Math.max(50, V.len(V.sub(land, e2))), 17, 34) * (aspect < 1 ? 1.25 : 1), k2);
-        }
+        const H = s.stand, tm = Math.min(1, st.bb.u) * p.T + (fx ? fx.over : 0);
+        const aim = V.lerp(ball, H.land, lerp(0.35, 0.8, sm((tm - p.t0) / Math.max(0.4, p.land - p.t0)))); // the ball, then more and more the place it comes down, so the bounces don't jerk the picture
+        H.at = V.lerp(H.at, aim, st.reducedMotion ? 1 : 1 - Math.exp(-dt * 9));
+        eye = H.eye; at = H.at; fov = H.fov * lerp(1.15, 1, sm((tm - p.t0) / 1.5));
       }
     } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond
       const T = TROT[st.trot.leg], b = this.bRun.at, tall = aspect < 1 ? 1.12 : 1;
@@ -271,20 +268,6 @@
         const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
         const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
         eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(fov, 40, k);
-        const deck = st.gantry && st.fromSeats && this.seatTop ? this.seatTop(Math.atan2(ux, uy) / D2R, L) : null;
-        if (deck) { // from the seats it is coming down into: everyone around you is up and reaching
-          const R = deck.R + 13, e = P(ux * R + uy * 2.5, uy * R - ux * 2.5, deck.h + 13 * deck.rake + 6.6);
-          this.shotState.reach = P(ux * deck.R, uy * deck.R, deck.h);
-          eye = e; at = V.lerp(P(0, 40, 4), ball, .55 + .3 * sm((bb.u - .5) / .5)); fov = 50;
-          const d = V.sub(ball, e); if (d[0] * -ux * 1 + d[2] * uy < 4) at = P(ux * deck.R, uy * deck.R, deck.h + 5);
-        } else if(st.gantry) {
-          // A stationary cross-field camera keeps the fence in the landing shot.
-          const side=ux>0?-1:1;
-          const anchor=Math.min(L*.52,wall*.57,170);
-          eye=P(ux*anchor+uy*side*76,uy*anchor-ux*side*76,38);
-          at=V.lerp(ball,P(bb.to.x,bb.to.y,bb.to.z||0),.015);
-          fov=aspect<1?25:21;
-        }
       }
     } else if (s.name === "orbit") { // behind the result card: a slow crane over the infield while the defense resets, the park behind it
       const b = 0.75 * Math.sin(this.time * 0.1 + (s.a0 || 0)), tall = clamp(1.2 / aspect, 1, 1.5);
