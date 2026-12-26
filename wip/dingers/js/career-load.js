@@ -25,6 +25,7 @@
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const saved = () => ["", ".2", ".3"].some((s) => get("dingers.career.v1" + s));
   const warm = () => { load().catch(() => {}); };
+  if (saved()) btn.querySelector("span").textContent = "Open career"; // never "Start a career" at someone who has one, even for the second it takes to read it
 
   // the card's three buttons: load first, then press the same button again for the real screen
   for (const id of ["careerBtn", "careerSlotsBtn", "careerGuideBtn"]) {

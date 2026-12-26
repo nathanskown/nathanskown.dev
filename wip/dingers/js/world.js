@@ -1912,7 +1912,7 @@ return [o, V.cross(Y, Z), Y, Z];
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump", face: true });
     this.fielders = [];
-    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, skin: SKINS[mine.skin], faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: true, shadow: k < 4 }));
+    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, skin: SKINS[mine.skin], faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: true }));
     // base runners: the club at bat, batting helmets on, one for each base
     const bat = top ? opp : team;
     this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
@@ -2308,6 +2308,9 @@ return [o, V.cross(Y, Z), Y, Z];
     if(!this.eco && n>=10 && (!o.kind || o.kind==="dirt")) {
       // Fast grains fall back through the slower dust cloud.
       this.burst(at,9,{speed:4.4,lift:2.5,cols:[col,[.31,.15,.07]],g:26,drag:1.3,life:.36,size:.075,a:1.1});
+    }
+    if (o.kind === "grass") { // turf doesn't make a cloud: clippings and a little dirt fly up and drop straight back
+      this.burst(at, this.eco ? 8 : 20, { speed: 4.2, lift: 3, cols: [[0.1, 0.2, 0.045], [0.17, 0.27, 0.07], [0.2, 0.14, 0.07]], g: 24, drag: 1.4, life: 0.5, size: 0.055, a: 1.1 }); return;
     }
     for (let i = 0; i < n; i++) {
       const th = Math.random() * Math.PI * 2, sp = (o.speed || 4) * (0.3 + Math.random() * 0.7), dir = o.dir || [0, 0, 0];

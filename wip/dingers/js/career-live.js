@@ -18,12 +18,14 @@
   const PUMP = [std({ pelvis: [0, 3.1, 0], lean: .2, tHand: [-1.1, 5.2, 1.1], poleR: [-1.4, 0, 0], smile: .8, brow: .4 }), std({ pelvis: [0, 2.95, 0], lean: .3, tHand: [-1, 3.6, 1.2], gHand: [1.1, 3.6, .9], poleR: [-1.2, -.2, -.3], smile: .9, squint: .5, brow: .4 })];
   const SAG = std({ pelvis: [0, 2.9, -.25], lean: .55, gHand: [.75, 2.75, .75], tHand: [-.75, 2.75, .75], nod: .35, kneeOut: .5 }); // hands on knees
   const SCOOP = M.lerpPose(M.STRETCH, { ...M.STRETCH, pelvis: [.02, 1.75, .7], lean: .85, gHand: [.35, .8, 3.7], nod: .05 }, 1);
+  const DIVED = (u) => { const w = u * 1.05 - .3; return w < 0 ? .5 + w / .6 : w < .16 ? .5 + w / .64 : w < .45 ? .75 : .75 + (w - .45) / 1.6; }; // stretched out in the air as the ball arrives, flat on the ground a sixth of a second later (as in fielding.js)
   const POSES = {
-    slide: (u) => M.slidePose(u), pop: (u) => M.popPose(u), dive: (u) => M.divePose(u), miss: (u) => M.divePose(Math.min(u, .52)), leap: (u) => M.leapPose(Math.sin(PI * clamp(u, 0, 1))), high: (u) => M.catchPose(true, (u - .6) * 2.5), low: (u) => M.catchPose(false, (u - .6) * 2.5),
+    slide: (u) => M.slidePose(u), pop: (u) => M.popPose(u), dive: (u) => M.divePose(DIVED(u)), miss: (u) => M.divePose(Math.min(DIVED(u), .75)), leap: (u) => M.leapPose(Math.sin(PI * clamp(u, 0, 1))), high: (u) => M.catchPose(true, (u - .6) * 2.5), low: (u) => M.catchPose(false, (u - .6) * 2.5),
     liner: (u) => M.catchPose("liner", (u - .6) * 2.5), recv: () => M.RECV, stretch: () => M.STRETCH, scoop: () => SCOOP, gather: () => M.GATHER, tag: () => TAG, show: () => SHOW, sag: () => SAG,
     throwin: (u) => M.throwPose(u, "infield"), throwout: (u) => M.throwPose(u, "outfield"), turn: (u) => M.throwPose(u, "double"), pump: (u) => M.lerpPose(PUMP[0], PUMP[1], sm(u * 3)), crouch: () => M.catcherPose(null, true, 0), mitt: () => M.catcherPose([.2, 2.5, 1.45], true, 1),
     lead: (u, t) => M.readyPose(t, .9), out: (u, t, d) => M.umpCall("out", d), safe: (u, t, d) => M.umpCall("safe", d), idle: () => std({}),
   };
+  const callAt = (C) => { const u = C.actors.ump && C.actors.ump.acts.find((a) => a[2] === "safe" || a[2] === "out"); return u ? u[0] + .55 : 0; }; // the umpire in the middle of the call
   const REL = .56; // where in a throw the ball leaves the hand
 
   /* ---------- the nine scripts ----------
@@ -38,7 +40,7 @@
           you: { p: go ? [[0, 57.4, 69.8], [.5, 55, 72.2], [.85, 55, 72.2], [1.2, 51, 76.2], [foot, .6, 126.4]] : [[0, 57.4, 69.8], [.5, 55, 72.2], [.95, 55, 72.2], [1.7, 61.6, 65.6]], look: go ? [[0, [30, 84]], [.8, B2], ...(v === "won" ? [[foot + .9, "ump"]] : [])] : [[0, "f7"]],
             acts: go ? [[-1, .85, "lead", .2], [foot - .55, foot, "slide", .22, v === "won" ? foot + .55 : 99], ...(v === "won" ? [[foot + .5, foot + 1.05, "pop", .1], [foot + 1.1, 99, "pump", .25]] : [])] : [[-1, 1, "lead", .2], [1.75, 99, "lead", .3]] },
           f7: { pitch: [.35, 1.2], p: [[0, 0, 60.5]], look: [[0, [0, 0]]] }, f8: { p: [[0, 0, -2.6]], look: [[0, [0, 60]]], acts: [[-1, 1.7, "crouch", .1], ...(go ? [[1.85, 2.55, "throwin", .16]] : [])] },
-          f1: go ? { p: [[0, 31, 132], [1.4, 31, 132], [3.1, -1.4, 129.6]], look: [[0, [0, 0]], [2, "f8"], [arr + .05, B1]], acts: [[2.9, arr + .06, "recv", .3], [arr + .02, 4.9, "tag", .12]] } : null,
+          f1: go ? { p: [[0, 31, 132], [1.4, 31, 132], [3.1, -1.4, 129.6]], look: [[0, [0, 0]], [2, "f8"], [arr + .05, B1]], acts: [[2.9, arr + .06, "recv", .3], [arr + .02, 4.9, "tag", .12]] } : { p: [[0, 31, 132]], look: [[0, [0, 0]]] },
           f0: { p: [[0, 61.4, 61.8], [1.2, 61.4, 61.8], [2.4, 57, 76]], look: [[0, "f7"], [1.2, [0, 0]]] },
           ump: { p: [[0, 10, 143]], look: [[0, B2]], acts: go ? [[-1, foot + .35, "idle", .1], [foot + .35, 99, v === "won" ? "safe" : "out", .05]] : [[-1, 99, "idle", .1]] },
         },
@@ -50,7 +52,7 @@
       const go = v !== "hold", foot = 4.55, arr = v === "won" ? 4.72 : 4.28;
       return { ask: .95, end: go ? 6.3 : 2.9, slow: go ? [foot - .3, foot + .25, .4] : null, side: "run", land: go ? foot : 0,
         actors: {
-          you: { fast: 1, p: go ? [[0, 27, 101], [.5, 15.5, 114.5], [.88, 6, 123.5], [1.16, -1.4, 127.2], [1.5, -10, 122.6], [foot, -62.9, 64.6]] : [[0, 27, 101], [.5, 15.5, 114.5], [.88, 6, 123.5], [1.16, -1.4, 127.2], [1.6, -8, 123], [2.3, -.6, 126.4]], look: [[0, "move"], ...(v === "won" ? [[foot + .9, "ump"]] : go ? [] : [[1.5, [110, 230]]])],
+          you: { fast: 1, p: go ? [[0, 24.4, 104.1], [.5, 15.5, 114.5], [.88, 6, 123.5], [1.16, -1.4, 127.2], [1.5, -10, 122.6], [foot, -62.9, 64.6]] : [[0, 24.4, 104.1], [.5, 15.5, 114.5], [.88, 6, 123.5], [1.16, -1.4, 127.2], [1.6, -8, 123], [2.3, -.6, 126.4]], look: [[0, "move"], ...(v === "won" ? [[foot + .9, "ump"]] : go ? [] : [[1.5, [110, 230]]])],
             acts: go ? [[foot - .55, foot, "slide", .22, v === "won" ? foot + .55 : 99], ...(v === "won" ? [[foot + .5, foot + 1.05, "pop", .1], [foot + 1.1, 99, "pump", .25]] : [])] : [[2.35, 99, "lead", .3]] },
           f6: { p: [[0, 146, 236], [1.7, 118, 226]], look: [[0, "move"], [1.4, B3]], acts: [[1.45, 1.95, "low", .2], [2.15, 2.95, "throwout", .2]] },
           f3: { p: [[0, -60, 86], [.2, -60, 86], [1.4, -65.4, 61.4]], look: [[0, "f6"], [arr + .05, B2]], acts: go ? [[arr - .8, arr + .06, "recv", .3], [arr + .02, foot + 1, "tag", .12]] : [] },
@@ -62,7 +64,7 @@
     },
     dive(v, c) {
       const h = c.home, d = 1, X = [h[0] + 13 * d, h[1] - 3], on = 1.3, one = c.pos === "1B", arr = 4.05, go = v !== "hold", got = v === "won", rel = 2.5, me = [X[0] - 4.2 * d, X[1]], bag = one ? "f7" : "f0", past = away([0, 0], X, 95);
-      return { ask: .62, end: got ? 5.7 : go ? 4.3 : 3.2, slow: go ? [on - .22, on + .2, .35] : null, land: go ? on + .12 : 0, turf: 1,
+      return { ask: .62, end: got ? 5.7 : go ? 4.3 : 3.2, slow: go ? [on - .22, on + .2, .35] : null, land: go ? on + .12 : 0, pic: go ? on + .5 : 0, turf: 1,
         actors: {
           you: { fast: 1, p: go ? [[0, ...h], [.32, ...h], [on, ...me], [on + .35, me[0] + 1.6 * d, me[1]]] : [[0, ...h], [.32, ...h], [1.15, h[0] + 8.5 * d, h[1] - 3]], look: go ? [[0, [0, 0]], [.4, [X[0] + 60 * d, X[1]]], ...(got ? [[rel - .45, B1]] : [])] : [[0, [0, 0]]],
             acts: [[-1, .35, "lead", .2], ...(go ? [[on - .3, on + .75, got ? "dive" : "miss", .14, got ? rel - .35 : on + 1, got ? .28 : 1.1]] : [[.95, 2, "low", .22]]), ...(got ? [[rel - .3, rel - .02, "gather", .16], [rel, rel + .6, one ? "throwin" : "throwin", .12], [arr + .25, 99, "pump", .25]] : go ? [[on + 1.9, 99, "sag", .7]] : [])] },
@@ -70,7 +72,7 @@
           run0: { fast: 1, p: [[0, 1, 2], [.35, 4, 5], [got ? 4.25 : 3.9, 63, 64.4], [got ? 5.1 : 4.8, 77, 78]], look: [[0, "move"]] },
           ump: { p: [[0, 72, 47]], look: [[0, B1]], acts: [[-1, arr + .15, "idle", .1], ...(got ? [[arr + .15, 99, "out", .05]] : [])] },
         },
-        ball: [[0, "roll", on, [0, 3], X, 4], ...(got ? [[on, "hold", "you", "L"], [rel - .2, "hold", "you", "R"], [rel + .6 * REL, "fly", arr, "you", bag, 4], [arr, "hold", bag, "L"]] : go ? [[on, "roll", 3.4, X, past, 3]] : [[on, "roll", 1.7, [h[0] + 8.5 * d, h[1] - 5], [h[0] + 7 * d, h[1] - 7], 1], [1.7, "roll", 99, [h[0] + 7 * d, h[1] - 7], [h[0] + 7 * d, h[1] - 7], 0]])],
+        ball: [[0, "roll", on, [0, 3], go ? X : [h[0] + 8.5 * d, h[1] - 5], 4], ...(got ? [[on, "hold", "you", "L"], [rel - .2, "hold", "you", "R"], [rel + .6 * REL, "fly", arr, "you", bag, 4], [arr, "hold", bag, "L"]] : go ? [[on, "roll", 3.4, X, past, 3]] : [[on, "roll", 1.7, [h[0] + 8.5 * d, h[1] - 5], [h[0] + 7 * d, h[1] - 7], 1], [1.7, "roll", 99, [h[0] + 7 * d, h[1] - 7], [h[0] + 7 * d, h[1] - 7], 0]])],
         cams: [{ t: 0, eye: [h[0] + 5 * d, h[1] - 25, 2.5], end: [h[0] + 8 * d, h[1] - 21, 2.3], at: ["you", 3.5 * d, 0, 2.3], fov: 38 }, ...(got ? [{ t: rel + .55, eye: [...away(me, B1, 20), 5.4], at: [B1[0], B1[1], 3.4], fov: 32 }] : [])],
         fx: [[.02, "crack"], ...(go ? [[on, got ? "pop" : "skid"]] : [[1.25, "catchBall"]]), ...(got ? [[on + .12, "skid"], [arr, "pop"], [arr + .2, "roar"]] : go ? [[on + .3, "groan"]] : [])] };
     },
@@ -93,7 +95,7 @@
       const go = v !== "hold", got = v === "won", bnc = 1.72, on = 1.9, dir = [-.81, .59], at = [61.3, 64.6], front = [at[0] + dir[0] * 6.4, at[1] + dir[1] * 6.4];
       return { ask: 1.3, end: 4.2, slow: go ? [bnc - .15, on + .25, .35] : null, land: 0,
         actors: {
-          you: { bag: go ? [1, [-27, 131], .8, got ? 2.6 : 2.3] : null, p: go ? [[0, 60.5, 74], [.85, ...at]] : [[0, 60.5, 74], [.85, ...at], [1.35, ...at], [1.75, at[0] - 3.2, at[1] + 2.4]], look: [[0, "f2"]], acts: go ? [[.95, 1.55, "stretch", .3], [1.5, got ? on + .75 : 2.6, "scoop", .22], ...(got ? [[on + .75, 99, "show", .3]] : [[2.7, 99, "sag", .4]])] : [[1.5, 2.6, "low", .22]] },
+          you: { bag: [1, [-27, 131], .8, go ? (got ? 2.6 : 2.3) : 1.4], p: go ? [[0, 60.5, 74], [.85, ...at]] : [[0, 60.5, 74], [.85, ...at], [1.35, ...at], [1.75, at[0] - 3.2, at[1] + 2.4]], look: [[0, "f2"]], acts: go ? [[.95, 1.55, "stretch", .3], [1.5, got ? on + .75 : 2.6, "scoop", .22], ...(got ? [[on + .75, 99, "show", .3]] : [[2.7, 99, "sag", .4]])] : [[1.5, 2.6, "low", .22]] },
           f2: { p: [[0, -27, 131]], look: [[0, B1]], acts: [[.35, .95, "throwin", .16]] },
           run0: { fast: 1, p: [[0, 20, 21], [2.22, 63.4, 65.2 - 1.6], [3.0, 77, 77]], look: [[0, "move"]] },
           ump: { p: [[0, 75, 57]], look: [[0, B1]], acts: [[-1, 2.35, "idle", .1], [2.35, 99, got ? "out" : "safe", .05]] },
@@ -104,10 +106,10 @@
     },
     layout(v, c) {
       const h = c.home, L = Math.hypot(...h), u = [-h[0] / L, -h[1] / L], sp = [h[0] + u[0] * 44, h[1] + u[1] * 44], me = [sp[0] - u[0] * 4, sp[1] - u[1] * 4], on = 2.35, go = v !== "hold", got = v === "won", at = (d) => [me[0] + u[0] * d, me[1] + u[1] * d], n = [-u[1], u[0]];
-      return { ask: 1.45, end: got ? 5.4 : 5.2, slow: go ? [on - .3, on + .25, .32] : null, land: go ? on + .12 : 0, turf: 1,
+      return { ask: 1.45, end: got ? 5.4 : 5.2, slow: go ? [on - .3, on + .25, .32] : null, land: go ? on + .12 : 0, pic: go ? on + .5 : 0, turf: 1,
         actors: { you: { fast: 1, p: go ? [[0, ...h], [.4, ...h], [on, ...me], [on + .25, ...at(4.5)], [on + .8, ...at(8)]] : [[0, ...h], [.4, ...h], [1.45, ...at(-19)], [2.5, ...at(-11)]], look: [[0, [0, 0]]],
-          acts: [[-1, .4, "lead", .2], ...(go ? [[on - .3, on + .75, got ? "dive" : "miss", .14, got ? 99 : on + 1.1, 1.1]] : [[2.5, 3.4, "low", .26], [3.5, 99, "show", .4]]), ...(go && !got ? [[on + 1.9, 99, "sag", .7]] : [])] } },
-        ball: [[0, "fly", go ? on : on, [0, 2, 3], got ? "you" : [...sp, .2], 19], ...(got ? [[on, "hold", "you", "L"]] : go ? [[on, "roll", 4.2, sp, away([0, 0], h, 70), 3]] : [[on, "fly", 2.95, [...sp, .2], "you", 1.6], [2.95, "hold", "you", "L"]])],
+          acts: [[-1, .4, "lead", .2], ...(go ? [[on - .3, on + .75, got ? "dive" : "miss", .14, got ? on + 1.75 : on + 1.1, got ? .6 : 1.1], ...(got ? [[on + 1.8, 99, "show", .5]] : [])] : [[2.5, 3.4, "low", .26], [3.5, 99, "show", .4]]), ...(go && !got ? [[on + 1.9, 99, "sag", .7]] : [])] } },
+        ball: [[0, "fly", on, [0, 2, 3], got ? "you" : [...sp, .2], 19, [...sp, .5]], ...(got ? [[on, "hold", "you", "L"]] : go ? [[on, "roll", 4.2, sp, away([0, 0], h, 70), 3]] : [[on, "fly", 2.95, [...sp, .2], "you", 1.6], [2.95, "hold", "you", "L"]])],
         cams: [{ t: 0, eye: [sp[0] + u[0] * 27 + n[0] * 8, sp[1] + u[1] * 27 + n[1] * 8, 2.5], end: [sp[0] + u[0] * 23 + n[0] * 8, sp[1] + u[1] * 23 + n[1] * 8, 2.3], at: ["you", 0, 0, 2.9], fov: 32 }],
         fx: [[.02, "crack"], ...(go ? [[on, got ? "pop" : "skid"], [on + .15, "skid"], [on + .4, got ? "roar" : "groan"]] : [[2.95, "catchBall"]])] };
     },
@@ -116,18 +118,18 @@
       return { ask: 2.35, end: got ? 6 : 5.6, slow: go ? [on - .35, on + .3, .32] : null, land: go ? on + .5 : 0, turf: 1,
         actors: { you: { fast: 1, p: go ? [[0, ...at(R - 76)], [.45, ...at(R - 76)], [on - .25, ...at(end)]] : [[0, ...at(R - 76)], [.45, ...at(R - 76)], [2.9, ...at(R - 21)], [4.6, ...at(R - 19)]], look: [[0, [0, 0]], [.45, at(R + 40)], [go ? on - .42 : 3.9, [0, 0]]],
           acts: [[-1, .45, "lead", .2], ...(go ? [[on - .42, on + .5, "leap", .14], ...(got ? [[on + .75, on + 1.5, "liner", .25], [on + 1.55, 99, "show", .35]] : [[on + .9, 99, "sag", .4]])] : [[4.35, 5.1, "low", .25]])] } },
-        ball: [[0, "fly", on, [0, 2, 3], got ? "you" : [...at(R - .6), z], 88], ...(got ? [[on, "hold", "you", "L"]] : go ? [[on, "fly", 4.45, [...at(R - .6), z], [...at(R - 22, 5), .2], 1], [4.45, "roll", 6, at(R - 22, 5), at(R - 40, 9), 3]] : [[on, "fly", 4.35, [...at(R - .6), z], [...at(R - 18.5, .8), .2], 1], [4.35, "fly", 4.72, [...at(R - 18.5, .8), .2], "you", .8], [4.72, "hold", "you", "L"]])],
+        ball: [[0, "fly", on, [0, 2, 3], got ? "you" : [...at(R - .6), z], 88, [...at(R - 1.4), z]], ...(got ? [[on, "hold", "you", "L"]] : go ? [[on, "fly", 4.45, [...at(R - .6), z], [...at(R - 22, 5), .2], 1], [4.45, "roll", 6, at(R - 22, 5), at(R - 40, 9), 3]] : [[on, "fly", 4.35, [...at(R - .6), z], [...at(R - 18.5, .8), .2], 1], [4.35, "fly", 4.72, [...at(R - 18.5, .8), .2], "you", .8], [4.72, "hold", "you", "L"]])],
         cams: [{ t: 0, eye: [...at(R - 50, 15), 5.2], end: [...at(R - 40, 12), 4.8], at: ["you", 0, 0, 3.6], to: [[...at(R - 3), 6], on - 1.1, on - .2], fov: 36 }],
         fx: [[.02, "crack"], ...(got ? [[on, "pop"], [on + .15, "seats"], [on + .4, "roar"]] : [[on, "seats"], [on + .5, "groan"]])] };
     },
     gun(v, c) {
-      const h = [c.home[0] * .84, c.home[1] * .84], L = Math.hypot(h[0] - B3[0], h[1] - B3[1]), rel = 2.0, arr = rel + .45 + L / 150, foot = v === "won" ? arr + .3 : arr - .1, go = v !== "hold", got = v === "won", hop = [lerp(h[0], B3[0], .86), lerp(h[1], B3[1], .86), .3], hot = arr - .2, cut = [h[0] * .55 - 14, h[1] * .72];
+      const h = [c.home[0] * .84, c.home[1] * .84], L = Math.hypot(h[0] - B3[0], h[1] - B3[1]), rel = 2.0, arr = rel + .45 + L / 150, foot = v === "won" ? arr + .3 : arr - .1, go = v !== "hold", got = v === "won", hop = [lerp(h[0], B3[0], .86), lerp(h[1], B3[1], .86), .3], hot = arr - .2, cut = [h[0] * .55 - 14, h[1] * .72], near = (from, to, d) => { const q = Math.hypot(from[0] - to[0], from[1] - to[1]), k = Math.min(1, d / (q || 1)); return [to[0] + (from[0] - to[0]) * k, to[1] + (from[1] - to[1]) * k]; }, me0 = near(c.home, h, 23), cut0 = near([-32, 138], cut, 34); // already on their way when the picture opens, at a pace a person can run
       return { ask: 1.35, end: go ? foot + 1.8 : 3.6, slow: go ? [Math.min(arr, foot) - .25, Math.max(arr, foot) + .3, .42] : null, land: go ? foot : 0,
         actors: {
-          you: { fast: 1, p: [[0, ...c.home], [.9, ...h], [1.7, ...h], [2.05, ...away(B3, h, -3)]], look: [[0, "move"], [.7, [0, 0]], [1.3, go ? B3 : cut]], acts: [[.65, 1.25, "low", .2], [1.35, 1.75, "gather", .2], [rel - .15, rel + .65, go ? "throwout" : "throwin", .16]] },
-          run1: { fast: 1, p: [[0, 24, 104], [.9, 1, 127], [foot, -62.9, 64.6]], look: [[0, "move"]], acts: go ? [[foot - .55, foot, "slide", .22, 99]] : [] },
+          you: { fast: 1, p: [[0, ...me0], [.9, ...h], [1.7, ...h], [2.05, ...away(B3, h, -3)]], look: [[0, "move"], [.7, [0, 0]], [1.3, go ? B3 : cut]], acts: [[.65, 1.25, "low", .2], [1.35, 1.75, "gather", .2], [rel - .15, rel + .65, go ? "throwout" : "throwin", .16]] },
+          run1: { fast: 1, p: [[0, 19, 109.3], [.9, 1, 127], [foot, -62.9, 64.6]], look: [[0, "move"]], acts: go ? [[foot - .55, foot, "slide", .22, 99]] : [] },
           f3: { p: [[0, -60, 86], [.2, -60, 86], [1.5, -65.6, 61.6], ...(go && !got ? [[arr - .5, -65.6, 61.6], [arr, -69, 66]] : [])], look: [[0, "you"], [arr + .05, B2]], acts: go ? [[arr - .8, arr + .06, "recv", .3], ...(got ? [[arr + .02, foot + 1.6, "tag", .12]] : [])] : [] },
-          f2: { p: [[0, -32, 138], [1.5, ...cut]], look: [[0, "you"]], acts: go ? [] : [[2.5, 3.6, "recv", .3]] },
+          f2: { p: [[0, ...cut0], [1.5, ...cut]], look: [[0, "you"]], acts: go ? [] : [[2.5, 3.6, "recv", .3]] },
           ump: { p: [[0, -77, 75]], look: [[0, B3]], acts: go ? [[-1, foot + .3, "idle", .1], [foot + .3, 99, got ? "out" : "safe", .05]] : [] },
         },
         ball: [[0, "roll", .95, [h[0] * .6, h[1] * .6], h, 3], [.95, "hold", "you", "L"], [1.5, "hold", "you", "R"], ...(go ? [[rel - .15 + .8 * REL, "fly", hot, "you", hop, 15], [hot, "fly", arr, hop, "f3", 1], [arr, "hold", "f3", "L"]] : [[rel - .15 + .8 * REL, "fly", 3.05, "you", "f2", 3], [3.05, "hold", "f2", "L"]])],
@@ -163,7 +165,7 @@
     for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[1] - a[1], b[2] - a[2]); if (t < b[0]) { const k = (t - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), d + L * k]; } d += L; }
     const e = p[p.length - 1]; return [e[1], e[2], d];
   }
-  function spot(a, t) { if (a.cut != null) { const q = t < a.cut ? a.p[0] : a.p[1]; return [q[1], q[2], 0]; } const o = [0, 0, 0], last = a.p[a.p.length - 1][0], w = Math.min(.14, Math.max(0, last - t)); for (let i = -2; i <= 2; i++) along(a.p, t + i * w / 2).forEach((v, k) => { o[k] += v / 5; }); return o; }
+  function spot(a, t) { if (a.cut != null) { const q = t < a.cut ? a.p[0] : a.p[1]; return [q[1], q[2], 0]; } const o = [0, 0, 0], last = a.p[a.p.length - 1][0], w = Math.min(.14, Math.max(0, last - t)); for (let i = -2; i <= 2; i++) along(a.p, t + i * w / 2).forEach((v, k) => { o[k] += v / 5; }); if (a.off) { const k = 1 - sm((t - a.off[3]) / .7); for (let j = 0; j < 3; j++) o[j] += a.off[j] * k; } return o; }
   const actorOf = (st, n) => n === "you" ? st.live.you : n === "ump" ? st.ump : n[0] === "f" ? st.actor(+n[1]) : n === "run0" ? st.runners[0] : st.runners[1];
   function facing(C, a, t) {
     let x = 0, y = 0; const here = spot(a, t);
@@ -180,7 +182,7 @@
     const m = spot(a, t - .04), n = spot(a, t + .04), v = Math.hypot(n[0] - m[0], n[1] - m[1]) / .08, d = spot(a, t)[2], yaw = facing(C, a, t);
     const f = a.p.length < 2 ? yaw : facing(C, { ...a, look: [[0, "move"]] }, t), back = Math.cos(f - yaw) < -.3, k = a.fast ? .92 : .5; // which way he's going against the way he's looking
     p.hide(false); if (p.bat) p.bat.hidden = true; if (p.flap) p.flap.hidden = true;
-    p.place(P(x, y, name === "f7" ? .83 * clamp(1.5 - Math.hypot(x, y - 60.5) / 9, 0, 1) : 0), yaw, false);
+    p.place(P(x, y, name === "f7" ? .83 * clamp(1.5 - Math.hypot(x, y - 60.5) / 9, 0, 1) : 0), yaw, name === "you" && C.lefty);
     let q = M.lerpPose(M.readyPose(t + x, .1), std({}), /^run/.test(name) ? 1 : sm((t - C.ask - 1.6) / .7)); /* the play is over: up out of the crouch */ const go = clamp((v - .8) / 5, 0, 1);
     if (go) q = M.lerpPose(q, M.runPose(M.advanceGait(0, back ? -d : d, k), k, 0, 0), go);
     if (a.pitch) { const [s, e] = a.pitch, w = clamp((t - s) / (e - s), 0, 1), o = Math.max(0, t - e - .02); q = M.deliver(w, clamp(o / .7, 0, 1), stage.ab, stage.time, true); }
@@ -198,7 +200,8 @@
     const hand = (n, h) => { const p = actorOf(stage, n); return p && p.handsW ? (h === "R" ? p.handsW.R : p.gloveW || p.handsW.L) : [0, 3, 0]; };
     const pt = (q, h) => typeof q === "string" ? hand(q, h) : P(q[0], q[1], q[2] ?? .25);
     if (e[1] === "hold") { const was = C.ball[C.ball.indexOf(e) - 1], to = hand(e[2], e[3]); if (was && was[1] === "hold" && was[2] === e[2]) return V.lerp(hand(was[2], was[3]), to, sm((t - e[0]) / .14)); return to; }
-    const u = clamp((t - e[0]) / (e[2] - e[0]), 0, 1), key = `b${C.ball.indexOf(e)}`, from = typeof e[3] === "string" ? stage.live.left[key] || (stage.live.left[key] = pt(e[3], "R").slice()) : pt(e[3]), to = pt(e[4], "L");
+    const u = clamp((t - e[0]) / (e[2] - e[0]), 0, 1), key = `b${C.ball.indexOf(e)}`, from = typeof e[3] === "string" ? stage.live.left[key] || (stage.live.left[key] = pt(e[3], "R").slice()) : pt(e[3]), to = pt(e[4], "L").slice();
+    if (typeof e[4] === "string" && C.actors[e[4]]) { const w = e[6] || spot(C.actors[e[4]], e[2]), k = sm((u - .65) / .35); to[0] = lerp(w[0], to[0], k); to[2] = lerp(-w[1], to[2], k); if (e[6]) to[1] = lerp(w[2], to[1], k); } // headed for where he will be, not trailing after him
     stage.live.air = e[1] === "fly"; // a ball on the ground leaves no streak
     if (e[1] === "roll") { const r = 1 - Math.pow(1 - u, 1.35), q = V.lerp(from, to, r); q[1] = .25 + Math.abs(Math.sin(u * PI * e[5])) * (1 - u) * 1.5; return q; }
     const q = V.lerp(from, to, u); q[1] += 4 * e[5] * u * (1 - u); return q;
@@ -221,7 +224,10 @@
     if (!this.live) this.live = { shot: s, t: s.from0 ? 0 : 0, held: 0, last: -1, left: {}, set: setting(this, s.pos), you: s.side === "field" ? this.actor(POS[s.pos] ?? 0) : this.batter, clips: {} };
     const L = this.live, still = !!st.reducedMotion || !!s.still, dt = Math.min(.05, L.now == null ? 0 : this.time - L.now); L.now = this.time;
     const v = s.pick || "hold", C = L.clips[v] || (L.clips[v] = SCRIPTS[s.play](v, L.set));
-    if (still) L.t = s.pick ? C.land ? C.land + .45 : C.end : C.ask;
+    if (v !== "hold" && !C.joined) { C.joined = true; const H = L.clips.hold; /* pick up from exactly where he was while the question was up, and shed the difference on the move */
+      if (H) for (const n in C.actors) { const a = C.actors[n], h = H.actors[n]; if (a && h && a.cut == null) { const p = spot(h, C.ask), q = spot(a, C.ask), o = [0, 1, 2].map((j) => p[j] - q[j]); if (Math.hypot(o[0], o[1]) > .05) a.off = [...o, C.ask]; } } }
+    C.lefty = !!s.lefty && s.side === "field";
+    if (still) L.t = s.pick ? C.pic || callAt(C) || C.end - .3 : C.ask; // one picture: the dive itself, or the moment after the umpire has made the call
     else if (!s.pick && L.t >= C.ask) { L.held += dt; L.t += 0; }
     else { const w = C.slow, k = w && s.pick ? sm((L.t - w[0] + .15) / .15) * (1 - sm((L.t - w[1]) / .25)) : 0; L.t += dt * lerp(1, w ? w[2] : 1, k); if (!s.pick) L.t = Math.min(L.t, C.ask); }
     const t = L.t; L.air = false;
@@ -229,7 +235,9 @@
     if (!C.batter && L.you !== this.batter) this.batter.hide(true); this.umpOn = true;
     for (const n in C.actors) if (C.actors[n]) act(this, C, n, C.actors[n], t);
     if (C.batter) { const B = this.batter; B.hide(false); B.bat.hidden = false; B.place(P(-3.2, .4, 0), PI / 2, false); const q = M.batterPose(0, null, 2.5, 0); B.pose(q, { grip: q.hand, dir: M.batDir(q.az, q.el), free: 0 }); }
-    L.ballW = ballAt(this, C, t); if (L.air && !still && L.cam && Math.hypot(L.ballW[0] - L.cam.eye[0], L.ballW[1] - L.cam.eye[1], L.ballW[2] - L.cam.eye[2]) > 60) this.trace(L.ballW); else this.tracer.splice(0, 3);
+    const ball0 = L.ballW; L.ballW = ballAt(this, C, t);
+    if (C.joined && !still && L.ballW) { if (!C.ballOff) C.ballOff = ball0 ? V.sub(ball0, L.ballW) : [0, 0, 0]; const k = V.len(C.ballOff) < 8 ? 1 - sm((t - C.ask) / .4) : 0; if (k) L.ballW = V.add(L.ballW, V.mul(C.ballOff, k)); } // one ball, one path, whatever was picked
+    if (L.air && !still && L.cam && Math.hypot(L.ballW[0] - L.cam.eye[0], L.ballW[1] - L.cam.eye[1], L.ballW[2] - L.cam.eye[2]) > 60) this.trace(L.ballW); else this.tracer.splice(0, 3);
     L.cam = camAt(this, C, t);
     if (!still) for (const [at, name] of C.fx) if (name && L.last < at && t >= at) { if (root.DingersSound) root.DingersSound.play(name, name === "crack" ? { kind: "line", ev: 101, q: .9 } : name === "pop" ? 88 : name === "roar" ? false : undefined); if (name === "roar") this.excite = 1; }
     if (!still && C.land && L.last < C.land && t >= C.land) { const y = L.you.pos, who = s.side === "field" && !C.turf ? null : y, a = who ? [y[0], .15, y[2]] : P(C.actors.run1 ? spot(C.actors.run1, t)[0] : y[0], C.actors.run1 ? spot(C.actors.run1, t)[1] : -y[2], .15); this.dust(a, 18, { kind: this.surface(a[0], -a[2]) === "grass" ? "grass" : "dirt", a: .4, size: 1.7, speed: 4, up: 1.4, life: .7 }); }

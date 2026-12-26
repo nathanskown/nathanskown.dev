@@ -293,8 +293,8 @@
   // flat out for one he can't run down: u 0 leaves his feet, .5 the catch at full stretch, .75 on his chest, 1 up on a knee with the glove held up
   const DIVE = [
     [0, { pelvis:[0,2.45,.2], hipYaw:0, chestYaw:0, lean:.85, tilt:0, footL:[.35,.15,.1], footR:[-.35,.6,-1.5], fyL:0, fyR:0, gHand:[.45,2.5,2.4], tHand:[-.75,2.3,1.7], head:0, nod:-.2, kneeOut:.2, poleL:[1,-.4,0], poleR:[-1,-.4,0] }],
-    [.5, { pelvis:[0,1.35,.4], hipYaw:0, chestYaw:-.15, lean:1.36, tilt:0, footL:[.45,1.3,-2.35], footR:[-.4,1,-2.45], fyL:0, fyR:0, gHand:[.35,1,3.75], tHand:[-1,1.1,2.6], head:0, nod:-.55, kneeOut:.2, poleL:[1,.2,0], poleR:[-1,.2,0] }],
-    [.75, { pelvis:[0,.72,.6], hipYaw:0, chestYaw:-.1, lean:1.42, tilt:0, footL:[.5,.45,-2.2], footR:[-.45,.75,-2.2], fyL:0, fyR:0, gHand:[.4,.75,3.85], tHand:[-1,.35,2.7], head:0, nod:-.6, kneeOut:.2, poleL:[1,.2,0], poleR:[-1,.2,0] }],
+    [.5, { pelvis:[0,1.35,.4], hipYaw:0, chestYaw:-.15, lean:1.36, tilt:0, footL:[.45,1.25,-2.55], footR:[-.4,1,-2.6], fyL:0, fyR:0, gHand:[.35,1,3.75], tHand:[-1,1.1,2.6], head:0, nod:-.55, kneeOut:.2, poleL:[1,.2,0], poleR:[-1,.2,0] }],
+    [.75, { pelvis:[0,.78,.6], hipYaw:0, chestYaw:-.1, lean:1.42, tilt:0, footL:[.42,.1,-2.42], footR:[-.38,.32,-2.38], fyL:0, fyR:0, gHand:[.4,.75,3.85], tHand:[-1,.35,2.7], head:0, nod:-.6, kneeOut:.2, poleL:[1,.2,0], poleR:[-1,.2,0] }],
     [1, { pelvis:[0,1.75,.35], hipYaw:0, chestYaw:.1, lean:.42, tilt:0, footL:[.5,0,1.15], footR:[-.45,.2,-1.25], fyL:.1, fyR:0, gHand:[.75,4.7,1.55], tHand:[-.95,1.9,1.05], head:0, nod:0, kneeOut:.4, poleL:[1,-.6,0], poleR:[-1,-.6,0] }]];
   const divePose = (u) => keyed(DIVE, clamp(u,0,1));
   // ball in hand, before he throws: both hands together at the chest, feet turning

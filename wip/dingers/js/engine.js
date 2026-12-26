@@ -1208,7 +1208,11 @@
     if (S.cam.shift) { proj[8] -= S.cam.shift[0]; proj[9] -= S.cam.shift[1]; } // off-centre framing (UI panels cover part of the canvas)
     const vp = M.mul(proj, view);
     // light camera (orthographic, aimed along the key light at the infield)
-    const c = L.shadowBox.center, e = L.shadowBox.ext;
+    let c = L.shadowBox.center, e = L.shadowBox.ext;
+    if (S.eco && S.nearest != null && S.nearest < 70) { // power saving has only this one picture: when the play is out on the grass, take it there
+      const f = V.sub(S.cam.at, S.cam.eye), l = Math.hypot(f[0], f[2]) || 1, d = S.nearest * Math.min(1, l / V.len(f)), q = [S.cam.eye[0] + f[0] / l * d, 0, S.cam.eye[2] + f[2] / l * d];
+      if (Math.hypot(q[0] - c[0], q[2] - c[2]) > e) { const step = 10; c = [Math.round(q[0] / step) * step, 0, Math.round(q[2] / step) * step]; e = 48; }
+    }
     const leye = V.sub(c, V.mul(L.dir, 400));
     const lview = M.lookAt(leye, c, Math.abs(L.dir[1]) > 0.95 ? [0, 0, 1] : [0, 1, 0]);
     const lvp = M.mul(M.ortho(-e, e, -e, e, 10, 900), lview);
@@ -1233,6 +1237,7 @@
       for (const it of S.items) {
         if (it.hidden || it.culled || !it.shadow) continue;
         if (fine && it.who && Math.hypot(it.who.pos[0] - nc[0], it.who.pos[2] - nc[2]) > near * 1.5 + 9) continue; // too far off to throw anything into this square
+        if (!fine && it.who && Math.hypot(it.who.pos[0] - c[0], it.who.pos[2] - c[2]) > e * 1.45) continue; // an outfielder is outside the wide picture
         const mesh = fine ? it.mesh : it.mesh.lo || it.mesh; // the wide one never needs the fine detail
         gl.uniformMatrix4fv(this.depth.u("uModel"), false, it.model);
         gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, mesh.type, 0);

@@ -506,7 +506,7 @@
   let playing = false; // the clip is running
   function livePark(k, pos, pick, onEnd, still) {
     const LK = lookP(car.p), g = car.game;
-    A.livePlay({ play: k, side: C.Y.PLAYS[k].side, pos, pick, onEnd, still, team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g ? g.opp : null), name: lastName(car.p.name), num: car.p.num, face: LK.face });
+    A.livePlay({ play: k, side: C.Y.PLAYS[k].side, pos, pick, onEnd, still, team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g ? g.opp : null), name: lastName(car.p.name), num: car.p.num, face: LK.face, lefty: car.p.throws === "L" });
   }
   const pickWord = (pl) => pl.pick === "hold" ? "hold" : pl.won ? "won" : "lost";
   function renderPlay(g) {
@@ -599,7 +599,7 @@
       <p class="cr-quote">${esc(g.scouts)}</p>
       ${Ln.hr ? `<p class="cr-note">${esc(celeWord(car.p.celebrate,g.celeIndex))}</p>` : ""}
       ${(g.daily || []).map((d) => `<p class="cr-promo">Daily goal done: ${esc(d.t)} (${esc(d.rw.t)})</p>`).join("")}
-      ${bl ? `<p class="cr-note">Over the next ${bl.g} games (simulated): ${esc(P.lineWord(bl))}. The team went ${bt.w}-${bt.l}.</p>` : ""}
+      ${bl ? `<p class="cr-note">Over the next ${bl.g === 1 ? "game" : `${bl.g} games`} (simulated): ${esc(P.lineWord(bl))}. The team went ${bt.w}-${bt.l}.</p>` : ""}
       ${boxes(car.boxLog?.slice(0,1+(bt?.boxes?.length || 0)))}
       ${promo ? `<p class="cr-promo">${esc(promo)}</p>` : ""}
       ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
@@ -1214,7 +1214,7 @@
     if (a === "newCareer") { if (!sandbox) { if (!archive()) return; Sync.drop(); } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } dress(); return render(); }
     if (a === "share") return share(v==="mem" && car.book.some(x=>x.id===b.dataset.id && x.card) ? "stage" : v, b.dataset.id);
     if (a === "shareDone") { shareView = null; return render(); }
-    if (a === "shareCopy") { const t = shareView.text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $("crShareMsg").textContent = "Copied."; }, () => { $("crShareMsg").textContent = t; }); return; }
+    if (a === "shareCopy") { const t = shareView.text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => say("crShareMsg", "Copied."), () => say("crShareMsg", t)); return; }
     if (a === "shareGo") {
       const s = shareView;
       const data = {text:s.text};
@@ -1226,7 +1226,7 @@
       return;
     }
     if (a === "pref") { prefs[b.dataset.k] = v; put(LSP, JSON.stringify(prefs)); const y = body().scrollTop; render(); body().scrollTop = y; return; }
-    if (a === "copyCode") { const code = C.exportCode(car); (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { $("crCodeMsg").textContent = "Copied. Keep it somewhere safe."; }, () => { $("crCodeMsg").textContent = code; }); return; }
+    if (a === "copyCode") { const code = C.exportCode(car); (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => say("crCodeMsg", "Copied. Keep it somewhere safe."), () => say("crCodeMsg", code)); return; }
     if (a === "saveFile") { const bl = new Blob([C.exportCode(car)], { type: "text/plain" }), u = URL.createObjectURL(bl), l = document.createElement("a"); l.href = u; l.download = `dingers-career-${lastName(car.p.name).toLowerCase()}.txt`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); $("crCodeMsg").textContent = "Saved as a file."; return; }
     if (a === "restore") return restore($("crCodeIn").value);
     if (a === "undoBak" && !sandbox) {
