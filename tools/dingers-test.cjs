@@ -230,6 +230,15 @@ for(const fps of [24,60]) for(const [bk,ground,ang,dist] of [["1B",false,0,220],
   assert(caught);
 }
 
+// a slow roller by the mound is the pitcher's, not a 50-foot dash for the third baseman; the 3D park and the flat one line up the same way
+{
+  const bb={ground:true,out:true,reach:false,hr:false,bk:"OUT",runs:0,rb:[0,0,0],ra:[0,0,0],to:{x:-6,y:89,z:0},dur:900};
+  Object.assign(stage,{play:null,playKey:null,park:null,ab:{bh:"R",ph:"R",runners:[0,0,0]}});
+  assert.equal(stage.planPlay(bb).who,7);
+  const spots=f=>require("node:fs").readFileSync(require("node:path").join(__dirname,"../wip/dingers/js/"+f),"utf8").match(/\[\[(60|52|62), \d+\], .*?\]\]/g);
+  assert.equal(spots("world.js").length,3); assert.deepEqual([...spots("field.js")].sort(),[...spots("world.js")].sort());
+}
+
 // Sample the actual skeleton against an elliptical torso at multiple heights.
 const {Person,runPose,batterPose,pitcherPose,batDir}=self.__poses;
 const {V}=self.DGL;

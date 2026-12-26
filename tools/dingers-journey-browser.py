@@ -38,11 +38,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.reload()
             page.evaluate("()=>DingersCareerLoad()")
             page.click("#careerBtn")
+            # the Summer Derby's stand-in score (0-99) must never be shown, spoken or put on the big board; the pitch below is a homer
+            page.evaluate("""()=>{ const said=window.__said=[], D=DingersPitching.derby, play=D.play, st=__dg.stage;
+              D.play=(g,gs,ab,i)=>play(g,gs,ab,{...i,action:'swing',dt:0,under:.2,side:0});
+              for(const id of ['live','call','rLine','rNote','broadcast','wipe']) new MutationObserver(()=>said.push(document.getElementById(id).textContent)).observe(document.getElementById(id),{childList:true,subtree:true,characterData:true});
+              if(st){ const b=st.board; st.board=function(o){ said.push(JSON.stringify(o)); return b.call(this,o); }; } }""")
             page.click('[data-a=summerBat]')
             page.wait_for_timeout(1100)
             if page.is_visible("#coachGo"):page.click("#coachGo")
             page.click("#pitchBtn")
             page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
+            page.wait_for_timeout(120)
+            said = page.evaluate("__said")
+            assert any("ome run" in s for s in said), said
+            import re
+            assert not [s for s in said if re.search(r"\b99\b|RBI|\"score\"|\b0 points", s)], said
             page.reload()
             page.evaluate("()=>DingersCareerLoad()")
             page.click("#careerBtn")

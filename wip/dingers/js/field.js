@@ -284,11 +284,11 @@
   const round = (b, d) => { let i = b; while (d > 90 && i < 4) { d -= 90; i++; } return i >= 4 ? BAGS[4] : toward(BAGS[i], BAGS[i + 1], (d / 90) * Math.hypot(BAGS[i + 1][0] - BAGS[i][0], BAGS[i + 1][1] - BAGS[i][1])); };
   Field.prototype.homes = function (ab) {
     const pull = ab.bh === "R" ? -1 : 1;
-    if (ab.shift === "shift") return [[pull * -55, 95], [pull * 8, 138], [pull * 40, 130], [pull * 72, 98], [pull * 150, 275], [pull * 40, 310], [pull * -140, 270]];
-    const pos = ab.shift === "in" ? [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]]
-      : ab.shift === "deep" ? [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]]
-        : [[60, 88], [30, 126], [-30, 126], [-60, 88], [-165, 255], [0, 305], [165, 255]];
-    if (ab.runners && ab.runners[0]) pos[0] = [69, 60]; // the first baseman holds the runner on
+    if (ab.shift === "shift") return [[pull * -55, 95], [pull * 8, 144], [pull * 42, 138], [pull * 72, 98], [pull * 146, 256], [pull * 36, 300], [pull * -140, 252]];
+    const pos = ab.shift === "in" ? [[52, 72], [20, 92], [-20, 92], [-52, 72], [-140, 228], [0, 268], [140, 228]]
+      : ab.shift === "deep" ? [[62, 86], [34, 142], [-34, 142], [-62, 86], [-168, 272], [0, 328], [168, 272]]
+        : [[60, 88], [32, 138], [-32, 138], [-60, 88], [-150, 248], [0, 303], [150, 248]];
+    if (ab.runners && ab.runners[0]) { pos[0] = [69, 60]; if (ab.shift !== "in") { pos[1] = [31, 132]; pos[2] = [-31, 132]; } } // the first baseman holds the runner on, and the middle comes in to double-play depth
     return pos;
   };
   Field.prototype.follow = function (st, ab) {

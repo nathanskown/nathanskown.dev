@@ -2119,11 +2119,11 @@ return [o, V.cross(Y, Z), Y, Z];
     hitter.look.faceWidth = face.faceWidth;
     hitter.look.faceHeight = face.faceHeight;
     const pullSide = ab.bh === "R" ? -1 : 1; // RHH pull to the left side (-x)
-    let pos = [[60, 88], [30, 126], [-30, 126], [-60, 88], [-165, 255], [0, 305], [165, 255]];
-    if (ab.shift === "shift") pos = [[pullSide * -55, 95], [pullSide * 8, 138], [pullSide * 40, 130], [pullSide * 72, 98], [pullSide * 150, 275], [pullSide * 40, 310], [pullSide * -140, 270]];
-    if (ab.shift === "in") pos = [[52, 72], [20, 92], [-20, 92], [-52, 72], [-160, 250], [0, 295], [160, 250]];
-    if (ab.shift === "deep") pos = [[62, 86], [30, 128], [-30, 128], [-62, 86], [-185, 285], [0, 340], [185, 285]];
-    if (ab.runners && ab.runners[0] && ab.shift !== "shift") pos[0] = [69, 60]; // the first baseman holds the runner on
+    let pos = [[60, 88], [32, 138], [-32, 138], [-60, 88], [-150, 248], [0, 303], [150, 248]];
+    if (ab.shift === "shift") pos = [[pullSide * -55, 95], [pullSide * 8, 144], [pullSide * 42, 138], [pullSide * 72, 98], [pullSide * 146, 256], [pullSide * 36, 300], [pullSide * -140, 252]];
+    if (ab.shift === "in") pos = [[52, 72], [20, 92], [-20, 92], [-52, 72], [-140, 228], [0, 268], [140, 228]];
+    if (ab.shift === "deep") pos = [[62, 86], [34, 142], [-34, 142], [-62, 86], [-168, 272], [0, 328], [168, 272]];
+    if (ab.runners && ab.runners[0] && ab.shift !== "shift") { pos[0] = [69, 60]; if (ab.shift !== "in") { pos[1] = [31, 132]; pos[2] = [-31, 132]; } } // the first baseman holds the runner on, and the middle comes in to double-play depth
     this.fieldHome = pos.map((q) => q.slice());
     this.fielders.forEach((p, i) => { const [x, f] = pos[i]; const w = P(x, f, 0); p.place(w, Math.atan2(-w[0], -w[2]), false); p.fs = null; });
     this.play = null; this.playKey = null;

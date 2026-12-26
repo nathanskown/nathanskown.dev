@@ -184,13 +184,17 @@
     let who = 0, best = 1e9, spot = land, tc = T, cu = 1;
     for (let i = 0; i < 9; i++) {
       const h = this.spotOf(i);
-      if (i > 6 && (!out || Ll > 75)) continue; // the pitcher and catcher only take the short ones
+      if (i > 6 && (!out || Ll > (i === 7 && !air ? 100 : 75))) continue; // the pitcher and catcher only take the short ones
       if (!out && !air && i < 4) continue; // it's through the infield
       let s = out ? land : air ? land : rest, t = T, u = 1;
       const needAt = (q) => far(q, h) / (RUN * (air ? 1.8 : 1.18)) + REACT;
       if (out && !air) { // grounders: cut it off where its path passes closest, or sooner if he can get there in time
         u = clamp((h[0] * land[0] + h[1] * land[1]) / (Ll * Ll), 0.15, 1);
         for (let v = 0.15; v <= 1.001; v += 0.05) if (needAt([land[0] * v, land[1] * v]) <= T * v - 0.08) { u = Math.max(v, Math.min(u, 1)); break; }
+        if (i === 7 && Ll > 75) { // the pitcher is still finishing his delivery: only a roller that comes right by him
+          u = 0; for (let v = 0.3; v <= 1.001; v += 0.05) if (far([land[0] * v, land[1] * v], h) <= (T * v - 0.4) * 38) { u = Math.min(v, 1); break; }
+          if (!u) continue;
+        }
         s = [land[0] * u, land[1] * u]; t = T * u; // the ball rolls out at an even pace (see the ball below)
       }
       const score = needAt(s) - t + far(s, h) * 0.002 + (i === 8 ? 0.15 : 0);
@@ -203,7 +207,7 @@
     // On a hit the ball gets there before him: he picks it up once it has rolled out
     const pace = out ? clamp(dist / Math.max(0.3, tc - REACT - 0.15), 6, fast * 2.5) : clamp(dist / Math.max(0.3, T + rollT - REACT), 4, fast);
     const grab = bb.hr ? null : out ? tc : Math.max(T + rollT, REACT + dist / pace) + 0.05;
-    const runs = this.planRuns(bb), pl = { t0: this.time, T: 0, read: out && dist / Math.max(0.3, tc - REACT) > 45 ? 0.08 : REACT, who, // a long run starts at the crack of the bat
+    const runs = this.planRuns(bb), pl = { t0: this.time, T: 0, read: out && dist / Math.max(0.3, tc - REACT) > 45 ? (who === 7 ? 0.08 : 0) : REACT, who, // a long run starts at the crack of the bat
       spot, pace, grab, out, air, liner: air && out && bb.h < 13, cu: out && !air ? cu : 1, stop: rest, rollT, force: runs.force, cover: [], runs: [], throws: [], carry: 0, beat: 0, key: `${bb.to.x}|${bb.to.y}|${bb.dur}` };
     if (bb.hr) { // the nearest outfielder sprints to this park's wall and leaps; the ball is timed to clear his glove
       const ang = Math.atan2(land[0], land[1]), deg = clamp(ang / D2R, -45, 45);

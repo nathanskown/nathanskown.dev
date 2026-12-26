@@ -241,6 +241,8 @@
   // hold: between pitches of one at-bat the controls stay where they are
   function setPhase(p, hold) { phase = p; if (p !== "after") app.dataset.watch = ""; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
+  // Career's Summer Derby: only homers count. Its game state carries a stand-in score (0-99) that must never be shown or said
+  const inSummer = () => isCareer() && !!game.sc?.summer;
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
   // the score bug's inning: an arrow (up = top, down = bottom) and the number, said in words for screen readers
   const innBug = (ab) => { const top = ab.inning[0] === "T", n = ab.inning.slice(1);
@@ -946,7 +948,7 @@
     cur = { ab, sit: tut || showc ? "" : pk.sit || "", power: tut || showc ? true : pk.power !== false, lift: showc || (!tut && pk.power !== false && !!pk.lift), input: null, out: null, sfx: {}, slow: tut && game.ti === 3 ? 1.25 : 1, showcase: showc };
     app.dataset.side = ""; $("ptsLbl").textContent = "PTS";
     // Career's Summer Derby: only homers count, so the game scoreboard, outs and points stay off screen
-    app.dataset.summer = isCareer() && game.sc && game.sc.summer ? "1" : "";
+    app.dataset.summer = inSummer() ? "1" : "";
     setPhase("idle"); paused = null; $("broadcast").hidden = true;
     $("result").hidden = true; $("pauseBox").hidden = true; clearCall();
     cast(ab, game.key || "tutorial");
@@ -962,11 +964,12 @@
       if (newBatter && !o.first && featured() && !reduceMQ.matches)
         lowerThird(innLabel(ab)+" · "+myTeam().id,"Batter "+(ab.bi+1),presentation.batterLine(game.log.slice(0,revealed()),ab,game.sc.lineup?.length));
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : modeName().toUpperCase().replace("NO.", "No."), score: [ab.us, ab.them],
+      if (inSummer()) stage.board({ msg: "SUMMER DERBY", no: game.sc.tag.split(" · ")[0].toUpperCase() });
+      else stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : modeName().toUpperCase().replace("NO.", "No."), score: [ab.us, ab.them],
         teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && !showc && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
     }
     if (newBatter && !o.quiet) {
-      const sub = tut ? "Tutorial" : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
+      const sub = tut ? "Tutorial" : inSummer() ? game.sc.tag : `${innLabel(ab)} · ${ab.outs} out · ${S.SHIFTS[ab.shift]}`;
       wipe(tut ? `Lesson ${game.ti + 1}` : o.half ? `Bottom ${ordinal(game.gs.inn)}` : o.first ? modeName() : `Batter ${ab.bi + 1}`, o.first && (game.mode === "practice" || isCareer()) ? game.sc.title : sub);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
@@ -978,7 +981,8 @@
     else if (o.first) { const brief = () => { if (cur && cur.ab === ab && phase === "idle") coach(isCareer() ? game.label : game.sc.title, isCareer() ? game.sc.intro : `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, opens ? () => {} : moundShot, "Play ball"); }; if (opens) { $("coach").hidden = true; opener(ab, brief); renderControls(); } else setTimeout(brief, delay); }
     else if (o.note) coach("Heads up", o.note, () => {});
     else $("coach").hidden = true;
-    say(`${tut ? "Lesson " + (game.ti + 1) : "Batter " + (ab.bi + 1)}. ${innLabel(ab)}, ${ab.outs} out, count ${ab.count}. Score ${ab.us} to ${ab.them}.`);
+    if (inSummer()) say(`Summer Derby. ${game.sc.tag}.`);
+    else say(`${tut ? "Lesson " + (game.ti + 1) : "Batter " + (ab.bi + 1)}. ${innLabel(ab)}, ${ab.outs} out, count ${ab.count}. Score ${ab.us} to ${ab.them}.`);
   }
 
   function renderSit(ab) {
@@ -1249,7 +1253,7 @@
     const top = !!cur.top, derby = !!cur.derby;
     if(top && r.dist && !r.runs) sub+=(r.ev<80?" · Soft contact":r.ev>=95?" · Hard hit":r.la<10?" · Ground ball":" · In the air");
     if (top && r.runs) sub = `${r.runs} run${r.runs > 1 ? "s" : ""} in · ` + sub;
-    else if (r.runs && !derby) {
+    else if (r.runs && !derby && !inSummer()) {
       // A run on a double play counts, but the hitter gets no RBI.
       const credit = r.kind === "DP" ? "Run scores" : r.runs+" RBI";
       sub = credit+" · "+(r.walkoff ? sub : myTeam().id+" "+cur.out.gs.us+" – "+cur.out.gs.them+" "+oppTeam.id);
@@ -1359,7 +1363,7 @@
       SND.play("roar",true);
       if(!reduceMQ.matches) stage?.fireworks();
     }
-    if(cur.out.res.runs && !cur.derby && game.mode!=="tutorial"){
+    if(cur.out.res.runs && !cur.derby && !inSummer() && game.mode!=="tutorial"){
       $("sitUs").querySelector("b").textContent=cur.out.gs.us;
       $("sitThem").querySelector("b").textContent=cur.out.gs.them;
     }
@@ -1541,10 +1545,10 @@
               const gold = r.walkoff || cur.bb.hr;
               const base = cur.bb.hr ? 0 : Number(r.kind[0]);
               if (!cur.timeline && stage) stage.shot("follow", {gold,base});
-              const score=myTeam().id+" "+cur.out.gs.us+" – "+cur.out.gs.them+" "+oppTeam.id;
-              const credit=(r.runs ? r.runs+" RBI · " : "")+score;
+              const count=!inSummer(), score=count ? myTeam().id+" "+cur.out.gs.us+" – "+cur.out.gs.them+" "+oppTeam.id : game.sc.tag.split(" · ").slice(0,2).join(" · ");
+              const credit=(r.runs && count ? r.runs+" RBI · " : "")+score;
               showCall({...cur.call,text:r.walkoff ? "Walk-off!" : r.banner,sub:credit},0);
-              const title = (r.runs ? r.runs+" RBI · " : "") + (S.HIT[r.kind] || cur.call.text);
+              const title = (r.runs && count ? r.runs+" RBI · " : "") + (S.HIT[r.kind] || cur.call.text);
               const stats = [r.dist && r.dist+" FT", r.ev && Math.round(r.ev)+" MPH", r.la != null && Math.round(r.la)+"°"].filter(Boolean);
               lowerThird(r.walkoff ? title : "Batted ball", r.kind==="HR" ? r.dist+" FT" : Math.round(r.ev)+" MPH",
                 stats.filter(v=>!v.endsWith(r.kind==="HR"?"FT":"MPH")).join(" · "), gold);
@@ -1894,7 +1898,7 @@
     if (r.dist) bits.push(`${r.dist} ft`);
     if (r.ev) bits.push(`${Math.round(r.ev)} mph off the bat`);
     if (brokeBat(last)) bits.push("broken bat");
-    if (r.runs) bits.push(`${r.runs} run${r.runs > 1 ? "s" : ""} score${r.runs > 1 ? "" : "s"}`);
+    if (r.runs && !inSummer()) bits.push(`${r.runs} run${r.runs > 1 ? "s" : ""} score${r.runs > 1 ? "" : "s"}`);
     if (tieOf(pa)) bits.push(`+${tieOf(pa)} for tying it up`);
     $("rLine").textContent = bits.join(" · ");
     $("rPitches").innerHTML = pa.map(pitchWord).join("");
@@ -1922,7 +1926,7 @@
       }
     }
     $("result").focus({ preventScroll: true });
-    say(`${banner.textContent}. ${isInn() ? "" : `${pts} points. `}${r.label}. ${left}`);
+    say(`${banner.textContent}. ${isInn() || inSummer() ? "" : `${pts} points. `}${r.label}. ${left}`);
   }
   function film() {
     cancelAnimationFrame(filmT);
