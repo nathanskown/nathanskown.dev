@@ -1834,6 +1834,7 @@
     const d = fresh();
     if (!car.once) { car.once = {}; for (const [k, v] of Object.entries(car.flags || {})) if (v === true) car.once[k] = true; if (car.flags?.numberSwap && car.club) car.once["jersey" + car.club] = true; if (car.p?.nick) car.once.byline = true; }
     for (const f of car.feed || []) if (!Number.isInteger(f.likes)) f.likes = Math.max(0, Math.round(Number(f.likes) || 0));
+    if (car.cross && (!car.cross.done || typeof car.cross.done !== "object" || !Array.isArray(car.cross.due))) delete car.cross; // a damaged crossroads record starts over
     L.cleanFeed(car);
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
     for (const k of ["fans", "cash", "chem", "trust", "rep", "form"]) if (!Number.isFinite(car[k])) car[k] = d[k];
