@@ -244,7 +244,8 @@
       flap: r.mesh(flapGeo()), ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(neckGeo()),
       ...(() => { const two = (g, x, y, z) => { const m = r.mesh(g); m.lo = r.mesh(coarse(g, [x, y || x, z || x])); return m; }, glove = mittGeo(); // each with its light copy (see coarse)
-        return { hand: two(handGeo(), 0.24, 0.18, 0.24), handB: two(handGeo(true), 0.24, 0.18, 0.24), shoe: two(shoeGeo(), 0.27, 0.2, 0.27), shin: two(shinGeo(), 0.09), mitt: two(glove, 0.085), mittM: two(mirrorG(glove), 0.085), cmitt: two(catcherMittGeo(), 0.12), gcuff: r.mesh(gloveCuffGeo()), maskG: two(maskGeo(), 0.05), chestG: two(chestGeo(), 0.1) }; })(), bill: r.mesh(billGeo()),
+        const pair = (gl) => { const shut = two(handGeo(gl), 0.24, 0.18, 0.24), open = two(handGeo(gl, true), 0.14, 0.14, 0.14); shut.open = open; open.shut = shut; return shut; };
+        return { hand: pair(false), handB: pair(true), shoe: two(shoeGeo(), 0.27, 0.2, 0.27), shin: two(shinGeo(), 0.09), mitt: two(glove, 0.085), mittM: two(mirrorG(glove), 0.085), cmitt: two(catcherMittGeo(), 0.12), gcuff: r.mesh(gloveCuffGeo()), maskG: two(maskGeo(), 0.05), chestG: two(chestGeo(), 0.1) }; })(), bill: r.mesh(billGeo()),
     };
   };
 
@@ -1128,7 +1129,7 @@
     return merge(parts);
   }
   // a gloved hand: a flattened mitten with a thumb bump, along +y
-  function handGeo(gloved) {
+  function handGeo(gloved, open) { // open: fingers out and a little fanned, for a wave
     // a fist built from parts, in feet: y from the wrist to the knuckles, x across (thumb at +x), palm side +z.
     // Then squeezed into the hand segment's own units (0.15 ft across, 0.36 ft along) so it lands round in the world.
     // the hand itself: narrow at the wrist, widest across the knuckles, a ridge to each finger over the back, the heel of the thumb in the palm
@@ -1174,10 +1175,17 @@
       for (const x of [-0.066, -0.022, 0.022, 0.066]) parts.push(tint(xform(sphere(1, 10, 8), M.basis([x, 0.165, -0.047], [0.017, 0, 0], [0, 0.043, 0], [0, 0, 0.012])), [0.72, 0.72, 0.74]));
     }
     [[0.075, 0.0262, 1], [0.0255, 0.0272, 1.08], [-0.0245, 0.0262, 1], [-0.0705, 0.0228, 0.84]].forEach(([xc, r, L]) => {
+      if (open) { // tip: the end of the finger, falling just forward of the palm
+        const tip = [xc * 1.42, 0.232 + 0.172 * L, 0.02];
+        parts.push(fingerG([[xc * 0.98, 0.2, -0.008], [xc * 1.08, 0.255, -0.008], [xc * 1.24, 0.232 + 0.09 * L, 0.002], tip], r * 1.02, r * 0.76, [1, 0.975, 0.965]));
+        if (!gloved) parts.push(tint(xform(sphere(1, 10, 8), M.basis([tip[0], tip[1] - 0.002, tip[2] - r * 0.68], [r * 0.52, 0, 0], [0, 0.0145, 0], [0, 0, 0.005])), [1.12, 1.06, 1.04]));
+        return;
+      }
       parts.push(fingerG([[xc * 0.98, 0.205, -0.02], [xc, 0.247 + 0.012 * L, -0.012], [xc, 0.262 + 0.03 * L, 0.036], [xc * 0.97, 0.226 + 0.03 * L, 0.086], [xc * 0.93, 0.17, 0.077]], r * 1.06, r * 0.82, [1, 0.975, 0.965]));
       if (!gloved) parts.push(tint(xform(sphere(1, 10, 8), M.basis([xc * 0.935, 0.183, 0.077 + r * 0.72], [r * 0.52, 0, 0], [0, 0.0125, 0], [0, 0, 0.005])), [1.12, 1.06, 1.04])); // nails
     });
-    parts.push(fingerG([[0.052, 0.07, 0.022], [0.098, 0.115, 0.05], [0.1, 0.165, 0.088], [0.048, 0.192, 0.112]], 0.036, 0.0265, [1, 0.98, 0.97])); // thumb over the fingers
+    if (open) parts.push(fingerG([[0.05, 0.075, 0.014], [0.1, 0.125, 0.024], [0.138, 0.175, 0.026], [0.158, 0.226, 0.022]], 0.036, 0.0245, [1, 0.98, 0.97]));
+    else parts.push(fingerG([[0.052, 0.07, 0.022], [0.098, 0.115, 0.05], [0.1, 0.165, 0.088], [0.048, 0.192, 0.112]], 0.036, 0.0265, [1, 0.98, 0.97])); // thumb over the fingers
     const g = merge(parts), S = [1 / 0.15, 1 / 0.36, 1 / 0.15];
     for (let k = 0; k < g.p.length; k += 3) {
       for (let j = 0; j < 3; j++) { g.p[k + j] *= S[j]; g.n[k + j] /= S[j]; }
@@ -1669,8 +1677,12 @@ return [o, V.cross(Y, Z), Y, Z];
     }
     // arms
     for (const [s, sh, el, hd] of [["L", shL, elL, hL], ["R", shR, elR, hR]]) {
-      const dir = V.norm(V.sub(hd, el));
-      if(bat && !(s==="R" && bat.free>.4)){
+      const dir = V.norm(V.sub(hd, el)), it = this["hand" + s], palm = s === "R" && Q.palm > .5, now = it && (it.fine || it.mesh), next = now && (palm ? now.open : now.shut);
+      if (next) { it.fine = next.lo ? next : null; it.mesh = this.near === false && next.lo ? next.lo : next; }
+      if (palm) { // an open hand held up, the palm to whoever it is for
+        const Y = V.norm(V.add(V.mul(dir, .88), V.mul(up, .12))), Z = V.norm(V.sub([0, 0, 1], V.mul(Y, Y[2])));
+        frame(it, V.sub(hd, V.mul(dir, .16)), V.mul(V.cross(Y, Z), .15), V.mul(Y, .36), V.mul(Z, .15));
+      } else if(bat && !(s==="R" && bat.free>.4)){
         // The finger row runs along the bat. Curl the palm in from the wrist.
         const X=V.mul(bat.dir,s==="L"?1:-1);
         const radial=V.sub(dir,V.mul(X,V.dot(dir,X)));
@@ -2430,6 +2442,7 @@ return [o, V.cross(Y, Z), Y, Z];
     const hand = salute ? [-.56, 5.45, .86] : quiet ? [-1.1, 3.32, .71] :
       [-1.23 + .23 * wave, cheer ? 6.17 : 5.74, .72];
     pose.tHand = V.lerp([-.96, 2.85, .33], hand, hold);
+    if (!salute && !quiet && !cheer) pose.palm = hold;
     return pose;
   }
 
@@ -2743,7 +2756,7 @@ return [o, V.cross(Y, Z), Y, Z];
           if (pl.path) { const [s, h] = BC.runAt(pl.path, pl.rollT); mark[0] = bb.to.x / D * s; mark[1] = h; mark[2] = -bb.to.y / D * s; }
           ballW = V.add(ballW, V.mul(V.sub(this.actor(pl.who).gloveW || this.actor(pl.who).handsW.L, mark), sm((pl.T - pl.grab + (pl.out ? 0.4 : 0.2)) / (pl.out ? 0.4 : 0.2)))); ballW[1] = Math.max(0.2, ballW[1]);
         }
-        if (st.replay != null || held) this.trace(ballW);
+        if (st.replay != null || held) this.trace(ballW, held && st.replay == null && !pl.throws.some((t) => pl.T >= t.rel && pl.T < t.arr));
         else { const tl = this.tracer[this.tracer.length - 1]; if (!st.slow || !tl || V.len(V.sub(tl, ballW)) > 1.5) this.tracer.push(ballW); if (this.tracer.length > 140) this.tracer.shift(); }
         // where the ball meets the ground: a skip on the infield, a fly ball dropping in, a ball off the chalk
         const zh = this.bbZ || (this.bbZ = []); if (this.bbU != null && u < this.bbU) zh.length = 0; this.bbU = u; zh.push([z, ballW]); if (zh.length > 3) zh.shift();
@@ -2914,10 +2927,11 @@ return [o, V.cross(Y, Z), Y, Z];
     const gold = st.bb?.hr && !st.bb.sad && !st.reducedMotion; // sad: they hit it, not you
     const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
     const tk = this.eco ? (st.slow?4:2) : st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
+    const nearBy = (p) => (gold || st.slow || !st.bb ? 1 : clamp(V.len(V.sub(p, this.cam.eye)) / 90, .34, 1)); // and beside a fielder, or just off the bat: a fine unbroken line, not a string of beads
     let seen = null;
-    for (let i = 1; i < this.tracer.length; i++) for (let k = 0; k < tk; k++) {
-      const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tk), age = i / this.tracer.length;
-      if (i < this.tracer.length - 4) { if (seen && V.len(V.sub(p, seen)) < 0.3) continue; seen = p; } // a ball held in slow motion must not pile its trail into one glaring blob
+    for (let i = 1; i < this.tracer.length; i++) for (let k = 0, w = nearBy(this.tracer[i]), tn = w < 1 ? Math.min(12, Math.ceil(tk / w)) : tk; k < tn; k++) {
+      const p = V.lerp(this.tracer[i - 1], this.tracer[i], k / tn), age = i / this.tracer.length;
+      if (i < this.tracer.length - 4) { if (seen && V.len(V.sub(p, seen)) < 0.3 * w) continue; seen = p; } // a ball held in slow motion must not pile its trail into one glaring blob
       if (gold) {
         n = this.point(n, p, [1, 0.45 + age * 0.45, 0.15], age * 1.8, 0.52 * tz);
         if (k === 0 && i % 2 === 0) {
@@ -2926,7 +2940,7 @@ return [o, V.cross(Y, Z), Y, Z];
           n = this.point(n, ember, [1, 0.5, 0.1], 1.2 * age, 0.32 * tz);
         }
       }
-      n = this.point(n, p, tc, (st.slow ? 0.7 : 1.6) * age, (0.7 + 0.6 * age) * tz);
+      n = this.point(n, p, tc, (st.slow ? 0.7 : 1.6 * Math.sqrt(w)) * age, (0.7 + 0.6 * age) * tz * w);
     }
     // extra glow on the light banks
     for (const tw of this.towers) { n = this.point(n, tw, [1, 0.95, 0.85], this.eco ? 0.35 : 0.1, 60); if (this.eco) n = this.point(n, tw, [0.95, 0.88, 0.72], 0.06, 230); } // and a wide, faint halo in the night air

@@ -205,9 +205,10 @@
     }
   };
   // the streak behind a ball in a fielder's hands: it follows a throw, and fades away while he holds it
-  SP.trace = function (at) {
+  SP.trace = function (at, inHand) {
     const t = this.tracer, l = t[t.length - 1];
-    if (!l || V.len(V.sub(l, at)) > 0.6) { t.push(at); if (t.length > 40) t.splice(0, 3); } else t.splice(0, 4);
+    if (inHand) t.splice(0, 9); // glove to hand is no throw: nothing to streak
+    else if (!l || V.len(V.sub(l, at)) > 0.6) { t.push(at); if (t.length > 40) t.splice(0, 3); } else t.splice(0, 4);
   };
   // where the ball is once a fielder has it: in his glove, in his throwing hand, in the air, in the next man's glove
   SP.heldBall = function (pl) {

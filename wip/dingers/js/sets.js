@@ -268,7 +268,7 @@
     desk: (t) => ({ ...sit(t, 1.72, 4), lean: 0.24, gHand: [0.7, 3.02, 1.7], tHand: [-0.62 + 0.12 * Math.sin(t * 1.9), 3.2 + 0.1 * Math.sin(t * 2.3), 1.75], smile: 0.15 }),
     talk: (t) => ({ ...sit(t, 1.72), lean: 0.14, gHand: [0.7, 2.72, 1.6], tHand: [-0.72 + 0.1 * Math.sin(t * 1.4), 2.86 + 0.08 * Math.sin(t * 2.1), 1.72], head: 0.24 * Math.sin(t * 0.55), smile: 0.28 }),
     look: (t) => ({ ...stand(t), head: 0.3 * Math.sin(t * 0.4), nod: -0.1, smile: 0.25 }),
-    wave: (t) => { const k = sm(t / 0.9), w = Math.sin(t * 5) * 0.16; return { ...stand(t), tHand: V.lerp([-0.98, 2.85, 0.3], [-1.25 + w, 5.95, 0.55], k), nod: -0.05, smile: 0.55, squint: 0.2 }; },
+    wave: (t) => { const k = sm(t / 0.9), w = Math.sin(t * 5) * 0.16; return { ...stand(t), tHand: V.lerp([-0.98, 2.85, 0.3], [-1.25 + w, 5.95, 0.55], k), palm: k, nod: -0.05, smile: 0.55, squint: 0.2 }; },
     cap: (t) => { const k = sm(t / 1.1) * (1 - sm((t - 4.4) / 1.2)); return { ...stand(t), tHand: V.lerp([-0.98, 2.85, 0.3], [-0.42, 5.62, 0.72], k), nod: 0.2 * k, smile: 0.4 }; },
     party: (t, k = 0) => { const b = Math.max(0, Math.sin(t * 5.4 + k)); return { ...stand(t, k), pelvis: [0, 3.4 + 0.3 * b, 0], footL: [0.6, 0.26 * b, 0.1], footR: [-0.6, 0.26 * b, -0.1], gHand: [1.15, 5.9 + 0.2 * b, 0.4], tHand: [-1.15, 5.7 + 0.3 * b, 0.4], nod: -0.12, smile: 1, brow: 0.3 }; },
   };

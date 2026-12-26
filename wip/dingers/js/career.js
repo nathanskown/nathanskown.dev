@@ -1320,7 +1320,7 @@
     const paths = [["OPS", s.ops / T, f3(T)], ["on-base", s.obp / (T * 0.44), f3(T * 0.44)], ["average", s.avg / (T * 0.375), f3(T * 0.375)], ["power", s.slg / (T * 0.56), f3(T * 0.56)]];
     const best = car.lvStats.pa >= 6 ? paths.slice().sort((a, b) => b[1] - a[1])[0] : ["OPS", 0.75, f3(T)];
     const objs = car.lvObj.map((o) => Object.assign({}, o, { done: o.done || !!(OBJ[o.id] && OBJ[o.id].ok(car)) }));
-    if (commit) for (const o of car.lvObj) if (!o.done && OBJ[o.id] && OBJ[o.id].ok(car)) { o.done = true; news(car, `Objective done: ${o.t.toLowerCase()}.`, "trophy"); }
+    if (commit) for (const o of car.lvObj) if (!o.done && OBJ[o.id] && OBJ[o.id].ok(car)) { o.done = true; news(car, `Objective done. ${o.t}.`, "trophy"); }
     const pa = car.lvStats.pa, ratio = (best[1] * pa + 0.85 * 16) / (pa + 16); // a hot first week counts, but not like a month
     const perf = clamp((ratio - 0.75) / 0.3, 0, 1.25) * 60, trust = ((car.trust + 3) / 6) * 15, rep = ((car.rep || 0) / 100) * 15, obj = objs.filter((o) => o.done).length * 5 + (car.flags.tip ? 5 : 0);
     const comeback = car.flags.bounce && games >= R.min ? 25 : 0;

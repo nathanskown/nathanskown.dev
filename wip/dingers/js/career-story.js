@@ -126,6 +126,13 @@
   const GAG = new Set(["tacos", "socks", "mascot", "luggage", "podcast", "ump", "rain", "rainout", "viral", "autograph", "walkup", "bunt", "hotel", "snow", "legkick", "charity", "rumor", "batflip"]);
   // the FLAVOR lines that need a ballpark crowd or a promotions department
   const GATE = new Set([0, 2, 3, 7, 8, 10, 12, 13]);
+  // towns where it's never near freezing in April (and the big league parks with a roof)
+  const WARM = new Set(["Arizona", "Atlanta", "Houston", "Los Angeles", "Miami", "Milwaukee", "San Diego", "San Francisco", "Seattle", "Tampa Bay", "Texas", "Toronto", "Athletics", "Sacramento",
+    "Gwinnett", "Jacksonville", "Sugar Land", "Las Vegas", "El Paso", "Round Rock", "Corpus Christi", "Midland", "San Antonio", "Frisco", "Pensacola", "Biloxi", "Montgomery", "Birmingham", "Rome", "Augusta",
+    "Visalia", "Fresno", "Modesto", "San Jose", "Stockton", "Inland Empire", "Rancho Cucamonga", "Lake Elsinore", "Myrtle Beach", "Daytona", "Lakeland", "Jupiter", "Fort Myers", "St. Lucie", "Tampa",
+    "Clearwater", "Bradenton", "Palm Beach", "Dunedin", "Charleston", "Columbia"]);
+  const cold = (c) => c.level !== "COL" && c.level !== "R" && c.season.played <= 4 && !!c.crewInfo && !WARM.has(c.crewInfo.city);
+  const skid = (c) => { const g = c.season.games.slice(-2); return g.length === 2 && g.every((x) => !x.won); };
   const COLLEGE_FLAVOR = [
     (c, t) => `The ${t.name} pep band played "${c.p.song}" four times in one inning. A tuba was involved.`,
     (c) => `${c.p.name} turned in a history paper titled "The Infield Fly Rule as a Social Contract." It got a B.`,
@@ -157,7 +164,7 @@
     { id: "viral", cd: 30, when: (c, x) => pro(c) && x.hr,
       make: (c) => ({ title: "It's everywhere", text: `A video of your ${c.p.celebrate.toLowerCase()} after that homer has two million views. The pitcher's team is not amused.`, choices: [["lean", "Lean into it", "Post it again. With music"], ["sorry", "Say something classy", "Tip your cap to the pitcher"]] }),
       pick: (k, H) => { if (k === "lean") { H.fans(10); H.trust(-1); H.news(`${H.nm} reposted the homer video with a soundtrack. The pitcher has requested a rematch "in writing."`); } else { H.trust(1); H.fans(3); H.news(`${H.nm} on the viral homer: "Good pitch. I just got there first." Classy.`); } } },
-    { id: "mascot", cd: 25, when: pro,
+    { id: "mascot", cd: 25, when: (c) => pro(c) && c.level !== "R",
       make: (c) => ({ title: "The mascot race", text: `Between innings the ${c.crewTeam} mascot, a large foam ${["corn dog", "catfish", "biscuit", "taco", "squirrel"][c.n % 5]}, races a fan around the bases. Tonight the fan got sick. They're asking you.`, choices: [["race", "Race the mascot", "It has very short legs"], ["no", "Stay in the dugout", "Dignity"]] }),
       pick: (k, H, c) => { if (k === "race") { const won = c.r.spd >= 45; H.fans(won ? 6 : 8); H.news(won ? `${H.nm} beat the mascot around the bases by a full stride. The mascot has demanded a rematch.` : `${H.nm} lost a footrace to the team mascot. In front of 5,000 people. The video is everywhere.`); } else H.news(`${H.nm} declined to race the mascot. The mascot raced itself, and lost.`); } },
     { id: "kid", cd: 25, when: () => true,
@@ -166,13 +173,13 @@
     { id: "rain", cd: 15, when: () => true,
       make: () => ({ title: "Rain delay", text: "It's pouring. The tarp is on. The grounds crew says at least two hours. The clubhouse has a card table, the cage is open, and the tarp is very, very slippery.", choices: [["slide", "Tarp slide", "The crowd is chanting your name"], ["cards", "Cards with the veterans", "They cheat"], ["cage", "Cage work", "Boring. Useful"]] }),
       pick: (k, H) => { if (k === "slide") { H.fans(8); H.trust(-1); H.news(`${H.nm} did a headfirst tarp slide during a rain delay. The manager was not consulted. The crowd went home happy.`); } else if (k === "cards") { H.chem(1); H.cash(-120); H.news(`${H.nm} lost $120 at cards during a rain delay. The veterans call it "tuition."`); } else { H.bump("con", 1); } } },
-    { id: "bunt", cd: 30, when: (c) => pro(c) && c.proGames >= 4,
+    { id: "bunt", cd: 30, when: (c, x) => pro(c) && c.proGames >= 4 && x.ab - x.h - x.k >= 1, // you flied out
       make: (c) => ({ title: "The missed sign", text: `You swung away on a bunt sign. You also flied out. Manager ${c.crew.mgr} has called you into the office and is very calm, which is worse.`, choices: [["sorry", "Own it", "\"My fault. Won't happen again.\""], ["argue", "Make your case", "\"The pitch was right there, skip\""]] }),
       pick: (k, H, c) => { if (k === "sorry") { H.trust(1); H.news(`Manager ${c.crew.mgr} on ${H.nm}: "Owned it. That's what I want." Then he made the whole team run poles anyway.`); } else { H.trust(-1); if (c.p.personality === "showman") H.fans(3); H.news(`${H.nm} argued a missed bunt sign with the manager. The argument is reported to have included a diagram.`); } } },
     { id: "gopher", once: true, when: (c) => c.level === "A" || c.level === "A+",
       make: (c) => ({ title: "The gopher", text: `There is a gopher living under the ${c.crewTeam} infield. It has caused three bad hops this week. The grounds crew has a plan. You have a different plan.`, choices: [["adopt", "Adopt the gopher", "Name him Gerald. Feed him seeds"], ["crew", "Let the grounds crew handle it", "Humanely, they promise"]] }),
       pick: (k, H) => { if (k === "adopt") { H.flag("gerald"); H.trophy("gopher"); H.chem(1); H.fans(5); H.news(`${H.nm} has adopted the infield gopher and named him Gerald. Gerald now has his own entrance song.`); } else H.news("The infield gopher has been relocated to a nice farm. A real one. Probably."); } },
-    { id: "radio", once: true, when: (c) => pro(c) && !c.p.nick,
+    { id: "radio", once: true, when: (c) => pro(c) && c.level !== "R" && !c.p.nick,
       make: (c, r) => { const m = mangle(c.p.name, r); return { data: m, title: "The radio guy", text: `The team's radio announcer has been calling you "${c.p.name.split(/\s+/)[0]} ${m}" for two weeks. It's caught on. Kids in the stands are chanting it.`, choices: [["fix", "Politely correct him", "It's your name"], ["keep", "Lean into it", `You're "${m}" now`]] }; },
       pick: (k, H, c, ev) => { if (k === "fix") H.news(`The radio voice of the ${H.team} has apologized on air for mispronouncing ${H.nm}'s name and then mispronounced it again.`); else { c.p.nick = ev.data; H.trophy("nick"); H.fans(5); H.news(`${H.nm} has officially accepted the nickname "${ev.data}." The radio guy is thrilled.`); } } },
     { id: "nickname", once: true, when: (c, x) => !c.p.nick && (x.hr >= 2 || x.walkoff || x.h >= 4),
@@ -276,7 +283,7 @@
     if (r() < 0.18 && car.level !== "MLB") {
       const col = car.level === "COL", pool = col ? COLLEGE_FLAVOR : FLAVOR, seen = car.flavor || (car.flavor = []), used = car.flavorN || (car.flavorN = {});
       // the complex league (rookie ball) plays at the club's own complex: no gate, no promo nights, no mascot, hardly a crowd
-      const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i) && (used[(col ? "c" : "p") + i] || 0) < 2 && !(car.level === "R" && !col && GATE.has(i)));
+      const ok = pool.map((f, i) => i).filter((i) => !seen.includes((col ? "c" : "p") + i) && (used[(col ? "c" : "p") + i] || 0) < 2 && !(car.level === "R" && !col && GATE.has(i)) && (col || ((i !== 9 || cold(car)) && (i !== 6 || skid(car)))));
       if (ok.length) { const i = pick(r, ok), id = (col ? "c" : "p") + i; seen.push(id); used[id] = (used[id] || 0) + 1; if (seen.length > (col ? 2 : 9)) seen.shift(); H.news(pool[i](car, t, s), "fun"); }
     }
     if (car.pending.length || car.offers || r() > 0.38 || car.cool.anyEvent > car.n) return;
@@ -310,6 +317,6 @@
     }
     const e = EVENTS.find((x) => x.id === ev.id); if (e) e.pick(k, H, car, ev, r); }
 
-  root.DingersCareerStory = { crew, person, PERSONALITY, SONGS, CELEBRATIONS, BUILDS, SKIN_N, HAIR_N, HAIR_NAMES, WHISKERS, GEAR, SHOP, TROPHIES, EVENTS, nicknames, mangle, afterGame, resolve };
+  root.DingersCareerStory = { cold, crew, person, PERSONALITY, SONGS, CELEBRATIONS, BUILDS, SKIN_N, HAIR_N, HAIR_NAMES, WHISKERS, GEAR, SHOP, TROPHIES, EVENTS, nicknames, mangle, afterGame, resolve };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerStory;
 })(typeof self !== "undefined" ? self : this);

@@ -205,14 +205,16 @@
       const k = s.cut ? 1 : s.delayLift ? sm((t - 0.065) / (ground ? 0.32 : 0.43)) : sm(t / 0.22);
       // Extrapolate a short distance from the smoothed track. Ease off near a catch.
       const lead = st.bb && !ground ? .29 * (1-sm((st.bb.u-.64)/.32)) : 0;
-      const goal = V.add(P(0, -48, ground ? 32 : 46), [this.trackAt[0] * 0.15, 0, 0]);
+      // into a corner: from across the diamond and a little higher, or the seats down the line hide the play
+      const line = st.bb && !st.bb.foul ? Math.atan2(st.bb.to.x, st.bb.to.y) / D2R : 0, corner = st.bb && !st.bb.hr && Math.hypot(st.bb.to.x, st.bb.to.y) > 190 ? sm((Math.abs(line) - 26) / 10) : 0;
+      const goal = V.add(P(0, -48, (ground ? 32 : 46) + 16 * corner), [lerp(this.trackAt[0] * 0.15, -Math.sign(line) * 30, corner), 0, 0]);
       eye = V.lerp(s.from.eye, goal, s.cut || ground ? k : sm((t - 0.05) / 1.1)); at = V.lerp(s.from.at, V.lerp(this.trackAt, ball, .72 + lead), st.bb && !ground && !st.bb.foul && st.bb.h > 60 ? Math.max(k, sm(t / 0.1)) : k); // a towering fly: look up with it at once, or it leaves the top of the picture
       const dist = V.len(V.sub(this.trackAt, goal)); fov = lerp(s.from.fov, clamp(5200 / Math.max(60, dist), 30, 52), k);
       // a fly ball that gets caught: cut to field level for the last stretch, so the fielder settling under it and the
       // catch fill the picture (from behind home the fielder is a dot and the scoreboard is the subject)
       const F = st.bb && st.bb.out && !ground && !st.bb.foul && !st.reducedMotion && st.bb.u > 0.66 && this.play && this.fielders[this.play.who];
       if (F && F.pos) {
-        const p = F.pos, out = Math.hypot(p[0], p[2]) || 1, side = p[0] >= 0 ? -1 : 1, back = aspect < 1 ? 40 : 31;
+        const p = F.pos, out = Math.hypot(p[0], p[2]) || 1, side = (p[0] >= 0 ? -1 : 1) * (Math.abs(line) > 28 ? -1 : 1), back = aspect < 1 ? 40 : 31; // near a line, step into the field, not into the seats
         const inX = -p[0] / out, inZ = -p[2] / out, drift = 2.5 * sm(((st.bb.u || 0) - 0.66) / 0.34);
         eye = [p[0] + inX * (back - drift) + -inZ * side * 11, 5.2, p[2] + inZ * (back - drift) + inX * side * 11];
         at = [p[0], clamp((ball[1] - 5) * 0.25 + 4.6, 4.2, aspect < 1 ? 9 : 7.4), p[2]];
