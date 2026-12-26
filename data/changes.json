@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-26T17:35:28+00:00",
+ "updated": "2026-12-26T18:48:48+00:00",
  "items": [
+  {
+   "at": "2026-12-26T18:47:43+00:00",
+   "msg": "Dingers: corner cameras, cleaner catches, open-hand waves, story logic"
+  },
   {
    "at": "2026-12-26T16:07:37+00:00",
    "msg": "Dingers: slow-motion replays stay on by default, and a homer with one goes hit, seats, replay"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-25T19:28:15+00:00",
    "msg": "Dingers: career scenes in real 3D places"
-  },
-  {
-   "at": "2026-12-25T19:28:15+00:00",
-   "msg": "Dingers: broadcast look, catch camera, better faces, runner fix"
   }
  ]
 }
