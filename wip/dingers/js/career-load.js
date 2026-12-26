@@ -3,7 +3,7 @@
    after the home screen is up, for anyone with a saved career, so their card shows the right name and season. */
 (function () {
   "use strict";
-  const FILES = ["story", "events", "world", "life", "journey", "", "art", "panes", "sync", "ui"].map((n) => `js/career${n && "-" + n}.js`);
+  const FILES = ["story", "events", "crossroads", "world", "life", "journey", "", "art", "sets", "panes", "sync", "ui"].map((n) => `js/career${n && "-" + n}.js`);
   const $ = (id) => document.getElementById(id), app = $("app"), btn = $("careerBtn");
   const v = (document.currentScript.src.match(/\?.*$/) || [""])[0]; // the same version stamp as every other file
   let job = null, at = 0; // at: how many files have run

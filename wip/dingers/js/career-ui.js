@@ -585,9 +585,9 @@
   /* ---------- pictures (career-art.js): a scene under the heading, and the people a story names ---------- */
   const ART = self.DingersCareerArt;
   function colors() { const t = P.lookOf(P.myTeam(car)) || {}; return { a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", short: (t.id || "").slice(0, 4) }; }
-  function paint(id, title) {
+  function paint(id, title, kind) {
     if (!ART) return; const hd = body().querySelector(".cr-head"); if (!hd || body().querySelector(".cr-art")) return;
-    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, a: c.a, b: c.b, short: c.short, seed: car.seed, size: parkSize() }));
+    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, kind, a: c.a, b: c.b, short: c.short, seed: car.seed, size: parkSize() }));
   }
   // how big the drawn ballpark is: the level you're at, plus a little more for each big league season
   function parkSize() { const base = { COL: 0.05, R: 0, A: 0.2, "A+": 0.3, AA: 0.45, AAA: 0.6, MLB: 0.8 }[car.level]; return Math.min(1, (base == null ? 0.8 : base) + (car.level === "MLB" ? Math.min(0.2, (car.svc || 0) * 0.025) : 0)); }
@@ -650,12 +650,23 @@
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
   function renderChoice(ev) {
+    if (ev.cross) return renderCross(ev);
     body().innerHTML = `${head(ev.title, "Decision")}
       <p class="cr-lead">${esc(ev.text)}</p>
       ${castIn(ev.text)}
       ${ev.story ? chips() : ""}
       <div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
     paint(ev.id, ev.title);
+  }
+  // a crossroads (career-crossroads.js): a short scene, then the question asked over the place it happens
+  function renderCross(ev) {
+    if (!ev.seen) { ev.seen = 1; save(); return playScene(C.X.intro(car, ev)); }
+    const opts = `<div class="cr-list">${ev.choices.map(([k, l, nt]) => `<button type="button" class="cr-opt" data-a="choose" data-id="${ev.id}" data-v="${k}"><b>${esc(l)}</b><small>${esc(nt)}</small></button>`).join("")}</div>`;
+    if (A.hasStage) {
+      A.shot("set", placeFor("cross", 0, C.X.ask(ev))); $("career").classList.add("is-scene"); boardKey = "";
+      body().innerHTML = `<div class="cr-scene is-ask" role="group" aria-labelledby="crH"><p class="cr-scene-kick">Crossroads</p><h2 class="cr-scene-big" id="crH" tabindex="-1">${esc(ev.title)}</h2><p class="cr-scene-txt">${esc(ev.text)}</p>${opts}</div>`;
+    } else { body().innerHTML = `${head(ev.title, "Crossroads")}<p class="cr-lead">${esc(ev.text)}</p>${opts}`; paint(ev.id, ev.title, C.X.intro(car, ev).art); }
+    $("crH").focus({ preventScroll: true });
   }
   const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
   function offerCard(o, i) {
@@ -769,6 +780,7 @@
   const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
   function scenesFor(sc) {
     if(sc.id==="chapter") return [["locker","Career",sc.title,sc.a],["celebrate","Afterward",sc.title,sc.b]];
+    if (sc.id === "cross") return sc.cards;
     const p = car.p, nm = p.name, first = nm.split(/\s+/)[0], town = p.town || "your hometown", col = C.COL[car.college], cr = car.crew || {};
     const club = TM.byId[sc.id === "draft" ? car.draft.club : car.club], clubF = club ? `${club.city} ${club.name}`.trim() : "";
     const t = C.teamFor(car, car.level), say = (x) => `“${x}”`, PP = L.people(car);
@@ -838,7 +850,7 @@
   function playScene(sc) {
     if (prefs.scenes === "short" && !BIG.includes(sc.id)) return sc.after ? sc.after() : render();
     const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
-    scene = { cards, i: 0, after: sc.after, id: sc.id };
+    scene = { cards, i: 0, after: sc.after, id: sc.id, at: sc.at, art: sc.art };
     if (["champ", "hof", "firstMLBHR"].includes(sc.id)) { A.board({ big: sc.id === "champ" ? "CHAMPIONS" : sc.id === "hof" ? "HALL OF FAME" : "FIRST HOMER", sub: car.p.name.toUpperCase() }); A.celebrate(sc.id !== "firstMLBHR"); }
     renderScene();
   }
@@ -857,8 +869,8 @@
     call: [["bedroom", "wide", "phone", { clock: "11:48", wear: "plain" }], ["bedroom", "face", "phone", { clock: "11:49", wear: "plain" }], ["bedroom", "wide", "party", { clock: "11:51", wear: "plain", extra: "mate", up: 1 }], ["bedroom", "window", "window", { clock: "12:04", wear: "plain" }], ["tunnel", "wide", "walk"], ["clubhouse", "back", "look", { yaw: Math.PI, mlb: 1 }]],
     debut: [["clubhouse", "wide", "sit", { mlb: 1 }], null, ["clubhouse", "face", "look", { mlb: 1 }]],
   };
-  function placeFor(id, i) {
-    const p = (PLACE[id === "promo" && scene.cards.length === 2 ? "back" : id === "draft" && car.draft.round > 2 ? (car.draft.round > 10 ? "draft3" : "draft2") : id] || [])[i]; if (!p) return null;
+  function placeFor(id, i, at) {
+    const p = at || (PLACE[id === "promo" && scene.cards.length === 2 ? "back" : id === "draft" && car.draft.round > 2 ? (car.draft.round > 10 ? "draft3" : "draft2") : id] || [])[i]; if (!p) return null;
     const x = Object.assign({}, p[3]), nm = car.p.name.split(/\s+/), club = TM.byId[id === "draft" ? car.draft.club : car.club], pro = car.level !== "COL";
     const m = car.mlb, lines = id === "hof" ? [`${car.svc} seasons in the majors`, `${m.h} hits · ${m.hr} home runs`, `${car.titles || 0} World Series title${car.titles === 1 ? "" : "s"}`] : null;
     if (!("mlb" in x)) x.mlb = car.level === "MLB" ? 1 : 0;
@@ -882,7 +894,7 @@
       A.board({ big: car.p.name.toUpperCase(), sub: "PICK " + car.draft.pick });
     }
     if (farewell) A.board({ big: "THANK YOU", sub: car.p.name.toUpperCase() });
-    const place = A.hasStage ? placeFor(scene.id, scene.i) : null;
+    const place = A.hasStage ? placeFor(scene.id, scene.i, scene.at && scene.at[scene.i]) : null;
     if (place) A.shot("set", place);
     else if (ceremony) {
       A.shot("locker", { portrait: farewell && last ? "face" : "full", ceremony, personality: car.p.personality });
@@ -901,7 +913,7 @@
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
     // no 3D ballpark behind the cutscene (flat mode, or no WebGL): a drawn scene fills the empty screen instead
-    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind = SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]);
+    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind = scene.art || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]);
       if (big) big.insertAdjacentHTML("beforebegin", ART.scene({ kind, id: scene.id + "|" + scene.i, title: c[2], a: c2.a, b: c2.b, short: c2.short, seed: car.seed, size: parkSize(), light: ["retire", "hof"].includes(scene.id) ? "dusk" : undefined }).replace('class="cr-art"', 'class="cr-art is-pan"').replace(/^/, '<div class="cr-pan">').replace(/$/, "</div>")); }
     const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
   }
@@ -973,6 +985,10 @@
     if (!sandbox) { sandbox = true; KEY = LSD; car = car ? JSON.parse(JSON.stringify(car)) : null; }
     if (k === "exit") { sandbox = false; KEY = LS; car = load(); note = "Back to your real career."; return render(); }
     if (!car) return;
+    if (k.startsWith("cross:")) { // one crossroads, from its first scene to the answer
+      car = JSON.parse(JSON.stringify(car)); if (!car.club) car.club = "MIN"; car.level = ["flag", "promise", "cork"].includes(k.slice(6)) ? "MLB" : "AA"; C.setCrew(car); car.pending = []; car.scenes = []; car.offers = []; result = scene = null; view = null; tab = "home";
+      C.X.open(car, k.slice(6)); dress(); return render();
+    }
     if (k.startsWith("scene:")) { // look at one cutscene, without playing up to it
       const id = k.slice(6); if (id === "draft" && !car.draft) return; const back = () => { car = load(); dress(); render(); };
       car = JSON.parse(JSON.stringify(car)); if (!car.club) car.club = "MIN"; if (["call", "debut", "champ", "hof", "retire", "fa", "trade", "firstMLBHR", "back"].includes(id)) car.level = "MLB"; else if (car.level === "COL" && !["recruit", "draft"].includes(id)) car.level = "AA";
@@ -1086,7 +1102,9 @@
     }
     if (a === "go") { view = null; return render(); }
     if (a === "choose" && b.dataset.id==="summer"){C.resolve(car,"summer",v);save();view=null;return render();}
-    if (a === "choose") { const ev = car.pending.find((e) => e.id === b.dataset.id), was = snap(car), pickT = (ev && (ev.choices.find((c) => c[0] === v) || [])[1]) || ""; C.resolve(car, b.dataset.id, v); was.id = ev ? ev.id : ""; result = outcome(was, ev ? ev.title : "Decision", pickT); save(); view = null; return render(); }
+    if (a === "choose") { const ev = car.pending.find((e) => e.id === b.dataset.id), was = snap(car), pickT = (ev && (ev.choices.find((c) => c[0] === v) || [])[1]) || ""; C.resolve(car, b.dataset.id, v); was.id = ev ? ev.id : ""; result = outcome(was, ev ? ev.title : "Decision", pickT); save(); view = null;
+      if (ev && ev.cross) { $("career").classList.remove("is-scene"); A.shot("locker"); return playScene({ ...C.X.after(ev, v), after: () => render() }); }
+      return render(); }
     if (a === "offer") { const was = snap(car); was.id = (car.offers && car.offers[0] && car.offers[0].kind) || "office"; C.answerOffer(car, v); if (car.stage !== "retired") result = outcome(was, (($("crH") || {}).textContent || "Your decision").trim(), (b.querySelector("b") || {}).textContent || ""); save(); view = null; return render(); }
     if (a === "resultOk") { result = null; return render(); }
     if (a === "person") { ui.person = v; render(); const t = body().querySelector(".cr-profile .cr-h3"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } return; }

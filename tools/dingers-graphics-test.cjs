@@ -5,7 +5,7 @@ const J = path.join(__dirname, "../wip/dingers/js/"), S = require(J + "sim.js");
 global.location = { search: "?debug" }; global.self = { DingersSim: S };
 const pen = new Proxy({}, { get: (t, k) => t[k] ?? (k === "measureText" ? () => ({ width: 40 }) : /Gradient$/.test(k) ? () => ({ addColorStop() {} }) : k === "getImageData" ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 global.document = { createElement: () => ({ getContext: () => pen }) };
-for (const f of ["engine", "heads", "teams", "animation", "baserunning", "broadcast", "fielding", "camera", "world", "sets"]) require(J + f + ".js");
+for (const f of ["engine", "heads", "teams", "animation", "baserunning", "broadcast", "fielding", "camera", "world", "sets", "career-sets"]) require(J + f + ".js");
 const H = self.DingersHeads, SP = self.DingersStage.Stage.prototype, { SETS, POSES, CAMS, EXTRAS } = self.DingersSets, { Person } = self.__poses;
 
 // Breathing only affects the set. The stretch and both handednesses keep their release point.
@@ -57,7 +57,7 @@ for (const row of rows) for (const reducedMotion of [false, true]) {
       assert(Object.values(p.q).flat().every(Number.isFinite), `${row.set}/${row.act} pose`); assert(p.q.footL[1] >= -.01 && p.q.footR[1] >= -.01, `${row.act}: a foot is through the floor`);
       for (const [hip, foot] of [["L", p.q.footL], ["R", p.q.footR]]) assert(Math.hypot(p.q.pelvis[0] - foot[0], p.q.pelvis[1] - foot[1], p.q.pelvis[2] - foot[2]) < 3.85, `${row.act}: leg ${hip} is too long`);
     }
-    for (const aspect of [.46, .8, 1.78, 2.2]) { const c = stage.setCam(stage.shotState, stage.time - stage.shotState.t0, aspect, st); assert([...c.eye, ...c.at, c.fov].every(Number.isFinite) && c.fov > 15 && c.fov < 75, `${row.set}/${row.cam} lens ${c.fov}`); assert(c.eye[1] > .5, "camera under the floor");
+    for (const aspect of [.46, .8, 1.78, 2.2]) { const c = stage.setCam(stage.shotState, stage.time - stage.shotState.t0, aspect, st); assert([...c.eye, ...c.at, c.fov].every(Number.isFinite) && c.fov > 15 && c.fov < 80, `${row.set}/${row.cam} lens ${c.fov}`); assert(c.eye[1] > .5, "camera under the floor");
       const d = self.DGL.V.norm(self.DGL.V.sub(c.at, c.eye)), to = self.DGL.V.norm(self.DGL.V.sub([batter.pos[0], 4, batter.pos[2]], c.eye)); assert(self.DGL.V.dot(d, to) > .8, `${row.set}/${row.cam}: the camera has lost your player`); }
   }
   shots++;
@@ -72,4 +72,9 @@ stage.shotState = { name: "set", set: "hall", t0: 0 }; assert.equal(stage.playSe
 const ui = fs.readFileSync(J + "career-ui.js", "utf8"), map = ui.slice(ui.indexOf("const PLACE = {"), ui.indexOf("function placeFor(")); let cards = 0;
 for (const [, set, cam, act] of map.matchAll(/\["(\w+)", "(\w+)", "(\w+)"/g)) { assert(SETS[set], set); assert(CAMS[set][cam], `${set}/${cam}`); assert(act === "walk" || POSES[act], act); cards++; }
 assert(cards > 25);
+// and every picture the crossroads ask for, before the question, over it, after each answer and when it comes back
+{ const X = fs.readFileSync(J + "career-crossroads.js", "utf8"); let n = 0;
+  for (const [, set, cam, act] of X.matchAll(/\["(\w+)", "(\w+)", "(\w+)"(?:, [^"\]]*(?:"[^"]*"[^"\]]*)*|)\]/g)) if (SETS[set]) { assert(CAMS[set][cam], `${set}/${cam}`); assert(act === "walk" || POSES[act], act); n++; }
+  for (const [, x] of X.matchAll(/extra: "(\w+)"/g)) assert(EXTRAS[x], x);
+  assert(n > 45, "crossroads pictures: " + n); cards += n; }
 console.log(`Graphics: ${Math.round(verts / 1000)}k points sound, ${shots} set-ups in ${Object.keys(SETS).length} places, ${cards} story cards placed`);

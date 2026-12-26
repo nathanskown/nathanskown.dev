@@ -16,6 +16,7 @@
   need("DingersCareerEvents", "./career-events.js");
   const W = need("DingersCareerWorld", "./career-world.js");
   const L = need("DingersCareerLife", "./career-life.js");
+  const X = need("DingersCrossroads", "./career-crossroads.js"); // the big decisions (career-crossroads.js)
   const J=need("DingersJourney","./career-journey.js"), PIT=need("DingersPitching","./pitching.js");
   const VERSION = 4;
   const FAR = 99; // a lead sim.js can never reach: an at-bat that can't end the game (see innings.js)
@@ -879,7 +880,7 @@
       if (s.ops >= 0.84 || (car.fans >= 70 && s.ops >= 0.76)) { award(car, `${LV[lv].name} All-Star`, "allstar"); car.scenes.push("allstar"); if (!car.book.some((m) => m.id === "allstar")) L.memory(car, "allstar", { kind: "award", title: "First All-Star selection", head: `${car.p.name}, ${LV[lv].name} All-Star`, text: "Your dad wore a jersey with your name on it. Spelled wrong. Nobody cared.", stats: `${f3(s.avg)} AVG · ${f3(s.ops)} OPS` }); }
     }
     rankUpdate(car);
-    ST.afterGame(car, Object.assign({}, line, { walkoff: g.walkoff }), r, helpers(car));
+    if (!X.afterGame(car, g, helpers(car))) ST.afterGame(car, Object.assign({}, line, { walkoff: g.walkoff }), r, helpers(car));
   }
   function trophy(car, id) { if (!car.trophies[id]) { car.trophies[id] = { y: car.year, age: car.age }; const t = ST.TROPHIES.find((x) => x[0] === id); if (t) news(car, `Trophy case: ${t[1]}.`, "trophy"); } }
   function award(car, name, id) { car.awards.push({ y: car.year, name }); if (id) trophy(car, id); news(car, `${car.p.name} is named ${name}.`, "big", "sunny"); }
@@ -1083,6 +1084,7 @@
     const ev = car.pending.find((e) => e.id === id); if (!ev) return;
     car.pending = car.pending.filter((e) => e !== ev);
     const nm = car.p.name;
+    if (ev.cross) return X.resolve(car, ev, k, helpers(car));
     if(J.resolve(car,ev,k)) return;
     if (ev.story) {
       L.dailyTick(car,"talk",1);
@@ -1917,7 +1919,7 @@
     return null;
   }
 
-  const api = { tidy, review, J, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
+  const api = { tidy, review, J, X, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };

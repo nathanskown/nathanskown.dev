@@ -1,4 +1,4 @@
-/* Dingers: the places a career happens away from the diamond. Ten small film sets, built in code the first time a scene
+/* Dingers: the places a career happens away from the diamond. Ten small film sets (career-sets.js adds seven more), built in code the first time a scene
    asks for one: a bedroom, a living room on draft night, the front yard on day three, the draft stage, a night bus, the manager's office, a clubhouse,
    the tunnel up to the field, a press room and the Hall. Pictures only: nothing here touches a pitch, a result or a save.
    While a set is up the ballpark isn't drawn at all, so these scenes cost less than the field does.
@@ -148,12 +148,12 @@
       for (let r = 0; r < 2; r++) for (let k = -7; k <= 7; k++) { const x = k * 2 + (r % 2) + Math.sin(k * 5 + r) * 0.3, z = 17.5 + r * 2.4; S.ball("matte", x, 0.8 + Math.sin(k * 3 + r * 2) * 0.15, z, 0.46, DARK, [0.85, 1.1, 0.95]); S.ball("matte", x, -0.6, z, 1.05, DARK, [1, 1, 0.6]); } // the audience, in the dark
       return { col: [2.7, 2.5, 2.2], dir: [0.3, -0.8, -0.5], col2: shade(V.add(shade(S.A, 1.2), [0.35, 0.4, 0.6]), 1.1), dir2: [-0.55, -0.2, 0.8], sky: [0.1, 0.11, 0.17], gnd: [0.05, 0.05, 0.07] };
     },
-    bus(S) { // 5:40 in the morning, somewhere between two towns
+    bus(S, o) { // 5:40 in the morning, somewhere between two towns
       const wall = [0.13, 0.15, 0.18], seat = shade(S.A, 0.55), Z0 = -15, Z1 = 9;
       S.box("soft", 2.6, -0.1, -3, 9.4, 0.2, 24, [0.035, 0.037, 0.043]); S.box("soft", 2.6, 7.3, -3, 9.4, 0.2, 24, wall); S.box("soft", 2.6, 3.6, Z0, 9.4, 7.4, 0.2, shade(wall, 0.7));
       for (const x of [-2.1, 7.3]) { S.box("soft", x, 1.45, -3, 0.2, 2.9, 24, wall); S.box("soft", x, 6.75, -3, 0.2, 1.1, 24, wall); for (let z = Z0; z <= Z1; z += 4) S.box("matte", x, 4.6, z, 0.26, 3.4, 0.45, shade(wall, 0.6)); S.box("glow", x + (x < 0 ? 0.6 : -0.6), 6.9, -3, 0.08, 0.05, 23, [0.7, 0.95, 1.6]); }
       for (const x of [-1.35, 6.55]) { S.box("matte", x, 6.3, -3, 1.5, 0.14, 23, STEEL); for (const z of [-11, -7.5, -3, 1.5, 5]) S.box("matte", x, 6.72, z, 1.1, 0.62, 1.9, z % 2 ? DARK : shade(S.A, 0.4)); } // the racks, full of bags
-      for (let z = -13; z <= 4; z += 3.4) for (const x of [0, 5.2]) for (const d of [-0.95, 0.95]) { if (z > 3 && x === 0) continue; S.box("matte", x + d, 1.3, z - 0.4, 1.75, 0.5, 1.9, seat); S.box("matte", x + d, 2.95, z - 1.35, 1.72, 3.2, 0.42, seat); S.box("matte", x + d, 4.25, z - 1.28, 1.2, 0.62, 0.46, shade(S.B, 0.4)); S.box("gloss", x + d, 0.55, z - 0.4, 0.14, 1.1, 1.2, DARK); }
+      for (let z = -13; z <= 4; z += 3.4) for (const x of [0, 5.2]) for (const d of [-0.95, 0.95]) { if (z > 3 && (x === 0 || o.cam === "aisle")) continue; S.box("matte", x + d, 1.3, z - 0.4, 1.75, 0.5, 1.9, seat); S.box("matte", x + d, 2.95, z - 1.35, 1.72, 3.2, 0.42, seat); S.box("matte", x + d, 4.25, z - 1.28, 1.2, 0.62, 0.46, shade(S.B, 0.4)); S.box("gloss", x + d, 0.55, z - 0.4, 0.14, 1.1, 1.2, DARK); }
       S.sign(-1.98, 4.6, -3, 23, 3.4, 1024, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#060a18"); q.addColorStop(0.7, "#1a2440"); q.addColorStop(1, "#3d3248"); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = "#05070d"; for (let k = 0; k < 60; k++) { const h = 14 + ((k * 37) % 40); g.fillRect(k * 18, H - h, 20, h); } }, { glow: 0.8, ry: Math.PI / 2 });
       S.sign(7.18, 4.6, -3, 23, 3.4, 512, (g, W, H) => { g.fillStyle = "#070b18"; g.fillRect(0, 0, W, H); }, { glow: 0.8, ry: -Math.PI / 2 });
       for (let k = 0; k < 7; k++) S.mover(box(0.05, 0.16 + (k % 3) * 0.08, 0.7 + (k % 4) * 0.5), k % 3 ? [4, 2.6, 1.1] : [2.4, 2.9, 4], true);
@@ -294,44 +294,58 @@
   };
   const NEXT = { clubhouse: "pals", bus: "bus", office: "office" };
 
+  // clothes for people who aren't in uniform: top, sleeves (none: bare arms), trousers. bare: no cap, just their hair
+  const CLOTHES = { polo: { top: [0.62, 0.64, 0.66], legs: [0.03, 0.035, 0.05] }, suit: { top: [0.035, 0.037, 0.048], arm: 1, legs: [0.03, 0.031, 0.04], bare: 1 }, gown: { top: [0.42, 0.56, 0.62], legs: [0.42, 0.56, 0.62], bare: 1, smooth: 1, hair: [0.075, 0.032, 0.014] }, kid: { smooth: 1 },
+    away: { top: [0.3, 0.31, 0.33], legs: [0.3, 0.31, 0.33], lid: [0.17, 0.02, 0.025] }, nation: { top: [0.42, 0.02, 0.03], legs: [0.72, 0.72, 0.7], lid: [0.02, 0.035, 0.11] } };
   // off with the helmet and on with the cap; away from the park, a plain hoodie and dark trousers
   function wear(stage, p, how) {
     const keep = p.setKeep = { helmet: p.look.helmet, lid: p.lid.mesh, lidMat: p.lid.mat, brimMat: p.brim.mat, mark: p.capMark && p.capMark.mesh, jersey: p.jerseyS.mat, pants: p.pantsS.mat, arm: p.armS.mat, sock: p.sockS.mat, handL: p.handL.mat, handR: p.handR.mat };
     p.look.helmet = false; p.lid.mesh = stage.m.cap; p.lid.mat = p.brim.mat = { col: p.look.lid, mode: 14, spec: 0.06, shin: 16 };
     if (p.capMark) p.capMark.mesh = stage.m.capMark;
     p.handL.mat = p.handR.mat = { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.handL.mesh = p.handR.mesh = stage.m.hand; p.handL.fine = p.handR.fine = null;
-    if (how) { const coat = how === "coat", top = coat ? shade(stage.teamA, 0.55) : p.role === "batter" ? shade(stage.teamA, 0.8) : [0.3, 0.3, 0.31], cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(top); p.armS.mat = coat ? cloth(top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.pantsS.mat = p.sockS.mat = cloth(coat ? [0.05, 0.05, 0.055] : [0.017, 0.026, 0.05]); }
-    if (p.look.eyeBlack && p.head.mat.tex) { const L = p.look, v = L.face ?? Math.round((L.faceWidth ?? 0.288) * 1000) % 7, key = "clean|" + JSON.stringify([L.skin, L.hair, L.whiskers, v]); keep.face = p.head.mat.tex; p.head.mat.tex = stage.faceTex[key] ||= stage.r.texture(root.DingersHeads.paintFace({ skin: L.skin, hair: L.hair, whiskers: L.whiskers, eyeBlack: false, v }), true); }
+    if (how && !CLOTHES[how]) { const coat = how === "coat", top = coat ? shade(stage.teamA, 0.55) : p.role === "batter" ? shade(stage.teamA, 0.8) : [0.3, 0.3, 0.31], cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(top); p.armS.mat = coat ? cloth(top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.pantsS.mat = p.sockS.mat = cloth(coat ? [0.05, 0.05, 0.055] : [0.017, 0.026, 0.05]); }
+    const C = CLOTHES[how];
+    if (C && C.hair && p.hair) { keep.hair = p.hair.mat; p.hair.mat = { ...p.hair.mat, col: C.hair }; }
+    if (C && C.top) {
+      const cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(C.top); p.pantsS.mat = p.sockS.mat = cloth(C.legs); p.armS.mat = C.arm ? cloth(C.top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 };
+      if (C.lid) p.lid.mat = p.brim.mat = { ...p.lid.mat, col: C.lid }; if (C.bare) p.lid.mat = { col: C.hair || p.look.hair || [0.03, 0.02, 0.015], spec: 0.05, shin: 12 }; p.noBrim = !!C.bare; p.noMark = !!(C.bare || C.lid);
+    }
+    if ((p.look.eyeBlack || C && C.smooth) && p.head.mat.tex) { const L = C && C.smooth ? { ...p.look, whiskers: null, hair: C.hair || p.look.hair } : p.look, v = L.face ?? Math.round((L.faceWidth ?? 0.288) * 1000) % 7, key = "clean|" + JSON.stringify([L.skin, L.hair, L.whiskers, v]); keep.face = p.head.mat.tex; p.head.mat.tex = stage.faceTex[key] ||= stage.r.texture(root.DingersHeads.paintFace({ skin: L.skin, hair: L.hair, whiskers: L.whiskers, eyeBlack: false, v }), true); }
   }
   function unwear(stage, p) {
-    const k = p.setKeep; if (!k) return; p.setKeep = null;
+    const k = p.setKeep; if (!k) return; p.setKeep = null; if (p.noBrim) delete p.brim.hidden; if (p.noMark && p.capMark) delete p.capMark.hidden; p.noBrim = p.noMark = false;
     p.look.helmet = k.helmet; p.lid.mesh = k.lid; p.lid.mat = k.lidMat; p.brim.mat = k.brimMat; if (p.capMark) p.capMark.mesh = k.mark;
+    if (k.hair) p.hair.mat = k.hair; for (const it of p.shrunk || []) { it.model = M.ident(); it.nm = null; } p.shrunk = null;
     if (k.face) p.head.mat.tex = k.face; p.jerseyS.mat = k.jersey; p.armS.mat = k.arm; p.pantsS.mat = k.pants; p.sockS.mat = k.sock; p.handL.mat = k.handL; p.handR.mat = k.handR;
     p.handL.mesh = p.handR.mesh = p.look.batGlove ? stage.m.handB : stage.m.hand; p.handL.fine = p.handR.fine = null;
   }
+
+  // a child: the same person, shrunk toward the spot they stand on
+  // (the clothes are cut to the body in place and keep one frame of their own, so theirs starts from scratch each time)
+  function smaller(p, k) { const o = p.pos; p.shrunk = [p.jerseyS, p.pantsS, p.armS, p.sockS].filter((it) => p.drawables.includes(it)); for (const it of p.drawables) if (it.model && !it.hidden) { const m = Array.from(p.shrunk.includes(it) ? M.ident() : it.model); for (const c of [0, 4, 8]) for (let a = 0; a < 3; a++) m[c + a] *= k; for (let a = 0; a < 3; a++) m[12 + a] = o[a] + (m[12 + a] - o[a]) * k; it.model = m; it.nm = null; } }
 
   // called every frame from SP.frame: puts the set up, poses everyone in it, and takes it down when the shot changes.
   // true while a set is showing
   SP.playSet = function (st) {
     const s = this.shotState, on = s && s.name === "set" && SETS[s.set] && this.batter && st.mode !== "play";
-    const key = on ? [s.set, s.key, s.dawn, s.mlb, s.champ, s.bare, s.stand, s.name1, s.club, s.wear, s.extra, s.act].join("|") : "";
+    const key = on ? [s.set, s.key, s.dawn, s.mlb, s.champ, s.bare, s.stand, s.name1, s.club, s.wear, s.extra, s.act, s.cam === "aisle", s.over, s.medal, s.tv].join("|") : "";
     if (this.setNow && (!on || this.setNow.key !== key || this.setNow.batter !== this.batter)) {
       const old = this.setNow; this.setNow = null; old.shop.drop(); old.cast.forEach((p) => { unwear(this, p); if (p !== old.batter) p.hide(true); });
       if (!on) { this.toBox(); this.batter.hide(false); this.batter.bat.hidden = false; }
     }
     if (!on) return false;
     if (!this.setNow) {
-      const shop = Shop(this, { name: s.name1, num: s.num, club: s.club, kick: s.kick, first: s.first, dawn: s.dawn, clock: s.clock, mlb: s.mlb, champ: s.champ, bare: s.bare, stand: s.stand || (s.act && !["sit", "listen", "watch"].includes(s.act)), lines: s.lines });
+      const shop = Shop(this, { name: s.name1, num: s.num, club: s.club, kick: s.kick, first: s.first, dawn: s.dawn, clock: s.clock, mlb: s.mlb, champ: s.champ, bare: s.bare, act: s.act, cam: s.cam, over: s.over, medal: s.medal, tv: s.tv, extra: s.extra, stand: s.stand || (s.act && !["sit", "listen", "watch"].includes(s.act)), lines: s.lines });
       const mood = SETS[s.set](shop, shop.o); shop.finish();
       const extras = (EXTRAS[s.extra || (s.set === "office" && s.cam === "face" ? "" : NEXT[s.set])] || []).slice(0, (this.runners || []).length), cast = [this.batter, ...extras.map((e, i) => this.runners[i])];
       let cell = null; if (["phone", "ring", "read", "text"].includes(s.act)) { const lit = s.act === "read" || s.act === "text"; cell = { mesh: this.m.cube, mat: { col: lit ? [0.9, 1.05, 1.3] : [0.02, 0.02, 0.025], unlit: lit, spec: 0.7, shin: 60 }, model: M.ident(), nm: null, shadow: false }; shop.items.push(cell); }
       const light = { horizon: [0.05, 0.05, 0.06], fog: mood.fog || [0.02, 0.022, 0.03], fogD: mood.fogD || 0.0001, air: [0, 0, 0], shadowBox: { center: [0, 3, 0], ext: 13 }, ...mood, dir: V.norm(mood.dir), dir2: V.norm(mood.dir2) };
-      cast.forEach((p, i) => wear(this, p, i ? (extras[i - 1].coat ? "coat" : ["bedroom", "bus", "living", "yard"].includes(s.set) ? "plain" : "") : s.wear === "plain" ? "plain" : ""));
+      cast.forEach((p, i) => wear(this, p, i ? (extras[i - 1].wear || extras[i - 1].coat ? extras[i - 1].wear || "coat" : ["bedroom", "bus", "living", "yard"].includes(s.set) ? "plain" : "") : CLOTHES[s.wear] || s.wear === "plain" ? s.wear : ""));
       this.setNow = { key, shop, light, cell, extras, cast, batter: this.batter };
     }
     const N = this.setNow, calm = !!st.reducedMotion, t = calm ? 2.2 : this.time - s.t0, b = this.batter;
     if (N.shop.tick) N.shop.tick(calm ? 0 : this.time);
-    const pose = (p, act, t2, k) => { p.hide(false); if (p.bat) p.bat.hidden = true; if (p.flap) p.flap.hidden = true; const q = (POSES[act] || stand)(t2, k); p.pose(q); p.setFace = q; };
+    const pose = (p, act, t2, k) => { p.hide(false); if (p.bat) p.bat.hidden = true; if (p.flap) p.flap.hidden = true; if (p.noBrim) p.brim.hidden = true; if (p.noMark && p.capMark) p.capMark.hidden = true; const q = (POSES[act] || stand)(t2, k); p.pose(q); p.setFace = q; };
     if (s.act === "walk") { // up the tunnel: real strides over real ground, slowing at the end
       const go = calm ? 0 : 3.4 * Math.min(t, 7), D = root.DingersMotion; b.place([0, 0, -go], Math.PI, false);
       const ph = D.advanceGait(0, go, 0.1), k = calm ? 0 : 1 - sm((t - 6.4) / 0.6); b.hide(false); b.bat.hidden = true; if (b.flap) b.flap.hidden = true;
@@ -339,12 +353,12 @@
     } else { const face = s.yaw ?? (s.set === "office" ? Math.PI - 0.35 : 0); b.place([0, 0, s.up && s.set !== "clubhouse" ? 1.9 : 0], face, false); pose(b, s.act || "stand", t, 0); }
     if (N.cell) { const flat = N.cell.mat.unlit, h = b.W(s.act === "read" ? [-0.03, 3.02, 1.42] : flat ? [-0.03, 3.92, 1.27] : s.act === "ring" ? [-0.43, 5.3, 0.34] : [-0.47, 4.02, 0.42]); N.cell.model = M.trs(h, b.yaw + (flat ? 0 : 0.35), flat ? [0.27, 0.05, 0.5] : [0.05, 0.52, 0.26]); N.cell.nm = null; }
     if (s.hide) { b.hide(true); b.culled = true; } // the empty stage, before the name is called
-    N.extras.forEach((e, i) => { const p = N.cast[i + 1]; p.place(e.at, e.yaw, false); pose(p, e.act, this.time, e.k || i * 2); });
+    N.extras.forEach((e, i) => { const p = N.cast[i + 1]; p.place(e.at, e.yaw, false); pose(p, e.act, e.sync ? t : this.time, e.k || i * 2); if (e.size) smaller(p, e.size); });
     for (const p of this.people) if (!N.cast.includes(p)) p.culled = true;
     return true;
   };
   SP.setCam = function (s, t, aspect, st) {
-    const views = CAMS[s.set] || CAMS.clubhouse, c = views[s.cam] || views.wide, k = st.reducedMotion ? 0.6 : 1 - Math.pow(1 - clamp(t / 9, 0, 1), 2), tall = clamp(1.35 / Math.max(0.6, aspect), 1, 1.75);
+    const views = CAMS[s.set] || CAMS.clubhouse, c = views[s.cam] || views.wide || Object.values(views)[0], k = st.reducedMotion ? 0.6 : 1 - Math.pow(1 - clamp(t / 9, 0, 1), 2), tall = clamp(1.35 / Math.max(0.6, aspect), 1, 1.75);
     let eye = V.lerp(c[0], c[1], k), at = c[2].slice();
     // A shallow lateral dolly reveals the foreground props as the lens pushes in.
     // Ease to rest on both ends. Portrait close-ups keep their original eyeline.
@@ -354,8 +368,10 @@
     }
     if (aspect < 0.9 && c === views.wide) { at = V.lerp(at, [0, 3.6, 0], 0.45); eye = V.lerp(eye, at, 0.2); } // on a phone, nearer to the person than the room
     if (s.act === "walk" && this.batter) { eye = V.add(eye, [0, 0, this.batter.pos[2]]); at = V.add(at, [0, 0, this.batter.pos[2]]); }
+    if (s.act === "charge" && c === CAMS.dugout?.leap && !st.reducedMotion) { const go = [0, 0, -2.6 * sm((t - 2) / 1.8)]; eye = V.add(eye, go); at = V.add(at, go); } // over the rail, and the camera goes too
+    // (a shot of two people carries a fifth number: how far the lens may open so a phone still sees both)
     // a narrow screen steps back a little and opens up; a wide one keeps the lens it was framed with
-    return { eye, at, fov: (2 * Math.atan(Math.tan((c[3] * Math.PI) / 360) * Math.sqrt(tall)) * 180) / Math.PI };
+    return { eye, at, fov: (2 * Math.atan(Math.tan((c[3] * Math.PI) / 360) * (c[4] ? clamp(1.35 / Math.max(0.6, aspect), 1, c[4]) : Math.sqrt(tall))) * 180) / Math.PI };
   };
   // what the renderer is handed while a set is up: only this room and the people in it, under its own lights
   SP.setScene = function (S, st) {
@@ -375,5 +391,6 @@
     N.light.shadowBox.center = [N.batter.pos[0], 3, N.batter.pos[2]];
     return Object.assign(S, { items, sky: null, fans: null, towers: [], show: 0, fx: [0, 0, 0], nPts: total, wall: [0, 0, 0, 0, 0], foul: [0, 0, 0], still: true, taps: S.eco ? 20 : 40, light: flick === 1 ? N.light : { ...N.light, col2: shade(N.light.col2, flick) } });
   };
-  root.DingersSets = { SETS, POSES, CAMS, EXTRAS, Shop }; // for the tests
+  // for the tests, and for Career's extra places (career-sets.js)
+  root.DingersSets = { SETS, POSES, CAMS, EXTRAS, NEXT, Shop, kit: { room, jersey, words, css, nightView, panelLight, shade, sm, sit, OAK, WALNUT, STEEL, DARK, CREAM, WHITE, GOLD, BRASS, DISPLAY } };
 })(self);

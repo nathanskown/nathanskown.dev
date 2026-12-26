@@ -1324,6 +1324,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 @media (max-height:700px) and (orientation:portrait) {
   .dg-career.is-scene {padding-bottom:8px}
   .dg-career.is-scene .cr-card {max-height:66%}
+  .dg-career.is-scene .cr-card:has(.is-ask) {max-height:84%}
   .dg-career.is-scene::before,.dg-career.is-scene::after {height:4vh}
   .cr-scene {gap:6px;padding:10px}
   .cr-scene-big {font-size:22px}

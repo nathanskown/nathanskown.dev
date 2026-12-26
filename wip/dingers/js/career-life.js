@@ -8,6 +8,7 @@
 (function (root) {
   "use strict";
   const S = root.DingersSim || (typeof require !== "undefined" ? require("./sim.js") : null);
+  const X = root.DingersCrossroads || (typeof require !== "undefined" ? require("./career-crossroads.js") : null);
   const ST = root.DingersCareerStory || (typeof require !== "undefined" ? require("./career-story.js") : null);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rng = (k) => S.rng("dingers-life|" + k);
@@ -538,7 +539,9 @@
 
   /* ---------- money: the bank, the shop, what you own ---------- */
   function tx(car, t, amt) { const T = car.tx || (car.tx = []); T.unshift({ y: car.year, n: car.n, t, amt: Math.round(amt) }); if (T.length > 40) T.length = 40; }
-  function pay(car, amt, t) { if (!amt) return; if (amt > 0) car.earned = (car.earned || 0) + Math.round(amt); car.cash = Math.max(0, Math.round(car.cash + amt)); if (t) tx(car, t, amt); if (car.cash >= 1e6) trophy(car, "million"); }
+  function pay(car, amt, t) { if (!amt) return; if (amt > 0) car.earned = (car.earned || 0) + Math.round(amt); car.cash = Math.max(0, Math.round(car.cash + amt)); if (t) tx(car, t, amt);
+    const cut = X ? X.share(car, amt, t) : 0; if (cut) { car.cross.cut.paid += cut; car.cash = Math.max(0, car.cash - cut); tx(car, `Frontrow Futures, ${Math.round(car.cross.cut.pct * 100)}%`, -cut); } // the deal from career-crossroads.js
+    if (car.cash >= 1e6) trophy(car, "million"); }
   // level: the lowest level it's for sale at (0 college ... 6 big leagues). slot+v: gear it lets you wear
   const SHOP = [
     // equipment
