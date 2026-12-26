@@ -219,13 +219,22 @@
       }
       // on a home run, push in beside the wall as the ball arrives so the leap and the ball clearing the glove both read
       if (st.bb && st.bb.hr && this.play && this.play.hr && this.fielders[this.play.who] && this.fielders[this.play.who].pos) {
-        const uW = this.play.uW || 0.82, near = 1 - sm(Math.abs((st.bb.u || 0) - uW) / 0.22);
+        const uW = this.play.uW || 0.82, near = this.play.leap ? 1 - sm(Math.abs((st.bb.u || 0) - uW) / 0.22) : 0;
         if (near > 0) { // from the very first inch: starting part-way in made the camera hop
-          const spot = this.fielders[this.play.who].pos;
-          const side = spot[0] >= 0 ? 1 : -1;
-          eye = V.lerp(eye, [spot[0] + side * 11, 10, spot[2] + 16], near);
+          const spot = this.fielders[this.play.who].pos, R = Math.hypot(spot[0], spot[2]) || 1, ix = -spot[0] / R, iz = -spot[2] / R, side = spot[0] >= 0 ? 1 : -1; // on the grass side of him, never in the wall
+          eye = V.lerp(eye, [spot[0] + ix * 24 + iz * side * 9, 9, spot[2] + iz * 24 - ix * side * 9], near);
           at = V.lerp(at, [spot[0], 11, spot[2]], near);
           fov = lerp(fov, 38, near);
+        }
+        // then stay out there: from the grass in front of the wall, look up after it into the seats until it settles
+        const fx = this.homerFx, B = root.DingersBroadcast;
+        const early = this.play.leap ? 0 : 0.6; // nobody near it: cut out there while it is still coming down
+        if (fx && Math.min(1, st.bb.u || 0) * fx.path.T + fx.over > fx.path.t0 - early) {
+          const p = fx.path, tm = Math.min(1, st.bb.u) * p.T + fx.over, k2 = this.play.leap ? sm((tm - p.t0) / 0.42) : 1, L = Math.hypot(st.bb.to.x, st.bb.to.y) || 1, ux = st.bb.to.x / L, uy = st.bb.to.y / L;
+          const wR = L * uW, hg = this.park && S.parks && !this.parkTier ? S.parks.height(this.park, clamp(Math.atan2(ux, uy) / D2R, -45, 45)) : 10, sd = ux > 0 ? -1 : 1, back = 62 + hg, gone = p.hits[0] && p.hits[0].p[1] < 12 && V.len([p.hits[0].p[0], 0, p.hits[0].p[2]]) > wR + 30; // over the seats altogether: look down on it from higher up
+          const land = B.homerAt(p, p.land), e2 = P(ux * (wR - back) + uy * sd * 26, uy * (wR - back) - ux * sd * 26, hg * 1.25 + (gone ? 88 : 14));
+          eye = V.lerp(eye, e2, k2); at = V.lerp(at, V.lerp(ball, land, sm((tm - p.land + 0.5) / 0.5) * 0.6), k2);
+          fov = lerp(fov, clamp(3000 / Math.max(50, V.len(V.sub(land, e2))), 17, 34) * (aspect < 1 ? 1.25 : 1), k2);
         }
       }
     } else if (s.name === "replay" && st.trot && this.bRun && this.bRun.at) { // rounding the bases: three quick cuts from inside the diamond

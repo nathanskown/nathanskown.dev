@@ -239,7 +239,8 @@
   const modeName = () => (isCareer() ? game.label : { practice: "Practice", innings: "Three innings", derby: "Derby" }[game.mode] || `No. ${dayNo(game.key)}`);
 
   // hold: between pitches of one at-bat the controls stay where they are
-  function setPhase(p, hold) { phase = p; if (p !== "after") app.dataset.watch = ""; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
+  function setPhase(p, hold) { phase = p; if (p === "windup" || p === "result") SND.hush(p === "windup" ? 1.1 : 0.5); // the music goes down as the pitcher starts
+    if (p !== "after") app.dataset.watch = ""; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   // Career's Summer Derby: only homers count. Its game state carries a stand-in score (0-99) that must never be shown or said
   const inSummer = () => isCareer() && !!game.sc?.summer;
@@ -294,6 +295,13 @@
     if (ab.outs === 2 && (on || late)) return ["breath", "glare"][turn % 2];
     const set = ACT_FOR[look && look.mood] || ["tap", "helmet", "barrel", "sleeve", "glare", "breath"];
     return set[(seed + turn) % set.length];
+  }
+  // walk-up music: your Career player's own song; in every other game each spot in the order has one, different every day
+  function songOf(bi) { return game.song || (introSeed((game.key || game.mode) + "songs") + bi * 3) % 10; }
+  function walkupSong(ab) {
+    const M = self.DingersMusic; if (!M || !SND.on) return;
+    SND.play("walkup", songOf(ab.bi));
+    if (!game.song) setTimeout(() => { if (cur && cur.ab === ab) M.record(M.NAMES[songOf((ab.bi + 1) % 9)]).catch?.(() => {}); }, 4000); // have the next one ready
   }
   function walkIn(ab) {
     const turn = (game.log ? paOf(game.log).length : 0), men = (ab.runners || []).some(Boolean), late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2;
@@ -772,6 +780,7 @@
     cast(ab, game.key); renderDerby(); renderControls();
     if (stage) { if (!o.first || reduceMQ.matches) stage.shot("plate"); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" }); }
     if (o.first) {
+      walkupSong(ab);
       wipe(derbyDate(game.key) ? "Today's derby" : "Derby", S.parks.byId[game.sc.park].name);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const brief = () => { if (cur && cur.ab === ab && phase === "idle") coach("Home Run Derby", `Ten outs at ${S.parks.byId[game.sc.park].name}. Anything that isn't a home run is an out; letting one go by is free. Every fifth swing is at a gold ball, worth two points. Swing on time, a touch under the ball.${b.best ? ` Your best is ${b.best} point${b.best === 1 ? "" : "s"}.` : ""}`, () => {}, "Step in"); };
@@ -974,6 +983,7 @@
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
     }
+    if (newBatter && !tut && !showc && !cur.ab.top) walkupSong(ab);
     const delay = reduceMQ.matches || o.quiet ? 0 : 900;
     if (showc) $("coach").hidden = true;
     else if (o.half) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") inningCard(o.half); }, delay);
@@ -1329,7 +1339,7 @@
     if (!reduceMQ.matches && game.mode === "showcase" && cur.bb && cur.bb.trot) cur.resultAt = now + cur.bb.dur + 14000; // hold on the trot so each base is touched before the card covers the field
     if (cur.feature) cur.resultAt = now + cur.bb.dur + (cur.bb.hr ? 2450 : 2120);
     // let an out be finished (the throw caught) before the card comes up
-    if (derby) cur.resultAt = now + (r.kind === "HR" ? (cur.bb ? cur.bb.dur : 0) + 500 : r.dist ? (cur.bb.ground ? Math.min(1300, cur.bb.dur) + 200 : cur.bb.dur + 350) : 750); // a fly is followed all the way into the glove
+    if (derby) cur.resultAt = now + (r.kind === "HR" ? (cur.bb ? cur.bb.dur : 0) + (cur.bb?.dur ? 1000 : 500) : r.dist ? (cur.bb.ground ? Math.min(1300, cur.bb.dur) + 200 : cur.bb.dur + 350) : 750); // a fly is followed all the way into the glove
     else if (cur.bb?.dur && !cur.bb.trot && (cur.bb.out || cur.bb.reach)) {
       const bb=cur.bb;
       bb.quick=!!store.shortReplay;
@@ -1513,6 +1523,7 @@
               }
             }
           }
+          { const fx = cur.bb.hr && stage && stage.homerFx; if (fx && fx.landed && !cur.sfx.landed) { cur.sfx.landed = true; SND.play(fx.sunk ? "splash" : "seats"); } }
           if (cur.timeline) {
             const plan=cur.timeline, elapsed=(now-cur.afterAt)/1000;
             const {time,shot}=DingersBroadcast.frame(plan,elapsed);
@@ -2507,15 +2518,14 @@
     careerAB(o) { // o: { sc, gs?, log?, label, team, opp, name, num }
       clearTimeout(autoT); cancelAnimationFrame(filmT);
       look = { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face, mood: o.mood }; castKey = "";
-      game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label };
+      game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label, song: o.song };
       setNo(o.label, o.sc.parkName || (o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "")); // Career can name its own field (a college's park)
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
       if (field) { field.setDay(o.label.toUpperCase()); field.jersey = String(o.num); }
       if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(o.sc.atmos ? o.sc.atmos.crowd : 1);
-      if (!game.log.length) SND.play("walkup",o.song);
       show("play"); setupPitch({ first: !o.log || !o.log.length, quiet: !!(o.log && o.log.length) });
     },
-    leave() { if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(1); look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
+    leave() { SND.hush(0.4); if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(1); look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
     // the clubhouse: your player, in your uniform and your look, under the locker camera; and the cutscenes' camera
     dress(o) { look = o ? { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face } : null; cast(null, today()); if (stage) stage.shot("locker"); },
     get inCareerPlay() { return app.dataset.screen === "play" && isCareer(); },

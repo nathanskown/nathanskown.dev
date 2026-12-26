@@ -1098,7 +1098,8 @@
     const big = g.p.length / 3 > 65535, ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(g.i) : new Uint16Array(g.i), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return { vao, dispose() { gl.deleteVertexArray(vao); for (const b of buffers) gl.deleteBuffer(b); gl.deleteBuffer(ib); }, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+    const src = this.keepSrc && { p: new Float32Array(g.p), i: big ? new Uint32Array(g.i) : new Uint16Array(g.i) }; // the ballpark's own shapes, so a home run can land on them
+    return { src, vao, dispose() { gl.deleteVertexArray(vao); for (const b of buffers) gl.deleteBuffer(b); gl.deleteBuffer(ib); }, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
   };
   // a mesh whose positions, normals and shading are rewritten every frame (the players' bodies)
   RP.dynMesh = function (nv, u, idx) {

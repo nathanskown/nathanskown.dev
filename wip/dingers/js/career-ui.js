@@ -305,12 +305,14 @@
         <p class="cr-lbl">Batting gloves</p>${seg("look.gloves", gearOpts("gloves"))}
         <p class="cr-lbl">Cleats</p>${seg("look.cleats", gearOpts("cleats"))}
         <p class="cr-lbl">Helmet</p>${seg("look.helmet", gearOpts("helmet"))}
-        <label class="cr-lbl" for="crSong">Walk-up song</label><select id="crSong" class="cr-sel">${ST.SONGS.map((x) => `<option${f.song === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
+        <label class="cr-lbl" for="crSong">Walk-up song</label><select id="crSong" class="cr-sel">${(f.song && !ST.SONGS.includes(f.song) ? [f.song, ...ST.SONGS] : ST.SONGS).map((x) => `<option${f.song === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
+        <button type="button" class="dg-btn" data-a="hearSong" id="crHear">Play this song</button>
         <label class="cr-lbl" for="crCele">Home run celebration</label><select id="crCele" class="cr-sel">${ST.CELEBRATIONS.map((x) => `<option${f.celebrate === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}
       </div>
       <p class="cr-note">Looks are just for looks: only personality and build touch your ratings, and only a little.${edit ? " Gear from the shop shows up here once it's yours." : ""}</p>
       ${edit ? `<button type="button" class="dg-cta" data-a="lookDone">Done</button>` : `<button type="button" class="dg-cta" data-a="toCollege">Next: pick a college</button><button type="button" class="dg-btn" data-a="create">Back</button>`}`;
   }
+  let hearT = 0;
   function readLook() { const f = car ? car.p : form; if (!$("crNick")) return; f.nick = $("crNick").value.replace(/[<>"]/g, "").trim().slice(0, 18); f.song = $("crSong").value; f.celebrate = $("crCele").value; }
   function readForm() { if (!$("crName")) return; form.name = $("crName").value.replace(/[^\p{L}\p{M}' .-]/gu, "").trim(); form.num = $("crNum").value.replace(/\D/g, "").slice(0, 2); form.town = $("crTown").value.replace(/[<>]/g, "").trim(); }
   function renderCollege() {
@@ -503,7 +505,7 @@
   function stepIn() { const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); }
   function play(live) {
     const g = live.sc.summer?{label:"Career Derby",opp:P.myTeam(car)}:car.game, t = P.myTeam(car), LK = lookP(car.p);
-    A.careerAB({ song: Math.max(0,ST.SONGS.indexOf(car.p.song)), sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
+    A.careerAB({ song: car.p.song, sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
   }
   // the at-bat screen calls these
   function pitched(game) {
@@ -1127,6 +1129,11 @@
     if (a === "moreFeed") { const y = body().scrollTop; ui.feedLimit = (ui.feedLimit || 6)+12; render(); body().scrollTop = y; return; }
     if (a === "feed") { L.feedAct(car, b.dataset.id, v, C.helpers(car)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
     if (a === "look") { view = "look"; return render(); }
+    if (a === "hearSong") { const SND = self.DingersSound, M = self.DingersMusic; if (!SND || !M) return;
+      if (M.playing) { SND.hush(0.3); b.textContent = "Play this song"; return; }
+      if (!SND.on) { b.textContent = "Sound is off. Turn it on to listen"; return; }
+      b.textContent = "Stop"; SND.unlock(); SND.walkup($("crSong").value, { secs: 14 }); clearTimeout(hearT); hearT = setTimeout(() => { if ($("crHear")) $("crHear").textContent = "Play this song"; }, 14500); return; }
+    if (["lookDone", "toCollege", "create"].includes(a)) self.DingersSound?.hush(0.4);
     if (a === "lookDone") { readLook(); save(); view = null; dress(); return render(); }
     if (a === "nextSeason") { C.endSeason(car); save(); return render(); }
     if (a === "postEnd") { C.postEnd(car); save(); return render(); }
@@ -1320,6 +1327,7 @@
     }
     return false;
   }
+  document.addEventListener("change", (e) => { if (e.target.id === "crSong" && self.DingersMusic?.playing) { self.DingersSound.walkup(e.target.value, { secs: 14 }); } }); // swapping songs while one plays plays the new one
   document.addEventListener("input", (e) => { if (!car && form && e.target.closest?.("#career .cr-form")) { readForm(); readLook(); keepDraft(); } });
   // leaving or switching apps: send what's waiting. Coming back: see whether another device has played on
   document.addEventListener("visibilitychange", () => { if (document.hidden) Sync.flush(); else Sync.sync(); });

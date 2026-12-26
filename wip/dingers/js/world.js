@@ -159,7 +159,57 @@
         textures.add(it.mat.tex); gl.deleteTexture(it.mat.tex);
       }
     }
-    this.buildOutfield(); this.paintWall();
+    this.r.keepSrc = true; this.buildOutfield(); this.r.keepSrc = false; this.paintWall();
+  };
+  /* What a home run can hit: every drawn piece of the park near the line it is on, as triangles. Returns hit(a, b), the first
+     surface between two world points, with the ground under everything; the harbour is one of the pieces. */
+  SP.homerSolids = function (bb) {
+    const L = Math.hypot(bb.to.x, bb.to.y) || 1, ux = bb.to.x / L, uy = bb.to.y / L, near = L * (bb.uW || 1) - 25, far = L + 90, T = [];
+    const deg = Math.atan2(ux, uy) / D2R, pk = this.park && S.parks && !this.parkTier ? S.parks.byId[this.park] : null;
+    const water = pk && (pk.scenery || []).find((q) => q.kind === "water" && deg >= q.from && deg <= q.to);
+    const w = [0, 0, 0];
+    for (const it of this.items) {
+      if (it.hidden || it.mat.unlit || it.mat.blend || it.mat.alphaTest || it.mat.mode === 1) continue;
+      const g = it.mesh.src || this.solids.get(it.mesh); if (!g) continue;
+      const m = it.model, p = g.p, ix = g.i, kind = it.seats ? "seats" : "hard";
+      const at = (k) => { k *= 3; const a = p[k], b = p[k + 1], c = p[k + 2]; w[0] = m[0] * a + m[4] * b + m[8] * c + m[12]; w[1] = m[1] * a + m[5] * b + m[9] * c + m[13]; w[2] = m[2] * a + m[6] * b + m[10] * c + m[14]; return [w[0], w[1], w[2], w[0] * ux - w[2] * uy, w[0] * uy + w[2] * ux]; };
+      for (let j = 0; j < ix.length; j += 3) {
+        const a = at(ix[j]), b = at(ix[j + 1]), c = at(ix[j + 2]);
+        if (Math.max(a[3], b[3], c[3]) < near || Math.min(a[3], b[3], c[3]) > far || Math.max(a[4], b[4], c[4]) < -30 || Math.min(a[4], b[4], c[4]) > 30) continue;
+        const n = V.cross(V.sub(b.slice(0, 3), a.slice(0, 3)), V.sub(c.slice(0, 3), a.slice(0, 3))), l = V.len(n); if (l < 1e-6) continue;
+        T.push({ a: a.slice(0, 3), b: b.slice(0, 3), c: c.slice(0, 3), n: V.mul(n, 1 / l), kind });
+      }
+    }
+    const side = (n, p, q, x) => V.dot(V.cross(V.sub(q, p), V.sub(x, p)), n) >= -1e-3;
+    return (a, b) => {
+      const d = V.sub(b, a); let best = null;
+      for (const q of T) {
+        const dn = V.dot(d, q.n); if (Math.abs(dn) < 1e-9) continue;
+        const t = V.dot(V.sub(q.a, a), q.n) / dn; if (t < 0 || t > 1 || (best && t >= best.t)) continue;
+        const x = V.add(a, V.mul(d, t));
+        if (side(q.n, q.a, q.b, x) && side(q.n, q.b, q.c, x) && side(q.n, q.c, q.a, x)) best = { t, n: dn > 0 ? V.mul(q.n, -1) : q.n, kind: q.kind };
+      }
+      if (best && water && best.n[1] > 0.7 && a[1] + d[1] * best.t < 3.5) best.kind = "water"; // the harbour's own sheet
+      if (!best && b[1] < 0.12) best = { t: clamp((a[1] - 0.12) / Math.max(1e-6, a[1] - b[1]), 0, 1), n: [0, 1, 0], kind: "ground" };
+      return best;
+    };
+  };
+  // the ball once it is past the fence, and what it does where it lands. Past the end of its flight it runs on the page's clock
+  SP.homerBall = function (bb, u, dt) {
+    const B = root.DingersBroadcast, key = `${bb.to.x}|${bb.to.y}|${bb.dur}`;
+    if (!this.homerFx || this.homerFx.key !== key) this.homerFx = { key, path: B.homerPath(bb, this.homerSolids(bb)), over: 0, n: 0, seen: 0 };
+    const h = this.homerFx, p = h.path;
+    h.over = u >= 1 ? (bb.dur ? h.over + dt : 9) : 0;
+    const t = u * p.T + h.over; if (t < h.seen) h.n = 0; h.seen = t;
+    h.reach = p.hits[0]?.kind === "seats" && t > p.land - 0.9 && t < p.land + 2.5 ? p.hits[0].p : null; // the people it is coming down on go up for it
+    if (t <= p.t0) return null;
+    while (h.n < p.hits.length && p.hits[h.n].t <= t) {
+      const q = p.hits[h.n++]; if (t - q.t > 0.25) continue;
+      if (q.kind === "water") { this.burst(q.p, 90, { speed: 24, cols: [[0.55, 0.72, 0.9], [0.9, 0.96, 1]], g: 40, drag: 0.6, life: 1.2, size: 1.5, a: 1.9 }); this.dust(q.p, 10, { kind: "chalk", a: 0.4, size: 2, speed: 5, up: 6, life: 0.9 }); }
+      else this.dust(q.p, h.n === 1 ? 12 : 4, { kind: q.kind === "ground" ? "dirt" : "chalk", a: h.n === 1 ? 0.45 : 0.2, size: h.n === 1 ? 1.7 : 0.9, speed: 5, up: 1.6, life: 0.6 });
+    }
+    h.kind = p.hits[0]?.kind; h.landed = t >= p.land; h.sunk = h.kind === "water" && h.landed;
+    return B.homerAt(p, t);
   };
   // the outfield wall: a club with its own colour keeps it, otherwise it wears the ballpark's. Ivy Corner is always ivy
   SP.paintWall = function () {
@@ -194,13 +244,15 @@
       flap: r.mesh(flapGeo()), ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(neckGeo()),
       ...(() => { const two = (g, x, y, z) => { const m = r.mesh(g); m.lo = r.mesh(coarse(g, [x, y || x, z || x])); return m; }, glove = mittGeo(); // each with its light copy (see coarse)
-        return { hand: two(handGeo(), 0.24, 0.18, 0.24), handB: two(handGeo(true), 0.24, 0.18, 0.24), shoe: two(shoeGeo(), 0.27, 0.2, 0.27), shin: two(shinGeo(), 0.09), mitt: two(glove, 0.085), mittM: two(mirrorG(glove), 0.085), cmitt: two(catcherMittGeo(), 0.12), maskG: two(maskGeo(), 0.05), chestG: two(chestGeo(), 0.1) }; })(), bill: r.mesh(billGeo()),
+        return { hand: two(handGeo(), 0.24, 0.18, 0.24), handB: two(handGeo(true), 0.24, 0.18, 0.24), shoe: two(shoeGeo(), 0.27, 0.2, 0.27), shin: two(shinGeo(), 0.09), mitt: two(glove, 0.085), mittM: two(mirrorG(glove), 0.085), cmitt: two(catcherMittGeo(), 0.12), gcuff: r.mesh(gloveCuffGeo()), maskG: two(maskGeo(), 0.05), chestG: two(chestGeo(), 0.1) }; })(), bill: r.mesh(billGeo()),
     };
   };
 
   /* ---------- park ---------- */
   SP.buildPark = function () {
     const r = this.r, m = this.m;
+    r.keepSrc = true;
+    this.solids = new Map([[m.cube, box(1, 1, 1)], [m.quad, quad(1, 1)], [m.tube, cyl(1, 1, 1, 14)], [m.tubeCap, cyl(1, 1, 1, 16, true)]]);
     const mat = (o) => Object.assign({ col: [1, 1, 1], spec: 0.15, shin: 24 }, o);
     // sky dome
     this.sky = { mesh: r.mesh(sphere(3000, 32, 16)), mat: mat({ mode: 3, unlit: true, noDepth: true }), model: M.ident() };
@@ -386,7 +438,7 @@
       this.scenery(wallAt, hgtAt);
       this.outfield = this.items.slice(n);
     };
-    this.buildOutfield();
+    this.buildOutfield(); r.keepSrc = false;
     const bowlStart = this.items.length;
     // lower bowl around the infield, upper deck above it
     bowl(0, 55, 62, 298, 118, 120, 5, 58, 0);
@@ -576,7 +628,7 @@
       girder(P(side * 52, 467, 45), P(side * 52, 467, 100), .65);
       girder(P(side * 34, 471, 21), P(side * 52, 471, 45), .85);
     }
-    this.add(r.mesh(merge(frame)), towerMat, M.ident());
+    r.keepSrc = true; this.add(r.mesh(merge(frame)), towerMat, M.ident()); r.keepSrc = false;
     this.add(r.mesh(merge(lamps)), mat({ unlit: true, emis: [2.4, 1.65, .88] }), M.ident());
     this.proBoard = this.items.slice(boardStart);
     // city skyline beyond the park: two rings of towers (near and far), stepped rooftops, a few spires with
@@ -962,8 +1014,8 @@
     parts.push(stallG([0.35, 0.0], [0.38, 0.45], 0.022, 0.016, 0.05, LEA, -0.005, 10));
     parts.push(stallG([0.24, 0.33], [0.39, 0.3], 0.022, 0.016, 0, LEA, -0.003, 10));
     // padded heel roll and wrist strap with a plain patch; the padded ring for the index finger on the back
-    parts.push(tint(xform(cyl(1, 1, 1, 14, true), segment([-0.25, -0.445, 0], [0.18, -0.46, 0], 0.046)), PAD));
-    parts.push(stallG([-0.24, -0.33], [0.17, -0.35], 0.06, 0.016, 0, DK, 0.085, 12));
+    parts.push(tint(xform(cyl(1, 1, 1, 14, true), segment([-0.18, -0.425, -0.012], [0.12, -0.43, -0.012], 0.046)), PAD));
+    parts.push(stallG([-0.22, -0.31], [0.15, -0.33], 0.06, 0.016, 0, DK, 0.08, 12));
     parts.push(tint(xform(sphere(1, 16, 10), M.basis([-0.03, -0.335, 0.104], [0.065, 0, 0], [0, 0.034, 0], [0, 0, 0.01])), [0.26, 0.13, 0.055]));
     const ring = []; for (let i = 0; i <= 16; i++) { const a = (i / 16) * TAU; ring.push([0.13 + 0.05 * Math.cos(a), 0.06 + 0.06 * Math.sin(a), 0.1]); }
     parts.push(tubeG(ring, 0.016, PAD, 6));
@@ -982,11 +1034,17 @@
     parts.push(tubeG([[0.2, 0.62, 0], [0.27, 0.61, -0.02], [0.36, 0.5, -0.03], [0.43, 0.32, 0]], 0.009, LACE, 6));
     // lacing wrapped snugly around the heel roll
     for (let i = 0; i < 10; i++) {
-      const x0 = -0.235 + i * 0.042, cy = -0.445 - 0.015 * ((x0 + 0.25) / 0.43), arc = [];
-      for (let j = 0; j <= 8; j++) { const th = -Math.PI * 0.62 + (Math.PI * 1.24 * j) / 8; arc.push([x0 + 0.02 * (j / 8), cy - 0.05 * Math.cos(th), 0.05 * Math.sin(th)]); }
+      const x0 = -0.172 + i * 0.029, cy = -0.4275, arc = [];
+      for (let j = 0; j <= 8; j++) { const th = -Math.PI * 0.62 + (Math.PI * 1.24 * j) / 8; arc.push([x0 + 0.02 * (j / 8), cy - 0.05 * Math.cos(th), 0.05 * Math.sin(th) - 0.012]); }
       parts.push(tubeG(arc, 0.0065, LACE, 5));
     }
     return cup(merge(parts), 1.05, 0.34);
+  }
+  // the wrist opening of any glove, along the forearm from y 0: a padded lip, a strap with its tab, flaring into the heel
+  function gloveCuffGeo() {
+    const wall = tint(lathe([[0.6, 0.1], [0.68, 0.02], [0.82, 0], [0.94, 0.05], [0.97, 0.14], [0.9, 0.21], [0.95, 0.3], [1.06, 0.6], [1.06, 0.8], [0.8, 0.95], [0.3, 1]], 28), [0.2, 0.085, 0.032]);
+    const strap = tint(lathe([[0.95, 0.3], [1.05, 0.33], [1.12, 0.52], [1.04, 0.56]], 28), [0.12, 0.05, 0.018]);
+    return merge([wall, strap]);
   }
   // Close a flat glove round the ball: the thumb and little-finger sides and the fingertips curl toward the pocket (-z)
   function cup(g, across, along) {
@@ -1345,7 +1403,7 @@
         add("ear" + sd, m.ear, flesh, false);
       }
     }
-    if (look.mitt) { add("mitt", this.role === "pitcher" ? m.mittM : this.role === "catcher" ? m.cmitt : m.mitt, glove); this.handL.hidden = true; } // the glove hand is inside the glove
+    if (look.mitt) { add("mitt", this.role === "pitcher" ? m.mittM : this.role === "catcher" ? m.cmitt : m.mitt, glove); add("gcuff", m.gcuff, glove); this.handL.hidden = true; } // the glove hand is inside the glove
     if (this.role === "catcher") for (const s of ["L", "R"]) add("shin" + s, m.shin, mat({ col: look.chest, spec: 0.3, shin: 30, mode: 19, p2: look.under.concat(1) }));
     if (look.mask) add("mask", m.maskG, mat({ col: [1, 1, 1], spec: 0.6, shin: 50 }));
     if (look.chest) add("chestPad", m.chestG, mat({ col: look.chest, spec: 0.12, shin: 16 }));
@@ -1518,11 +1576,13 @@
       const back = this.role === "pitcher"; let o = V.add(V.add(hL, V.mul(u, back ? -0.12 : 0.1)), V.mul(f, back ? 0.2 : 0.1));
       // no mirrored frames (they'd light the glove from inside): the pitcher gets the mirrored mesh, fielders a half turn
       if (back) {
-        // Cup the glove around the forearm with the heel over the wrist.
-        const axis = V.norm(V.sub(hL, elL));
-        const Y = V.norm(V.add(V.mul(u, .94), V.add(V.mul(axis, .32), V.mul(l, -.12))));
-        const X = V.norm(V.cross(Y, f)), Z = V.cross(X, Y);
-        return [V.add(hL, V.add(V.mul(Y, .125), V.mul(Z, .074))), V.mul(X, 1.12), V.mul(Y, .87), V.mul(Z, 1.19)];
+        // Fingers up, but only as far as a wrist bends: the hand goes in at the heel, whatever angle the forearm comes from.
+        const axis = V.norm(V.sub(hL, elL)), want = V.norm(V.add(V.mul(u, .94), V.add(V.mul(axis, .32), V.mul(l, -.12))));
+        const c = clamp(V.dot(axis, want), -1, 1), turn = Math.acos(c), side = V.sub(want, V.mul(axis, c)), n = V.len(side), bend = Math.min(turn, .82);
+        const Y = n < 1e-3 ? axis : V.add(V.mul(axis, Math.cos(bend)), V.mul(side, Math.sin(bend) / n));
+        // the back of it to the plate; reaching straight at the plate, the palm turns in
+        const d = V.dot(Y, f) ** 2, X = V.norm(V.cross(Y, V.add(V.mul(f, 1 - d), V.mul(l, d)))), Z = V.cross(X, Y);
+        return [V.add(hL, V.add(V.mul(Y, .235), V.mul(Z, -.05))), V.mul(X, 1.12), V.mul(Y, .87), V.mul(Z, 1.19)];
       }
       if (this.role === "catcher") return [o, V.mul(l, -1), u, V.mul(f, -1)];
       // A wrist only bends so far: the glove carries on along the forearm, opening upward for a high ball and downward for a low
@@ -1622,6 +1682,7 @@ return [o, V.cross(Y, Z), Y, Z];
     }
     if (this.mitt) { // the pitcher shows the back of the glove to the plate; fielders and the catcher show the pocket
       const [o, X, Y, Z] = mittFrame(hL, elL); frame(this.mitt, o, X, Y, Z);
+      const dir = V.norm(V.sub(hL, elL)); seg(this.gcuff, V.sub(hL, V.mul(dir, .27)), V.add(hL, V.mul(dir, .03)), this.role === "catcher" ? .15 : .135); // the opening, snug round the wrist
       this.gloveW = W(o); // the pocket, so a catch can put the ball in the glove instead of beside it
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
@@ -2396,7 +2457,7 @@ return [o, V.cross(Y, Z), Y, Z];
     F.look = ball || (st.mode === "play" ? P(0, 25, 4) : P(0, 120, 8));
     const s = this.shotState, calm = st.reducedMotion;
     const b = s.beats && s.beats[this.beat().i], ease = (v, to, k) => (calm ? 0 : cut || F.beatNo !== b ? to : lerp(v, to, k)); // a cut lands on people already on their feet
-    F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = st.gantry && s.reach || null; F.beatNo = b;
+    F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = st.gantry && s.reach || this.homerFx?.reach || null; F.beatNo = b;
     F.beat = this.time * 2; F.opp = this.oppA;
     // people with somewhere to be: the reserves along both dugout rails, and vendors working the stairs
     const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: this.railOn && !side ? 0 : 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
@@ -2631,17 +2692,19 @@ return [o, V.cross(Y, Z), Y, Z];
     let ballW = null;
     const after = this.play && this.play.free ? this.heldBall(this.play) : null; // the card is up but the play isn't over
     if (after) { ballW = after; this.trace(after); }
+    else if (this.homerFx && this.play?.free && this.play.hr && !st.bb) { this.homerFx.over += dt; ballW = root.DingersBroadcast.homerAt(this.homerFx.path, this.homerFx.path.T + this.homerFx.over); this.trace(ballW); } // still bouncing behind the card
     if (ab && st.mode === "play") {
       if (st.bb) {
         const bb = st.bb, pl = this.play && this.play.key === `${bb.to.x}|${bb.to.y}|${bb.dur}` ? this.play : null;
         // an out ends in a glove: a grounder stops where the fielder cuts it off, a fly or liner is caught about chest high
         // Rewind only the displayed ball during the showcase close-up.
         const progress = st.replay == null ? bb.u : Math.max(0, st.swing - CONTACT) * 0.13;
-        const u = clamp(progress, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? 4.5 : bb.to.z;
+        const u = clamp(progress, 0, pl && pl.out && bb.ground ? pl.cu : 1), endZ = bb.out && !bb.ground && !bb.hr ? (pl && pl.how ? { fly: 6.2, run: pl.liner ? 3.2 : 5.9, dive: 1, liner: 4.7 }[pl.how] || 4.5 : 4.5) : bb.to.z;
         let z = lerp(bb.from.z, endZ, u) + 4 * bb.h * u * (1 - u);
-        if (bb.hr) z=root.DingersBroadcast.homerHeight(bb,u);
+        if (bb.hr) z=root.DingersBroadcast.homerHeight(bb,u); else this.homerFx = null;
         if (bb.ground) z = Math.max(0.25, lerp(bb.from.z, 0.25, Math.min(1, u * 4)) + Math.abs(Math.sin(u * Math.PI * 3)) * (1 - u) * 3);
         ballW = P(lerp(bb.from.x, bb.to.x, u), lerp(bb.from.y, bb.to.y, u), z);
+        if (bb.hr && st.replay == null && u > (bb.uW || 1) * 0.6) ballW = this.homerBall(bb, u, dt) || ballW;
         if (pl && !pl.out && bb.u >= 1 && !bb.hr) { const r = 1 - Math.pow(1 - clamp((pl.T - bb.dur / 1000) / pl.rollT, 0, 1), 2); ballW = P(lerp(bb.to.x, pl.stop[0], r), lerp(bb.to.y, pl.stop[1], r), 0.2 + Math.abs(Math.sin(r * 9)) * (1 - r) * 1.2); } // a hit rolls on
         const held = pl && pl.grab != null ? this.heldBall(pl) : null;
         if (st.replay != null) {

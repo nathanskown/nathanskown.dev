@@ -269,6 +269,21 @@
     return high ? { pelvis: [0, 3.24-.12*g, .06+.1*g], hipYaw: -.18-.42*g, chestYaw: -.14-.56*g, lean: -.12+.18*g, tilt: 0, footL: [.4, 0, .95], footR: [-.48, .03, -.62], fyL: .05, fyR: -.6-.4*g, gHand: V.lerp([.02, 6.3, 1.18],[-.4,4.85,.84],g), tHand: V.lerp([-.4, 6.12, 1.02],[-.62,4.78,.66],g), head: .14+.5*g, nod: -.4*(1-g), kneeOut: .32, poleL:[1,-.8,.5], poleR:[-1,-.8,.5] }
       : { pelvis: [0, 1.98+.42*g, -0.45+.1*g], hipYaw: 0, chestYaw: 0, lean: 1.02-.3*g, tilt: 0, footL: [1.25, 0, 0.3], footR: [-1.2, 0, 0], fyL: 0.45, fyR: -0.45, gHand: V.lerp([0.16, 0.5, 1.7],[.18,2.75,1.3],g), tHand: V.lerp([-0.2, 0.92, 1.62],[-.2,2.78,1.3],g), head: 0, nod: .14, kneeOut: 1, poleL:[1,-.4,-.2], poleR:[-1,-.4,-.2] };
   }
+  // a grounder to one side, taken on the move: a long low lunge with the glove reaching across to the ball, the bare hand out
+  // behind for balance. side 1 is the glove side, -1 the backhand. give brings it in to the chest
+  function reachPose(side, give=0) {
+    const g=sm(give), pick=side>0
+      ? { pelvis:[.25,2.2,.1], hipYaw:.3, chestYaw:.35, lean:.88, tilt:0, footL:[1.45,0,1.25], footR:[-1,.05,-1.05], fyL:.4, fyR:-.5, gHand:[1.5,.75,1.9], tHand:[-1,2.15,.8], head:.1, nod:.1, kneeOut:.55, poleL:[1,-.5,-.2], poleR:[-1,-.5,-.5] }
+      : { pelvis:[-.25,2.25,.1], hipYaw:-.45, chestYaw:-.8, lean:.84, tilt:0, footL:[-.35,0,1.6], footR:[-.95,.05,-1.15], fyL:-.4, fyR:-1, gHand:[-1.35,.8,1.9], tHand:[-1.75,2.7,-.35], head:.25, nod:.1, kneeOut:.45, poleL:[.7,-.8,.2], poleR:[-1,-.4,-.6] };
+    return lerpPose(pick, { ...pick, pelvis:[0,2.75,.1], chestYaw:-.3, lean:.35, gHand:[.05,3.35,1.3], tHand:[-.3,3.4,1.2] }, g);
+  }
+  // flat out for one he can't run down: u 0 leaves his feet, .5 the catch at full stretch, .75 on his chest, 1 up on a knee with the glove held up
+  const DIVE = [
+    [0, { pelvis:[0,2.45,.2], hipYaw:0, chestYaw:0, lean:.85, tilt:0, footL:[.35,.15,.1], footR:[-.35,.6,-1.5], fyL:0, fyR:0, gHand:[.45,2.5,2.4], tHand:[-.75,2.3,1.7], head:0, nod:-.2, kneeOut:.2, poleL:[1,-.4,0], poleR:[-1,-.4,0] }],
+    [.5, { pelvis:[0,1.35,.4], hipYaw:0, chestYaw:-.15, lean:1.36, tilt:0, footL:[.45,1.3,-2.35], footR:[-.4,1,-2.45], fyL:0, fyR:0, gHand:[.35,1,3.75], tHand:[-1,1.1,2.6], head:0, nod:-.55, kneeOut:.2, poleL:[1,.2,0], poleR:[-1,.2,0] }],
+    [.75, { pelvis:[0,.72,.6], hipYaw:0, chestYaw:-.1, lean:1.42, tilt:0, footL:[.5,.45,-2.2], footR:[-.45,.75,-2.2], fyL:0, fyR:0, gHand:[.4,.75,3.85], tHand:[-1,.35,2.7], head:0, nod:-.6, kneeOut:.2, poleL:[1,.2,0], poleR:[-1,.2,0] }],
+    [1, { pelvis:[0,1.75,.35], hipYaw:0, chestYaw:.1, lean:.42, tilt:0, footL:[.5,0,1.15], footR:[-.45,.2,-1.25], fyL:.1, fyR:0, gHand:[.75,4.7,1.55], tHand:[-.95,1.9,1.05], head:0, nod:0, kneeOut:.4, poleL:[1,-.6,0], poleR:[-1,-.6,0] }]];
+  const divePose = (u) => keyed(DIVE, clamp(u,0,1));
   // ball in hand, before he throws: both hands together at the chest, feet turning
   const GATHER = { pelvis: [0, 3.12, 0], hipYaw: -.75, chestYaw: -.85, lean: .12, tilt: 0, footL: [.45, 0, .5], footR: [-.4, 0, -.4], fyL: -.4, fyR: -1.1, gHand: [-.74, 4.16, 1.04], tHand: [-.62, 4.2, .56], head: .85, nod: 0, kneeOut: .4, poleL: [.9,-1.1,-.1], poleR: [-.9,-1.1,-.1] };
   // A throw, u 0 to 1, the ball leaving at .56: hands apart and side-on with the front foot stepping at the target; the elbow up at
@@ -513,5 +528,5 @@
       tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
   }
   const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
-  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
+  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
 })(self);

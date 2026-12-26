@@ -2,7 +2,7 @@
 (function(root){
   "use strict";
   const {V}=root.DGL, S=root.DingersSim;
-  const {lerpPose,PF,slide,catcherPose,leapPose,catchPose,throwPose,RECV,STRETCH,GATHER,readyPose,advanceGait,runPose,fieldAction}=root.DingersMotion;
+  const {lerpPose,PF,slide,catcherPose,leapPose,catchPose,reachPose,divePose,throwPose,RECV,STRETCH,GATHER,readyPose,advanceGait,runPose,fieldAction}=root.DingersMotion;
   const SP={}, D2R=Math.PI/180, P=(x,y,z)=>[x,z,-y];
   const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), lerp=(a,b,k)=>a+(b-a)*k;
   function sm(t){t=clamp(t,0,1);return t*t*(3-2*t);}
@@ -56,16 +56,30 @@
       if (i === 7 && T < 0.25) continue; // he finishes his delivery first
       const p = this.actor(i), home = this.spotOf(i);
       const st0 = p.fs || (p.fs = { at: home.slice(), ph: Math.random() * 6, face: null, yaw: i === 7 ? 0 : i === 8 ? Math.PI : null, q: i === 7 ? slide(PF[PF.length-1][1], -4.3) : i === 8 ? catcherPose(null, this.menOn()) : null });
-      let goal = home, pose = null, pk = 1, speed = RUN, face = null;
+      let goal = home, pose = null, pk = 1, speed = RUN, face = null, run1 = 0;
       const base = pl ? pl.cover.indexOf(i) : -1, to = (b) => { const target=b===6?pl.cutoff:STAND[b]; face = [target[0]-st0.at[0],target[1]-st0.at[1]]; };
       if (pl && i === pl.who) {
-        if (T > pl.read) { goal = pl.spot; speed = pl.pace; } else goal = st0.at;
-        if (pl.hr && T > (pl.tc || 0) - 0.4) { // a homer: he leaps at the wall and the ball clears the glove
+        if (T > pl.read) { goal = pl.stand || pl.spot; speed = pl.pace; } else goal = st0.at;
+        if (pl.how && T > pl.read) {
+          if (pl.how !== "run" && pl.how !== "dive" ? T > pl.grab - 0.5 || far(st0.at, pl.stand) < 2 : T > pl.grab - 0.3) face = pl.look; // square to the ball, or still going the way he ran
+          if (T - mdt > pl.grab) { goal = pl.how === "run" || pl.how === "dive" ? pl.through : st0.at; speed = pl.how === "dive" ? 12 : 26 * Math.exp(-(T - pl.grab) * 2.2); if (T > pl.grab + (pl.how === "dive" ? 0.3 : 0.75)) goal = st0.at;
+            if (pl.out && pl.air && !pl.throws.length && T > pl.grab + (pl.how === "dive" ? 1.2 : 0.45)) { goal = [st0.at[0] - pl.bu[0] * 20, st0.at[1] - pl.bu[1] * 20]; speed = 9; face = null; } } // nobody to throw out: he jogs in with it
+        }
+        if (pl.hr && pl.leap && T > (pl.tc || 0) - 0.4) { // a homer: he leaps at the wall and the ball clears the glove
           const leapT = (pl.tc || 0) - 0.4, up = sm(clamp((T - leapT) / 0.4, 0, 1)), down = sm(clamp((T - (pl.tc || 0) - 0.08) / 0.34, 0, 1));
           pose = leapPose(clamp(up - down, 0, 1)); pk = sm((T - leapT) / 0.16); face = [-st0.at[0], -st0.at[1]];
           if (!pl.leapt && up > 0.2) { pl.leapt = true; this.dust(P(st0.at[0], st0.at[1], 0), 8, { a: 0.4, size: 1.4, speed: 3, up: 1.6, life: 0.6 }); }
+        } else if (pl.hr && !pl.leap && T > pl.tc - 0.25 && far(st0.at, pl.spot) < 3) { // no chance: he pulls up at the wall, hands down, and watches it go
+          face = [st0.at[0], st0.at[1]]; pk = sm((T - pl.tc + 0.25) / 0.4);
+          pose = { pelvis: [0, 3.2, 0], hipYaw: 0, chestYaw: 0.05, lean: -0.04, tilt: 0, footL: [0.42, 0, 0.12], footR: [-0.42, 0, -0.1], fyL: 0.2, fyR: -0.25, gHand: [1, 2.55, 0.4], tHand: [-0.95, 2.45, 0.3], head: 0, nod: -0.4, kneeOut: 0.3, poleL: [0.8, -0.2, -0.9], poleR: [-0.8, -0.2, -0.9] };
         } else if (pl.carry && T > (pl.grab || 0) + 0.2) { goal = STAND[pl.carry]; speed = 30; } // first baseman, ball in hand, steps on the bag himself
-        else if (pl.grab != null && T > pl.grab - 0.3 && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && (pl.liner ? "liner" : true), (T - pl.grab) / 0.26); pk = sm((T - pl.grab + 0.3) / 0.26); } // then it gives, in to the body
+        else if (pl.how === "dive" && T > pl.grab - 0.3) {
+          if (T < pl.grab + 1.15) { const w = T - pl.grab; pose = divePose(w < 0 ? 0.5 + w / 0.6 : w < 0.16 ? 0.5 + w / 0.64 : w < 0.45 ? 0.75 : 0.75 + (w - 0.45) / 1.6); pk = Math.min(sm((w + 0.3) / 0.14), 1 - sm((w - 0.85) / 0.3)); }
+          if (!pl.skid && T > pl.grab + 0.12) { pl.skid = true; const d = P(st0.at[0] + pl.look[0] * 2, st0.at[1] + pl.look[1] * 2, 0.1); this.dust(d, 16, { kind: this.surface(st0.at[0], st0.at[1]) === "grass" ? "chalk" : "dirt", a: 0.35, size: 1.7, speed: 5, up: 1.6, life: 0.8 }); }
+        } else if (pl.how === "run") { // one hand, without breaking stride
+          run1 = Math.min(sm((T - pl.grab + 0.36) / 0.26), 1 - sm((T - pl.grab - 0.12) / 0.35));
+        } else if ((pl.how === "fore" || pl.how === "back") && T > pl.grab - 0.32 && T < pl.grab + 0.28) { pose = reachPose(pl.how === "fore" ? 1 : -1, (T - pl.grab) / 0.26); pk = sm((T - pl.grab + 0.32) / 0.26);
+        } else if (pl.grab != null && T > pl.grab - (pl.how ? 0.42 : 0.3) && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && (pl.liner ? "liner" : true), (T - pl.grab) / 0.26); pk = sm((T - pl.grab + (pl.how ? 0.42 : 0.3)) / (pl.how ? 0.34 : 0.26)); } // then it gives, in to the body
       } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) {
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
       else if (base > 0) { // covering a bag
@@ -104,7 +118,7 @@
       // move toward the goal
       const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy);
       // nobody goes from standing to a sprint in one frame: a fifth of a second of push-off, and the ground lost is made up on the way
-      const left = i === pl?.who && pl.grab != null && T > pl.read ? pl.grab - 0.04 - T : 0; // the man on the ball reads it off the bat and runs at the pace that gets him there
+      const left = i === pl?.who && pl.grab != null && T > pl.read ? pl.grab - (pl.early || 0.04) - T : 0; // the man on the ball reads it off the bat and runs at the pace that gets him there
       let stepL = Math.min(L, speed * mdt);
       if (pl && L > 0.4) {
         st0.go = (st0.go || 0) + mdt; const push = 0.2 + 0.8 * sm(st0.go / 0.2), full = stepL;
@@ -138,6 +152,8 @@
         q = lerpPose(q, pose, pk);
         if (pose.gHand[1] < 1.5 && pk < 1) { const out = 0.75 * Math.sin(Math.PI * pk); q.gHand = V.add(q.gHand, [0, 0.3 * out, out]); q.tHand = V.add(q.tHand, [0, 0.3 * out, out]); } // down for a grounder the hands go out round the knees, not through them
       }
+      if (run1 > 0) { const c = Math.cos(st0.yaw), s = Math.sin(st0.yaw), bx = -pl.bu[0], bz = pl.bu[1], back = (bx * c - bz * s) * (p.mirror ? -1 : 1); // which shoulder the ball comes over
+        q = lerpPose(q, Object.assign({}, q, { gHand: pl.liner ? [0.5, 3.3, 2] : [0.5 + 0.35 * back, 6.05, 1.2], head: clamp(back, -1, 1) * 0.75, nod: pl.liner ? 0 : -0.35, lean: q.lean * 0.7 }), run1); }
       if(pl) fieldAction(q,pl,i,T,base,st0);
       if (pl && st0.q && mdt<.3) {
         const target = q;
@@ -216,7 +232,26 @@
       let whoW = 4, bestW = 1e9;
       [4, 5, 6].forEach((i) => { const h0 = this.spotOf(i), d = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]); if (d < bestW) { bestW = d; whoW = i; } });
       const h0 = this.spotOf(whoW), distW = Math.hypot(spotW[0] - h0[0], spotW[1] - h0[1]), tc = T * uW;
-      return Object.assign(pl, { who: whoW, spot: spotW, pace: clamp(distW / Math.max(0.28, tc - REACT - 0.35), 10, RUN * 2.6), tc, end: T, hr: true, uW, leapt: false, air: true, out: false, grab: null });
+      return Object.assign(pl, { who: whoW, spot: spotW, pace: clamp(distW / Math.max(0.28, tc - REACT - 0.35), 10, RUN * 2.6), tc, end: T, hr: true, uW, leapt: false,
+        leap: (this.park && S.parks ? S.parks.height(this.park, deg) : 10) < 16 && root.DingersBroadcast.homerHeight(bb, uW) < (this.park && S.parks ? S.parks.height(this.park, deg) : 10) + 15, // only at one he has a chance at; the rest he turns and watches
+        air: true, out: false, grab: null });
+    }
+    // how he plays it: what the ball leaves him time for, and which side of him it is on
+    { const go = dist > 1 ? [(spot[0] - h[0]) / dist, (spot[1] - h[1]) / dist] : [0, -1], bu = [land[0] / Ll, land[1] / Ll], m = this.fielders && this.actor(who)?.mirror ? -1 : 1;
+      const lat = ((spot[0] - h[0]) * bu[1] - (spot[1] - h[1]) * bu[0]) * m, need = dist / Math.max(0.3, tc - REACT - 0.15);
+      let look = [-bu[0], -bu[1]], reach = [0, 1.1], how = pl.liner ? "liner" : "fly";
+      if (!out) { how = "pick"; look = dist > 6 ? go : look; reach = [0, 1.6]; }
+      else if (air) {
+        const luck = Math.abs(Math.sin(land[0] * 7.13 + land[1] * 3.71) * 999) % 1; // the same ball is always played the same way
+        if (dist > 14 && need > (pl.liner ? fast * 0.95 : 58)) { how = need > fast * 1.3 && bb.h < 60 && who < 7 && luck < 0.3 ? "dive" : "run"; look = go; reach = [0, how === "dive" ? 3.6 : 1.2]; }
+      } else if (who < 7 && Math.abs(lat) > 9 && need > fast * 0.55) {
+        how = lat > 0 ? "fore" : "back"; look = V.norm([go[0] * 0.5 - bu[0] * 0.5, go[1] * 0.5 - bu[1] * 0.5, 0]).slice(0, 2); reach = [how === "fore" ? 1.5 : -1.3, 1.8];
+      } else { how = "square"; reach = [0, 1.6]; }
+      const left = [-look[1] * m, look[0] * m], put = (r) => [0, 1].map((k) => spot[k] - left[k] * r[0] - look[k] * r[1]);
+      pl.how = how; pl.look = look; pl.bu = bu; pl.stand = put(reach);
+      const past = how === "dive" ? 3 : clamp(need * 0.22, 3, 11); pl.through = [0, 1].map((k) => pl.stand[k] + go[k] * past);
+      const rim = Math.hypot(pl.through[0], pl.through[1]); if (rim > wall - 5) pl.through = pl.stand;
+      if (out && (how === "fly" || how === "liner" || how === "square")) pl.early = clamp(tc - REACT - dist / (fast * 0.85), how === "fly" ? 0.26 : 0.04, 0.6); // time to spare: he gets there first and waits on it
     }
     // which bags the ball goes to
     let bags = [];
@@ -233,7 +268,7 @@
     pl.cover = [-1, -1, -1, -1, 8]; if (who === 8) pl.cover[4] = -1;
     need.forEach((b, k) => { pl.cover[b] = pick[k]; }); if (pl.carry) pl.cover[pl.carry] = who;
     // the throws, one after the other: never before the next man is at his bag, and after a runner who is safe
-    let from = who, at = spot, t = grab + 0.55;
+    let from = who, at = spot, t = grab + (pl.how === "dive" ? 1.55 : 0.55); // off the ground first
     // A deep drive goes through the free infielder. Leave the three
     // covering defenders in place, and send the near outfielder behind him.
     if(!out && !bb.walkoff && Ll>265 && who>=4 && who<=6){

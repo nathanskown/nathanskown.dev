@@ -294,7 +294,9 @@ for(const tick of [1,1/120]) for(const mirror of [false,true]) {
   for(const quick of [true,false]) for(const [bk,base] of [["1B",1],["2B",2],["3B",3],["HR",4]]){
     const bb={bk,dur:1600,hr:base===4,reach:true};
     const plan=broadcast.plan(bb,{end:2,throws:[]},quick);
-    const frame=broadcast.frame(plan,1.61);
+    const wait=plan.watch; assert.equal(wait>0,base===4); // a homer is watched into the seats before the cut to the trot
+    if(wait) assert.equal(broadcast.frame(plan,1.61).shot,null);
+    const frame=broadcast.frame(plan,1.61+wait);
     assert.equal(frame.shot.name,"follow");
     assert(frame.time<plan.arrival);
     assert(broadcast.frame(plan,plan.duration/1000).time>plan.arrival);
@@ -639,4 +641,30 @@ for(const park of S.parks.PARKS) {
   b.save(); assert.equal(b.store.held.innings,undefined,"a finished game came back from the other tab"); assert.equal(b.store.held.derby.key,"d1");
   b.store.held.innings=half("k2",250); b.save(); a.save(); assert.equal(a.store.held.innings.key,"k2","a different game was dropped");
   console.log("Saves: damaged files open, two tabs keep both sets of games and half-finished ones");
+}
+
+// A home run comes down on something, bounces with less in it each time, and ends at rest where anybody could find it.
+{
+  const deck=(a,b)=>{ // seats from 14 ft past a 375 ft wall, 13 ft up, climbing half a foot a foot; grass under everything
+    const top=(p)=>{ const r=Math.hypot(p[0],p[2]); return r>389 ? 13+(r-389)*.54 : 0; };
+    if(b[1]>top(b)) return null; const l=Math.hypot(.54,1), r=Math.hypot(b[0],b[2]);
+    return {t:.5,n:top(b)?[-b[0]/r*.54/l,1/l,-b[2]/r*.54/l]:[0,1,0],kind:top(b)?"seats":"ground"}; };
+  for(const over of [3,20,60]) for(const h of [40,80,118]) {
+    const bb={from:{x:0,y:1,z:3},to:{x:0,y:375+over,z:22},h,uW:375/(375+over),dur:2000};
+    const p=broadcast.homerPath(bb,deck);
+    assert(p.hits.length>=1 && p.hits.length<=9,"it lands"); assert(p.end-p.t0<=5.1);
+    assert(Math.abs(broadcast.homerAt(p,p.t0)[1]-broadcast.homerHeight(bb,bb.uW))<.01,"no jump at the fence");
+    for(let i=1;i<p.pts.length;i++) assert(Math.hypot(...p.pts[i].map((x,k)=>x-p.pts[i-1][k]))<4,"no skipping");
+    assert.deepEqual(broadcast.homerPath(bb,deck).rest,p.rest); // the same ball always lands the same way
+  }
+}
+
+// Walk-up music: every song a player can pick is written, fills its bars exactly, and starts on the first beat.
+{
+  const M=require("../wip/dingers/js/music.js"), ST=require("../wip/dingers/js/career-story.js");
+  for(const n of [...ST.SONGS,"Haul Away, Shortstop (Sea Shanty)"]) assert(M.SONGS[n],"no music for "+n);
+  for(const n of M.NAMES) { const s=M.SONGS[n], total=s.bar*s.chords.length, sc=M.score(n);
+    for(const [ins,,notes] of s.parts) assert.equal(notes.trim().split(/\s+/).reduce((a,w)=>a+ +(w.split(":")[1]||1),0),total,n+" "+ins);
+    for(const k of ["kick","snare","clap","hat","stomp"]) if(s[k]) assert.equal(s[k].length,s.bar*4,n+" "+k);
+    assert(sc.events.every(e=>e.t>=0 && e.t<sc.beats && (e.m===undefined || (e.m>20 && e.m<100))),n); assert(sc.events.some(e=>e.t===0)); }
 }
