@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-26T04:47:51+00:00",
+ "updated": "2026-12-26T05:13:31+00:00",
  "items": [
+  {
+   "at": "2026-12-26T05:10:55+00:00",
+   "msg": "Extend wide-shot crowd detail, soften elbow contours and settle pre-pitch motion"
+  },
+  {
+   "at": "2026-12-26T05:10:00+00:00",
+   "msg": "Refine Dingers night lighting, player materials, broadcast framing and Career presentation"
+  },
   {
    "at": "2026-12-25T23:19:23+00:00",
    "msg": "Dingers: close buttons always in view, retired career tabs, umpire fade, team names"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-25T07:10:15+00:00",
    "msg": "Markets and Sports lead with the job: a ticker box, index levels and today's games; Screener filters before the drawing; a one-page résumé"
-  },
-  {
-   "at": "2026-12-25T06:47:49+00:00",
-   "msg": "Dingers: rebuild player gear, body details and fielding movement"
-  },
-  {
-   "at": "2026-12-25T06:47:49+00:00",
-   "msg": "Dingers: release check fixes and detailed jerseys"
   }
  ]
 }
