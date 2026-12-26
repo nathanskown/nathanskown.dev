@@ -248,7 +248,7 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
   already passed. **Rings** on the next Opening Day with the same club. **Rival** card once a game. **Season film** at season's end.
   New sets: `numbers` and `statue` in `career-sets.js`. Set pieces must stay within 90 feet of the middle (the graphics test checks).
 - The far crowd is drawn as small heads and shoulders (`speck` in `engine.js`), near seats as real 3D people (`crowd.js`).
-- Slow-motion replays after homers only play by themselves if "Slow-motion replays" is on in Settings. A homer is three angles at most.
+- Slow-motion replays play after homers and walk-offs (owner's choice, Dec 26, 2026), from one camera with no cuts. "Slow-motion replays" in Settings turns them off, and so does "Short highlights". With a replay coming, a homer stays on the seats and skips the trot shot: hit, seats, replay. The trot then plays behind the result card.
 - Tests: `node tools/dingers-plays-test.cjs`.
 
 ## Not built (on purpose or for later)

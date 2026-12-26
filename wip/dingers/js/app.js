@@ -1191,6 +1191,7 @@
   const ROOKIE = 0.75; // Rookie timing: how much of a swing's timing error counts
   const brokeBat = (e) => !!(e && e.inp && e.inp.action === "swing" && e.res.ev != null && e.res.ev < 74 && e.inp.dt > 15 && e.ab.pitch.x < 0.34 && e.res.kind !== "HR");
   /* ---------- the replay: a homer or a walk-off hit once more, slowly, from beside the plate ---------- */
+  const willReplay = () => store.autoReplay !== false && !store.shortReplay && !!stage && !cur.top && !cur.derby && !!cur.bb?.dur && (cur.out.res.kind === "HR" || !!cur.out.res.walkoff) && game.mode !== "tutorial" && game.mode !== "showcase" && !reduceMQ.matches;
   function startReplay(now) {
     cur.canSkip=false;
     $("broadcast").hidden = true;
@@ -1321,6 +1322,8 @@
       cur.resolvedAt=Math.max(bb.dur,1000*(Math.max(cur.timeline.score,bb.out?play.end:0)-cur.timeline.cut));
       cur.resultAt=now+cur.timeline.duration;
       if(bb.walkoff && cur.feature) cur.resultAt+=1150;
+      // a homer with its replay to come stays on the seats, then goes to the replay: hit, seats, replay is three angles
+      if(bb.hr && willReplay()) { cur.timeline.score=0; cur.resolvedAt=bb.dur; cur.resultAt=Math.min(cur.resultAt,now+bb.dur+1000*cur.timeline.watch+900); }
     }
     if(cur.walk){
       cur.resultAt=now+4020;
@@ -1498,14 +1501,14 @@
             const plan=cur.timeline, elapsed=(now-cur.afterAt)/1000;
             const {time,shot}=DingersBroadcast.frame(plan,elapsed);
             st.bb.playTime=time;
-            if (stage && shot && (stage.shotState.name!==shot.name || stage.shotState.base!==shot.base)) {
+            if (stage && shot && !(cur.bb.hr && willReplay()) && (stage.shotState.name!==shot.name || stage.shotState.base!==shot.base)) {
               stage.shot(shot.name,shot);
             }
             if (u>=1) {
               st.bb.arrival=elapsed-plan.land;
               if (!cur.canSkip && !store.shortReplay) {
                 cur.canSkip=true;
-                $("replay").firstElementChild.textContent=plan.tag?"Tag up":plan.base?"On the bases":"In play";
+                $("replay").firstElementChild.textContent=plan.tag?"Tag up":plan.base?(cur.bb.hr && willReplay()?"Gone":"On the bases"):"In play";
                 $("replay").hidden=false;
               }
               if (shot?.name==="relay" && cur.canSkip) $("replay").firstElementChild.textContent="Back to the mound";
@@ -1579,7 +1582,7 @@
         publishResult(now);
         if (now >= cur.resultAt) {
           const r = cur.out.res;
-          if (store.autoReplay && !store.shortReplay && !cur.top && !cur.derby && stage && st.hit && cur.bb && cur.bb.dur && (r.kind === "HR" || r.walkoff) && game.mode !== "tutorial" && game.mode !== "showcase" && !reduceMQ.matches) { startReplay(now); return replayState(Object.assign(st, { bb: null, s: null, swing: null, shake: 0, walk: null }), now); }
+          if (st.hit && willReplay()) { startReplay(now); return replayState(Object.assign(st, { bb: null, s: null, swing: null, shake: 0, walk: null }), now); }
           afterPitch();
         }
       }
@@ -2207,7 +2210,7 @@
   }
   displaySettings();
   $("rookieIn").addEventListener("change", (e) => { store.rookie = !!e.target.checked; save(); });
-  function lagShow() { $("shortReplay").checked = !!store.shortReplay; $("autoReplay").checked = !!store.autoReplay; $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
+  function lagShow() { $("shortReplay").checked = !!store.shortReplay; $("autoReplay").checked = store.autoReplay !== false; $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
   $("lagIn").addEventListener("input", (e) => { store.lag = Math.max(-100, Math.min(100, Math.round(+e.target.value / 5) * 5)); save(); lagShow(); });
   let lagRun = null;
   for (const button of [$("lagCal"), $("drillStart")]) button.addEventListener("click", () => {
