@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-27T08:17:59+00:00",
+ "updated": "2026-12-27T20:23:13+00:00",
  "items": [
+  {
+   "at": "2026-12-27T20:22:49+00:00",
+   "msg": "Dingers: preview training gains and vary second-base odds with the play"
+  },
   {
    "at": "2026-12-27T08:17:23+00:00",
    "msg": "Markets city: draw the window lights on very short building sections"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-26T05:10:00+00:00",
    "msg": "Refine Dingers night lighting, player materials, broadcast framing and Career presentation"
-  },
-  {
-   "at": "2026-12-25T23:19:23+00:00",
-   "msg": "Dingers: close buttons always in view, retired career tabs, umpire fade, team names"
   }
  ]
 }
