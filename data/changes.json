@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-27T20:52:39+00:00",
+ "updated": "2026-12-27T23:17:26+00:00",
  "items": [
+  {
+   "at": "2026-12-27T23:09:32+00:00",
+   "msg": "Add Career clubhouse stats, broadcast motion, replay highlights and downloadable game cards"
+  },
+  {
+   "at": "2026-12-27T23:01:32+00:00",
+   "msg": "Lead with Career in a new clubhouse, retire the daily jam and add broadcast shots"
+  },
   {
    "at": "2026-12-27T20:52:13+00:00",
    "msg": "Dingers: keep fielders and runners apart, finish story sets, fix RBI rules"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-26T06:33:48+00:00",
    "msg": "Dingers: show the ballpark from the dugout rail, and natural hair and caps from behind"
-  },
-  {
-   "at": "2026-12-26T06:33:48+00:00",
-   "msg": "Dingers: hands, gloves, arms and bats no longer pass through anything; two tabs keep a half-finished game"
-  },
-  {
-   "at": "2026-12-26T05:10:55+00:00",
-   "msg": "Extend wide-shot crowd detail, soften elbow contours and settle pre-pitch motion"
   }
  ]
 }
