@@ -252,6 +252,13 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - Tests: `node tools/dingers-plays-test.cjs`.
 - `node tools/dingers-spacing-test.cjs` acts out real plays and fails if fielders and runners pass through each other; it also covers RBI on double plays and the league RBI race.
 
+## Dingers 2.0: depth (Dec 27)
+- The full account is `docs/DINGERS-CODEX-HANDOFF.md`: new files, events, data for whoever draws it, saves and tests.
+- Save version 5. `C.READS` in `career.js` is the only list of versions that open. A second list in the screens once turned every version 4 save away
+  before release, so never add another.
+- `career-rooms.js` is plain on purpose and safe to replace. The rest of the new Career files hold rules and words, not looks.
+- Rivalries, specialties and chemistry never touch a pitch you see (`dingers-career-depth-test.cjs` checks it).
+
 ## Not built (on purpose or for later)
 
 - Public leaderboards (the brief said not yet). Multiplayer.
