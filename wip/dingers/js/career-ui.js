@@ -483,7 +483,7 @@
     const k = g.i < C.PAS ? g.inns[g.i] : 9, sc = C.scoreAt(g, Math.min(9, k));
     const rows = (g.debut ? [7] : g.inns).map((inn, i) => {
       const p = g.pas[i];
-      if (p) return `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? ` · ${p.runs} RBI` : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
+      if (p) return `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? (p.kind === "DP" ? " · a run scored" : ` · ${p.runs} RBI`) : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
       if (i === g.i) { const a = i ? C.scoreAt(g, g.inns[i - 1]) : null, gap = a && (sc.us - a.us || sc.them - a.them) ? ` · since your last at-bat: ${sc.us - a.us ? `your side scored ${sc.us - a.us}` : "your side didn't score"}, ${sc.them - a.them ? `they scored ${sc.them - a.them}` : "they didn't score"}` : a ? " · no runs since your last at-bat" : "";
         return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${esc(C.ord(inn))} inning${gap}</small></span></li>`; }
       return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${esc(C.ord(inn))} inning</small></span></li>`;
@@ -741,6 +741,7 @@
       ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
       ${i != null ? `<button type="button" class="dg-cta" data-a="offer" data-v="${i}">Sign with the ${esc(TM.byId[o.club].name)}</button>` : ""}</li>`;
   }
+  const WHY_OUT = { mlb: "The hits stopped coming, and the club needs the roster spot.", aaa: "A quiet year in Triple-A, and the club is moving on.", minors: "The climb has stalled, and the club wants to look at younger players." }; // career.js, releaseCheck
   function renderOffers(nx) {
     const o = nx.list[0], ag = L.people(car).agent.name;
     if (nx.kind === "spons") return void (body().innerHTML = `${head(o.brand, "Sponsorship offer")}
@@ -767,7 +768,7 @@
       <p class="cr-lead">You're a free agent. ${esc(ag)} has the offers lined up. Money, years, your role and a chance to win: you choose.</p>
       <ul class="cr-deals">${nx.list.map((x, i) => offerCard(x, i)).join("")}</ul>`);
     if (nx.kind === "rel") return void (body().innerHTML = `${head("Released", `${car.year} · age ${car.age}`)}
-      <p class="cr-lead">${esc(o.why || "The club needs the roster spot.")} ${o.clubs.length ? `${esc(ag)} has found ${o.clubs.length === 1 ? "one club" : "two clubs"} willing to give you a minor league deal at ${esc(C.LV[o.level].name)}.` : "Nobody's calling."}</p>
+      <p class="cr-lead">${WHY_OUT[o.why] || "The club needs the roster spot."} ${o.clubs.length ? `${esc(ag)} has found ${o.clubs.length === 1 ? "one club" : "two clubs"} willing to give you a minor league deal at ${esc(C.LV[o.level].name)}.` : "Nobody's calling."}</p>
       <div class="cr-list">${o.clubs.map((c, i) => `<button type="button" class="cr-opt" data-a="offer" data-v="${i}"><b>Sign with the ${esc(c.full)}</b><small>A minor league deal with the ${esc(c.team)}. Earn your way back</small></button>`).join("")}
       <button type="button" class="cr-opt" data-a="offer" data-v="retire"><b>Retire</b><small>Hang them up. Your career goes in the book</small></button></div>`);
     body().innerHTML = `${head("Offers", "Winter")}<button type="button" class="dg-cta" data-a="hub">Back</button>`;

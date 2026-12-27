@@ -517,7 +517,7 @@
     if (res.kind === "BB") l.bb = 1;
     else if (res.label === "Sacrifice fly") { /* not an at-bat */ }
     else { l.ab = 1; if (res.kind === "K" || res.kind === "KL") l.k = 1; if (res.hit) { l.h = 1; if (STAT[res.kind] !== "h") l[STAT[res.kind]] = 1; } }
-    l.rbi = res.runs || 0; if (res.kind === "HR") l.r = 1;
+    l.rbi = res.kind === "DP" ? 0 : res.runs || 0; if (res.kind === "HR") l.r = 1; // a run that scores on a double play counts, but nobody gets an RBI
     return l;
   }
   function recordPA(car, sc, gs, log) {

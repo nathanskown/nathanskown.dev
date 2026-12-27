@@ -172,6 +172,9 @@
       S.box("gloss", -7.7, 2.1, -5.2, 2, 4.2, 2.4, STEEL); for (let k = 0; k < 3; k++) { S.turned("gloss", -7.7 + (k - 1) * 0.55, 4.2, -5, [[0.16, 0], [0.05, 0.12], [0.05, 0.4], [0.2, 0.75], [0.17, 0.75]], k % 2 ? GOLD : [0.55, 0.57, 0.6], 14); }
       S.box("matte", 0, 3.2, -6.35, 2.3, 3.6, 0.35, DARK); panelLight(S, -3, 9.4, 0, 3.6, 1.8); panelLight(S, 3, 9.4, 0, 3.6, 1.8);
       S.lamps.push([[3, 3.8, -3.4], [1, 0.8, 0.45], 0.12, 3]);
+      S.box("soft", 0, 4.75, 13.1, 18, 9.5, 0.2, shade(wall, 0.9)); S.box("matte", 0, 1.75, 12.92, 18, 3.5, 0.15, WALNUT); S.box("gloss", 0, 3.55, 12.86, 18, 0.14, 0.2, OAK); // the wall behind you, and the door that closed
+      S.box("matte", -3.6, 3.85, 12.84, 4.3, 7.7, 0.16, OAK); S.box("matte", -3.6, 3.7, 12.74, 3.6, 7.2, 0.16, WALNUT); S.ball("gloss", -2.2, 3.5, 12.55, 0.16, BRASS);
+      for (const [x, c] of [[1.6, S.A], [4.6, S.B]]) { S.box("matte", x, 6, 12.86, 2.3, 2.9, 0.14, DARK); S.box("matte", x, 6, 12.78, 1.9, 2.5, 0.06, CREAM); S.box("matte", x, 5.8, 12.74, 1.3, 1.4, 0.05, shade(c, 0.7)); }
       if (!o.stand) {
         S.box("matte", 0, 1.55, 0, 2.1, 0.3, 2, DARK);
         for (const x of [-0.9, 0.9]) for (const z of [-0.85, 0.85]) S.post("gloss", x, 0, z, 0.06, 0.06, 1.5, STEEL, 8);
@@ -239,6 +242,7 @@
       for (let i = -7; i <= 7; i++) for (let j = -2; j < 7; j++) if ((i + j) & 1) S.box("gloss", i * 3, 0.004, j * 3, 3, 0.01, 3, [0.088, 0.08, 0.072]);
       for (const x of [-17, -9.4, 9.4, 17]) { S.box("matte", x, 0.5, -6.6, 2.5, 1, 2.5, stone); S.turned("matte", x, 1, -6.6, [[1.1, 0], [1.1, 0.25], [0.92, 0.5], [0.84, 13], [1.05, 13.5], [1.2, 13.9]], stone, 26); S.box("matte", x, 15.3, -6.6, 2.7, 0.9, 2.7, stone); }
       S.box("matte", 0, 16.3, -6.8, 46, 1.4, 3, stone);
+      for (const s of [-1, 1]) { const x = s * 22.9; S.box("soft", x, 11, 5, 0.3, 22, 28, shade(stone, 0.38)); S.box("matte", x - s * 0.3, 16.3, 5, 0.8, 1.4, 28, stone); S.box("matte", x - s * 0.25, 0.6, 5, 0.5, 1.2, 28, stone); for (const z of [-1, 6, 13]) { S.box("matte", x - s * 0.4, 8.4, z, 0.7, 15, 1.8, shade(stone, 0.8)); if (z < 13) { S.box("gloss", x - s * 0.25, 7, z + 3.5, 0.22, 3.7, 2.7, WALNUT); S.box("gloss", x - s * 0.4, 7, z + 3.5, 0.1, 3.3, 2.3, [0.3, 0.17, 0.07]); S.box("glow", x - s * 0.8, 9.3, z + 3.5, 0.16, 0.1, 1.4, [2, 1.6, 1]); } } } // the side walls
       const plaque = (x, y, w, h, main) => { S.box("gloss", x, y, -8.7, w + 0.35, h + 0.35, 0.22, WALNUT); S.sign(x, y, -8.55, w, h, main ? 640 : 160, (g, W, H) => {
         const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, "#9a6a34"); q.addColorStop(0.5, "#69421f"); q.addColorStop(1, "#442a12"); g.fillStyle = q; g.fillRect(0, 0, W, H); g.strokeStyle = "#f0c888"; g.lineWidth = W / 50; g.strokeRect(W * 0.04, H * 0.03, W * 0.92, H * 0.94);
         g.fillStyle = "#6d451f"; g.beginPath(); g.ellipse(W / 2, H * 0.27, W * 0.135, H * 0.125, 0, 0, 7); g.fill(); g.fillStyle = "#c08a4a"; g.beginPath(); g.ellipse(W / 2, H * 0.275, W * 0.105, H * 0.1, 0, 0, 7); g.fill(); g.fillStyle = "#7d5226"; g.beginPath(); g.ellipse(W / 2, H * 0.21, W * 0.125, H * 0.062, 0, Math.PI, 0); g.fill(); g.fillRect(W * 0.36, H * 0.205, W * 0.28, H * 0.017); g.fillStyle = "#a06c34"; g.beginPath(); g.ellipse(W / 2, H * 0.45, W * 0.22, H * 0.075, 0, Math.PI, 0); g.fill();

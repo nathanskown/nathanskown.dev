@@ -169,7 +169,7 @@
   function aceAB(car, res, extra) {
     const a = people(car).ace, h = a.h2h; h.pa++;
     if (res.kind === "BB") h.bb++; else if (res.label !== "Sacrifice fly") { h.ab++; if (res.kind === "K" || res.kind === "KL") h.k++; if (res.hit) h.h++; if (res.kind === "HR") h.hr++; }
-    h.rbi += res.runs || 0;
+    h.rbi += res.kind === "DP" ? 0 : res.runs || 0;
     a.last = { y: car.year, level: car.level, res: res.banner || res.label || res.kind };
     if (res.kind === "HR") { a.moments.unshift({ y: car.year, t: `Homer off ${a.name}${extra && extra.dist ? `, ${extra.dist} feet` : ""} (${K.LV[car.level].name})` }); trophy(car, "rivalHR"); rel(car, "ace", -8, "You took him deep"); }
     else if (res.kind === "K" || res.kind === "KL") { if (h.k === 1) a.moments.unshift({ y: car.year, t: `First strikeout against ${a.name} (${K.LV[car.level].name})` }); rel(car, "ace", -2); }

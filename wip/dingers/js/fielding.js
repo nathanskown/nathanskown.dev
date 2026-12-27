@@ -16,6 +16,7 @@
   const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
   const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0,60.5]]; // beside each bag, on the infield side: the runner gets the bag
   const OPEN = [null, [-1, 0], [0, -1], [1, 0], [0, 1]]; // the way in from each bag toward the middle of the diamond, clear of both base lines
+  const CLEAR = 2.1; // ft between a fielder's middle and a runner's, unless there is a tag to make
   const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
   const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /* ---------- a foot on the bag ----------
@@ -119,6 +120,12 @@
         p.fs = {at:[p.pos[0],-p.pos[2]], yaw:p.yaw, ph:0, q:p.held?.q};
       }
     }
+    const outAt = (b) => Object.values(this.runPlan?.plan || {}).some((r) => r.out && r.to === b) || b === 1 && !!pl?.throws.some((t) => t.to === 1) && !pl.air;
+    const men = []; { // where the runners are, and which way each is going
+      for (const p of [...(this.runners || []), this.batter]) {
+        const r = p === this.batter ? this.bRun : p?.rs; if (!r || !r.at || r.gone || p.away || p === this.batter && !(r.d > 6)) continue;
+        const was = r.seenAt || r.at, vx = r.at[0] - was[0], vy = r.at[1] - was[1], v = Math.hypot(vx, vy); r.seenAt = r.at.slice(); men.push(v > 0.05 ? [r.at[0], r.at[1], vx / v, vy / v] : [r.at[0], r.at[1], 0, 0]);
+      } }
     for (let i = 0; i < (pl || reset ? 9 : 7); i++) {
       if (i === 7 && !reset && T < 0.25) continue; // he finishes his delivery first
       const p = this.actor(i), home = this.spotOf(i);
@@ -158,13 +165,13 @@
           if (forceAt(pl, base)) goal = this.forceSpot(base, pl.feed[base]).at; // the out is made here
           else if (base < 5) { // somebody is coming through or stopping here: the bag and the lane to it are his, so wait a stride inside
             const mine = pl.throws.some((t) => t.to === base) && pl.out, by = pl.visits || [];
-            if (!mine && by[base]) goal = [BAG[base][0] + OPEN[base][0] * 4.2, BAG[base][1] + OPEN[base][1] * 4.2];
+            if (!mine && (by[base] || base === 1 && pl.air)) goal = [BAG[base][0] + OPEN[base][0] * 4.2, BAG[base][1] + OPEN[base][1] * 4.2];
             else if (mine && base === 1) goal = [BAG[1][0] - 2.8, BAG[1][1] - 0.2];
             else if (mine && base === 2) goal = [-2.3, BAG[2][1] - 1.3]; // a tag or the pivot at second or third: on the far side of the bag from the runner sliding in
             else if (mine && base === 3) goal = [BAG[3][0] + 1.3, BAG[3][1] - 2.3];
           }
-          const held = base < 4 && (this.runners || [])[base - 1]; // a runner is staying on this bag: give him the bag and stand beside him, not in his lap
-          if (held?.rs && !held.rs.gone && held.rs.d < 6 && !pl.throws.some((t) => t.to === base)) goal = [BAG[base][0] + (goal[0] - BAG[base][0]) * .8 - (goal[1] - BAG[base][1]) * 1.1, BAG[base][1] + (goal[1] - BAG[base][1]) * .8 + (goal[0] - BAG[base][0]) * 1.1]; } else goal = st0.at;
+          const held = base > 1 && base < 4 && (this.runners || [])[base - 1]; // a runner is staying on this bag: give him the bag and stand beside him, not in his lap
+          if (held?.rs && !held.rs.gone && held.rs.d < 6 && (pl.air && !outAt(base) || !pl.throws.some((t) => t.to === base))) goal = [BAG[base][0] + (goal[0] - BAG[base][0]) * .8 - (goal[1] - BAG[base][1]) * 1.1, BAG[base][1] + (goal[1] - BAG[base][1]) * .8 + (goal[0] - BAG[base][0]) * 1.1]; } else goal = st0.at;
       } else if(pl?.backup?.who===i && T>REACT){
         goal=pl.backup.at;
       } else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps
@@ -186,6 +193,8 @@
       if (reset) {
         goal=i===7?[0,60.5]:home;
         speed=Math.min(13,4+far(goal,st0.at)*.6); pose=null; run1=0;
+        const late=base===1 && this.bRun; // the batter is still running it out: stay put until he is past the bag
+        if(late && this.batter.away!==true && (late.d<88 || late.d>90.1 && !(late.exit>6))) goal=st0.at;
         const distance=far(goal,st0.at);
         face=distance>.4 ? [goal[0]-st0.at[0],goal[1]-st0.at[1]] :
           i===8 ? [0,60] : [-goal[0],-goal[1]];
@@ -209,6 +218,12 @@
         else if (push === 1 && st0.owed > 0) { const back = Math.min(st0.owed, full * 0.35, L - stepL); stepL += back; st0.owed -= back; }
       } else { st0.go = 0; st0.owed = 0; }
       if (L > 1e-3) { st0.at[0] += (dx / L) * stepL; st0.at[1] += (dy / L) * stepL; }
+      if ((pl || reset) && !(base > 0 && outAt(base) && !reset) && !(i === pl?.who && !(T > pl.grab + 0.3))) for (const m of men) { // nobody runs or stands inside a runner: unless he is making the tag, he goes round
+        const on = clamp((st0.at[0] - m[0]) * m[2] + (st0.at[1] - m[1]) * m[3], 0, 9); // a man running needs the ground just ahead of him too
+        const x = st0.at[0] - m[0] - m[2] * on, y = st0.at[1] - m[1] - m[3] * on, d = Math.hypot(x, y); if (d >= CLEAR) continue;
+        const s = m[2] ? (x * m[3] - y * m[2] >= 0 ? 1 : -1) : 0, ux = s ? s * m[3] : d > 0.05 ? x / d : 1, uy = s ? -s * m[2] : d > 0.05 ? y / d : 0; // off to the side of a man running, straight back from one standing
+        const go = Math.min(CLEAR - d, 16 * Math.max(mdt, 0)); st0.at[0] += ux * go; st0.at[1] += uy * go;
+      }
       const clock = pl ? (pl.air ? 1.8 : 1.18) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
       st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));
       if (moving && !pose) st0.ph = advanceGait(st0.ph, stepL, Math.min(1, st0.vk * 1.15)); // feet keep pace with the ground (no sliding)

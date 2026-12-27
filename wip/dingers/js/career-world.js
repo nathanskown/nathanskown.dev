@@ -130,7 +130,7 @@
     const r = rng(`${seed}|bats|${year}|${level}|${lg}`), out = [];
     for (let i = 0; i < 17; i++) {
       const star = i < 3;
-      const avg = i === 0 ? 0.34 + r() * 0.045 : star ? 0.315 + r() * 0.04 : 0.255 + r() * 0.06, hrp = star ? 0.045 + r() * 0.035 : 0.018 + r() * 0.04, iso = 0.12 + hrp * 3.2 + r() * 0.04, obp = avg + 0.06 + r() * (star ? 0.06 : 0.05), rbi = 0.1 + hrp * 2.4 + r() * 0.03;
+      const avg = i === 0 ? 0.34 + r() * 0.045 : star ? 0.315 + r() * 0.04 : 0.255 + r() * 0.06, hrp = star ? 0.045 + r() * 0.035 : 0.018 + r() * 0.04, iso = 0.12 + hrp * 3.2 + r() * 0.04, obp = avg + 0.06 + r() * (star ? 0.06 : 0.05), rbi = 0.07 + hrp * 1.6 + r() * 0.03; // a full season: about 80 for a regular, 125 to 155 for the league leader
       out.push({ id: `${lg}${i}`, name: `${FN[(i * 5 + year) % FN.length]} ${LN[(i * 7 + year * 3 + lg.length) % LN.length]}`, avg, hrp, slg: avg + iso, obp, rbi, team: null });
     }
     return out;

@@ -250,6 +250,7 @@ Rebuilt from the "Dingers playtest" doc's notes (its own fix files couldn't be r
 - The far crowd is drawn as small heads and shoulders (`speck` in `engine.js`), near seats as real 3D people (`crowd.js`).
 - Slow-motion replays play after homers and walk-offs (owner's choice, Dec 26, 2026), from one camera with no cuts. "Slow-motion replays" in Settings turns them off, and so does "Short highlights". With a replay coming, a homer stays on the seats and skips the trot shot: hit, seats, replay. The trot then plays behind the result card.
 - Tests: `node tools/dingers-plays-test.cjs`.
+- `node tools/dingers-spacing-test.cjs` acts out real plays and fails if fielders and runners pass through each other; it also covers RBI on double plays and the league RBI race.
 
 ## Not built (on purpose or for later)
 
