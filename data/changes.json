@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-27T20:23:13+00:00",
+ "updated": "2026-12-27T20:52:39+00:00",
  "items": [
+  {
+   "at": "2026-12-27T20:52:13+00:00",
+   "msg": "Dingers: keep fielders and runners apart, finish story sets, fix RBI rules"
+  },
   {
    "at": "2026-12-27T20:22:49+00:00",
    "msg": "Dingers: preview training gains and vary second-base odds with the play"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-26T05:10:55+00:00",
    "msg": "Extend wide-shot crowd detail, soften elbow contours and settle pre-pitch motion"
-  },
-  {
-   "at": "2026-12-26T05:10:00+00:00",
-   "msg": "Refine Dingers night lighting, player materials, broadcast framing and Career presentation"
   }
  ]
 }
