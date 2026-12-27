@@ -571,6 +571,7 @@
   }
   // after the rules have answered: tell whoever is listening, and find the booth something to say. before: the state before the pitch
   function announce(before) {
+    if (isCareer() && !inSummer()) { cur.booth = ""; if (cur.out.res.paEnd) try { cur.booth = self.DingersCareerUI.booth(game, cur.out, said); MO.emitAll(MO.ofPitch(Object.assign(moBase("p" + game.log.length), { text: cur.booth }), self.DingersCareerUI.spot(game), cur.out.res, { us: game.sc.us + (cur.out.res.runs || 0), them: game.sc.them }, true)); } catch (e) { cur.booth = ""; } return; }
     if (!isInn() && !isDerby()) return;
     try {
       const { ab, out } = cur, gs = out.gs, n = isInn() ? namesOf(ab) : null, list = [];

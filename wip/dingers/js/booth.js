@@ -41,7 +41,9 @@
     cRival: ["{who} and {arm}, one more time.", "These two know each other well by now.", "{arm} against {who}. {h2h}."], cClutch: ["Late, close, and it's {who}.", "The game found {who}."],
     cUp: ["{who} is going to {what}.", "Pack the bags: {who} moves up to {what}."], cAward: ["{who}: {what}.", "It's official. {who} is {what}."], cEnd: ["One more wave from {who}.", "That's a career. {who}, everybody."],
   };
-  const fill = (t, d) => t.replace(/\{(\w+)\}/g, (m, k) => (d[k] == null || d[k] === "" ? m : d[k]));
+  // club names read "the Mariners" in a sentence, and "The Mariners" at the front of one. A college keeps its bare name
+  const the = (n) => (/^the /i.test(n) || !/(s|x|Surge|Crunch|Isotopes)$/.test(n) ? n : `the ${n}`);
+  const fill = (t, d) => t.replace(/\{(\w+)\}/g, (m, k) => (d[k] == null || d[k] === "" ? m : k === "us" || k === "them" ? the(String(d[k])) : d[k])).replace(/(^|[.!?] )the /g, "$1The ");
   // a line that has everything it needs and hasn't been said lately. used: an array the caller keeps
   function line(topic, d, seed, used) {
     const all = (LINES[topic] || []).map((t, i) => [`${topic}${i}`, fill(t, d || {})]).filter(([, t]) => !/\{\w+\}/.test(t)); if (!all.length) return "";
