@@ -1933,6 +1933,1343 @@
      ]
     }
    ]
+  },
+  {
+   "id": "port-18",
+   "topic": "port",
+   "title": "The central bank and the pension plan",
+   "text": [
+    "Marisol Quintero manages bonds for a pension plan in Bogotá that also invests abroad. Each quarter, she writes a note about interest rates in one foreign country. This time, it is a country in northern Europe.",
+    "## The central bank",
+    "The country's central bank says that it follows a simple rule. It looks at inflation and at the output gap, and gives each of the two gaps a weight of one half. Exhibit 1 shows the latest figures. The bank's rate stands at 4.25% today.",
+    "[1]",
+    "## Bonds",
+    "A ten-year government bond yields 4.40%. A ten-year bond whose payments rise with inflation yields 1.70%. Quintero's colleague, Joaquin Vela, takes the difference and writes: \"The market expects exactly this much inflation.\" The average forecast of 30 economists is 2.40%.",
+    "## The meeting",
+    "Before the meeting of the central bank in May, everyone expects an increase of 0.50 percentage points. The bank raises its rate by exactly this much. Vela is surprised that bond prices hardly move. \"A big change in the rate should have a big effect,\" he says.",
+    "The pension plan has 85,000 members. It has bought no new foreign bonds since January, and its board will decide in July if it should."
+   ],
+   "tables": [
+    {
+     "title": "Figures for the central bank's rule",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Neutral real rate",
+       "1.00%"
+      ],
+      [
+       "Inflation",
+       "3.50%"
+      ],
+      [
+       "Target for inflation",
+       "2.00%"
+      ],
+      [
+       "Output gap",
+       "−1.00%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Taylor rule",
+     "note": "PC-EM4",
+     "q": "According to the rule, the central bank's rate should be *closest* to:",
+     "choices": [
+      "3.75%",
+      "4.75%",
+      "5.75%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the neutral real rate: 3.50 + 0.5 × (3.50 − 2.00) + 0.5 × (−1.00) = 3.75.",
+      "1.00 + 3.50 + 0.5 × (3.50 − 2.00) + 0.5 × (−1.00) = 4.75.",
+      "This has the sign of the output gap wrong: 1.00 + 3.50 + 0.5 × (3.50 − 2.00) + 0.5 × 1.00 = 5.75."
+     ]
+    },
+    {
+     "c": "Breakeven inflation",
+     "note": "PC-EM5",
+     "q": "The breakeven rate of inflation is *closest* to:",
+     "choices": [
+      "1.70%",
+      "2.40%",
+      "2.70%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the real yield of the inflation-linked bond.",
+      "This is the forecast of the economists, not a figure from the bond market.",
+      "4.40 − 1.70 = 2.70."
+     ]
+    },
+    {
+     "c": "What breakeven inflation contains",
+     "note": "PC-EM5",
+     "q": "Vela's sentence about expected inflation is *best* corrected by saying that the difference also contains:",
+     "choices": [
+      "A premium for uncertain inflation",
+      "The real rate of return on government bonds",
+      "A premium for the risk of default"
+     ],
+     "answer": 0,
+     "why": [
+      "Investors in ordinary bonds want to be paid for the risk that inflation differs from what they expect.",
+      "Both bonds contain a real rate, so it drops out of the difference.",
+      "The government owes both bonds, so this risk is about the same in each."
+     ]
+    },
+    {
+     "c": "Expected news",
+     "note": "PC-EM2",
+     "q": "Bond prices hardly moved in May *most likely* because:",
+     "choices": [
+      "The central bank's rate has no effect on bonds",
+      "The increase was already part of the prices",
+      "An increase helps some bonds and hurts others"
+     ],
+     "answer": 1,
+     "why": [
+      "It does, but only when it differs from what people expect.",
+      "Only a surprise moves prices, and there wasn't one.",
+      "Nothing in the case suggests such an effect. Higher rates usually hurt all fixed-rate bonds."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-19",
+   "topic": "port",
+   "title": "Four questions from a trustee",
+   "text": [
+    "Every year, the trustees of a hospital foundation in Pittsburgh meet for two days in a hotel in the mountains. This year, the economist Cornelius Abbott has been invited to speak about growth and markets. A trustee, Lucinda Park, a retired surgeon, asks him four questions.",
+    "## The first question",
+    "\"In which kind of country would you expect the highest real interest rates?\" She has looked at Exhibit 1. The three countries have governments that are equally likely to pay their debts.",
+    "[1]",
+    "## The second question",
+    "\"We own bonds of a supermarket chain and bonds of a maker of trucks. They have the same rating today. Does it matter which ones we hold if a recession comes?\"",
+    "## The third question",
+    "\"Gold pays nothing, and shares pay dividends. Still, people tell me that shares have to offer a higher return. Why should that be?\" Abbott answers that she should think about when shares lose their value.",
+    "## The fourth question",
+    "\"Someone wants to sell us an office building. The seller says that it is as safe as a bond, because the tenants pay rent every month.\" The leases run for another six years. Selling the building would take the foundation about nine months.",
+    "The foundation has $340 million and gives $15 million to the hospital each year. The hotel has a view of a lake, which is frozen."
+   ],
+   "tables": [
+    {
+     "title": "Growth of the real economy",
+     "head": [
+      "Country",
+      "Average growth a year",
+      "Variation of growth"
+     ],
+     "rows": [
+      [
+       "Arden",
+       "1.0%",
+       "Low"
+      ],
+      [
+       "Brill",
+       "3.5%",
+       "High"
+      ],
+      [
+       "Corin",
+       "3.5%",
+       "Low"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Growth and real rates",
+     "note": "PC-EM3",
+     "q": "Based on Exhibit 1, the average real short-term rate should be highest in:",
+     "choices": [
+      "Arden",
+      "Brill",
+      "Corin"
+     ],
+     "answer": 1,
+     "why": [
+      "Growth is slowest there, so people have less reason to borrow from a richer future.",
+      "Real rates tend to be higher where growth is faster and where it varies more.",
+      "Growth is just as fast as in Brill, but it varies less."
+     ]
+    },
+    {
+     "c": "Credit quality in a recession",
+     "note": "PC-EM8",
+     "q": "In a recession, the bonds of the truck maker will *most likely*:",
+     "choices": [
+      "Lose more of their value than those of the supermarket chain",
+      "Lose as much as those of the supermarket chain, because the rating is the same",
+      "Gain, because interest rates usually fall in a recession"
+     ],
+     "answer": 0,
+     "why": [
+      "Customers can put off buying a truck, but they still buy food. The truck maker's cash flow falls by more.",
+      "The rating is the same today. The effect of the cycle on each business isn't.",
+      "Lower rates help, but the truck maker's spread is likely to widen sharply."
+     ]
+    },
+    {
+     "c": "Why shares earn a premium",
+     "note": "PC-EM9",
+     "q": "The *best* answer to the third question is that shares:",
+     "choices": [
+      "Pay dividends, which are taxed",
+      "Can be sold more quickly than gold",
+      "Tend to fall when people need money most"
+     ],
+     "answer": 2,
+     "why": [
+      "Taxes don't explain why investors ask for a premium for risk.",
+      "Being easy to sell would lower the return that investors ask for.",
+      "They do badly in hard times, so investors hold them only if they expect to be paid for it."
+     ]
+    },
+    {
+     "c": "Commercial property",
+     "note": "PC-EM11",
+     "q": "What the seller says about the building is:",
+     "choices": [
+      "Right, because rent is as steady as the interest on a bond",
+      "Incomplete, because its later value depends on the economy and it is hard to sell",
+      "Wrong, because property has nothing in common with a bond"
+     ],
+     "answer": 1,
+     "why": [
+      "Rent is steady only while the leases last and the tenants can pay.",
+      "After six years, the building is more like a share. A buyer needs premiums for both risks.",
+      "The rent under the present leases does resemble the interest on a bond."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-20",
+   "topic": "port",
+   "title": "Paying for active management",
+   "text": [
+    "The city of Tacoma has a retirement fund that invests with several managers. The chair of its investment committee, Bartholomew Reece, wants to know whether the most expensive of them, Larkspur, is worth its fee.",
+    "## Last year",
+    "Exhibit 1 shows how Larkspur divided the money last year, compared with the benchmark. For each group, Larkspur earned the same return as the benchmark did.",
+    "[1]",
+    "## The coming years",
+    "Larkspur's head, Imani Forde, describes how her team works. They make about 100 independent decisions a year. The correlation between their forecasts and the results is 0.05. Because of the fund's many rules, the transfer coefficient is only 0.60. Larkspur plans to run an active risk of 4% a year.",
+    "## The whole fund",
+    "Reece's adviser, Joni Takala, puts these figures together with those of the benchmark. The benchmark has a Sharpe ratio of 0.40 and a volatility of 16%. She assumes that Larkspur's active returns aren't correlated with the benchmark, and she wants to find the best level of active risk.",
+    "The city has 9,000 retired workers. Larkspur charges 0.60% a year, and two other managers charge less than half of that. The contract can be ended at any time with 30 days' notice."
+   ],
+   "tables": [
+    {
+     "title": "Weights and returns last year",
+     "head": [
+      "Group",
+      "Larkspur",
+      "Benchmark",
+      "Return"
+     ],
+     "rows": [
+      [
+       "Shares",
+       "70%",
+       "60%",
+       "9.0%"
+      ],
+      [
+       "Bonds",
+       "20%",
+       "35%",
+       "3.0%"
+      ],
+      [
+       "Property",
+       "10%",
+       "5%",
+       "5.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Value added",
+     "note": "PC-AM1",
+     "q": "Larkspur's value added last year, before its fee, was *closest* to:",
+     "choices": [
+      "0.70%",
+      "1.15%",
+      "7.40%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.10 × 9.0 − 0.15 × 3.0 + 0.05 × 5.0 = 0.70.",
+      "This leaves out the bonds, which Larkspur held less of: 0.10 × 9.0 + 0.05 × 5.0 = 1.15.",
+      "This is Larkspur's whole return, before the benchmark is subtracted: 0.70 × 9.0 + 0.20 × 3.0 + 0.10 × 5.0 = 7.40."
+     ]
+    },
+    {
+     "c": "Fundamental law",
+     "note": "PC-AM4",
+     "q": "Larkspur's expected active return in the coming years is *closest* to:",
+     "choices": [
+      "0.12%",
+      "1.20%",
+      "2.00%"
+     ],
+     "answer": 1,
+     "why": [
+      "This forgets the root of the number of decisions: 0.60 × 0.05 × 4 = 0.12.",
+      "The information ratio is 0.60 × 0.05 × √(100) = 0.30, and 0.30 × 4 = 1.20.",
+      "This leaves out the transfer coefficient: 0.05 × √(100) × 4 = 2.00."
+     ]
+    },
+    {
+     "c": "Optimal active risk",
+     "note": "PC-AM7",
+     "q": "With an information ratio of 0.30, the best level of active risk is *closest* to:",
+     "choices": [
+      "4.0%",
+      "4.8%",
+      "12.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is what Larkspur plans, not what would be best for the fund.",
+      "This leaves out the Sharpe ratio of the benchmark: 0.30 × 16 = 4.8.",
+      "(0.30 ÷ 0.40) × 16 = 12.0."
+     ]
+    },
+    {
+     "c": "Highest Sharpe ratio",
+     "note": "PC-AM6",
+     "q": "At the best level of active risk, the Sharpe ratio of the combined portfolio is *closest* to:",
+     "choices": [
+      "0.50",
+      "0.64",
+      "0.70"
+     ],
+     "answer": 0,
+     "why": [
+      "√(0.40^2 + 0.30^2) = 0.50.",
+      "This ignores the fund's rules, which cut the information ratio from 0.50 to 0.30: √(0.40^2 + 0.50^2) = 0.64.",
+      "This adds the two ratios without squaring them: 0.40 + 0.30 = 0.70."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-21",
+   "topic": "port",
+   "title": "The man who reads the clouds",
+   "text": [
+    "Fitzgerald Moon calls himself a market timer. Four times a year, he decides whether to hold shares or cash. Rosamund Achterberg picks shares and makes about 144 independent decisions a year. An endowment in Vermont can hire only one of them. Its director, Gwendolyn Sharpe, meets both.",
+    "## Skill",
+    "Moon claims that the correlation between his forecasts and the results is 0.20. For Achterberg, it is 0.05. Neither of them has any limits on what they may do. \"I'm four times as good,\" Moon says, \"and I work four days a year.\"",
+    "## Less risk",
+    "Sharpe finds Achterberg's portfolio a little too risky. She considers two ways to tone it down.",
+    "- She could put 30% of the money into cash.",
+    "- She could put 30% of the money into the benchmark.",
+    "## Doubts",
+    "Sharpe's assistant, Percival Dunn, looks at Achterberg's 144 decisions. Many of them are about banks. When she likes one bank, she usually likes the others too, and for the same reason.",
+    "## The economy",
+    "Moon also explains his latest decision. The economy has grown for eight years. Long-term yields have come down close to short-term yields. \"This is how a long expansion usually ends,\" he says. He has moved all the money into cash.",
+    "The endowment has $75 million. It pays for scholarships and for the roof of the library."
+   ],
+   "questions": [
+    {
+     "c": "Timing and stock picking",
+     "note": "PC-AM9",
+     "q": "Based on the fundamental law, who has the higher information ratio?",
+     "choices": [
+      "Moon, because his skill is four times as high",
+      "Achterberg, because she makes many more decisions",
+      "Neither, because the two effects cancel out"
+     ],
+     "answer": 1,
+     "why": [
+      "Skill counts, but so does the number of decisions.",
+      "Her ratio is 0.05 × √(144) = 0.60, and his is 0.20 × √(4) = 0.40.",
+      "They would cancel only if she made 64 decisions: 0.05 × √(64) = 0.40."
+     ]
+    },
+    {
+     "c": "Mixing with cash or the benchmark",
+     "note": "PC-AM3",
+     "q": "Which way to tone down Achterberg's portfolio leaves her information ratio unchanged?",
+     "choices": [
+      "Only the cash",
+      "Both the cash and the benchmark",
+      "Only the benchmark"
+     ],
+     "answer": 2,
+     "why": [
+      "Cash changes the active return and the active risk in different ways. It leaves the Sharpe ratio unchanged.",
+      "Cash is itself an active position against the benchmark, so it changes the ratio.",
+      "Active return and active risk both shrink by 30%, so their ratio stays the same."
+     ]
+    },
+    {
+     "c": "Decisions that aren't independent",
+     "note": "PC-AM10",
+     "q": "Because of what Dunn finds, the estimate of Achterberg's information ratio is *most likely*:",
+     "choices": [
+      "Too high",
+      "Too low",
+      "Correct"
+     ],
+     "answer": 0,
+     "why": [
+      "Several decisions about banks are really one decision, so 144 overstates the breadth.",
+      "Fewer independent decisions make the ratio smaller, not larger.",
+      "The law assumes that the decisions are independent of one another."
+     ]
+    },
+    {
+     "c": "Yield curve late in an expansion",
+     "note": "PC-EM6",
+     "q": "What Moon says about yields late in an expansion is:",
+     "choices": [
+      "Wrong, because the curve usually becomes steeper then",
+      "Wrong, because the curve doesn't change with the economy",
+      "Right, because the curve tends to flatten or invert then"
+     ],
+     "answer": 2,
+     "why": [
+      "It tends to become steeper in a recession, when short-term rates are cut.",
+      "Its slope tends to follow the cycle.",
+      "Short-term rates have risen by then, while long-term yields already reflect slower growth."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-22",
+   "topic": "port",
+   "title": "A busy day for a market maker",
+   "text": [
+    "Aldous Finch works for a company that is an authorized participant for many exchange-traded funds. Today, his daughter Clementine, who studies economics, is visiting him at work. He shows her two funds.",
+    "## The first fund",
+    "Exhibit 1 shows a fund that holds the 40 largest companies in Brazil. Shares are created in blocks of 50,000. For one block, Finch's company would pay about $8,000 in fees and trading costs.",
+    "[1]",
+    "\"The shares cost more than what's inside them,\" Clementine notices. \"Why doesn't everyone do something about it?\" Her father explains that ordinary investors can only buy and sell on the exchange.",
+    "## The second fund",
+    "The other fund holds small companies from Vietnam. Its shares trade at 1% below the value of the holdings. The stock exchange in Vietnam closed ten hours ago. Since then, prices have fallen sharply all over the world.",
+    "## Paying in kind",
+    "When Finch hands shares back to a fund, he gets a basket of securities and no cash. Clementine asks why the fund does it this way. \"It has to do with taxes,\" he answers.",
+    "Finch's company employs 300 people and has its own cafeteria. Clementine stays until four o'clock and then takes the train back to the university."
+   ],
+   "tables": [
+    {
+     "title": "The first fund this morning",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Price of one share on the exchange",
+       "$50.60"
+      ],
+      [
+       "Value of the holdings behind one share",
+       "$50.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Creating or redeeming",
+     "note": "PC-EF2",
+     "q": "To profit from the gap in the first fund, Finch's company should:",
+     "choices": [
+      "Buy the basket of securities, exchange it for new shares and sell them",
+      "Buy shares, exchange them for the basket and sell the securities",
+      "Buy shares and wait until the value of the holdings rises"
+     ],
+     "answer": 0,
+     "why": [
+      "The shares are worth more than the basket. New shares push their price back down.",
+      "That works when the shares cost less than the basket.",
+      "That is a bet on Brazil. It doesn't use the gap."
+     ]
+    },
+    {
+     "c": "Profit from a gap",
+     "note": "PC-EF2",
+     "q": "The company's profit on one block is *closest* to:",
+     "choices": [
+      "$8,000",
+      "$22,000",
+      "$30,000"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the cost, not the profit.",
+      "(50.60 − 50.00) × 50,000 − 8,000 = $22,000.",
+      "This leaves out the costs: (50.60 − 50.00) × 50,000 = $30,000."
+     ]
+    },
+    {
+     "c": "Discount to net asset value",
+     "note": "PC-EF7",
+     "q": "The discount of the second fund is *most likely* caused by:",
+     "choices": [
+      "High fees that the fund charges",
+      "A shortage of the fund's shares",
+      "Old prices in the value of the holdings"
+     ],
+     "answer": 2,
+     "why": [
+      "Fees come out of the value of the holdings little by little. They don't cause a gap of 1% in one day.",
+      "A shortage would push the price up, not down.",
+      "The market in Vietnam is closed. The price of the shares already reflects the news, but the value of the holdings doesn't."
+     ]
+    },
+    {
+     "c": "Paying in kind and taxes",
+     "note": "PC-EF3",
+     "q": "Handing out securities instead of cash helps the fund's investors because:",
+     "choices": [
+      "The fund can pass on shares with large gains without selling them",
+      "The fund doesn't have to pay any fees for trading",
+      "The investors don't pay taxes when they sell their own shares"
+     ],
+     "answer": 0,
+     "why": [
+      "It realizes fewer taxable gains, and so its investors get smaller tax bills.",
+      "There are still costs. They are borne by the authorized participant.",
+      "They still owe tax on their own gains."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-23",
+   "topic": "port",
+   "title": "Which fund for the library?",
+   "text": [
+    "The public library of Halifax has received a gift of $2 million. Its treasurer, Wilfred Ames, wants to put the money into an exchange-traded fund that follows large companies all over the world. He has found two candidates, and Exhibit 1 compares them.",
+    "[1]",
+    "## How long?",
+    "Ames isn't sure how long the library will hold the fund. It may need the money for a new roof in three months. If the roof lasts, the money will stay invested for four years.",
+    "## Tracking",
+    "The index returned 8.00% last year. Fund North returned 7.75%, and Fund South returned 7.92%. A volunteer, Edith Crane, looks at the daily returns too. The standard deviation of the daily gaps to the index is larger for Fund South. \"South costs us more, then,\" she says.",
+    "## Two more funds",
+    "Crane also asks about funds for bonds of small African companies. There, the gap between the price for buyers and the price for sellers is 1.5%, while it is 0.03% for a fund of large American companies.",
+    "The library has 210,000 books and is open six days a week. Ames has been its treasurer for 20 years and has never bought a fund before. The gift came from a retired sea captain."
+   ],
+   "tables": [
+    {
+     "title": "Costs of the two funds",
+     "head": [
+      "Cost",
+      "Fund North",
+      "Fund South"
+     ],
+     "rows": [
+      [
+       "Fee, a year",
+       "0.20%",
+       "0.05%"
+      ],
+      [
+       "Cost of buying and later selling",
+       "0.30%",
+       "0.60%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Holding for a short time",
+     "note": "PC-EF8",
+     "q": "If the library holds the fund for three months, the cheaper fund and its total cost are *closest* to:",
+     "choices": [
+      "Fund North, 0.35%",
+      "Fund North, 0.50%",
+      "Fund South, 0.61%"
+     ],
+     "answer": 0,
+     "why": [
+      "North costs 0.30 + 0.20 × 0.25 = 0.35, and South costs 0.60 + 0.05 × 0.25 = 0.61.",
+      "This counts the fee for a whole year: 0.30 + 0.20 = 0.50.",
+      "This is the cost of South, but North is cheaper over such a short time."
+     ]
+    },
+    {
+     "c": "Holding for a long time",
+     "note": "PC-EF8",
+     "q": "If the library holds the fund for four years, the cheaper fund and its total cost are *closest* to:",
+     "choices": [
+      "Fund South, 0.65%",
+      "Fund North, 1.10%",
+      "Fund South, 0.80%"
+     ],
+     "answer": 2,
+     "why": [
+      "This counts the fee for one year only: 0.60 + 0.05 = 0.65.",
+      "This is the cost of North: 0.30 + 0.20 × 4 = 1.10. South is cheaper.",
+      "0.60 + 0.05 × 4 = 0.80. Over a long time, the yearly fee matters more."
+     ]
+    },
+    {
+     "c": "Tracking difference and tracking error",
+     "note": "PC-EF4",
+     "q": "Which figure tells the library *most* about what the funds cost their investors last year?",
+     "choices": [
+      "The standard deviation of the daily gaps",
+      "The gap between the yearly returns of fund and index",
+      "The return of the index"
+     ],
+     "answer": 1,
+     "why": [
+      "It shows how much the gaps vary, not whether the fund falls behind.",
+      "North fell behind by 8.00 − 7.75 = 0.25 percentage points, and South by 8.00 − 7.92 = 0.08.",
+      "It is the same for both funds and says nothing about their costs."
+     ]
+    },
+    {
+     "c": "Trading spreads",
+     "note": "PC-EF6",
+     "q": "The wide gap between the two prices in the African bond fund is *best* explained by the fact that:",
+     "choices": [
+      "The fund is new and has few investors",
+      "Its bonds are hard to trade and hard to hedge",
+      "Bond funds always cost more to trade than share funds"
+     ],
+     "answer": 1,
+     "why": [
+      "That may be so, but the main cause lies in what the fund holds.",
+      "Dealers face more risk and higher costs, and they pass these on.",
+      "Funds of government bonds can be very cheap to trade."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-24",
+   "topic": "port",
+   "title": "The note from Hollenbeck",
+   "text": [
+    "Tabitha Mercer advises dentists on their savings. One of them, Dr. Silas Ong, shows her a product that he has found on the internet. It is called an exchange-traded note, follows the price of cocoa and is issued by Hollenbeck Bank.",
+    "## The dentist's view",
+    "\"It trades on the exchange like a fund,\" Ong says. \"So if the bank goes bankrupt, my cocoa is still there.\" He would like to put a fifth of his savings into it. Mercer asks him to read page two of the description.",
+    "## An index fund",
+    "Ong also owns a fund that follows an index of 3,000 companies. It holds only 900 of them. Each year, the fund earns some money by lending its shares to other investors. Last year, it ended 0.04% behind the index, although its fee is 0.09%.",
+    "## Between two managers",
+    "In June, Ong dismisses a manager who invested $400,000 for him in American shares. He needs about two months to choose a new one. He doesn't want to miss a rise in the market during that time.",
+    "Ong has a practice with two partners and collects old clocks. Mercer sees him twice a year. She has 60 clients and charges a fixed fee. None of the products that she recommends pays her anything."
+   ],
+   "questions": [
+    {
+     "c": "Exchange-traded notes",
+     "note": "PC-EF9",
+     "q": "What Ong says about the note is:",
+     "choices": [
+      "Right, because notes and funds are protected in the same way",
+      "Wrong, because the note is a debt of the bank with nothing behind it",
+      "Right, because the exchange guarantees what is traded on it"
+     ],
+     "answer": 1,
+     "why": [
+      "A fund owns its holdings. The note is only a promise by the bank.",
+      "If Hollenbeck fails, he could lose everything, whatever cocoa costs.",
+      "An exchange gives no such guarantee."
+     ]
+    },
+    {
+     "c": "Better than its fee",
+     "note": "PC-EF5",
+     "q": "The index fund fell behind by less than its fee *most likely* because:",
+     "choices": [
+      "It earned money by lending out its shares",
+      "It holds fewer companies than the index",
+      "Its fee isn't taken out of the return"
+     ],
+     "answer": 0,
+     "why": [
+      "This income makes up for a part of the fee.",
+      "Holding a sample makes the gap less certain. It isn't a steady source of return.",
+      "The fee lowers the fund's return. Something else made up for it."
+     ]
+    },
+    {
+     "c": "Holding a sample",
+     "note": "PC-EF5",
+     "q": "Because the index fund holds only 900 of the 3,000 companies, its return is *most likely* to:",
+     "choices": [
+      "Be lower than the return of the index in every year",
+      "Be the same as the return of the index before fees",
+      "Differ somewhat from the return of the index, in either direction"
+     ],
+     "answer": 2,
+     "why": [
+      "The missing companies may do better or worse than the others.",
+      "That would need all 3,000 companies in the right amounts.",
+      "A sample can't copy the index exactly."
+     ]
+    },
+    {
+     "c": "Between two managers",
+     "note": "PC-EF10",
+     "q": "What would serve Ong *best* during the two months?",
+     "choices": [
+      "An exchange-traded fund of American shares",
+      "A savings account at his bank",
+      "The note on cocoa"
+     ],
+     "answer": 0,
+     "why": [
+      "It keeps him invested at a low cost, and he can sell it on the day when he has chosen a manager.",
+      "He would miss any rise in the market, which is what he wants to avoid.",
+      "It has nothing to do with American shares and adds the risk of the bank."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-25",
+   "topic": "port",
+   "title": "Factors at Winterbourne",
+   "text": [
+    "Winterbourne Capital in Bath builds portfolios with factor models. The two founders, Sebastian Hale and Amara Nkosi, disagree about many things, but not about arithmetic. A new client, a school foundation, wants to understand what they do.",
+    "## The return of one fund",
+    "Hale explains one of the funds with four factors: the market, size, value and momentum. The risk-free rate is 3.0%. Exhibit 1 shows the fund's sensitivities and what each factor is expected to earn.",
+    "[1]",
+    "## Three portfolios",
+    "Nkosi shows the client a simpler example with only one factor.",
+    "- Portfolio A has a sensitivity of 0.5 and an expected return of 6.0%.",
+    "- Portfolio B has a sensitivity of 1.5 and an expected return of 12.0%.",
+    "- Portfolio C has a sensitivity of 1.0 and an expected return of 9.8%.",
+    "All three are well diversified. \"These prices can't last,\" she says.",
+    "## A pure bet",
+    "The foundation's treasurer believes that value shares will do well. She doesn't want to bet on the market, on size or on momentum. Hale offers to build a portfolio for her.",
+    "Winterbourne manages $420 million and has nine employees. The school was founded in 1720 and needs a new gymnasium, which will be paid for from the foundation's income."
+   ],
+   "tables": [
+    {
+     "title": "Four factors",
+     "head": [
+      "Factor",
+      "Fund's sensitivity",
+      "Expected premium"
+     ],
+     "rows": [
+      [
+       "Market",
+       "1.10",
+       "5.0%"
+      ],
+      [
+       "Size",
+       "0.40",
+       "2.0%"
+      ],
+      [
+       "Value",
+       "0.00",
+       "2.5%"
+      ],
+      [
+       "Momentum",
+       "−0.20",
+       "3.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Expected return with four factors",
+     "note": "PC-MF2",
+     "q": "The expected return of the fund is *closest* to:",
+     "choices": [
+      "5.7%",
+      "8.7%",
+      "9.9%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the risk-free rate: 1.10 × 5.0 + 0.40 × 2.0 − 0.20 × 3.0 = 5.7.",
+      "3.0 + 1.10 × 5.0 + 0.40 × 2.0 − 0.20 × 3.0 = 8.7.",
+      "This has the sign of momentum wrong: 3.0 + 1.10 × 5.0 + 0.40 × 2.0 + 0.20 × 3.0 = 9.9."
+     ]
+    },
+    {
+     "c": "Carhart model",
+     "note": "PC-MF10",
+     "q": "Hale's four-factor model differs from the three-factor model of Fama and French because it includes:",
+     "choices": [
+      "Size",
+      "Value",
+      "Momentum"
+     ],
+     "answer": 2,
+     "why": [
+      "Both models have this factor.",
+      "Both models have this factor.",
+      "Carhart added it to market, size and value."
+     ]
+    },
+    {
+     "c": "Arbitrage test",
+     "note": "PC-MF3",
+     "q": "To profit from Nkosi's example, an investor should:",
+     "choices": [
+      "Buy C and sell a mix of half A and half B",
+      "Sell C and buy a mix of half A and half B",
+      "Buy B and sell A, because B earns twice as much"
+     ],
+     "answer": 0,
+     "why": [
+      "The mix has a sensitivity of 0.5 × 0.5 + 0.5 × 1.5 = 1.0, the same as C. It earns 0.5 × 6.0 + 0.5 × 12.0 = 9.0, less than the 9.8% on C.",
+      "This is the wrong way around. It would lose 0.8% a year.",
+      "B has three times the sensitivity, so this isn't free of risk."
+     ]
+    },
+    {
+     "c": "Factor portfolio",
+     "note": "PC-MF9",
+     "q": "The portfolio for the treasurer should have a sensitivity of:",
+     "choices": [
+      "1 to all four factors",
+      "0 to value and 1 to the other three",
+      "1 to value and 0 to the other three"
+     ],
+     "answer": 2,
+     "why": [
+      "She would be betting on everything at once.",
+      "This has it the wrong way around.",
+      "A factor portfolio carries only the one risk that the investor wants."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-26",
+   "topic": "port",
+   "title": "Where did the return come from?",
+   "text": [
+    "Ghislaine Moreau reviews managers for a church fund in Quebec. One of them, Tremblay Partners, beat its benchmark last year with a return of 8.2% against 7.0%. The bishop wants to know if this was skill or luck.",
+    "## The factors",
+    "Moreau uses a model with two factors. Exhibit 1 shows the sensitivities of the portfolio and of the benchmark, as well as what each factor returned.",
+    "[1]",
+    "## The risk",
+    "Tremblay's active risk is 5%. When Moreau divides its square into two parts, she finds that 16 of the 25 come from factors. The rest is specific to the shares that Tremblay chose.",
+    "## Two other models",
+    "The bishop's nephew, Mathieu, works at a bank and has two models of his own.",
+    "- In the first, the factors are surprises in inflation and in economic growth.",
+    "- In the second, a computer finds the factors in ten years of past returns.",
+    "\"The second is better,\" he says, \"because it doesn't need any assumptions from me.\" Moreau asks him what the factors in it mean, and he doesn't know.",
+    "The church fund has $55 million and pays for the upkeep of 31 buildings. Tremblay has worked for it since 2016. Its contract comes up for renewal at Easter."
+   ],
+   "tables": [
+    {
+     "title": "Sensitivities and factor returns",
+     "head": [
+      "Factor",
+      "Portfolio",
+      "Benchmark",
+      "Factor return"
+     ],
+     "rows": [
+      [
+       "Value",
+       "0.60",
+       "0.20",
+       "2.0%"
+      ],
+      [
+       "Size",
+       "0.30",
+       "0.50",
+       "−1.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Return from factors",
+     "note": "PC-MF8",
+     "q": "The part of Tremblay's active return that came from factors is *closest* to:",
+     "choices": [
+      "0.6%",
+      "1.0%",
+      "1.2%"
+     ],
+     "answer": 1,
+     "why": [
+      "This has the sign of the size factor wrong: (0.60 − 0.20) × 2.0 + (0.30 − 0.50) × 1.0 = 0.6.",
+      "(0.60 − 0.20) × 2.0 + (0.30 − 0.50) × (−1.0) = 1.0.",
+      "This is the whole active return, 8.2 − 7.0 = 1.2."
+     ]
+    },
+    {
+     "c": "Return from choosing shares",
+     "note": "PC-MF8",
+     "q": "The part of Tremblay's active return that came from choosing shares is *closest* to:",
+     "choices": [
+      "0.2%",
+      "1.0%",
+      "1.2%"
+     ],
+     "answer": 0,
+     "why": [
+      "The total less the part from factors: (8.2 − 7.0) − 1.0 = 0.2.",
+      "This is the part from factors.",
+      "This is the total: 8.2 − 7.0 = 1.2."
+     ]
+    },
+    {
+     "c": "Active specific risk",
+     "note": "PC-MF7",
+     "q": "Tremblay's active specific risk is *closest* to:",
+     "choices": [
+      "3%",
+      "4%",
+      "9%"
+     ],
+     "answer": 0,
+     "why": [
+      "√(5^2 − 16) = 3. The squares add up, not the risks themselves.",
+      "This is the active risk from factors: √(16) = 4.",
+      "This is the square, before the root is taken: 5^2 − 16 = 9."
+     ]
+    },
+    {
+     "c": "Statistical factor model",
+     "note": "PC-MF6",
+     "q": "Which statement about Mathieu's models is *most* accurate?",
+     "choices": [
+      "The first one draws its factors from past returns",
+      "Both of them have factors that are easy to interpret",
+      "The second one needs few assumptions but is hard to interpret"
+     ],
+     "answer": 2,
+     "why": [
+      "The first starts from surprises in the economy.",
+      "Factors from past returns often have no clear meaning.",
+      "A computer finds patterns, but it doesn't say what they stand for."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-27",
+   "topic": "port",
+   "title": "Bad days at Penrose",
+   "text": [
+    "Penrose Asset Management in Cardiff runs a fund of $60 million. Its new risk manager, Hadiza Bello, has been asked to show how much the fund could lose in a day. She tries several methods and compares the results.",
+    "## With a formula",
+    "Bello finds that the fund's daily return has an average of 0.05% and a standard deviation of 1.20%. She assumes that returns follow a normal distribution and uses a factor of 1.65 for the worst 5% of days.",
+    "## With the past",
+    "Next, she applies the market moves of the past 100 days to today's holdings. Exhibit 1 shows the five worst results. The loss on the sixth-worst day would have been $1.4 million.",
+    "[1]",
+    "## Options",
+    "In May, the fund starts to sell options on shares. Small moves in the market bring a steady income, but a large fall would cause a loss that grows faster and faster. \"The formula still works,\" says the fund's manager, Owain Pryce. \"Nothing about it has changed.\"",
+    "## A new position",
+    "Pryce wants to add shares in a gold mine worth $3 million. Bello calculates the risk of the whole fund with the new position and without it.",
+    "Penrose has 45 employees. The fund was started in 2010 and has lost money in only two calendar years."
+   ],
+   "tables": [
+    {
+     "title": "The five worst of the past 100 days",
+     "head": [
+      "Rank",
+      "Loss, $ millions"
+     ],
+     "rows": [
+      [
+       "1",
+       "2.9"
+      ],
+      [
+       "2",
+       "2.1"
+      ],
+      [
+       "3",
+       "1.9"
+      ],
+      [
+       "4",
+       "1.6"
+      ],
+      [
+       "5",
+       "1.5"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Parametric VaR",
+     "note": "PC-VR2",
+     "q": "With the formula, the one-day 5% value at risk is *closest* to:",
+     "choices": [
+      "$1.16 million",
+      "$1.19 million",
+      "$1.22 million"
+     ],
+     "answer": 0,
+     "why": [
+      "(1.65 × 0.0120 − 0.0005) × 60 = $1.16 million.",
+      "This leaves out the average return: 1.65 × 0.0120 × 60 = $1.19 million.",
+      "This adds the average return instead of taking it off: (1.65 × 0.0120 + 0.0005) × 60 = $1.22 million."
+     ]
+    },
+    {
+     "c": "Conditional VaR",
+     "note": "PC-VR8",
+     "q": "Based on the past 100 days, the average loss on the worst 5% of days is *closest* to:",
+     "choices": [
+      "$1.5 million",
+      "$1.9 million",
+      "$2.0 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the smallest of the five losses, which marks the cutoff.",
+      "This is the middle one of the five losses.",
+      "(2.9 + 2.1 + 1.9 + 1.6 + 1.5) ÷ 5 = $2.0 million."
+     ]
+    },
+    {
+     "c": "Limits of the parametric method",
+     "note": "PC-VR3",
+     "q": "What Pryce says about the formula in May is:",
+     "choices": [
+      "Right, because it uses the standard deviation of returns",
+      "Wrong, because it suits a fund with options poorly",
+      "Wrong, because it works only for funds that hold bonds"
+     ],
+     "answer": 1,
+     "why": [
+      "The standard deviation doesn't show that losses now grow faster than gains.",
+      "Options bend the distribution of returns, and the formula assumes a normal one.",
+      "It can be used for shares as well, as long as returns are close to normal."
+     ]
+    },
+    {
+     "c": "Incremental VaR",
+     "note": "PC-VR9",
+     "q": "The difference between Bello's two results for the gold mine is called:",
+     "choices": [
+      "Incremental VaR",
+      "Marginal VaR",
+      "Relative VaR"
+     ],
+     "answer": 0,
+     "why": [
+      "It shows how much the whole fund's risk changes when a position is added or removed.",
+      "This is the effect of a very small change in a position.",
+      "This measures how far the fund could fall short of a benchmark."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-28",
+   "topic": "port",
+   "title": "The backtest on the kitchen table",
+   "text": [
+    "Casimir Doyle is a retired engineer who lives near Galway. In the evenings, he looks for rules that would have made money in the stock market. This winter, he has found one that he is proud of. His neighbor, Philomena Ashe, used to run a fund, and he shows it to her at his kitchen table.",
+    "## The rule",
+    "At the end of each month, Doyle's rule sells all of its shares and buys the ten that have risen most. He applied it to the past 20 years. It would have earned 9.0% a year, compared with 7.0% for the index. He used closing prices and left out the cost of trading. Ashe estimates that selling costs 0.15% and buying costs 0.20%.",
+    "## The data",
+    "Doyle took the list of companies that are in the index today and downloaded their prices for the past 20 years. During this time, 210 companies left the index. Many of them went bankrupt.",
+    "## The search",
+    "\"How did you find the rule?\" Ashe asks. \"I tried 400 of them,\" he answers, \"and this was the best.\"",
+    "## Another way",
+    "Ashe suggests a different kind of test. He should choose the rule with the data from five years, apply it to the sixth year, then move everything forward by one year and do it again.",
+    "Doyle has invested none of his own money so far. He has two dogs and a boat."
+   ],
+   "questions": [
+    {
+     "c": "Trading costs in a backtest",
+     "note": "PC-BT11",
+     "q": "After trading costs, the rule's return is *closest* to:",
+     "choices": [
+      "8.65%",
+      "4.80%",
+      "6.60%"
+     ],
+     "answer": 1,
+     "why": [
+      "This counts the cost only once a year: 9.0 − (0.15 + 0.20) = 8.65.",
+      "The rule trades 12 times a year: 9.0 − 12 × (0.15 + 0.20) = 4.80. That is less than the index.",
+      "This leaves out the cost of selling: 9.0 − 12 × 0.20 = 6.60."
+     ]
+    },
+    {
+     "c": "Survivorship bias",
+     "note": "PC-BT3",
+     "q": "Because of the list of companies that Doyle used, his result is *most likely*:",
+     "choices": [
+      "Too low, because old companies are missing",
+      "Not affected, because the prices are correct",
+      "Too high, because failed companies are missing"
+     ],
+     "answer": 2,
+     "why": [
+      "The missing ones did badly on the whole, so leaving them out helps the result.",
+      "The prices may be correct, but they belong to a group of winners.",
+      "An investor at the time couldn't have known which companies would survive."
+     ]
+    },
+    {
+     "c": "Data snooping",
+     "note": "PC-BT5",
+     "q": "Ashe should be *most* worried about the number of rules because:",
+     "choices": [
+      "A rule can be tested on only one set of data",
+      "400 rules take too long to calculate",
+      "One of them is likely to look good by luck alone"
+     ],
+     "answer": 2,
+     "why": [
+      "It can be tested on many, and that would help.",
+      "Time isn't what makes the result doubtful.",
+      "The best of 400 may have no real merit. He should ask for stronger evidence and test it on fresh data."
+     ]
+    },
+    {
+     "c": "Rolling windows",
+     "note": "PC-BT2",
+     "q": "The *main* advantage of Ashe's test is that:",
+     "choices": [
+      "It judges the rule on data that wasn't used to choose it",
+      "It uses each year of data only once",
+      "It guarantees that the rule will work in the future"
+     ],
+     "answer": 0,
+     "why": [
+      "This is close to how someone would really invest over time.",
+      "Most years are used several times, first to test and then to choose.",
+      "No test can do that."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-29",
+   "topic": "port",
+   "title": "How bad can it get?",
+   "text": [
+    "A family in Lisbon sells its shipping company and wants to invest the money. The family's adviser, Tomé Barros, has a strategy that looks good over the past six years. The eldest daughter, Leonor, asks him to show her the bad side as well.",
+    "## Ups and downs",
+    "Exhibit 1 shows the value of the strategy at the end of each year, starting from 100.",
+    "[1]",
+    "\"It has grown by 30%,\" Barros says. Leonor would rather know how much the family could have lost by buying and selling at the worst times.",
+    "## Many futures",
+    "Barros then produces thousands of possible futures. In one version, he draws months at random from the past six years and puts each one back before he draws the next. In the other version, he draws returns from a normal distribution.",
+    "In the second version, a loss of more than 15% in one month almost never happens. In the real data, it happened twice.",
+    "## Different worlds",
+    "Finally, Leonor wants to see how the strategy did in recessions and how it did when the economy grew. Barros divides the data into two groups and calculates the return and the risk for each.",
+    "The family received 90 million euros for the company. Leonor's two brothers would like to buy a vineyard with a part of it."
+   ],
+   "tables": [
+    {
+     "title": "Value of the strategy at the end of each year",
+     "head": [
+      "Year",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Start",
+       "100"
+      ],
+      [
+       "1",
+       "120"
+      ],
+      [
+       "2",
+       "90"
+      ],
+      [
+       "3",
+       "110"
+      ],
+      [
+       "4",
+       "84"
+      ],
+      [
+       "5",
+       "115"
+      ],
+      [
+       "6",
+       "130"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Maximum drawdown",
+     "note": "PC-BT6",
+     "q": "The maximum drawdown of the strategy is *closest* to:",
+     "choices": [
+      "24%",
+      "25%",
+      "30%"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the second fall only: (110 − 84) ÷ 110 = 24%.",
+      "This is the first fall only: (120 − 90) ÷ 120 = 25%.",
+      "The value never got back to its old peak in between: (120 − 84) ÷ 120 = 30%."
+     ]
+    },
+    {
+     "c": "Two kinds of simulation",
+     "note": "PC-BT8",
+     "q": "Barros's first version is *best* described as:",
+     "choices": [
+      "Historical simulation with bootstrapping",
+      "Monte Carlo simulation",
+      "A backtest with a rolling window"
+     ],
+     "answer": 0,
+     "why": [
+      "It draws from real past data and puts each month back, so a month can appear more than once.",
+      "That draws from a chosen distribution, as his second version does.",
+      "That applies a rule to one period after another in the order in which they happened."
+     ]
+    },
+    {
+     "c": "Shape of returns",
+     "note": "PC-BT7",
+     "q": "The gap between the second version and the real data *most likely* shows that:",
+     "choices": [
+      "The real data contain errors and should be cleaned",
+      "A normal distribution understates the chance of large losses",
+      "A normal distribution has an average that is too high"
+     ],
+     "answer": 1,
+     "why": [
+      "Large losses are a normal feature of markets.",
+      "Real returns tend to have fat tails and more bad surprises than good ones.",
+      "The gap is about extreme months, not about the average."
+     ]
+    },
+    {
+     "c": "Scenario analysis",
+     "note": "PC-BT10",
+     "q": "What Barros does for Leonor's last question is *best* described as:",
+     "choices": [
+      "Sensitivity analysis",
+      "Scenario analysis",
+      "A reverse stress test"
+     ],
+     "answer": 1,
+     "why": [
+      "That changes one input or assumption at a time to see how the result moves.",
+      "It looks at the strategy in separate states of the economy.",
+      "That starts from a very bad result and asks what could cause it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "port-30",
+   "topic": "port",
+   "title": "Second opinions",
+   "text": [
+    "Before a strategy goes live at Fairhaven Funds in Sydney, a second team tries to find its faults. This month, the team is led by Bronwyn Sato. She has four files on her desk.",
+    "## File one",
+    "A strategy buys shares with low prices compared with their earnings. It is tested on 15 years of data. On December 31 of each year, it uses the earnings for the year that has just ended. Companies usually report them in February.",
+    "## File two",
+    "The author of the second file assumed that returns follow a normal distribution. Sato runs the same test again with a distribution that has fatter tails, and leaves everything else as it is. The average return hardly changes, but the worst loss doubles.",
+    "## File three",
+    "The third strategy uses a model with company traits such as size and the ratio of price to earnings. These are measured first, and the returns of the factors are then estimated from the returns of the shares.",
+    "## File four",
+    "The fourth strategy buys an exchange-traded fund and sells it again within a day, about 100 times a year. The fund has a very low yearly fee of 0.03%. The gap between the prices for buyers and sellers is 0.25%.",
+    "Fairhaven has rejected 11 of the last 14 strategies. Its offices look out over the harbor, and Sato walks to work."
+   ],
+   "questions": [
+    {
+     "c": "Look-ahead bias",
+     "note": "PC-BT4",
+     "q": "The *main* fault of the first strategy is that:",
+     "choices": [
+      "It is tested on too few years of data",
+      "It uses earnings before anyone could have known them",
+      "It leaves out companies that no longer exist"
+     ],
+     "answer": 1,
+     "why": [
+      "Fifteen years may be enough. The problem lies elsewhere.",
+      "On December 31, an investor would have had only older figures.",
+      "Nothing in the file says so."
+     ]
+    },
+    {
+     "c": "Sensitivity analysis",
+     "note": "PC-BT9",
+     "q": "What Sato does with the second file is *best* described as:",
+     "choices": [
+      "Scenario analysis",
+      "A test with rolling windows",
+      "Sensitivity analysis"
+     ],
+     "answer": 2,
+     "why": [
+      "That looks at the results in separate states of the economy.",
+      "That moves through time and leaves the assumed distribution alone.",
+      "She changes one assumption and looks at how the results move."
+     ]
+    },
+    {
+     "c": "Fundamental factor model",
+     "note": "PC-MF5",
+     "q": "The model in the third file is *best* described as:",
+     "choices": [
+      "A fundamental factor model",
+      "A macroeconomic factor model",
+      "A statistical factor model"
+     ],
+     "answer": 0,
+     "why": [
+      "The sensitivities are traits of the companies, and the factor returns are estimated from them.",
+      "There, the factors are surprises in the economy, and the sensitivities are estimated.",
+      "There, the factors are drawn from past returns without naming them first."
+     ]
+    },
+    {
+     "c": "Trading spread or fee",
+     "note": "PC-EF8",
+     "q": "For the fourth strategy, the *most* important cost is:",
+     "choices": [
+      "The yearly fee, because it applies to all of the money",
+      "Neither the fee nor the gap, because both are far below 1%",
+      "The gap between the two prices, because it is paid so often"
+     ],
+     "answer": 2,
+     "why": [
+      "It is only 0.03% a year, and the fund is held for less than a day at a time.",
+      "Paid 100 times a year, the gap adds up.",
+      "It comes to about 100 × 0.25 = 25 percent a year."
+     ]
+    }
+   ]
   }
  ]
 }

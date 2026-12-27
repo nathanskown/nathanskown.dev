@@ -1980,6 +1980,693 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fixed-19",
+   "topic": "fixed",
+   "title": "A tree for the savings bank",
+   "text": [
+    "Halvard Brekke works for a savings bank in Trondheim. The bank owns many bonds that can be paid back early, and it has always asked a dealer what they are worth. After a dispute over a price, the board wants the bank to do its own valuations. Brekke starts to build a tree of one-year interest rates.",
+    "## The first step",
+    "Today's one-year rate is 3.50%. For next year, the tree has two rates. Brekke sets the lower one at 4.00%. He assumes that rates have a volatility of 20%. His notes contain the figures in Exhibit 1.",
+    "[1]",
+    "## A simple bond",
+    "To test the tree, Brekke values a bond without any options. It matures in two years and pays a coupon of 5% once a year on a face value of 100.",
+    "## Checking against the market",
+    "Then he uses the tree to value the government bonds that serve as his benchmarks. The tree gives 100.80 for a two-year government bond, but the market price is 100.00. \"Close enough,\" says his assistant, Solveig Dahl. Brekke doesn't agree, and he changes the two rates for next year.",
+    "Once the tree is finished, Dahl values the simple bond in a second way. She discounts each payment at its spot rate, which comes from the same government bonds.",
+    "The bank has 31 branches and was founded by fishermen in 1869. Brekke will present the tree to the board in March."
+   ],
+   "tables": [
+    {
+     "title": "Powers of e for the tree",
+     "head": [
+      "Power",
+      "Value"
+     ],
+     "rows": [
+      [
+       "0.20",
+       "1.2214"
+      ],
+      [
+       "0.40",
+       "1.4918"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Neighboring rates in a tree",
+     "note": "FI-AF3",
+     "q": "The higher of the two rates for next year is *closest* to:",
+     "choices": [
+      "4.89%",
+      "5.60%",
+      "5.97%"
+     ],
+     "answer": 2,
+     "why": [
+      "This moves up by one volatility instead of two: 4.00 × 1.2214 = 4.89.",
+      "This adds 40% without compounding: 4.00 × (1 + 2 × 0.20) = 5.60.",
+      "Neighboring rates are two volatilities apart: 4.00 × 1.4918 = 5.97."
+     ]
+    },
+    {
+     "c": "Backward induction",
+     "note": "FI-AF5",
+     "q": "Using rates of 5.97% and 4.00% for next year, the value of the simple bond is *closest* to:",
+     "choices": [
+      "96.64",
+      "101.47",
+      "105.02"
+     ],
+     "answer": 1,
+     "why": [
+      "This forgets the coupon that is paid after one year. The average is 0.5 × (105 ÷ 1.0597 + 105 ÷ 1.04) = 100.02, and 100.02 ÷ 1.035 = 96.64.",
+      "The average value after one year is 0.5 × (105 ÷ 1.0597 + 105 ÷ 1.04) = 100.02. Add the coupon and discount: (100.02 + 5) ÷ 1.035 = 101.47.",
+      "This isn't discounted for the first year: 100.02 + 5 = 105.02."
+     ]
+    },
+    {
+     "c": "Calibration",
+     "note": "FI-AF4",
+     "q": "To match the price of the two-year government bond, Brekke *most likely*:",
+     "choices": [
+      "Raised both rates for next year",
+      "Lowered both rates for next year",
+      "Lowered today's one-year rate"
+     ],
+     "answer": 0,
+     "why": [
+      "The tree's value was too high. Higher rates bring it down to the market price.",
+      "That would lift the value even further above 100.00.",
+      "Today's rate is known. It isn't adjusted, and a lower rate would raise the value."
+     ]
+    },
+    {
+     "c": "Tree and spot rates",
+     "note": "FI-AF6",
+     "q": "Dahl's second value should be:",
+     "choices": [
+      "Equal to the value from the tree",
+      "Below the value from the tree",
+      "Above the value from the tree"
+     ],
+     "answer": 0,
+     "why": [
+      "For a bond without options, a calibrated tree and the spot rates give the same answer.",
+      "A gap would mean that the tree isn't calibrated to the same bonds.",
+      "Volatility has no effect on a bond without options, so there is nothing to explain a gap."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-20",
+   "topic": "fixed",
+   "title": "Choosing a model for the mint",
+   "text": [
+    "The mint of a small country finances its machines with bonds. Its treasurer, Ottoline Farrow, needs a model of interest rates to value some complicated loans. She has invited three experts, and each of them argues for a different kind of model.",
+    "## The first expert",
+    "Dr. Kaplan likes models from economic theory. In his favorite, the short-term rate is pulled back toward a long-run level. Its volatility rises and falls with the square root of the rate itself. \"Farrow should know that rates in her country are close to zero,\" he says. \"My model can deal with that.\"",
+    "## The second expert",
+    "Ms. Iwu starts from today's yield curve. Her model adds a shift in each period, so that it reprices the government bonds exactly. Volatility is the same at every level of rates, and nothing pulls the rate back to an average.",
+    "## The third expert",
+    "Mr. Lindgren doesn't care about the choice between the two. He points out that some of the loans can be repaid early. Borrowers tend to do so after rates have fallen, but only if they didn't already have the chance in an earlier year. \"The cash flows depend on the whole history of rates,\" he says.",
+    "Farrow compares the prices from Kaplan's model with those in the market. For some government bonds, they are off by almost 1%.",
+    "The mint employs 190 people and also makes medals. It will replace two of its presses next year at a cost of $6 million."
+   ],
+   "questions": [
+    {
+     "c": "Cox-Ingersoll-Ross model",
+     "note": "FI-AF10",
+     "q": "Kaplan's model can deal with rates near zero because in it:",
+     "choices": [
+      "Rates move by the same amount at every level",
+      "Volatility shrinks as the rate comes closer to zero",
+      "The rate is always equal to its long-run level"
+     ],
+     "answer": 1,
+     "why": [
+      "That describes a model with constant volatility, in which rates can fall below zero.",
+      "The moves depend on the square root of the rate, so they fade near zero and the rate doesn't go below it.",
+      "It is pulled toward that level, but it moves around it."
+     ]
+    },
+    {
+     "c": "Ho-Lee model",
+     "note": "FI-AF11",
+     "q": "A weakness of Iwu's model is *most likely* that:",
+     "choices": [
+      "It doesn't match the prices of government bonds",
+      "It pulls rates back to an average too quickly",
+      "It allows interest rates to become negative"
+     ],
+     "answer": 2,
+     "why": [
+      "It is built to match them exactly.",
+      "Nothing in the model pulls them back at all.",
+      "With constant volatility and no pull to an average, rates can drift below zero."
+     ]
+    },
+    {
+     "c": "Two families of models",
+     "note": "FI-AF12",
+     "q": "The gap between Kaplan's prices and the market is *best* explained by the fact that his model:",
+     "choices": [
+      "Isn't fitted to today's yield curve",
+      "Is calibrated to the wrong day's yield curve",
+      "Contains too many inputs to be estimated"
+     ],
+     "answer": 0,
+     "why": [
+      "Equilibrium models come from theory. They have few inputs and may miss market prices.",
+      "This kind of model isn't calibrated to a yield curve at all.",
+      "Equilibrium models have few inputs. That is one of their attractions."
+     ]
+    },
+    {
+     "c": "Cash flows that depend on the path",
+     "note": "FI-AF8",
+     "q": "For the loans that Lindgren describes, Farrow should *most likely* use:",
+     "choices": [
+      "Spot rates, with one rate for each payment",
+      "Monte Carlo simulation with many paths of rates",
+      "Backward induction in a binomial tree"
+     ],
+     "answer": 1,
+     "why": [
+      "The payments themselves aren't known in advance.",
+      "Each path has its own history, so the payments along it can be worked out.",
+      "A node can be reached in several ways, and the tree doesn't remember which one was taken."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-21",
+   "topic": "fixed",
+   "title": "Pieces of a bond",
+   "text": [
+    "Renske Vaal trades government bonds for a dealer in Amsterdam. Her job is to find prices that don't fit together. A new colleague, Matteo Ricci, sits next to her this week in order to learn how she works.",
+    "## A bond and its parts",
+    "On Monday, Vaal looks at a government bond that matures in two years. It pays a coupon of 5% once a year and costs 101.20. The one-year spot rate is 3.00%, and the two-year spot rate is 4.00%. The dealer can split a bond into single payments and sell them separately.",
+    "## Two paths",
+    "On Tuesday, Ricci values a similar bond with a model that has only two possible paths for interest rates. They are equally likely. Exhibit 1 shows what the bond is worth along each of them.",
+    "[1]",
+    "## Swaps and governments",
+    "On Wednesday, they look at interest rate swaps. The fixed rate on a five-year swap is 3.95%. The yield of a five-year government bond is 3.60%, and that of a seven-year bond is 3.75%.",
+    "Ricci draws the spot rates for maturities of one to seven years on a sheet of paper. They rise from 3.00% to 3.80% without a break. He wonders where the line for the forward rates would be.",
+    "The dealer has 60 traders and has moved to a new building near the station. Vaal has worked there for 16 years."
+   ],
+   "tables": [
+    {
+     "title": "Value of the bond along each path",
+     "head": [
+      "Path",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Rates rise",
+       "101.48"
+      ],
+      [
+       "Rates fall",
+       "102.41"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Splitting a bond",
+     "note": "FI-AF1",
+     "q": "The profit from buying the bond on Monday and selling its payments separately is *closest* to:",
+     "choices": [
+      "0.73",
+      "0.69",
+      "2.63"
+     ],
+     "answer": 0,
+     "why": [
+      "The parts are worth 5 ÷ 1.03 + 105 ÷ 1.04^2 = 101.93, and 101.93 − 101.20 = 0.73.",
+      "This uses 4% for both payments: 5 ÷ 1.04 + 105 ÷ 1.04^2 = 101.89, and 101.89 − 101.20 = 0.69.",
+      "This uses 3% for both payments: 5 ÷ 1.03 + 105 ÷ 1.03^2 = 103.83, and 103.83 − 101.20 = 2.63."
+     ]
+    },
+    {
+     "c": "Pathwise valuation",
+     "note": "FI-AF7",
+     "q": "The value of the bond in Ricci's model is *closest* to:",
+     "choices": [
+      "101.48",
+      "101.94",
+      "102.41"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the value along the path with rising rates only.",
+      "Average the values along the two paths: (101.48 + 102.41) ÷ 2 = 101.94.",
+      "This is the value along the path with falling rates only."
+     ]
+    },
+    {
+     "c": "Swap spread",
+     "note": "FI-TS8",
+     "q": "The five-year swap spread is *closest* to:",
+     "choices": [
+      "0.15%",
+      "0.20%",
+      "0.35%"
+     ],
+     "answer": 2,
+     "why": [
+      "This compares two government bonds: 3.75 − 3.60 = 0.15.",
+      "This uses the yield of the seven-year bond: 3.95 − 3.75 = 0.20.",
+      "The maturities have to match: 3.95 − 3.60 = 0.35."
+     ]
+    },
+    {
+     "c": "Forwards and the spot curve",
+     "note": "FI-TS2",
+     "q": "On Ricci's sheet of paper, the line for the forward rates should lie:",
+     "choices": [
+      "On the line for the spot rates",
+      "Below the line for the spot rates",
+      "Above the line for the spot rates"
+     ],
+     "answer": 2,
+     "why": [
+      "That is the case only when the spot curve is flat.",
+      "That is the case when spot rates fall with maturity.",
+      "A spot rate is an average of the rates before it. For the average to rise, each new rate has to be higher."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-22",
+   "topic": "fixed",
+   "title": "Insurance against Corvane",
+   "text": [
+    "Corvane is a maker of ski lifts with a lot of debt. A pension fund in Bern owns its bonds and worries about two winters without much snow. The fund's risk manager, Severine Roth, buys protection with a credit default swap from a bank.",
+    "## The contract",
+    "Exhibit 1 shows the terms. The spread is what the market asks for protection on Corvane today. The coupon is fixed by the rules of the market.",
+    "[1]",
+    "## Three months later",
+    "A third warm winter begins, and the spread rises to 3.70%. The duration of the swap is still about 4. Roth could close the position now and take the gain, but she decides to keep it.",
+    "## The end of Corvane",
+    "In the following autumn, Corvane files for bankruptcy. The auction for its bonds sets a recovery rate of 35%. Two of its bonds may be delivered under the swap. The bond with the longer maturity trades at 33, and the other one trades at 38. The fund has owned some of each since the beginning.",
+    "Corvane had 1,100 employees and had built lifts in 14 countries. A competitor from Italy buys its largest factory and keeps about half of the workers. The fund pays pensions to 26,000 people."
+   ],
+   "tables": [
+    {
+     "title": "Terms of the credit default swap on Corvane",
+     "head": [
+      "Term",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Notional amount",
+       "$20 million"
+      ],
+      [
+       "Spread",
+       "3.20%"
+      ],
+      [
+       "Coupon",
+       "1.00%"
+      ],
+      [
+       "Duration of the swap",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "CDS upfront payment",
+     "note": "FI-CD6",
+     "q": "When the contract is signed, the upfront payment is *closest* to:",
+     "choices": [
+      "$0.44 million, paid by the bank",
+      "$1.76 million, paid by the bank",
+      "$1.76 million, paid by the fund"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the duration and gets the direction wrong: (0.032 − 0.010) × 20 = $0.44 million.",
+      "The amount is right. The bank gets a coupon that is too low for the risk, though, so it must receive the payment.",
+      "(0.032 − 0.010) × 4 × 20 = $1.76 million. The coupon is below the spread, so the buyer of protection makes up the gap."
+     ]
+    },
+    {
+     "c": "Gain on a CDS",
+     "note": "FI-CD7",
+     "q": "Three months later, the fund's gain on the swap is *closest* to:",
+     "choices": [
+      "$0.10 million",
+      "$0.40 million",
+      "$2.16 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the duration: (0.037 − 0.032) × 20 = $0.10 million.",
+      "(0.037 − 0.032) × 4 × 20 = $0.40 million.",
+      "This counts from the coupon instead of the first spread: (0.037 − 0.010) × 4 × 20 = $2.16 million."
+     ]
+    },
+    {
+     "c": "CDS payout",
+     "note": "FI-CD4",
+     "q": "With cash settlement, the payout to the fund is *closest* to:",
+     "choices": [
+      "$7.0 million",
+      "$13.0 million",
+      "$20.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the part that is recovered: 20 × 0.35 = $7.0 million.",
+      "20 × (1 − 0.35) = $13.0 million.",
+      "This would be right only if nothing at all were recovered."
+     ]
+    },
+    {
+     "c": "Physical settlement",
+     "note": "FI-CD3",
+     "q": "If the contract were settled by delivery instead, the fund would *most likely* deliver:",
+     "choices": [
+      "The bond that trades at 33",
+      "The bond that trades at 38",
+      "Equal amounts of the two bonds"
+     ],
+     "answer": 0,
+     "why": [
+      "It gets full face value for whichever bond it hands over, so it gives up the cheapest one.",
+      "It would give up 5 more per 100 of face value than it needs to.",
+      "Nothing requires this, and it would cost more than delivering only the cheapest."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-23",
+   "topic": "fixed",
+   "title": "One trade for 125 companies",
+   "text": [
+    "Emmerich Stolz runs a credit fund in Vienna. He thinks that the economy will weaken, but he doesn't know which companies will suffer most. His assistant, Dilnoza Karim, suggests an index of credit default swaps. It covers 125 companies with equal weights.",
+    "## The index",
+    "The fund buys protection on the index with a notional amount of $250 million. Two months later, one of the 125 companies goes bankrupt. The recovery rate is 40%.",
+    "## A gap between two markets",
+    "Karim also finds something odd about a retailer called Oberon. Its five-year bond pays 2.10% more than a government bond. Five-year protection on Oberon costs 1.60% a year. \"Shouldn't these be about the same?\" she asks. Stolz sees a chance to earn the difference with little risk.",
+    "## A quote",
+    "For a low-rated airline, a dealer sends Karim a price of 94 instead of a spread. She has never seen such a quote. The fund would like to buy protection on a notional amount of $10 million.",
+    "The fund was started in 2015 and has 40 investors, most of them insurance companies. It isn't allowed to borrow more than half of its assets. Stolz writes a letter to the investors every quarter, and Karim takes care of the numbers in it."
+   ],
+   "questions": [
+    {
+     "c": "Default in an index",
+     "note": "FI-CD8",
+     "q": "The payout to the fund after the bankruptcy is *closest* to:",
+     "choices": [
+      "$0.8 million",
+      "$1.2 million",
+      "$2.0 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the part that is recovered: 250 ÷ 125 × 0.40 = $0.8 million.",
+      "Each company has 250 ÷ 125 = $2 million, and 2 × (1 − 0.40) = $1.2 million.",
+      "This assumes that nothing is recovered: 250 ÷ 125 = $2.0 million."
+     ]
+    },
+    {
+     "c": "The index after a default",
+     "note": "FI-CD8",
+     "q": "After the payout, the contract on the index:",
+     "choices": [
+      "Continues for the other 124 companies",
+      "Ends, and a new contract has to be signed",
+      "Continues with 125 companies, because a new one is added"
+     ],
+     "answer": 0,
+     "why": [
+      "The notional amount falls by the share of the company that left: 250 − 2 = $248 million.",
+      "A default of one name ends the protection only on that name.",
+      "The contract simply carries on without the bankrupt company."
+     ]
+    },
+    {
+     "c": "CDS-bond basis",
+     "note": "FI-CD11",
+     "q": "To earn the difference on Oberon, the fund should:",
+     "choices": [
+      "Sell the bond short and sell protection",
+      "Buy the bond and sell protection",
+      "Buy the bond and buy protection"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the trade for the opposite case, when protection costs more than the bond pays.",
+      "Both parts would lose if Oberon got into trouble, so the risk would double.",
+      "The basis is 1.60 − 2.10 = −0.50. The bond pays more for the risk than the protection costs."
+     ]
+    },
+    {
+     "c": "Quoting a CDS as a price",
+     "note": "FI-CD12",
+     "q": "To buy the protection on the airline, the fund *most likely*:",
+     "choices": [
+      "Pays $0.6 million upfront",
+      "Receives $0.6 million upfront",
+      "Pays $9.4 million upfront"
+     ],
+     "answer": 0,
+     "why": [
+      "A price below 100 means that the buyer pays: (100 − 94) ÷ 100 × 10 = $0.6 million.",
+      "The buyer would receive a payment if the price were above 100.",
+      "This reads the price as the cost of the contract: 94 ÷ 100 × 10 = $9.4 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-24",
+   "topic": "fixed",
+   "title": "Two desks in Charlotte",
+   "text": [
+    "A bank in Charlotte has a desk for callable bonds and a desk for credit protection. Harriet Boone is responsible for the risk of both. This week, she visits each desk to see how its traders think.",
+    "## Callable bonds",
+    "Trader Dale Whitcomb compares two callable bonds. They come from companies with the same rating and have similar maturities and call dates. Exhibit 1 shows their spreads.",
+    "[1]",
+    "Whitcomb used a volatility of 15% for interest rates in his model. The head of the desk believes that 20% is more realistic, and he asks for new numbers. The market prices of the bonds haven't changed.",
+    "## Credit protection",
+    "At the other desk, Suniti Rao follows a chain of cinemas. She doesn't expect trouble within the next year or two, because the chain has plenty of cash. She is much more worried about the time after that, when large loans fall due. She believes that spreads for long maturities will rise much more than those for short maturities.",
+    "Rao also has a contract with standard terms on an American toy maker. On Friday, the toy maker doesn't pay the interest on one of its bonds, and the grace period ends without any payment.",
+    "The two desks earn about $70 million a year between them. Boone has been with the bank since 2012."
+   ],
+   "tables": [
+    {
+     "title": "Two callable bonds",
+     "head": [
+      "Measure",
+      "Bond X",
+      "Bond Y"
+     ],
+     "rows": [
+      [
+       "Z-spread",
+       "1.90%",
+       "1.75%"
+      ],
+      [
+       "Option-adjusted spread",
+       "1.10%",
+       "1.35%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Comparing OAS",
+     "note": "FI-EO8",
+     "q": "Which bond is *most likely* the better buy?",
+     "choices": [
+      "Bond X, because its Z-spread is higher",
+      "Bond Y, because its option-adjusted spread is higher",
+      "Neither, because they have the same rating"
+     ],
+     "answer": 1,
+     "why": [
+      "Part of that spread only pays for the call that the investor has sold to the issuer.",
+      "After the option is stripped out, it pays more for a similar risk.",
+      "The rating says that the risk is similar. The pay for it differs."
+     ]
+    },
+    {
+     "c": "Volatility and OAS",
+     "note": "FI-EO7",
+     "q": "With a volatility of 20%, the option-adjusted spreads of the two bonds will be:",
+     "choices": [
+      "Lower than in Exhibit 1",
+      "The same as in Exhibit 1",
+      "Higher than in Exhibit 1"
+     ],
+     "answer": 0,
+     "why": [
+      "The call is worth more, so more of the same total spread is payment for the option.",
+      "The market price is the same, but the model now gives the call a higher value.",
+      "That would happen with a putable bond, in which the investor owns the option."
+     ]
+    },
+    {
+     "c": "Credit curve trades",
+     "note": "FI-CD10",
+     "q": "Which trade fits Rao's view of the cinema chain *best*?",
+     "choices": [
+      "Buy short-dated protection and sell long-dated protection",
+      "Sell both short-dated and long-dated protection",
+      "Sell short-dated protection and buy long-dated protection"
+     ],
+     "answer": 2,
+     "why": [
+      "This gains if short spreads rise by more than long ones.",
+      "She would lose on the long-dated part if she is right.",
+      "It gains if long spreads rise relative to short ones, which is what she expects."
+     ]
+    },
+    {
+     "c": "Credit events",
+     "note": "FI-CD2",
+     "q": "What happens on Friday with the toy maker is *most likely*:",
+     "choices": [
+      "No credit event, because the company isn't bankrupt",
+      "A credit event, because the company has failed to pay",
+      "No credit event until all of its bonds have missed a payment"
+     ],
+     "answer": 1,
+     "why": [
+      "Bankruptcy is only one of the events that trigger a payout.",
+      "Failure to pay after the grace period is a standard credit event.",
+      "One missed payment on its debt is enough."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixed-25",
+   "topic": "fixed",
+   "title": "The quarry and its lenders",
+   "text": [
+    "Granite from the Olavsen quarry covers the floors of airports around the world. The company wants to borrow $80 million for new saws. Wanda Prochaska, an analyst at an insurer in Omaha, has to decide whether the bond is a good investment.",
+    "## Scores and grades",
+    "The owner of the quarry, Per Olavsen, sends her a letter with two facts. His personal credit score is 800. That of the owner of a competitor is 400. \"So I'm twice as safe as he is,\" he writes. Prochaska looks for the rating of the bond instead, and finds that it is rated A.",
+    "## Expected losses",
+    "The bond matures in two years. Prochaska collects the figures in Exhibit 1. If the company defaults, she expects that 40% of the exposure will be recovered.",
+    "[1]",
+    "## Changes in the rating",
+    "For another bond of the same company, with a longer maturity, she looks at what could happen within a year. It has a modified duration of 5 and yields 5.00%. There is a 5% chance of an upgrade, which would lower its spread by 0.20%. There is a 10% chance of a downgrade, which would raise its spread by 0.60%. Otherwise, the spread stays where it is.",
+    "The quarry has been in the family for four generations. It sells about 60% of its granite in Asia."
+   ],
+   "tables": [
+    {
+     "title": "Exposure and default risk of the two-year bond, per 100 of face value",
+     "head": [
+      "Year",
+      "Exposure",
+      "Probability of default",
+      "Discount factor"
+     ],
+     "rows": [
+      [
+       "1",
+       "102",
+       "2.00%",
+       "0.970"
+      ],
+      [
+       "2",
+       "105",
+       "1.96%",
+       "0.940"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Credit scores and ratings",
+     "note": "FI-CR5",
+     "q": "What Olavsen writes about the two scores is:",
+     "choices": [
+      "Wrong, because scores rank borrowers but don't measure distance",
+      "Right, because 800 is twice as much as 400",
+      "Wrong, because a lower score is the safer one"
+     ],
+     "answer": 0,
+     "why": [
+      "A higher score is safer, but twice the score doesn't mean half the risk.",
+      "The scale only puts people in order.",
+      "A higher score is the better one."
+     ]
+    },
+    {
+     "c": "Credit valuation adjustment",
+     "note": "FI-CR2",
+     "q": "The credit valuation adjustment of the two-year bond, per 100 of face value, is *closest* to:",
+     "choices": [
+      "1.57",
+      "2.35",
+      "2.46"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the recovery rate as the loss: 0.40 × (102 × 0.02 × 0.97 + 105 × 0.0196 × 0.94) = 1.57.",
+      "0.60 × (102 × 0.02 × 0.97 + 105 × 0.0196 × 0.94) = 2.35.",
+      "This forgets to discount: 0.60 × (102 × 0.02 + 105 × 0.0196) = 2.46."
+     ]
+    },
+    {
+     "c": "Price effect of a downgrade",
+     "note": "FI-CR7",
+     "q": "If the longer bond is downgraded, its price will change by an amount *closest* to:",
+     "choices": [
+      "−0.3%",
+      "−0.6%",
+      "−3.0%"
+     ],
+     "answer": 2,
+     "why": [
+      "This multiplies by the chance of the downgrade: −5 × 0.60 × 0.10 = −0.3. The question asks what happens if it takes place.",
+      "This is the change in the spread. It has to be multiplied by the duration.",
+      "−5 × 0.60 = −3.0."
+     ]
+    },
+    {
+     "c": "Expected return with rating changes",
+     "note": "FI-CR6",
+     "q": "The expected return on the longer bond over the next year is *closest* to:",
+     "choices": [
+      "4.75%",
+      "5.00%",
+      "5.35%"
+     ],
+     "answer": 0,
+     "why": [
+      "An upgrade adds 5 × 0.20 = 1.00, and a downgrade costs 5 × 0.60 = 3.00. So 5.00 + 0.05 × 1.00 − 0.10 × 3.00 = 4.75.",
+      "This is the yield. It leaves out the possible changes in the rating.",
+      "This adds the effect of the downgrade: 5.00 + 0.05 × 1.00 + 0.10 × 3.00 = 5.35."
+     ]
+    }
+   ]
   }
  ]
 }

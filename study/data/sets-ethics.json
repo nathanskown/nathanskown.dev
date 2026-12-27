@@ -2707,6 +2707,1102 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ethics-34",
+   "topic": "ethics",
+   "title": "A new rulebook in Marlow",
+   "text": [
+    "Ingrid Pascoe, CFA, moves from London to the small country of Marlow to open an office for her employer, a research firm. Marlow has few rules for analysts. Pascoe wants to do well, because the firm will decide in a year whether to keep the office.",
+    "## Local customs",
+    "In Marlow, analysts may buy a share just before they publish a report on it. The law allows this, and most of them do it. \"You'll fall behind if you don't,\" a local colleague says.",
+    "## A trip to a dam",
+    "A power company invites Pascoe to visit a dam that it is building in the mountains. There is no train, no bus and no hotel nearby. The company offers to fly her there with four other analysts, to put them up in its workers' cabins for one night and to fly them back in the morning. It pays for nothing else.",
+    "## Two sentences in a report",
+    "Pascoe's report on the company says: \"Demand for power in Marlow grew by 6% last year, according to the energy ministry.\" She found the number in a magazine, which had taken it from the ministry. She then read the ministry's own table and checked it.",
+    "At the end of the report, she writes that she owns 300 of the company's shares, which she inherited from an aunt. Her firm knows about them.",
+    "The office has three rooms above a pharmacy. Pascoe is learning the local language and hopes to hire an assistant in the fall."
+   ],
+   "questions": [
+    {
+     "c": "Knowledge of the law",
+     "note": "ET-PF1",
+     "q": "With regard to buying shares just before a report appears, Pascoe should:",
+     "choices": [
+      "Not do so, because the Standards are stricter than the law",
+      "Do so if she wishes, because the law of Marlow allows it",
+      "Do so if she wishes, as long as she tells her readers"
+     ],
+     "answer": 0,
+     "why": [
+      "Where the law allows more than the Standards, a member follows the Standards.",
+      "The law sets only the minimum. The Standards still apply to her.",
+      "Disclosure doesn't let her trade ahead of the people who rely on her report."
+     ]
+    },
+    {
+     "c": "Travel paid for by a company",
+     "note": "ET-PF6",
+     "q": "Would Pascoe violate the Standards by accepting the trip to the dam?",
+     "choices": [
+      "Yes, because analysts must always pay for their own travel",
+      "Yes, because the company would pay for a night's stay",
+      "No, because the trip is modest and there is no other way there"
+     ],
+     "answer": 2,
+     "why": [
+      "Paying one's own way is the best practice. It isn't always possible.",
+      "A cabin for workers at a remote site is modest and has a business purpose.",
+      "Nothing about it would sway her judgment, and she couldn't buy a ticket."
+     ]
+    },
+    {
+     "c": "Naming a source",
+     "note": "ET-PF9",
+     "q": "Did Pascoe credit the source of the growth figure in the way that the Standards require?",
+     "choices": [
+      "No, because she should have named only the magazine",
+      "Yes, because she named the ministry and had checked its table",
+      "No, because official figures may not be used in reports"
+     ],
+     "answer": 1,
+     "why": [
+      "The magazine merely repeated the number. The original source should be named.",
+      "She went back to the original and cited it.",
+      "They may be used like any other source, with credit."
+     ]
+    },
+    {
+     "c": "Owning a share under coverage",
+     "note": "ET-CI2",
+     "q": "Pascoe's 300 shares are *best* described as:",
+     "choices": [
+      "No conflict, because she inherited them",
+      "A conflict that she has disclosed to readers and to her firm",
+      "A conflict that can't be disclosed and rules out the report"
+     ],
+     "answer": 1,
+     "why": [
+      "How she came to own them doesn't matter. She gains if the price rises.",
+      "Both need to know, so that they can judge her opinion for themselves.",
+      "Owning a share under coverage may be disclosed. Some firms forbid it, but the Standards don't."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-35",
+   "topic": "ethics",
+   "title": "The cheese factory",
+   "text": [
+    "Lachlan Moody, CFA, writes about food companies for a research firm in Wellington. This month, he is working on a report about Tussock Dairy, a cheese maker with 900 employees.",
+    "## What he learned",
+    "Moody visits the factory and counts the trucks at the gate. He reads Tussock's accounts and talks to three supermarkets about their orders. A foreman tells him that the canteen will be painted in June. Nothing that he hears would move the share price by itself. He concludes that sales are much higher than other analysts believe.",
+    "## An offer from the chief executive",
+    "Tussock's chief executive, Sian Burrell, calls him the next morning. \"We've just signed a contract with a chain in Japan,\" she says. \"It will double our sales. We'll announce it on Friday.\" Moody hadn't asked for this and hadn't known about it.",
+    "## The report",
+    "Moody had already finished his report, and his notes are complete. It contains a table with the past five years of sales, taken from the accounts. Below the table, he writes: \"Sales will be $480 million next year.\" His editor, Aroha Finlay, reads the draft on Wednesday.",
+    "## The old firm",
+    "Finlay asks if Moody can add a chart from a report that he wrote for his former employer in 2023. He has kept a copy of the file, but nobody gave him permission to take it.",
+    "Tussock's best-known cheese has won 14 prizes. Its factory is an hour's drive from the capital."
+   ],
+   "questions": [
+    {
+     "c": "Building a mosaic",
+     "note": "ET-MK3",
+     "q": "Before Burrell's call, was Moody free to recommend the shares?",
+     "choices": [
+      "No, because the foreman's remark wasn't public",
+      "No, because his conclusion was material",
+      "Yes, because he used public facts and details that weren't material"
+     ],
+     "answer": 2,
+     "why": [
+      "The color of a canteen isn't material, so he may use it.",
+      "A conclusion may be important. What counts is that no single piece was both material and nonpublic.",
+      "This is what the Standards call the mosaic theory."
+     ]
+    },
+    {
+     "c": "News before an announcement",
+     "note": "ET-MK1",
+     "q": "What should Moody do after the call?",
+     "choices": [
+      "Hold back his recommendation until the news is public",
+      "Publish on Wednesday, because he had finished the report before",
+      "Tell his clients about the contract before Friday"
+     ],
+     "answer": 0,
+     "why": [
+      "He now has material nonpublic information. He can also urge Burrell to announce it at once.",
+      "He would now be causing others to act while he knows of the contract.",
+      "That would pass on material nonpublic information."
+     ]
+    },
+    {
+     "c": "Forecast in a report",
+     "note": "ET-AN4",
+     "q": "The sentence below Moody's table should be changed because:",
+     "choices": [
+      "It gives a number that is not in the accounts",
+      "It presents an estimate as if it were certain",
+      "It should come before the table, not after it"
+     ],
+     "answer": 1,
+     "why": [
+      "A report may contain forecasts of its own.",
+      "\"We estimate that sales will be\" would show that this is an opinion.",
+      "The order makes no difference to the Standards."
+     ]
+    },
+    {
+     "c": "A chart from an old employer",
+     "note": "ET-AN6",
+     "q": "How could Moody include such a chart and comply with the Standards?",
+     "choices": [
+      "Build it again from public sources",
+      "Copy it, because he drew it himself",
+      "Copy it and name the former employer as its source"
+     ],
+     "answer": 0,
+     "why": [
+      "The old file belongs to his former employer. New records from public data are his new firm's own.",
+      "Work done for an employer belongs to that employer.",
+      "Naming the source doesn't replace the permission to take the file."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-36",
+   "topic": "ethics",
+   "title": "Saturdays at the vineyard",
+   "text": [
+    "Cosmo Hallett, CFA, manages portfolios for Greyfriars Trust in Adelaide. He is paid a salary and works from Monday to Friday. In the past year, three different people have asked him for his time.",
+    "## The vineyard",
+    "A friend owns a vineyard. On Saturdays, Hallett drives the tractor there and is paid $200 a day. He has told nobody at Greyfriars. The work has nothing to do with investments, and he comes to the office rested on Mondays.",
+    "## The dentist",
+    "A dentist who isn't a client asks Hallett to manage her savings of $700,000 for a yearly fee. Greyfriars offers exactly this service. Hallett would do the work in the evenings, on his own computer.",
+    "## The happy client",
+    "Mrs. Abernethy is a client of Greyfriars. She promises Hallett a week in her beach house if her portfolio beats its benchmark by 3% this year. \"It's only between the two of us,\" she says.",
+    "## Greyfriars' rules",
+    "Greyfriars has a short handbook. It asks employees to be loyal, but it says nothing about work on weekends. Hallett's supervisor, Marguerite Oduya, has never been asked about it.",
+    "Greyfriars looks after $2.1 billion and has offices in three cities. Hallett joined the firm in 2018. He would like to buy a few rows of vines himself one day."
+   ],
+   "questions": [
+    {
+     "c": "Outside work that doesn't compete",
+     "note": "ET-EM1",
+     "q": "Did Hallett violate the Standards with his work at the vineyard?",
+     "choices": [
+      "Yes, because he was paid for it without consent",
+      "No, because it doesn't compete or affect his duties",
+      "Yes, because he didn't tell his supervisor about it"
+     ],
+     "answer": 1,
+     "why": [
+      "Pay alone isn't the test. The work neither competes with Greyfriars nor creates a conflict.",
+      "Driving a tractor on Saturdays takes nothing away from his employer.",
+      "It would be wise to ask what the firm expects, but the Standards don't require it here."
+     ]
+    },
+    {
+     "c": "Outside work that competes",
+     "note": "ET-EM1",
+     "q": "Before he accepts the dentist's offer, Hallett must:",
+     "choices": [
+      "Make sure that he does the work only in the evenings",
+      "Tell Greyfriars after the first year how much he earned",
+      "Get Greyfriars' consent to all of the terms"
+     ],
+     "answer": 2,
+     "why": [
+      "The hour of the day doesn't matter, because he would take business from his employer.",
+      "Consent has to come first.",
+      "The service competes with that of his employer, so it must agree to the type of work, the time and the pay."
+     ]
+    },
+    {
+     "c": "Extra pay from a client",
+     "note": "ET-EM5",
+     "q": "To accept the offer of the beach house, Hallett needs:",
+     "choices": [
+      "Nothing, because the offer comes from a client",
+      "Only the consent of Mrs. Abernethy in writing",
+      "Written consent from all of the parties"
+     ],
+     "answer": 2,
+     "why": [
+      "A reward for future results could lead him to favor her over other clients.",
+      "His employer has to know and agree as well.",
+      "Greyfriars can then watch whether she is treated better than others. An email is enough."
+     ]
+    },
+    {
+     "c": "Silent rules",
+     "note": "ET-EM1",
+     "q": "Does the silence of the handbook free Hallett to work for the dentist?",
+     "choices": [
+      "No, because his duty of loyalty comes from the Standards",
+      "Yes, because an employer must state what it forbids",
+      "Yes, because Oduya has never raised the matter"
+     ],
+     "answer": 0,
+     "why": [
+      "A member owes it whether or not the employer has written it down.",
+      "A gap in the handbook isn't consent.",
+      "She doesn't know about it, so she can't have agreed."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-37",
+   "topic": "ethics",
+   "title": "Two resignations",
+   "text": [
+    "Two portfolio managers leave Bexhill Asset Management in Singapore in the same month. Both are CFA charterholders. The head of the firm, Constance Yeo, asks her lawyer to look at what each of them did.",
+    "## Rafael",
+    "Rafael Domingo plans to open his own firm. While he was still at Bexhill, he rented an office, registered a company name and ordered furniture. He did all of this in the evenings. In his last week, he told four clients over lunch: \"I'll be on my own from May, and I would love to go on working with you.\"",
+    "## Hester",
+    "Hester Lindholm moves to a competitor. On her last day, she returns her computer and all of her papers. She has signed no agreement on what she may do after leaving. Two weeks later, she remembers the names of several clients. She looks up their telephone numbers in a public directory and calls them.",
+    "## A file by mistake",
+    "When Hester unpacks at home, she finds a printed list of 60 clients with their portfolios between two books. She hadn't noticed it before.",
+    "Bexhill has 34 employees and $3 billion under management. It has lost five managers in two years, and Yeo wonders if the pay is too low. She plans to ask all of the employees in a survey in June."
+   ],
+   "questions": [
+    {
+     "c": "Preparing to compete",
+     "note": "ET-EM2",
+     "q": "Did Domingo violate the Standards by renting an office and registering a name?",
+     "choices": [
+      "No, because preparing to compete is allowed",
+      "Yes, because he was still employed by Bexhill",
+      "Yes, because he didn't tell Yeo about his plans"
+     ],
+     "answer": 0,
+     "why": [
+      "He used his own time and took nothing from Bexhill.",
+      "Employees may get ready to leave, as long as they keep doing their job.",
+      "He has no duty to announce his plans before he resigns."
+     ]
+    },
+    {
+     "c": "Speaking to clients too early",
+     "note": "ET-EM2",
+     "q": "Did Domingo violate the Standards at the lunches?",
+     "choices": [
+      "No, because he didn't ask the clients to sign anything",
+      "Yes, because he solicited clients while he was still employed",
+      "No, because clients are free to choose their manager"
+     ],
+     "answer": 1,
+     "why": [
+      "Asking for their business is enough. It doesn't take a signature.",
+      "Until his last day, he owed loyalty to Bexhill.",
+      "They are, but he may not try to win them over before he leaves."
+     ]
+    },
+    {
+     "c": "Calling former clients",
+     "note": "ET-EM3",
+     "q": "Did Lindholm violate the Standards with her calls?",
+     "choices": [
+      "No, because she used her memory and a public directory",
+      "Yes, because the names of clients belong to Bexhill",
+      "Yes, because two weeks is too short a time"
+     ],
+     "answer": 0,
+     "why": [
+      "Without an agreement that forbids it, she may contact clients whose names she remembers.",
+      "Lists and files do. What she simply remembers doesn't.",
+      "The Standards don't set a waiting period."
+     ]
+    },
+    {
+     "c": "A forgotten list",
+     "note": "ET-EM3",
+     "q": "What should Lindholm do with the printed list?",
+     "choices": [
+      "Keep it, because she took it by mistake",
+      "Use only the names and ignore the portfolios",
+      "Return it to Bexhill without using it"
+     ],
+     "answer": 2,
+     "why": [
+      "How it came to her house doesn't change who owns it.",
+      "The whole list is Bexhill's property.",
+      "Client records belong to the former employer."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-38",
+   "topic": "ethics",
+   "title": "The trader on desk nine",
+   "text": [
+    "Josephine Arkwright, CFA, becomes head of trading at Calder Bridge, a fund manager in Manchester. Twelve traders report to her.",
+    "## The first month",
+    "The compliance manual was written in 2006. It doesn't mention personal trading, and nobody checks the traders' accounts. Arkwright tells the chief executive that she can't supervise anyone with such a system. \"Just do your best,\" he says. She writes to him that she won't accept responsibility for supervision until the system is repaired. He agrees, and by April there is a new one. She then takes on the role.",
+    "## Desk nine",
+    "In June, the new system shows that a trader, Milo Fenwick, bought shares for himself minutes before a large order from a fund. Arkwright speaks to him. He says that it was a coincidence and promises that it won't happen again. She makes a note and does nothing more.",
+    "In August, it happens again. This time, she takes him off the desk, looks through his trades of the past year and informs the compliance department.",
+    "## The other traders",
+    "Arkwright holds a training session twice a year. She reads a report on personal trades each week and asks about anything unusual. In November, it turns out that another trader, Agatha Rowe, hid an account under her sister's name. No report could have shown it.",
+    "Calder Bridge manages 18 funds. Its building was once a cotton mill."
+   ],
+   "questions": [
+    {
+     "c": "A weak compliance system",
+     "note": "ET-EM7",
+     "q": "In her first month, Arkwright:",
+     "choices": [
+      "Should have taken on the role and repaired the system later",
+      "Should have resigned from Calder Bridge at once",
+      "Did the right thing by declining until the system was repaired"
+     ],
+     "answer": 2,
+     "why": [
+      "She would have been responsible for people whom she had no means to supervise.",
+      "There was no need to go that far. Declining the supervisory role was enough.",
+      "A member who can't supervise properly because of the system should say so in writing and decline."
+     ]
+    },
+    {
+     "c": "The first response",
+     "note": "ET-EM8",
+     "q": "Did Arkwright respond to Fenwick's first trade as the Standards require?",
+     "choices": [
+      "Yes, because he explained it and gave his word",
+      "No, because she didn't investigate or limit what he could do",
+      "Yes, because she kept a note of the conversation"
+     ],
+     "answer": 1,
+     "why": [
+      "A person's word isn't enough after a possible violation.",
+      "She should have looked into it promptly and watched or restricted him until it was clear.",
+      "Records are useful, but they don't stop the next violation."
+     ]
+    },
+    {
+     "c": "The second response",
+     "note": "ET-EM8",
+     "q": "What Arkwright does in August is *best* described as:",
+     "choices": [
+      "The kind of response that a violation calls for",
+      "Too severe, because nothing has been proved yet",
+      "Unnecessary, because the compliance system had found the trade"
+     ],
+     "answer": 0,
+     "why": [
+      "She limits the trader, finds out how far the problem goes and informs compliance.",
+      "Limiting a person during an investigation protects the clients.",
+      "A system only gives a warning. A supervisor has to act on it."
+     ]
+    },
+    {
+     "c": "A hidden account",
+     "note": "ET-EM6",
+     "q": "Did Arkwright fail in her duty to supervise Rowe?",
+     "choices": [
+      "Yes, because a supervisor is responsible for every violation",
+      "No, because she made reasonable efforts to prevent and find violations",
+      "No, because Rowe alone can be at fault for what she does"
+     ],
+     "answer": 1,
+     "why": [
+      "A supervisor must make reasonable efforts. The Standards don't demand that nothing ever happens.",
+      "She trained the staff and read the reports. Rowe went to great lengths to hide the account.",
+      "A supervisor can be at fault as well if the efforts are too weak."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-39",
+   "topic": "ethics",
+   "title": "The director's chair",
+   "text": [
+    "Leopold Strand, CFA, follows shipbuilders for a brokerage firm in Hamburg. He has done so for 13 years and knows everyone in the industry.",
+    "## An invitation",
+    "In February, Baltica Yards asks Strand to join its board of directors. He would receive $40,000 a year. Baltica is one of the companies that he covers. His firm has also helped it to sell bonds twice.",
+    "## A note at the back",
+    "Strand accepts. From then on, each of his reports on Baltica ends with a note on the last page, in small gray type: \"The author may from time to time have relationships with companies.\" His firm knows about his seat on the board. The reports say nothing about the bonds.",
+    "## The bonus",
+    "In the spring, the firm changes the way it pays its analysts. Strand's bonus now depends on how his recommendations perform within three months. His clients are pension funds that keep their shares for years. \"Nobody has asked how you're paid,\" says his manager, Annika Voss.",
+    "## A smaller matter",
+    "Strand's nephew works in the canteen at another shipyard. Strand sees him once a year at a family party.",
+    "The brokerage firm employs 25 analysts. Its reports go to 800 investors, and those on Baltica are read by about 200 of them."
+   ],
+   "questions": [
+    {
+     "c": "How to disclose",
+     "note": "ET-CI1",
+     "q": "What is wrong with the note at the end of Strand's reports?",
+     "choices": [
+      "Nothing, because it mentions relationships",
+      "It is neither prominent nor clear",
+      "It should be sent to Baltica and not to readers"
+     ],
+     "answer": 1,
+     "why": [
+      "A reader can't tell from it that he sits on the board and is paid for it.",
+      "A conflict has to be disclosed in plain language and in a place where readers will notice it.",
+      "Baltica knows about it. The readers are the ones who need to know."
+     ]
+    },
+    {
+     "c": "A second conflict",
+     "note": "ET-CI2",
+     "q": "The two bond sales for Baltica should be:",
+     "choices": [
+      "Left out, because Strand didn't work on them",
+      "Left out, because bonds have nothing to do with shares",
+      "Disclosed, because the firm has banking ties with the company"
+     ],
+     "answer": 2,
+     "why": [
+      "The firm's business with the company may still sway his report.",
+      "The firm earned fees from the company, whatever it sold.",
+      "Such ties are among the typical conflicts that readers should know about."
+     ]
+    },
+    {
+     "c": "Pay and conflicts",
+     "note": "ET-CI2",
+     "q": "Strand's new bonus is *best* described as:",
+     "choices": [
+      "A conflict that clients should be told about",
+      "A private matter between him and his employer",
+      "A conflict only if a client asks about it"
+     ],
+     "answer": 0,
+     "why": [
+      "He gains from quick results, while his clients invest for years.",
+      "It becomes the clients' concern when it may shape the advice they get.",
+      "Clients can't ask about something that they don't know."
+     ]
+    },
+    {
+     "c": "A distant relative",
+     "note": "ET-CI1",
+     "q": "Does Strand need to disclose the matter of his nephew?",
+     "choices": [
+      "No, because it couldn't reasonably affect his judgment",
+      "Yes, because every family tie to a company must be disclosed",
+      "Yes, because he already has a conflict with Baltica"
+     ],
+     "answer": 0,
+     "why": [
+      "The nephew has no influence at the company, and the two are hardly in touch.",
+      "Disclosure covers what could reasonably be expected to impair independence.",
+      "That conflict concerns a different company."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-40",
+   "topic": "ethics",
+   "title": "First in line",
+   "text": [
+    "Theodora Lisle, CFA, runs a small-company fund at Amberley Partners in Edinburgh. On a Monday morning, she decides that the fund should buy 80,000 shares of a maker of bicycle parts.",
+    "## Monday",
+    "The order will take about two days to fill. At noon, Lisle's husband asks her for a good idea. She mentions the bicycle company, and he buys 3,000 shares for an account that they own together. The fund's order is filled on Tuesday evening. The price has gone up by 6% since Monday.",
+    "## The firm's own money",
+    "Amberley also invests some of its own money. On Wednesday, a colleague, Bram Okonjo, wants to buy the same shares for the firm's account. The fund has completed its order, and no other client is waiting.",
+    "## An idea from a newcomer",
+    "A new analyst, Fergal Dunne, suggests a blackout period. For some days before and after a fund trades in a share, employees couldn't trade in it. Lisle finds the idea too strict. \"We're all honest people here,\" she says.",
+    "## A new policy",
+    "The head of compliance, Isobel Crane, thinks that the rules for personal trading are too loose. At present, employees may trade when they like and don't have to tell anyone.",
+    "Amberley has 42 employees and won an award for its small-company fund last year. The bicycle maker has factories in Taiwan and Portugal."
+   ],
+   "questions": [
+    {
+     "c": "Trading before a client",
+     "note": "ET-CI3",
+     "q": "Did Lisle comply with the Standards on Monday?",
+     "choices": [
+      "Yes, because her husband placed the order",
+      "Yes, because 3,000 shares are too few to move the price",
+      "No, because a client's order came after her own account"
+     ],
+     "answer": 2,
+     "why": [
+      "The account is hers as well, and the idea came from her.",
+      "The size of the order doesn't matter. She put herself ahead of the fund.",
+      "Clients trade first, and that covers every account in which she has a stake."
+     ]
+    },
+    {
+     "c": "The firm's account",
+     "note": "ET-CI3",
+     "q": "May Okonjo buy the shares for the firm's account on Wednesday?",
+     "choices": [
+      "Yes, because the clients' orders have been filled",
+      "No, because a firm may not own what its clients own",
+      "No, because employees must be allowed to trade before the firm"
+     ],
+     "answer": 0,
+     "why": [
+      "Clients come first, then the employer, then the employees.",
+      "It may, as long as it doesn't trade ahead of them.",
+      "The order is the other way around."
+     ]
+    },
+    {
+     "c": "Blackout period",
+     "note": "ET-CI4",
+     "q": "In Lisle's case, a blackout period would *most likely* have:",
+     "choices": [
+      "Kept the fund from buying the shares until the couple had bought theirs",
+      "Kept the couple from buying the shares while the fund's order was open",
+      "Made no difference, because Lisle didn't place the order herself"
+     ],
+     "answer": 1,
+     "why": [
+      "A blackout period limits employees. It never holds up a client's order.",
+      "It bars trades by employees and their households around a client's trade.",
+      "Such rules cover every account in which an employee has a stake."
+     ]
+    },
+    {
+     "c": "Better rules for personal trades",
+     "note": "ET-CI4",
+     "q": "Which change should Crane *most likely* make?",
+     "choices": [
+      "Forbid employees to own any shares at all",
+      "Require approval before each trade and regular reports on accounts",
+      "Ask employees to trade before the funds, so that prices stay low"
+     ],
+     "answer": 1,
+     "why": [
+      "The Standards don't ask for that. Employees may invest if clients come first.",
+      "Clearance in advance, blackout periods and reporting are the usual tools.",
+      "That would put employees ahead of clients."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-41",
+   "topic": "ethics",
+   "title": "A fee for a friendly word",
+   "text": [
+    "Orla Tansy, CFA, gives financial advice to families in Cork. She works for a firm called Glenbrook. Many of her clients also need a lawyer or an accountant, and she knows several good ones.",
+    "## The accountant",
+    "An accountant, Piers Dunmore, pays Tansy $500 for each client whom she sends to him. On Tuesday, she recommends him to a new client, Mr. Halloran. Halloran signs a contract with Dunmore on Thursday. On Friday, Tansy tells him about the $500. \"I thought you should know,\" she says. \"He really is the best.\"",
+    "## In the other direction",
+    "Dunmore also sends clients to Glenbrook. In return, Glenbrook gives him free research reports. No money changes hands. Tansy wonders if this needs to be mentioned to the people who come from Dunmore.",
+    "## Telling the employer",
+    "Tansy told Glenbrook about her arrangement with Dunmore when it began, three years ago. She hasn't mentioned it since. In that time, she has received $21,000.",
+    "## Shares for a few",
+    "In the summer, a friend offers Tansy shares in his new company before it is listed on the stock exchange. Glenbrook's clients might want some of them too. Glenbrook has no rule about such offers.",
+    "The firm has 11 advisers. Its office is near the river and floods about once every ten years."
+   ],
+   "questions": [
+    {
+     "c": "When to disclose a referral fee",
+     "note": "ET-CI5",
+     "q": "Did Tansy tell Halloran about the fee in the way that the Standards require?",
+     "choices": [
+      "Yes, because she told him within the same week",
+      "Yes, because Dunmore is a good accountant",
+      "No, because he should have known before he signed"
+     ],
+     "answer": 2,
+     "why": [
+      "The number of days isn't the point. He had already signed.",
+      "Quality doesn't replace disclosure.",
+      "Only then could he judge how much her recommendation was worth."
+     ]
+    },
+    {
+     "c": "Benefits other than money",
+     "note": "ET-CI5",
+     "q": "Do the free research reports need to be disclosed to clients who come from Dunmore?",
+     "choices": [
+      "Yes, because they are a benefit given for referrals",
+      "No, because no money changes hands",
+      "No, because Dunmore isn't a member of CFA Institute"
+     ],
+     "answer": 0,
+     "why": [
+      "The rule covers anything of value, and a client should know why Dunmore recommends the firm.",
+      "A referral can be paid for in other ways than money.",
+      "Tansy is, and her firm receives clients in this way."
+     ]
+    },
+    {
+     "c": "Updating the employer",
+     "note": "ET-CI5",
+     "q": "How often should Tansy inform Glenbrook about the fees that she receives?",
+     "choices": [
+      "Once, when the arrangement begins",
+      "At least every quarter",
+      "Only when the arrangement ends"
+     ],
+     "answer": 1,
+     "why": [
+      "The employer couldn't see how large the payments have become.",
+      "Regular reports show the amount and nature of the payments.",
+      "By then, it would be too late to act on a conflict."
+     ]
+    },
+    {
+     "c": "Shares before a listing",
+     "note": "ET-CI4",
+     "q": "To avoid a conflict over her friend's offer, Tansy should *first*:",
+     "choices": [
+      "Buy the shares quickly, because Glenbrook has no rule on this",
+      "Buy the shares and tell her clients at the end of the year",
+      "Ask Glenbrook for approval before she buys any"
+     ],
+     "answer": 2,
+     "why": [
+      "A missing rule doesn't remove the conflict with clients who might want the shares.",
+      "Clients would learn too late that she took a chance that might have been theirs.",
+      "Private offers can take chances away from clients or look like a favor, so they need clearance."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-42",
+   "topic": "ethics",
+   "title": "Nobody was hurt",
+   "text": [
+    "The ethics committee of a large insurer in Hartford meets on the first Monday of each month. Its chair, Winifred Marsh, CFA, has three cases on the table. The people in all three cases hold the CFA charter.",
+    "## Case one",
+    "Dexter Olmos put 30% of a retired couple's savings into a single mining share. They had told him in writing that they couldn't afford large losses. The share doubled in value. The couple sent him flowers.",
+    "## Case two",
+    "Philippa Kerr recommended a bond fund to a client after two weeks of research. It fit the client's goals and policy statement well, and Kerr had explained the risks. Interest rates rose by more than anyone had expected, and the fund lost 11%. The client is furious.",
+    "## Case three",
+    "Quentin Abel copied two pages from another firm's report into his own and didn't name the source. A reader noticed it. The other firm says that it doesn't mind. \"We're flattered,\" its head wrote to Marsh.",
+    "## The discussion",
+    "\"I would drop the first and the third case,\" says a member of the committee, Rosa Whitlock. \"No one lost anything. The second one worries me.\" Marsh asks her to think again.",
+    "The committee has five members and has met for nine years. The insurer has 22,000 employees, of whom 140 hold the charter."
+   ],
+   "questions": [
+    {
+     "c": "A happy client",
+     "note": "ET-AA1",
+     "q": "Did Olmos violate the Standards?",
+     "choices": [
+      "Yes, because the share didn't suit the couple when he bought it",
+      "No, because the couple gained from the purchase",
+      "No, because the couple were pleased with what he did"
+     ],
+     "answer": 0,
+     "why": [
+      "Suitability is judged by what was known at the time, not by how the price moved later.",
+      "A good result doesn't make an unsuitable investment suitable.",
+      "Their thanks don't change what they had told him about their needs."
+     ]
+    },
+    {
+     "c": "An unhappy client",
+     "note": "ET-AA1",
+     "q": "Did Kerr violate the Standards?",
+     "choices": [
+      "Yes, because the client lost 11%",
+      "Yes, because she should have foreseen the rise in interest rates",
+      "No, because she had a sound basis and the fund was suitable"
+     ],
+     "answer": 2,
+     "why": [
+      "A loss by itself isn't a violation.",
+      "Nobody can foresee every change. She had explained the risks.",
+      "Her work was careful at the time when she gave the advice."
+     ]
+    },
+    {
+     "c": "No complaint from the victim",
+     "note": "ET-AA1",
+     "q": "Does the other firm's reply settle the case of Abel?",
+     "choices": [
+      "Yes, because only the other firm could have been harmed",
+      "No, because he presented the work of others as his own",
+      "Yes, because it amounts to permission"
+     ],
+     "answer": 1,
+     "why": [
+      "His readers were misled about who had done the work.",
+      "That is a violation, whether or not the author minds.",
+      "It came after the fact, and even with permission he should name the source."
+     ]
+    },
+    {
+     "c": "The right question",
+     "note": "ET-AA1",
+     "q": "What should Marsh tell Whitlock to look at *first* in each case?",
+     "choices": [
+      "How much money the client gained or lost",
+      "What the person knew and did at the time",
+      "Whether the client has made a complaint"
+     ],
+     "answer": 1,
+     "why": [
+      "Results depend partly on luck.",
+      "The Standards judge conduct. All three cases then look different from the way Whitlock saw them.",
+      "Many clients never learn of a violation."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-43",
+   "topic": "ethics",
+   "title": "Three countries, one manager",
+   "text": [
+    "Aurelio Banks, CFA, lives in Country A and works for a fund company from Country B. He sells its funds to clients in Country C. His work brings him under several sets of rules, and his boss, Hedda Crowe, finds them all tiresome.",
+    "## Gifts",
+    "Exhibit 1 shows what each set of rules says about gifts from brokers. The laws of A and B both apply to Banks. A broker has just offered him a watch worth $300.",
+    "[1]",
+    "## An order from the boss",
+    "Crowe asks Banks to tell clients in Country C that the new bond fund \"can't lose money.\" The fund holds bonds from risky companies. \"Everyone here says so about their funds,\" she writes. \"This is an instruction, not a question.\"",
+    "## A firm without a register",
+    "Banks has a friend, Leonie Frost, CFA, who runs a fund company with nine employees. Her firm doesn't keep a register of gifts. She has told her employees that they may not accept anything that could sway their judgment, and she asks them about it every month. A consultant tells her that she is breaking the Standards without a register.",
+    "Country C has the largest market of the three, with 48 million people. Banks travels there every second week and has learned to like its coffee."
+   ],
+   "tables": [
+    {
+     "title": "Rules on gifts from brokers",
+     "head": [
+      "Source",
+      "Rule"
+     ],
+     "rows": [
+      [
+       "Law of Country A",
+       "Up to $500 a year is allowed"
+      ],
+      [
+       "Law of Country B",
+       "No limit"
+      ],
+      [
+       "Rule of Banks's employer",
+       "Nothing worth more than $100"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "The strictest rule",
+     "note": "ET-AA2",
+     "q": "May Banks accept the watch?",
+     "choices": [
+      "Yes, because it is below the limit in Country A",
+      "Yes, because the law of his employer's country sets no limit",
+      "No, because the strictest rule that applies to him is $100"
+     ],
+     "answer": 2,
+     "why": [
+      "That law allows it, but it isn't the only rule that binds him.",
+      "A missing limit in one place doesn't cancel a limit in another.",
+      "He has to look at all of the rules together and follow the strictest."
+     ]
+    },
+    {
+     "c": "An order from above",
+     "note": "ET-AA2",
+     "q": "If Banks does what Crowe asks, he will:",
+     "choices": [
+      "Violate the Standards, because the statement is false",
+      "Comply with the Standards, because Crowe takes responsibility",
+      "Comply with the Standards if other firms say the same"
+     ],
+     "answer": 0,
+     "why": [
+      "An instruction from a supervisor is no defense.",
+      "Each member answers for what he or she says.",
+      "Common practice doesn't make a false statement true."
+     ]
+    },
+    {
+     "c": "Standard or good practice",
+     "note": "ET-AA5",
+     "q": "What the consultant tells Frost is:",
+     "choices": [
+      "Right, because the Standards require a register of gifts",
+      "Wrong, because a register is recommended and not required",
+      "Wrong, because small firms are exempt from the Standards"
+     ],
+     "answer": 1,
+     "why": [
+      "A register is a recommended procedure, not a duty.",
+      "Her firm has its own way to protect its employees' independence, which is what the Standard asks for.",
+      "The Standards apply to members in firms of any size."
+     ]
+    },
+    {
+     "c": "The next step",
+     "note": "ET-AA6",
+     "q": "What should Banks do *first* about Crowe's instruction?",
+     "choices": [
+      "Report Crowe to the regulator in Country C",
+      "Follow it once and object to it afterward",
+      "Refuse, and raise the matter with the compliance department"
+     ],
+     "answer": 2,
+     "why": [
+      "Going outside the firm comes first only when the law requires it.",
+      "He would be taking part in the violation.",
+      "He steps away from the violation and gives the firm a chance to stop it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-44",
+   "topic": "ethics",
+   "title": "What a sentence can't fix",
+   "text": [
+    "Cressida Vaughn, CFA, writes the disclosures for a brokerage firm in Milan. Her colleagues like to say that anything is allowed as long as it is disclosed. In one week in October, four of them come to her desk and ask for a sentence.",
+    "## Monday",
+    "Ludovic Hahn has been paid a flat fee of $15,000 by a small software company to write a report about it. The fee doesn't depend on what he concludes. He wants to publish the report.",
+    "## Tuesday",
+    "Marcella Rinaldi has learned from a cousin that a drug maker's main product has failed a test. The news isn't public. She wants to sell her shares today and to tell her clients openly that she has done so.",
+    "## Wednesday",
+    "Niall Prescott plans to buy shares for himself every morning before he sends his recommendations to clients. He suggests a line in large print: \"The author trades before his clients.\"",
+    "## Thursday",
+    "Oona Sands gets a yearly payment from an insurance company for each client whom she sends to it. She would like to tell clients about this before they decide.",
+    "Vaughn has a law degree and has worked at the firm for six years. The firm has 65 employees, and its disclosures fill four pages at the end of each report. She keeps a copy of every version."
+   ],
+   "questions": [
+    {
+     "c": "A paid report",
+     "note": "ET-AA3",
+     "q": "Can a disclosure make Hahn's report acceptable under the Standards?",
+     "choices": [
+      "Yes, because the fee is flat and readers will know about it",
+      "No, because research paid for by a company is forbidden",
+      "No, because $15,000 is too large a fee"
+     ],
+     "answer": 0,
+     "why": [
+      "Research paid for by a company is allowed on these two conditions.",
+      "It is allowed if the fee isn't tied to the conclusion and is disclosed.",
+      "The Standards don't name an amount. What matters is that the fee doesn't depend on the result."
+     ]
+    },
+    {
+     "c": "Openly trading on a secret",
+     "note": "ET-AA3",
+     "q": "Can a disclosure make Rinaldi's sale acceptable under the Standards?",
+     "choices": [
+      "Yes, because clients would know that she sold",
+      "No, because she may not act on material nonpublic information",
+      "Yes, because a cousin isn't an employee of the drug maker"
+     ],
+     "answer": 1,
+     "why": [
+      "The people who buy her shares wouldn't know what she knows.",
+      "Being open about the trade doesn't make the information public.",
+      "It doesn't matter who passed the news on."
+     ]
+    },
+    {
+     "c": "A line in large print",
+     "note": "ET-AA3",
+     "q": "Vaughn should tell Prescott that his line:",
+     "choices": [
+      "Solves the problem, because it is prominent and plain",
+      "Solves the problem if his clients sign it",
+      "Doesn't solve the problem, because clients must trade before him"
+     ],
+     "answer": 2,
+     "why": [
+      "Those are the marks of a good disclosure, but this isn't a problem that disclosure can solve.",
+      "Clients come first in trading, and he plans to put himself ahead every day.",
+      "He has to change what he does, not what he writes."
+     ]
+    },
+    {
+     "c": "A payment for referrals",
+     "note": "ET-AA3",
+     "q": "What Sands suggests is:",
+     "choices": [
+      "Enough for her clients, but her employer must be told too",
+      "Not enough, because referral payments are forbidden",
+      "More than she needs to do, because the insurer pays and not the client"
+     ],
+     "answer": 0,
+     "why": [
+      "Referral payments are disclosed to the employer, clients and prospects before any agreement.",
+      "They are allowed if they are disclosed in time.",
+      "Clients need to know because the payment may affect her advice."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-45",
+   "topic": "ethics",
+   "title": "Who is to blame at Stonebridge?",
+   "text": [
+    "At Stonebridge Wealth in Denver, a client's complaint has uncovered a problem. For ten months, false returns were shown on the firm's website. The chief executive asks a lawyer, Thaddeus Boone, CFA, to find out who is at fault. Four people had something to do with it. All of them are CFA charterholders.",
+    "## The four",
+    "- Mavis Ingram ran the website. She changed the returns from 4% to 9% to win new clients.",
+    "- Conrad Weil worked at the next desk. He saw her do it in the first week. He told her that he didn't like it and went on helping her with the website for ten months.",
+    "- Yvette Solberg was Ingram's supervisor. She never compared the website with the firm's records. There was no rule that anyone had to.",
+    "- Desmond Achterberg worked in the Dallas office. He didn't know about the matter until he read the complaint. On the same day, he told the compliance department and stopped sending clients to the website.",
+    "## The defense",
+    "\"I only did it to save jobs,\" Ingram tells Boone. Weil says that he isn't a police officer. Solberg says that she trusted her team completely and that she had 30 other tasks.",
+    "Stonebridge has 210 clients and has since taken down the website. The correct returns will be sent to everyone by post."
+   ],
+   "questions": [
+    {
+     "c": "The person who stayed silent",
+     "note": "ET-AA4",
+     "q": "Did Weil violate the Standards?",
+     "choices": [
+      "No, because he told Ingram that he didn't like it",
+      "Yes, because he knew of the violation and stayed involved",
+      "No, because he didn't change the returns himself"
+     ],
+     "answer": 1,
+     "why": [
+      "Words weren't enough. He went on working on the website.",
+      "He should have told a supervisor or compliance and stopped helping.",
+      "A member who knowingly takes part can be at fault too."
+     ]
+    },
+    {
+     "c": "The supervisor",
+     "note": "ET-AA4",
+     "q": "Did Solberg violate the Standards?",
+     "choices": [
+      "Yes, because she made no reasonable effort to find such errors",
+      "No, because she knew nothing about the false returns",
+      "No, because the firm had no rule on checking the website"
+     ],
+     "answer": 0,
+     "why": [
+      "A supervisor needs some way to prevent and detect violations. Trust isn't one.",
+      "She didn't know because she never looked.",
+      "A supervisor who finds a gap like this one should ask for a rule."
+     ]
+    },
+    {
+     "c": "A colleague far away",
+     "note": "ET-AA4",
+     "q": "Did Achterberg violate the Standards?",
+     "choices": [
+      "Yes, because he works for the firm that published the returns",
+      "Yes, because he didn't inform a regulator as well",
+      "No, because he acted as soon as he learned of it"
+     ],
+     "answer": 2,
+     "why": [
+      "Each person is judged by his or her own conduct.",
+      "The Standards don't require it unless the law does.",
+      "He informed compliance and stepped away on the same day."
+     ]
+    },
+    {
+     "c": "A good motive",
+     "note": "ET-AA1",
+     "q": "How should Boone regard what Ingram says in her defense?",
+     "choices": [
+      "It clears her, because she didn't act for her own gain",
+      "It clears her if no client lost money because of the returns",
+      "It doesn't clear her, because she knowingly misled clients"
+     ],
+     "answer": 2,
+     "why": [
+      "False statements are wrong, whoever gains from them.",
+      "A lack of harm doesn't make a violation go away.",
+      "Her reasons may explain what she did, but they don't make the numbers true."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethics-46",
+   "topic": "ethics",
+   "title": "The first five minutes",
+   "text": [
+    "Every new employee at Kestrel Harbour in Halifax takes a one-day course on ethics. The teacher, Beatrice Amadi, CFA, doesn't begin with rules. She tells short stories and asks what the person in each of them should do in the first five minutes.",
+    "## Story one",
+    "An assistant notices that her manager gives the best trades to his brother's account at the end of each day. She enters the trades into the system for him.",
+    "## Story two",
+    "A supervisor learns at nine in the morning that one of her traders may have used a client's money for himself. The trader has 40 open orders. He says that he can explain everything after lunch.",
+    "## Story three",
+    "An analyst told his supervisor two weeks ago that a colleague had invented numbers in a report. Nothing has happened. No law requires him to report it to anyone else. He is thinking of calling a newspaper.",
+    "## A question from the class",
+    "A new employee, Silas Trent, raises his hand. \"My last firm had no blackout period for employees' trades,\" he says. \"Did everyone there break the Standards?\" Amadi asks him if the firm made sure in some other way that clients traded first. It did.",
+    "Kestrel Harbour hires about 25 people a year. The course ends with a short test and a lunch of fish soup, which most people remember better than the test."
+   ],
+   "questions": [
+    {
+     "c": "The assistant",
+     "note": "ET-AA6",
+     "q": "What should the assistant in the first story do *first*?",
+     "choices": [
+      "Stop entering the trades and tell compliance or a senior person",
+      "Call the regulator before anyone at the firm hears of it",
+      "Enter the trades and collect more evidence for a few months"
+     ],
+     "answer": 0,
+     "why": [
+      "She steps away from the violation and gives the firm a chance to act.",
+      "Going outside comes first only when the law requires it.",
+      "She would go on taking part, and clients would go on losing out."
+     ]
+    },
+    {
+     "c": "The supervisor",
+     "note": "ET-AA6",
+     "q": "What should the supervisor in the second story do *first*?",
+     "choices": [
+      "Wait until the trader has explained himself after lunch",
+      "Dismiss the trader at once and close the matter",
+      "Stop him from trading and begin to investigate"
+     ],
+     "answer": 2,
+     "why": [
+      "Clients' money may be at risk in the meantime.",
+      "The facts aren't clear yet, and she still has to find out what happened to the money.",
+      "She limits the harm and looks into it promptly."
+     ]
+    },
+    {
+     "c": "The analyst",
+     "note": "ET-AA6",
+     "q": "What should the analyst in the third story do next?",
+     "choices": [
+      "Call the newspaper, because his supervisor did nothing",
+      "Take the matter to compliance or a more senior person",
+      "Let it rest, because he has done his duty"
+     ],
+     "answer": 1,
+     "why": [
+      "That skips every other step inside the firm.",
+      "There are still people inside the firm who can act. He should keep a record and stay away from the report.",
+      "One attempt isn't enough if the violation goes on and he is still connected with it."
+     ]
+    },
+    {
+     "c": "A missing blackout period",
+     "note": "ET-AA5",
+     "q": "What should Amadi answer to Trent?",
+     "choices": [
+      "Yes, because the Standards require a blackout period",
+      "No, because the firm made sure in another way that clients came first",
+      "No, because rules on personal trading don't bind employees"
+     ],
+     "answer": 1,
+     "why": [
+      "It is one of several recommended tools.",
+      "The Standard asks for the result. The tools may differ from firm to firm.",
+      "The duty to put clients first binds every member and candidate."
+     ]
+    }
+   ]
   }
  ]
 }
