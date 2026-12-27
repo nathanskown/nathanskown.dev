@@ -35,7 +35,7 @@ ball physics, scoring and difficulty are identical to the live game. Keep them t
 
 ## 3. Left out on purpose
 
-- The original Daily Challenge is still in the live game and was not touched. Nothing new depends on it. Removing it is the owner's decision.
+- The original Daily Challenge. It was retired on main on Dec 27, 2026 and nothing here brings it back.
 - Public leaderboards beyond the existing Derby one, accounts, payments, logos.
 - Attributes that change the player's own swing.
 
@@ -61,7 +61,7 @@ New in `wip/dingers/js/`:
 Changed: `app.js`, `storage.js`, `index.html`, `css/dingers.css` (a few plain rules), `career.js`, `career-life.js`, `career-world.js`, `career-story.js`,
 `career-crossroads.js`, `career-load.js`, `career-ui.js`, `career-panes.js`. Tests: `tools/dingers-depth-test.cjs` and
 `tools/dingers-career-depth-test.cjs` are new; `dingers-career-audit.cjs`, `dingers-crossroads-test.cjs` and `dingers-browser.py` were updated.
-No rendering, shader, camera, animation or stadium file was changed.
+No rendering, shader, camera, animation or stadium file was changed by this work.
 
 ## 5. Saves
 
@@ -147,6 +147,8 @@ In the page these are `DingersCareer.DEEP`, `.DEAL`, `.TIES`, `.ARC` and `.TALE`
 - Players who hit well reach the Hall of Fame often: 29 of 48 in one comparison, the same before and after this work. The bar was left alone.
 - Every test career that played its own at-bats became captain. That was also true before.
 - Test careers are simulated. Nobody has played a full career by hand on this branch.
+- From the new clubhouse design, not changed here: some home screen labels are 11px (the site's floor is 12px), a few buttons are 42 or 43px
+  tall (the floor is 44px), and at 320px wide the menus in Settings run off the right edge.
 - Checked in Chrome at phone and desktop sizes. Not checked on a real iPhone or in Safari.
 - The leaderboard and online backup screens can't reach their servers from a local copy.
 
@@ -168,11 +170,16 @@ python3 tools/dingers-browser.py [--webgl]          needs Playwright and a serve
 python3 tools/dingers-journey-browser.py [--webgl]
 ```
 
-RESULTS_HERE
+Last run Dec 27, 2026, on this branch rebased onto main with the new clubhouse design. All of the above passed, with and without 3D.
+
+- 48 simulated careers: 48 finished, 48 reached the majors. 749 full seasons averaged .283 and 24 homers. The best season was .401.
+- MVPs in 4 careers, Hall of Fame in 32, a title in 22. About 10 long stories a career, all 18 seen, none left hanging.
+- 9 saves made by the live version (college, draft, minors, mid at-bat, majors, October, an open offer, winter, retired) opened in Chrome with their numbers intact.
+- Pitches and fielding plays compared with the live version: identical output.
 
 ## 13. Run it yourself
 
 From the top folder, `python3 -m http.server 8797`, then open `http://127.0.0.1:8797/wip/dingers/`. Useful endings: `?career=1`, `?flat` (no 3D), `?debug`.
 Use `127.0.0.1`, not `localhost`: saves are kept apart by address.
 
-Branch: `feat/dingers-depth`. Last code commit: COMMIT_HERE.
+Branch: `feat/dingers-depth`. Last code commit: 437bfbf2a.
