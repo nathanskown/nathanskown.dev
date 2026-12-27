@@ -763,7 +763,8 @@ html.modern body .mx{max-width:none;width:var(--measure);padding:0;font-size:16p
 html.modern body .mx main{width:100%;max-width:none;padding:0}
 html.modern body .mx :is(#chrome,.mx-ph,.mx-viz,.mx-title){display:none}
 html.modern body .mx .mx-hero{display:block;padding:36px 0 28px;margin:0}
-html.modern body .mx .mx-lede{font-size:var(--fs-lg);color:var(--sub);margin:16px 0 0;max-width:60ch}
+html.modern body :is(.mx-skip,.mx .row>a.practice){line-height:var(--lh-body)}
+html.modern body .mx .mx-lede{font-size:var(--fs-lg);line-height:var(--lh-body);color:var(--sub);margin:16px 0 0;max-width:60ch}
 html.modern body .mx .mx-kicker{font:400 12px/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace!important;text-transform:uppercase;letter-spacing:calc(.06em*var(--ls,1));color:var(--accent)!important;margin-bottom:16px}
 html.modern body .mx .mx-kicker:before{content:'';display:inline-block;vertical-align:middle;width:28px;height:1px;background:currentColor;margin-right:12px}
 html.modern body .mx .mx-kicker b{font:inherit!important;color:inherit;font-variant-numeric:tabular-nums}

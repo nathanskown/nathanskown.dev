@@ -76,8 +76,15 @@
   // how well they know this one: each of your last eight pitches like it (same pitch, about the same spot) counts, recent ones more
   const BOOK = 8;
   function known(gs, t, x, z) { let n = 0; const b = gs.book || []; for (let i = 0; i < b.length; i++) { const q = b[b.length - 1 - i]; if (Math.hypot(q.x - x, q.z - z) < 0.6) n += (q.t === t ? 1 : 0.45) * (1 - i / 12); } return n; }
+  // rules v9: a pitcher who lives on the corners gets found out. Once nearly all of the last eight pitches were out there, the lineup
+  // moves up on the plate: 0 (mixing it up) to 1 (nothing but corners)
+  function camped(g, gs) {
+    const b = gs.book || []; if ((g.v || 1) < 9 || b.length < 4) return 0;
+    const n = b.filter((q) => Math.abs(q.x) > 0.6 || q.z < 0.22 || q.z > 0.78).length / b.length;
+    return clamp((n - 0.84) / 0.14, 0, 1) * clamp((b.length - 2) / 5, 0, 1);
+  }
   function bat(g, gs, ab) {
-    const p = ab.pitch, H = HITTERS[ab.who], P = S.PITCHES[p.t], r = S.rng(`dingers-bat|${g.key}|${gs.tn}|${p.t}|${p.x}|${p.z}`), two = gs.s === 2;
+    const camp = camped(g, gs), p = ab.pitch, H = HITTERS[ab.who], P = S.PITCHES[p.t], r = S.rng(`dingers-bat|${g.key}|${gs.tn}|${p.t}|${p.x}|${p.z}`), two = gs.s === 2;
     const side = ab.bh === "R" ? 1 : -1, rep = Math.max(0, known(gs, p.t, p.x * side, p.z) - 0.6), off = lookFor(g, gs) - p.mph, miss = S.missBy(p); // off: slower (+) or faster (-) than he was looking for
     let go;
     if (S.isStrike(p)) go = H.swing * (two ? 1.25 : gs.b === 3 ? 0.55 : !gs.b && !gs.s ? 0.68 : 0.92) * (1 - 0.2 * clamp(Math.abs(p.x) - 0.6, 0, 0.4) / 0.4);
@@ -86,20 +93,20 @@
     }
     if (r() > Math.min(go, 0.97)) return { action: "take" };
     const hgt = p.z < 0.38 ? H.lo : p.z > 0.62 ? H.hi : 1;
-    const sd = SD * H.sd * hgt * Math.pow(0.72, Math.min(rep, 3)) * (P.fam === "os" ? 1.12 : 1) * (1 + clamp(p.mph - 93, 0, 6) * 0.02) * (1 - 0.12 * tiredOf(gs));
+    const sd = SD * H.sd * hgt * Math.pow(0.72, Math.min(rep, 3)) * (P.fam === "os" ? 1.12 : 1) * (1 + clamp(p.mph - 93, 0, 6) * 0.02) * (1 - 0.12 * tiredOf(gs)) * (1 - 0.25 * camp);
     // he swings right through some of them: more on breaking stuff, hard stuff up, the edges and a speed he wasn't looking for
     const edge = clamp(Math.max(Math.abs(p.x) - 0.55, Math.abs(p.z - 0.5) * 2 - 0.55) / 0.45, 0, 1);
-    const thru = (0.07 + (P.fam === "os" ? 0.07 : p.z > 0.75 ? 0.06 : 0) + 0.09 * edge + (S.isStrike(p) ? 0 : 0.2) + clamp((Math.abs(off) - 3) * 0.014 * H.slow, 0, 0.18)) * H.sd * hgt * Math.pow(0.5, Math.min(rep, 3));
+    const thru = (0.07 + (P.fam === "os" ? 0.07 : p.z > 0.75 ? 0.06 : 0) + 0.09 * edge * (1 - camp) + (S.isStrike(p) ? 0 : 0.2) + clamp((Math.abs(off) - 3) * 0.014 * H.slow, 0, 0.18)) * H.sd * hgt * Math.pow(0.5, Math.min(rep, 3));
     if (r() < thru) return { action: "swing", dt: Math.round((off > 0 ? -1 : 1) * (215 + r() * 40)), under: 0, side: 0, power: true, sit: null, touch: false };
     const dt = (r() + r() + r() - 1.5) * 1.15 * sd - clamp(off * SPEED_MS * H.slow, -55, 120) * Math.pow(0.7, Math.min(rep, 3)); // a slower one than he wanted: he's out in front
-    return { action: "swing", dt: Math.round(dt), under: Math.round((r() - 0.5) * 120) / 100, side: 0, power: r() < H.pow * (two ? 0.6 : 1), sit: null, touch: false, rep: Math.round(Math.min(rep, 3) * 100) / 100 };
+    return { action: "swing", dt: Math.round(dt), under: Math.round((r() - 0.5) * 120) / 100, side: 0, power: r() < H.pow * (two ? 0.6 : 1), sit: null, touch: false, rep: Math.round(Math.min(rep, 3) * 100) / 100, camp: Math.round(camp * 100) / 100 };
   }
 
   // one pitch to a batter: the same shape of answer as sim.js's play, with the inning and the score on your side
   function play(g, gs, ab, inp) {
     // big-league hitters handle the corners better than you do at the plate, and when they know what's coming the corner stops
     // saving you at all: he leans out and meets it nearer the middle of his swing
-    const p = ab.pitch, k = S.isStrike(p) ? 0.72 - 0.22 * Math.min(inp.rep || 0, 3) : 1, eff = inp.action === "swing" && k < 1 ? Object.assign({}, ab, { pitch: Object.assign({}, p, { x: p.x * k, z: 0.5 + (p.z - 0.5) * k }) }) : ab;
+    const p = ab.pitch, k = S.isStrike(p) ? Math.max(0.06, 0.72 - 0.22 * Math.min(inp.rep || 0, 3) - 0.35 * (inp.camp || 0)) : 1, eff = inp.action === "swing" && k < 1 ? Object.assign({}, ab, { pitch: Object.assign({}, p, { x: p.x * k, z: 0.5 + (p.z - 0.5) * k }) }) : ab;
     const o = S.play(Object.assign({}, g, { them: FAR, startBehind: false }), Object.assign({}, gs, { us: gs.them, them: FAR, bi: gs.tbi }), eff, inp), n = o.gs, res = o.res;
     const them = gs.line.them.slice(); them[gs.inn - 1] = (them[gs.inn - 1] || 0) + res.runs;
     const t = Object.assign({ k: 0, h: 0, bb: 0, n: 0 }, gs.tally); t.n++; if (res.kind === "K" || res.kind === "KL") t.k++; if (res.hit) t.h++; if (res.kind === "BB") t.bb++;

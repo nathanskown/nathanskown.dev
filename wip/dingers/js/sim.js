@@ -234,6 +234,12 @@
   // 400-footer neither scored the runner from third nor cleared the wall, and a deep liner that was caught scored nobody.
   // On a really deep one the runner on second moves up too. If it ships late, move only this date to the first day after it goes live.
   const DEEPFLY_FROM = "2026-12-18";
+  // rules v9: truer baseball, the same in every mode. Runners go from first to third on singles to the right side, a firm
+  // grounder gets only the lead runner at second, with the infield in the defense throws home instead of trading the run for a
+  // double play, a hitter sees the ball a touch better from an opposite-handed pitcher (and a touch worse from the same side),
+  // and practice, Three Innings and Career use the daily's strike rates. If it ships late, move only this date to the first
+  // day after it goes live, then rerun tools/dingers-even.cjs.
+  const LOGIC_FROM = "2027-01-01", PLATOON_OPP = 1.0055, PLATOON_SAME = 0.9955;
   const readEV = (ab, fam) => ((ab.v || 1) >= 4 ? 1 + 0.06 * (1 - famShare(ab, fam)) : READ_EV);
   const readPts = (ab, fam) => ((ab.v || 1) >= 4 ? Math.round(10 + 40 * (1 - famShare(ab, fam))) : READ_PTS);
   // the one decision the situation asks for before the pitch (rules v3 and practice); null when there's nothing to ask
@@ -248,7 +254,7 @@
   // every day with tools/dingers-even.cjs) a different closer and first pitch are drawn: this many draws along.
   // Never change an entry once its day has come
   const EVEN_FROM = "2026-12-20";
-  const EVEN = {"2026-12-25":1,"2026-12-29":1,"2027-01-01":1,"2027-01-04":1,"2027-01-14":1,"2027-01-15":1,"2027-01-31":1,"2027-02-06":3,"2027-02-11":2,"2027-02-13":1,"2027-02-19":1,"2027-02-20":2,"2027-03-03":1,"2027-03-04":1,"2027-03-05":1,"2027-03-06":1,"2027-03-11":1,"2027-03-12":1,"2027-03-21":2,"2027-03-23":2,"2027-04-04":1,"2027-04-07":1,"2027-04-10":2,"2027-04-12":1,"2027-04-16":1,"2027-04-19":1,"2027-04-25":1,"2027-04-26":1,"2027-05-03":1,"2027-05-04":1,"2027-05-08":4,"2027-05-15":1,"2027-05-17":1,"2027-05-18":1,"2027-05-23":3,"2027-05-24":1,"2027-05-30":1,"2027-06-21":1,"2027-06-28":1,"2027-07-08":1,"2027-07-30":1,"2027-08-01":6,"2027-08-02":1,"2027-08-05":1,"2027-08-07":1,"2027-08-13":1,"2027-08-21":8,"2027-08-24":1,"2027-08-26":1,"2027-09-03":1,"2027-09-13":1,"2027-09-18":1,"2027-09-22":1,"2027-09-25":1,"2027-09-27":1,"2027-09-29":1,"2027-10-02":1,"2027-10-06":2,"2027-10-16":1,"2027-10-27":1,"2027-11-03":1,"2027-11-08":2,"2027-11-14":1,"2027-11-21":1,"2027-11-22":2,"2027-11-29":1,"2027-12-08":1,"2027-12-09":1,"2027-12-11":2,"2027-12-20":2,"2027-12-29":1,"2027-12-30":1,"2028-01-05":1,"2028-01-08":5,"2028-01-09":1,"2028-01-11":1,"2028-01-17":1,"2028-02-17":1,"2028-03-15":1,"2028-03-21":1,"2028-04-01":1,"2028-04-03":1,"2028-04-13":1,"2028-04-24":4,"2028-05-15":1,"2028-05-17":1,"2028-06-18":1,"2028-06-27":3,"2028-06-28":1,"2028-07-08":1,"2028-07-15":1,"2028-07-17":3,"2028-07-20":1,"2028-07-27":2,"2028-07-29":1,"2028-08-18":1,"2028-09-06":1,"2028-09-11":2,"2028-09-17":2,"2028-10-08":3,"2028-10-17":4,"2028-10-22":1,"2028-10-25":2,"2028-11-12":1,"2028-11-15":2,"2028-11-16":1,"2028-11-25":1,"2028-12-05":1,"2028-12-19":1,"2028-12-21":3,"2028-12-22":1,"2028-12-25":1,"2029-01-09":1,"2029-01-13":1,"2029-01-16":3,"2029-01-18":3,"2029-02-03":2,"2029-02-09":2,"2029-02-11":1,"2029-02-12":1,"2029-02-25":1,"2029-03-05":1,"2029-03-06":1,"2029-03-10":2,"2029-03-12":1,"2029-03-22":1,"2029-03-25":2,"2029-03-30":2,"2029-04-02":1,"2029-04-03":1,"2029-04-12":1,"2029-04-25":1,"2029-04-28":4,"2029-05-02":2,"2029-05-04":1,"2029-05-12":1,"2029-05-14":1,"2029-05-20":3,"2029-05-24":1,"2029-05-30":1,"2029-06-08":2,"2029-06-17":2,"2029-06-24":1,"2029-06-25":2,"2029-06-29":2,"2029-07-02":1,"2029-07-09":1,"2029-07-27":1,"2029-07-30":1,"2029-08-02":1,"2029-08-14":2,"2029-08-16":5,"2029-08-30":2,"2029-09-05":1,"2029-09-08":4,"2029-09-16":1,"2029-09-22":1,"2029-09-28":2,"2029-09-30":1,"2029-10-17":1,"2029-10-18":1,"2029-11-02":6,"2029-11-25":1,"2029-12-07":2,"2029-12-12":2,"2029-12-16":2};
+  const EVEN = {"2026-12-25":1,"2026-12-29":1,"2027-01-01":1,"2027-01-04":1,"2027-01-14":1,"2027-01-15":1,"2027-01-24":1,"2027-01-31":1,"2027-02-06":3,"2027-02-11":2,"2027-02-13":1,"2027-02-19":1,"2027-02-20":4,"2027-03-03":1,"2027-03-04":1,"2027-03-05":1,"2027-03-06":1,"2027-03-11":1,"2027-03-12":1,"2027-03-21":1,"2027-04-04":1,"2027-04-10":2,"2027-04-12":1,"2027-04-16":1,"2027-04-19":1,"2027-04-25":1,"2027-04-26":1,"2027-05-03":1,"2027-05-04":1,"2027-05-08":4,"2027-05-17":1,"2027-05-18":1,"2027-05-23":3,"2027-05-24":1,"2027-05-30":1,"2027-06-21":1,"2027-06-28":1,"2027-07-02":2,"2027-07-08":1,"2027-08-01":6,"2027-08-02":1,"2027-08-05":1,"2027-08-07":1,"2027-08-13":1,"2027-08-21":8,"2027-08-24":1,"2027-08-26":1,"2027-09-03":1,"2027-09-13":1,"2027-09-18":1,"2027-09-22":1,"2027-09-25":1,"2027-09-27":1,"2027-09-29":1,"2027-10-02":1,"2027-10-06":2,"2027-10-16":1,"2027-10-27":1,"2027-11-03":1,"2027-11-08":2,"2027-11-14":1,"2027-11-21":1,"2027-11-22":2,"2027-11-29":1,"2027-12-06":1,"2027-12-08":1,"2027-12-09":1,"2027-12-11":2,"2027-12-16":1,"2027-12-20":2,"2027-12-29":1,"2027-12-30":1,"2028-01-05":1,"2028-01-08":7,"2028-01-09":1,"2028-01-11":1,"2028-01-17":1,"2028-01-19":1,"2028-02-02":2,"2028-02-17":1,"2028-03-15":1,"2028-03-21":1,"2028-03-30":1,"2028-04-01":1,"2028-04-03":1,"2028-04-13":1,"2028-04-24":4,"2028-05-15":1,"2028-05-17":1,"2028-06-18":1,"2028-06-19":1,"2028-06-27":3,"2028-06-28":1,"2028-07-02":1,"2028-07-08":1,"2028-07-15":1,"2028-07-17":3,"2028-07-20":1,"2028-07-29":1,"2028-08-18":1,"2028-09-06":1,"2028-09-11":2,"2028-09-17":2,"2028-10-08":3,"2028-10-09":1,"2028-10-17":4,"2028-10-22":1,"2028-10-25":2,"2028-11-12":1,"2028-11-15":2,"2028-11-16":1,"2028-11-25":1,"2028-12-05":1,"2028-12-19":1,"2028-12-21":3,"2028-12-22":1,"2028-12-25":1,"2029-01-13":1,"2029-01-16":3,"2029-01-18":3,"2029-02-09":2,"2029-02-11":1,"2029-02-25":1,"2029-03-05":1,"2029-03-06":1,"2029-03-10":2,"2029-03-12":1,"2029-03-22":1,"2029-03-25":2,"2029-03-30":2,"2029-04-02":1,"2029-04-03":1,"2029-04-12":1,"2029-04-25":1,"2029-04-28":4,"2029-05-02":2,"2029-05-04":1,"2029-05-12":1,"2029-05-14":1,"2029-05-20":1,"2029-05-24":1,"2029-05-30":2,"2029-06-06":1,"2029-06-08":2,"2029-06-17":2,"2029-06-24":1,"2029-06-25":2,"2029-06-29":2,"2029-07-02":1,"2029-07-09":1,"2029-07-17":2,"2029-07-26":2,"2029-07-28":1,"2029-08-02":1,"2029-08-10":1,"2029-08-14":2,"2029-08-16":5,"2029-08-30":2,"2029-09-05":1,"2029-09-08":4,"2029-09-16":1,"2029-09-22":1,"2029-09-30":1,"2029-10-17":1,"2029-10-18":1,"2029-11-02":6,"2029-11-25":1,"2029-12-07":2,"2029-12-12":2,"2029-12-16":2};
   const isDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const dayIdx = (k) => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const DECKS = {};
@@ -286,7 +292,7 @@
     const velo = cl.velo + Math.floor(r() * 3) - 1;
     const goal = jam.ahead === 0 ? "Score one to win it" : jam.ahead === 1 ? "Tie it, or win it" : `Score ${jam.ahead} to tie, ${jam.ahead + 1} to win`;
     return { key, redraw, title: jam.title, short: jam.short, goal, inn: jam.inn, us, them, outs: jam.outs, runners: jam.runners.slice(), count: jam.count || [0, 0],
-      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : isDate(key) && key < INFIELD_FROM ? 5 : isDate(key) && key < WALKOFF_FROM ? 6 : isDate(key) && key < DEEPFLY_FROM ? 7 : 8,
+      ph, velo, kind: cl.kind, mix: cl.mix, lineup, startBehind: jam.ahead > 0, v: isDate(key) && key < FIELD_FROM ? 1 : isDate(key) && key < READ_FROM ? 2 : isDate(key) && key < SURPRISE_FROM ? 3 : isDate(key) && key < WALLBALL_FROM ? 4 : isDate(key) && key < INFIELD_FROM ? 5 : isDate(key) && key < WALKOFF_FROM ? 6 : isDate(key) && key < DEEPFLY_FROM ? 7 : isDate(key) && key < LOGIC_FROM ? 8 : 9,
       park: PK && isDate(key) && key >= SURPRISE_FROM ? PK.forDay(key) : PK && !isDate(key) ? practicePark(key) : null };
   }
 
@@ -298,8 +304,8 @@
   // the pitcher's plan for this count: how often he throws a strike, and which pitches he leans on
   // rules v4 (from SURPRISE_FROM): pitchers miss more when behind, so walks come back toward a real 8%
   const ZONE_V4 = { "0-0": 0.62, "1-0": 0.68, "2-0": 0.68, "3-0": 0.78, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.68, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.58 };
-  function zoneRate(b, s, key) {
-    if (isDate(key) && key >= SURPRISE_FROM) return ZONE_V4[`${b}-${s}`];
+  function zoneRate(b, s, key, v) {
+    if (v >= 9 || (isDate(key) && key >= SURPRISE_FROM)) return ZONE_V4[`${b}-${s}`];
     const t = { "0-0": 0.62, "1-0": 0.68, "2-0": 0.74, "3-0": 0.9, "0-1": 0.5, "1-1": 0.56, "2-1": 0.64, "3-1": 0.78, "0-2": 0.3, "1-2": 0.38, "2-2": 0.48, "3-2": 0.64 };
     return t[`${b}-${s}`];
   }
@@ -326,7 +332,7 @@
     const r = rng(`dingers|${sc.key}${sc.redraw ? "~" + sc.redraw : ""}|${gs.bi}|${gs.pa}` + (gs.h ? `|${gs.h}` : ""));
     const odds = mixFor(sc, gs.b, gs.s);
     const t = pickW(r, Object.entries(odds).map(([id, w]) => ({ id, w }))).id, P = PITCHES[t];
-    const inZone = r() < zoneRate(gs.b, gs.s, sc.key);
+    const inZone = r() < zoneRate(gs.b, gs.s, sc.key, sc.v);
     let x, z;
     if (inZone) { x = -0.85 + r() * 1.7; z = 0.1 + r() * 0.8; }
     else if (P.fam === "os") { x = -1.2 + r() * 2.4; z = -0.62 + r() * 0.5; } // buried below the knees
@@ -371,6 +377,7 @@
     const read = (ab.v || 1) >= 3 && !!inp.sit && inp.sit === P.fam; // rules v3: the right guess squares it up better
     if (read) ev *= readEV(ab, P.fam);
     else if ((ab.v || 1) >= 4 && inp.sit) ev *= FOOLED_EV; // rules v4: fooled, so weaker contact
+    if ((ab.v || 1) >= 9 && ab.ph && ab.bh) ev *= ab.ph === ab.bh ? PLATOON_SAME : PLATOON_OPP; // rules v9: the platoon edge
     const spray = clamp(inp.dt * 0.3 + p.x * 8 + side * 4, -60, 60); // negative = pull side
     if (Math.abs(spray) > 45) return { kind: "foul", q, qt, why: inp.dt < 0 ? "pulled foul" : "sliced foul", spray };
     if (la > 72) return { kind: "foul", q, qt, why: "popped back" };
@@ -381,7 +388,7 @@
   /* runners: [first, second, third] as 0/1. c (the batted ball, optional) decides the close calls: a runner on
      second scores on a single to the outfield unless it's a soft one with fewer than two outs; a runner on first
      scores on a double unless it's a softly hit one with fewer than two outs (he stops at third). */
-  function advance(runners, outs, kind, c, v) {
+  function advance(runners, outs, kind, c, v, fa) {
     const [r1, r2, r3] = runners;
     // from Dec 16 2026 runners go on contact with the game on the line: only a soft single on the infield grass holds a
     // runner on second, and a runner on first scores on any double that isn't a soft one
@@ -389,7 +396,10 @@
     if (kind === "HR") return { runs: r1 + r2 + r3 + 1, after: [0, 0, 0] };
     if (kind === "3B") return { runs: r1 + r2 + r3, after: [0, 0, 1] };
     if (kind === "2B") { const r1s = r1 && (outs === 2 || (c && c.ev >= (v >= 2 ? 84 : 92))) ? 1 : 0; return { runs: r2 + r3 + r1s, after: [0, 1, r1 && !r1s ? 1 : 0] }; }
-    if (kind === "1B") { const r2s = r2 && (outs === 2 || !soft) ? 1 : 0; return { runs: r3 + r2s, after: [1, r1 ? 1 : 0, (r2 && !r2s) ? 1 : 0] }; }
+    if (kind === "1B") { const r2s = r2 && (outs === 2 || !soft) ? 1 : 0;
+      // rules v9: first to third on a clean single to the right side (with two outs he is off on contact, so up the middle too)
+      if (v >= 9 && r1 && !(r2 && !r2s) && !soft && fa > (outs === 2 ? 0 : 10)) return { runs: r3 + r2s, after: [1, 0, 1] };
+      return { runs: r3 + r2s, after: [1, r1 ? 1 : 0, (r2 && !r2s) ? 1 : 0] }; }
     if (kind === "BB") return { runs: r1 && r2 && r3 ? 1 : 0, after: [1, r1 ? 1 : r2, r1 && r2 ? 1 : r3] };
     return { runs: 0, after: runners.slice() };
   }
@@ -408,13 +418,18 @@
     // leaves more room for triples). Without this, Bayfront Yard turned gap doubles into outs and won only 31%.
     const WB = ab.park && PK && ab.v >= 5 ? Math.min(W, wall(c.spray) + 8) : W;
     const v8 = ab.v >= 8, high = c.la > 45, tags = outs < 2 && c.dist >= 250; // tags: deep enough to score from third on the catch
-    let kind, label, prod = false, dp = false, gro = false;
+    let kind, label, prod = false, dp = false, gro = false, at = null; // at: the bases a grounder's outs are made at (rules v9)
     if (c.la < 10) {
       const hole = Math.abs((((c.spray + 60) % 24) + 24) % 24 - 12) < (v2 ? 3.3 : 3.5); // found a hole between fielders
       const through = v2 ? c.ev >= (shift === "in" ? 97 : 106) || (c.ev >= (shift === "in" ? 83 : 89) && hole)
         : c.ev >= (shift === "in" ? 95 : 104) || (c.ev >= (shift === "in" ? 80 : 86) && hole);
       if (through) { kind = "1B"; label = pull ? "Grounder through the left side" : oppo ? "Grounder through the right side" : "Grounder up the middle"; }
+      else if (ab.v >= 9 && run[0] && run[2] && !outs && shift === "in" && c.ev >= 84 && c.ev < 102 && Math.abs(c.spray) < 20) { // that run matters: they go home with it
+        if (run[1]) { kind = "DP"; label = "Home to first, double play"; dp = true; at = [4, 1]; }
+        else { kind = "OUT"; label = "Grounder, thrown out at home"; at = [4]; }
+      }
       else if (run[0] && outs < 2 && c.ev >= 84 && c.ev < 102 && Math.abs(c.spray) < 20) { kind = "DP"; label = "Ground ball, double play"; dp = true; }
+      else if (ab.v >= 9 && run[0] && outs < 2 && c.ev >= 82 && !(run[2] && shift === "in")) { kind = "OUT"; at = [2]; prod = !!run[2]; label = prod ? "RBI groundout" : "Grounder, forced at second"; } // too slow for two
       else if (run[2] && outs < 2 && shift !== "in") { kind = "OUT"; label = "RBI groundout"; prod = true; }
       else kind = "OUT", label = c.ev < 75 ? "Weak roller, thrown out" : "Groundout", gro = true;
     } else if (c.la < 24) {
@@ -440,7 +455,8 @@
     let runs = 0, after = run.slice(), outsAfter = outs;
     if (kind === "OUT") {
       outsAfter = outs + 1;
-      if (outsAfter < 3 && label === "Deep fly, runner tags to third") after = [run[0], 0, 1];
+      if (at) { after = at[0] === 4 ? [1, 1, 0] : [1, 0, run[1]]; runs = at[0] === 2 && run[2] ? 1 : 0; } // the batter is safe at first
+      else if (outsAfter < 3 && label === "Deep fly, runner tags to third") after = [run[0], 0, 1];
       else if (outsAfter < 3 && label === "RBI groundout") { runs = 1; after = [0, run[0], run[1]]; } // everyone moves up a base
       else if (prod && outsAfter < 3) { runs = 1; after = v8 && run[1] && c.dist >= 300 ? [run[0], 0, 1] : [run[0], run[1], 0]; }
       else if (gro && outsAfter < 3) {
@@ -450,9 +466,10 @@
       }
     } else if (kind === "DP") {
       outsAfter = outs + 2; after = [0, 0, run[2] || run[1] ? 1 : 0];
-      if (outsAfter < 3 && run[2]) { runs = 1; after = [0, 0, run[1] ? 1 : 0]; }
-    } else { const a = advance(run, outs, kind, c, ab.v); runs = a.runs; after = a.after; }
-    return { kind, label, prod, dp, runs, after, outsAfter };
+      if (at) after = [0, 1, 1];
+      else if (outsAfter < 3 && run[2]) { runs = 1; after = [0, 0, run[1] ? 1 : 0]; }
+    } else { const a = advance(run, outs, kind, c, ab.v, fa); runs = a.runs; after = a.after; }
+    return { kind, label, prod, dp, runs, after, outsAfter, at };
   }
 
   // one square per pitch on the share card. A called strike is purple: a white square draws as a hollow outline on
@@ -507,6 +524,7 @@
           }
         }
         Object.assign(res, { ev: c.ev, la: c.la, dist: c.dist, spray: c.spray, runs: r.runs, contact: { x: p.x, z: p.z }, kind: r.kind, label: r.label });
+        if (r.at) res.at = r.at;
         res.hit = !!HIT[r.kind];
         res.banner = HIT[r.kind] || (r.kind === "DP" ? "Double play" : r.prod ? "Productive out" : "Out");
         if (r.kind === "HR" && res.runs >= 4) res.banner = "Grand slam";
@@ -609,8 +627,8 @@
     else if (pts != null && pts !== sum) add("other", pts - sum);
     return o;
   }
-  const RULES = 8; // bump whenever a change would replay a saved day differently
-  const api = { EVEN, EVEN_FROM, RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
+  const RULES = 9; // bump whenever a change would replay a saved day differently
+  const api = { EVEN, EVEN_FROM, LOGIC_FROM, RULES, approach, READ_FROM, SURPRISE_FROM, famShare, dayOdds, diffTag, ptsParts, ZONE, PITCHES, SITS, SHIFTS, JAMS, EMOJI_KEY, emoji, flightTime, isStrike, missBy, worldTarget, release, pitchPos, perfectWin, winFactor, timingWord,
     wall, carry, parks: PK, challenge, newState, nextAB, contact, play, rank, HEADLINE, HIT, bestSwing, countStr, hash, rng, mixFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersSim = api;

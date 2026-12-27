@@ -38,11 +38,13 @@
   const planRuns = function (bb) {
     const before = [3, 2, 1].filter((b) => bb.rb[b - 1]), dest = [], plan = {}, T = Math.max(0.6, (bb.dur || 1500) / 1000);
     const out = bb.out && !bb.walk, tag = out && !bb.ground && !bb.over, wait = tag ? T : 0.12;
-    const force = out && bb.ground && !bb.dp && !bb.over && bb.rb.every(Boolean) && bb.ra.every(Boolean); // bases loaded, the out is at home
+    const at = out && bb.ground && !bb.over && bb.at; // where the rules say the outs were made (rules v9)
+    const force = at ? !at.includes(1) : out && bb.ground && !bb.dp && !bb.over && bb.rb.every(Boolean) && bb.ra.every(Boolean); // the batter is safe: the out is on a runner
     if (out && bb.over) before.forEach(b => {
       // On a third out no other runner can be shown crossing home.
       plan[b]={to:b+1,out:!!bb.dp && b===1,stranded:b===3};
     });
+    else if (at) before.forEach(b => { plan[b]={to:b+1,out:at.includes(b+1)}; });
     else if (bb.dp) before.forEach(b => { plan[b]={to:b+1,out:b===1}; });
     else if (force) before.forEach((b) => { plan[b] = { to: b + 1, out: b === 3 }; });
     else if(bb.walkoff && bb.reach && !bb.hr) {

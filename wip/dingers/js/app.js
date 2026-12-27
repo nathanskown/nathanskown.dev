@@ -1238,7 +1238,7 @@
     else if (r.kind === "CS" || r.kind === "SW") { call = r.kind === "SW" ? "Swing and miss" : "Strike"; color = "#ff5f56"; }
     else if (r.kind === "F") { call = "Foul ball"; color = "#ffb84d"; }
     else if (r.kind === "DP") { call = "Double play"; color = "#ff5f56"; }
-    else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : "Out"; color = "#9aa6c4"; }
+    else { call = r.label === "Sacrifice fly" ? "Sac fly" : r.label === "RBI groundout" ? "RBI out" : r.at ? (r.at[0] === 4 ? "Out at home" : "Force out") : "Out"; color = "#9aa6c4"; }
     if (r.walkoff) sub = `${S.HIT[r.kind] || walkoffBy(r).replace(/^./, (c) => c.toUpperCase()).replace("Run, on a", "On a")}${r.dist && S.HIT[r.kind] ? ` · ${r.dist} ft` : ""} · ${cur.out.gs.us}-${cur.out.gs.them}`;
     else if (r.dist && r.kind !== "F") sub = `${r.dist} ft${r.ev ? ` · ${Math.round(r.ev)} mph` : ""}${r.la != null ? ` · ${Math.round(r.la)}°` : ""}`; // the launch angle shows what aiming under or over did
     else sub = `${ab.pitch.mph} mph ${S.PITCHES[ab.pitch.t].short}`;
@@ -1277,7 +1277,7 @@
         }
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, walkoff: !!r.walkoff, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", over: !derby && cur.out.gs.outs >= 3, stay: derby, sad: top, calm: top || (derby && !ab.gold), foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
+      cur.bb = { u: 0, walkoff: !!r.walkoff, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", at: r.at || null, over: !derby && cur.out.gs.outs >= 3, stay: derby, sad: top, calm: top || (derby && !ab.gold), foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
       if(cur.bb.hr) {
         const fence=ab.park && S.parks ? S.parks.simWall(ab.park,ang) : S.wall(ang);
         cur.bb.uW=Math.min(1,fence/Math.max(1,dist));

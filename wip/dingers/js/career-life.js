@@ -835,7 +835,12 @@
       m.card = { club:car.club, college:car.college, pos:car.p.pos, scope:major ? "MLB" : car.level === "COL" ? "College" : "Career",
         h:line.h, ab:line.ab, hr:line.hr, rbi:line.rbi };
     }
-    B.push(m); if (B.length > 80) B.splice(0, B.length - 80);
+    B.push(m);
+    // a full book gives up its oldest ad shoots and radio clips first, then its oldest season pages: never the draft, the debut or a trophy
+    while (B.length > 80) {
+      let i = B.findIndex((x) => /^campaign|radio$/.test(x.id)); if (i < 0) i = B.findIndex((x) => x.kind === "season"); if (i < 0) i = B.findIndex((x) => !x.gold && !/^(commit|draft|callup|debut|proHR|proHit|mlbHR)$/.test(x.id));
+      B.splice(Math.max(0, i), 1);
+    }
     return m;
   }
 

@@ -1395,19 +1395,18 @@
     if (to === "MLB" && !car.season.longYear && car.season.feat === 24) car.league.total = 93;
   }
   // The new-player protection keeps the roster spot, not the everyday job: after one full big league season,
-  // a protected hitter under a .580 OPS sits a lot of the games until the bat comes back
+  // a protected hitter under a .580 OPS sits a lot of the games until the bat comes back (.600 once the protection is spent)
   const BENCH_SKIP = 0.5;
   function benchCheck(car, me, s) {
     const se = car.season;
-    if (car.mlbRunway <= 0) { se.bench = 0; return; }
     // this season once there's a sample, else how last season ended in the big leagues
     const prev = (car.seasons[car.seasons.length - 1] || {}).byLevel?.MLB;
     const ops = me.pa >= 100 ? s.ops : prev && prev.pa >= 150 ? slash(prev).ops : null;
     if (ops == null) return;
     const before = (car.mlb.pa || 0) - me.pa;
-    if (!se.bench && before >= 450 && ops < 0.58) {
+    if (!se.bench && before >= 450 && ops < (car.mlbRunway > 0 ? 0.58 : 0.6)) {
       se.bench = 1;
-      if (!se.benchNews) { se.benchNews = 1; news(car, `${car.p.name} loses the everyday job. Manager ${car.crew.mgr}: "The locker stays yours. The lineup card has to be earned." Starts come every other day until the bat wakes up.`, "story", "marv"); }
+      if (!se.benchNews) { se.benchNews = 1; news(car, `${car.p.name} loses the everyday job. Manager ${car.crew.mgr}: "${car.mlbRunway > 0 ? "The locker stays yours. " : ""}The lineup card has to be earned." Starts come every other day until the bat wakes up.`, "story", "marv"); }
     } else if (se.bench && me.pa >= 100 && s.ops >= 0.62) {
       se.bench = 0; news(car, `${car.p.name} is back in the lineup every day.`, "story", "marv");
     }
@@ -1417,7 +1416,7 @@
     const se = car.season, me = se.byLevel.MLB || blank(), s = slash(me), recentG = se.games.filter((x) => x.lv === "MLB").slice(-8);
     const cold = recentG.length >= 8 && recentG.reduce((a, x) => a + x.h, 0) / Math.max(1, recentG.reduce((a, x) => a + x.ab, 0)) < 0.17;
     benchCheck(car, me, s);
-    if (car.mlbRunway > 0 || se.optioned || car.lvGames < 10 || me.pa < 70 || !(s.ops < 0.56 || (cold && s.ops < 0.62)) || se.played >= se.feat - 2) return null;
+    if (car.mlbRunway > 0 || se.optioned || car.lvGames < 10 || me.pa < 70 || !(s.ops < 0.58 || (cold && s.ops < 0.62)) || se.played >= se.feat - 2) return null;
     if (car.options == null) car.options = 3;
     // five full seasons in the majors: a player can turn down a trip to the minors, and does
     if ((car.svc || 0) >= 5) { if (!se.onNotice) { se.onNotice = 1; news(car, `The club asked ${car.p.name} to work it out in Triple-A. With five years in the majors, ${car.p.name} can say no, and did. Now the bat has to answer.`, "story", "marv"); } return null; }
@@ -1669,8 +1668,11 @@
     if (!car.debut || car.mlbRunway > 0) return null;
     const se = car.season, ml = se.byLevel.MLB || blank(), aaa = se.byLevel.AAA || blank(), mo = ml.pa >= 60 ? slash(ml).ops : null, ao = aaa.pa >= 60 ? slash(aaa).ops : null;
     const opts = car.options == null ? 3 : car.options;
-    if (mo != null && mo < 0.57 && car.age >= 24) return "mlb";
-    if (mo != null && mo < 0.63 && opts <= 0 && car.age >= 26) return "mlb";
+    // a club carries a light bat for a while, not for ten years: one bad season is enough once the new-player protection is
+    // spent, and so are two weak ones in a row
+    const last = (car.seasons.slice(-1)[0] || {}).byLevel?.MLB, lo = last && last.pa >= 60 ? slash(last).ops : null;
+    if (mo != null && mo < 0.59 && car.age >= 24) return "mlb";
+    if (mo != null && mo < 0.64 && (opts <= 0 || (lo != null && lo < 0.64)) && car.age >= 26) return "mlb";
     if (ml.pa < 60 && ao != null && ao < 0.66 && car.age >= 26) return "aaa";
     if (car.age >= 37 && mo != null && mo < 0.66) return "mlb";
     return null;

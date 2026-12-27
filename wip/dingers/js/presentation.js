@@ -8,7 +8,7 @@
   // Sample continuously. Commit one change between plays. A stable 60 Hz
   // device can recover detail, while isolated long frames don't cause churn.
   function pacing() {
-    let fast = 0, cooldown = 0, refresh = 1000 / 60;
+    let fast = 0, cooldown = 0, strikes = 0, refresh = 1000 / 60;
     return (times, quality, top) => {
       const a = times.slice().sort((x,y) => x-y);
       const pct = p => a[Math.floor(p * a.length)];
@@ -16,9 +16,13 @@
       const slow = pct(.5) > 22 || pct(.95) > 40;
       if (slow) {
         fast = 0;
-        cooldown = 3;
-        return Math.max(.7, Math.min(top, quality) - .2);
+        // small steps, so the change can't be seen. Below 1 the richer lighting goes too: only after a second slow stretch in a row
+        const q = Math.min(top, quality), crawl = pct(.5) > 34, next = Math.max(.7, Math.round((q - (crawl ? .2 : .1)) * 100) / 100);
+        if (q >= 1 && next < 1 && !crawl && !(strikes++)) { cooldown = 0; return Math.max(1, next); }
+        cooldown = crawl ? 3 : 1;
+        return next;
       }
+      strikes = 0;
       if (cooldown) { cooldown--; return quality; }
       fast = pct(.5) < Math.max(17.6, refresh * 1.07) && pct(.95) < 21 ? fast + 1 : 0;
       if (fast < 3) return quality;

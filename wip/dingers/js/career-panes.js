@@ -216,7 +216,7 @@
   function lvRows(se) {
     const L2 = Object.entries(se.byLevel || {}).filter(([, s]) => s.pa);
     if (L2.length < 2) return "";
-    return `<div class="cr-scroll"><table class="cr-table">${thead}<tbody>${L2.map(([lv, s]) => tr(se.year, C.LV[lv].short, s)).join("")}</tbody><tfoot>${tr("Total", "All", se.stats)}</tfoot></table></div>`;
+    return `<div class="cr-scroll"><table class="cr-table">${thead}<tbody>${L2.map(([lv, s]) => tr(se.year, C.LV[lv].short, s)).join("")}</tbody><tfoot>${tr("Total", "All", se.stats)}</tfoot></table></div><p class="cr-note">Each level is counted on its own. The total adds them together, so it can pass one league's 162 games.</p>`;
   }
   function featHR(se) { const G = se.games.filter((g) => !g.post), hr = G.reduce((a, g) => a + (g.hr || 0), 0); return G.length ? `: ${G.length} game${G.length === 1 ? "" : "s"}, ${hr} of your ${se.stats.hr} homer${se.stats.hr === 1 ? "" : "s"}` : ""; }
   function seasonStats(car) {
@@ -365,7 +365,7 @@
       return `${car.p.name} · #${car.p.num} · ${teamName(myTeam(car))}${s.ab ? " · "+pct(s.h/s.ab)+" AVG" : ""}`;
     }
     const nm = car.p.name, t = myTeam(car), cs = C.slash(car.mlb && car.mlb.pa ? car.mlb : car.career), src = car.mlb && car.mlb.pa ? car.mlb : car.career;
-    if (kind === "mem" && m) return `${m.title}: ${m.head}. ${m.y}${m.team ? `, ${m.team}` : ""}. Dingers Career mode`;
+    if (kind === "mem" && m) return `${m.title}: ${m.head.replace(/([.!?])$/, "")}${/[!?]$/.test(m.head) ? m.head.slice(-1) : "."} ${m.y}${m.team ? `, ${m.team}` : ""}. Dingers Career mode`;
     if (kind === "retire") return C.tidy(`${nm} retires: ${car.svc} big league seasons, ${car.mlb.h} hits, ${car.mlb.hr} homers`) + `${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
     return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${src.hr} homers${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
   }

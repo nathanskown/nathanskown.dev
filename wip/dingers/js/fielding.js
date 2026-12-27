@@ -149,7 +149,7 @@
         } else if (pl.grab != null && T > pl.grab - (pl.how ? 0.42 : 0.3) && T < pl.grab + 0.28) { pose = catchPose(pl.out && pl.air && (pl.liner ? "liner" : true), (T - pl.grab) / 0.26); pk = sm((T - pl.grab + (pl.how ? 0.42 : 0.3)) / (pl.how ? 0.34 : 0.26)); } // then it gives, in to the body
       } else if (pl && pl.hr && i >= 4 && i < 7 && T > REACT) {
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
-      else if (i === 8 && base === 4 && pl.out && !pl.air && T > 0.5 && !this.menOn() && pl.throws.some((t) => t.to === 1)) { // nobody on: the catcher runs down the line outside first, in case the throw gets away
+      else if (i === 8 && base === 4 && pl.out && !pl.air && T > 0.5 && !this.menOn() && pl.throws.some((t) => t.to === 1) && !pl.throws.some((t) => t.to === 4)) { // nobody on: the catcher runs down the line outside first, in case the throw gets away
         goal = [66, 38]; speed = 21; if (T > pl.end + 0.1) goal = st0.at; }
       else if (pl && i === 7 && base < 0 && !pl.out && T > 0.7 && pl.throws.some((t) => t.to === 3 || t.to === 4)) { // the pitcher gets behind the base the throw is going to
         const b = pl.throws.find((t) => t.to === 3 || t.to === 4).to, f = pl.cutoff || pl.spot, B = BAG[b], L = far(B, f) || 1; goal = [B[0] + (B[0] - f[0]) / L * 30, B[1] + (B[1] - f[1]) / L * 30]; speed = 22; }
@@ -366,7 +366,7 @@
     }
     // which bags the ball goes to
     let bags = [];
-    if (out && !air) bags = runs.force ? [4] : bb.dp ? [2, 1] : [1];
+    if (out && !air) bags = bb.at && !bb.over ? bb.at.slice() : runs.force ? [4] : bb.dp ? [2, 1] : [1];
     else if (out) { const up = Object.keys(runs.plan).filter((b) => runs.tag && runs.plan[b].to > +b).map((b) => runs.plan[b].to); bags = up.length ? [Math.max(...up)] : Ll > 170 && !bb.over ? [2] : []; }
     else bags = [{ "1B": 2, "2B": 3, "3B": 4 }[bb.bk] || 2];
     if (out && !air && bags.length === 1 && bags[0] === 1 && far(spot, STAND[1]) < 26) { pl.carry = 1; bags = []; } // close enough: he takes it himself

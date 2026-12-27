@@ -369,7 +369,8 @@
     spec = mix(mix(.018,.009,dirt),.015,track); // the track is matte: no sheen washing it out at low angles
     // chalk: foul lines, batter's boxes, catcher's box, coach boxes
     float ch=0.; float cw=(1.-smoothstep(.02,.09,fq))*step(uEco,.5); q+=(vec2(vn(q*7.),vn(q*7.+31.))-.5)*.05*cw+(vec2(vn(q*23.),vn(q*23.+9.))-.5)*.035*cw; // the edge crumbles
-    if(q.y>3. && r<wallR+1.) ch=max(ch, line((abs(q.x)-q.y)*.7071,.22));
+    float fd0=(abs(q.x)-q.y)*.7071, fw0=fwidth(fd0), fl=max(.22,fw0*.8), fk=uFan.y>1e6?0.:smoothstep(.1,.25,fw0); // far off, the foul line is thinner than a dot: drawn a dot wide and fainter, so it never breaks into dashes (the live batting view keeps its own)
+    if(q.y>3. && r<wallR+1.) ch=max(ch, mix(line(fd0,.22),(1.-smoothstep(fl*.3,fl*1.2,abs(fd0)))*pow(.22/fl,.5),fk));
     float bx=abs(q.x);
     float box = max(line(bx-1.2,.12)*step(abs(q.y),3.), line(bx-5.2,.12)*step(abs(q.y),3.));
     box=max(box, (line(q.y-3.,.12)+line(q.y+3.,.12))*step(1.2,bx)*step(bx,5.2));
@@ -948,11 +949,14 @@
       +(texture(uT,vU+uD*vec2(-.5,-.5)).rgb+texture(uT,vU+uD*vec2(.5,-.5)).rgb+texture(uT,vU+uD*vec2(-.5,.5)).rgb+texture(uT,vU+uD*vec2(.5,.5)).rgb)*.0833; o=vec4(c*uK,1.); }`;
   // contact shading: where surfaces meet (feet on dirt, arm on chest, seat on step) less light gets in
   const FS_AO = `#version 300 es
-  precision highp float; in vec2 vU; uniform sampler2D uT; uniform vec2 uRes; uniform vec4 uRay; out vec4 o;
+  precision highp float; in vec2 vU; uniform sampler2D uT, uZ; uniform float uFine; uniform vec2 uRes; uniform vec4 uRay; out vec4 o;
   uniform vec3 uEye, uRt, uUpv, uFw, uTow[6], uAirC, uTA, uTB; uniform float uTime, uShow; uniform int uNT;
   float h(float x){return fract(sin(x*12.9898+234.7)*43758.5453);}
   float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h(i),h(i+1.),f); }
-  vec3 at(vec2 u){ float a=min(textureLod(uT,u,0.).a,.9995), d=60.*a/(1.-a); return normalize(vec3((u*2.-1.+uRay.zw)*uRay.xy,-1.))*d; }
+  // the depth picture is far finer than the distances kept in the colour picture, whose steps drew faint rings on flat walls
+  vec3 at(vec2 u){ vec3 r=vec3((u*2.-1.+uRay.zw)*uRay.xy,-1.);
+    if(uFine>.5){ float z=textureLod(uZ,u,0.).r*2.-1.; return r*(2.*6000.*.6/(6000.6-z*5999.4)); }
+    float a=min(textureLod(uT,u,0.).a,.9995), d=60.*a/(1.-a); return normalize(vec3((u*2.-1.+uRay.zw)*uRay.xy,-1.))*d; }
   vec3 airAt(float a0){ vec3 air=vec3(0.);
     // the night air itself: light scattering off haze between the camera and whatever is behind (exact for a point lamp), and in
     // it the shafts from each bank. Things in front of a tower hide its glow, because the light is added up only as far as they are
@@ -1184,6 +1188,10 @@
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     return { t, fb, w, h };
   }
+  RP.copyDepth = function (W, H) {
+    const gl = this.gl; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.msFb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.zFb);
+    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.DEPTH_BUFFER_BIT, gl.NEAREST); return this.fineZ ? 0 : gl.getError(); // checked once, the first time
+  };
   RP.resize = function (cssW, cssH, quality) {
     const gl = this.gl, dpr = Math.min(root.devicePixelRatio || 1, quality || 2);
     let W = Math.max(2, Math.round(cssW * dpr)), H = Math.max(2, Math.round(cssH * dpr));
@@ -1192,6 +1200,7 @@
     this.W = W; this.H = H; this.cv.width = W; this.cv.height = H;
     const fmt = this.hdr ? gl.RGBA16F : gl.RGBA8;
     // drop old targets
+    if (this.sceneZ) { gl.deleteTexture(this.sceneZ); gl.deleteFramebuffer(this.zFb); this.sceneZ = null; }
     for (const k of [this.sceneT, this.ldr, this.ao1, this.ao2, ...(this.glow || [])]) if (k) { gl.deleteTexture(k.t); gl.deleteFramebuffer(k.fb); }
     if (this.msColor) { gl.deleteRenderbuffer(this.msColor); gl.deleteRenderbuffer(this.msDepth); gl.deleteFramebuffer(this.msFb); }
     this.msFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.msFb);
@@ -1202,6 +1211,16 @@
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, gl.DEPTH_COMPONENT24, W, H);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.msDepth);
     this.sceneT = colorTarget(gl, W, H, fmt); this.ldr = colorTarget(gl, W, H, gl.RGBA8);
+    if (this.hdr && this.fineZ !== false) { // true depths for the contact shading. A graphics chip that can't copy them keeps the coarser ones
+      while (gl.getError()) if (gl.isContextLost()) break;
+      this.sceneZ = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.sceneZ); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, W, H);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      this.zFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.zFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.sceneZ, 0);
+      gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+      this.fineZ = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && !this.copyDepth(W, H);
+      if (!this.fineZ) { gl.deleteTexture(this.sceneZ); gl.deleteFramebuffer(this.zFb); this.sceneZ = null; }
+    }
     const at = (k) => [Math.max(2, W >> k), Math.max(2, H >> k)], small = this.hdr ? gl.R11F_G11F_B10F : gl.RGBA8;
     this.glow = []; for (let k = 1; k <= 6 && (H >> k) > 6; k++) this.glow.push(colorTarget(gl, ...at(k), small));
     this.ao1 = colorTarget(gl, ...at(1), fmt); this.ao2 = colorTarget(gl, ...at(1), fmt);
@@ -1328,6 +1347,7 @@
     // 4. resolve MSAA
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.msFb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.sceneT.fb);
     gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    if (this.sceneZ && !S.eco) this.copyDepth(W, H);
     // 5. bloom
     gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.fsVao);
     const pass = (prog, target, tex, set) => {
@@ -1350,6 +1370,7 @@
       gl.uniform1i(q.u("uNT"), tw.length); if (tw.length) gl.uniform3fv(q.u("uTow"), tw.flat()); gl.uniform1f(q.u("uTime"), S.time); gl.uniform1f(q.u("uShow"), S.show || 0); };
     if (deep) {
       pass(this.aoP, this.ao1, this.sceneT.t, (q) => { gl.uniform2f(q.u("uRes"), this.ao1.w, this.ao1.h); lamps(q);
+        gl.uniform1f(q.u("uFine"), this.sceneZ ? 1 : 0); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this.sceneZ || this.sceneT.t); gl.uniform1i(q.u("uZ"), 4); gl.activeTexture(gl.TEXTURE0);
         gl.uniform3fv(q.u("uAirC"), L.air || [1.75, 1.72, 1.7]); gl.uniform3fv(q.u("uTA"), S.showA || S.teamA); gl.uniform3fv(q.u("uTB"), S.showB || S.teamB); });
       pass(this.soft, this.ao2, this.ao1.t, (q) => px(q, this.ao1));
     } else { gl.bindFramebuffer(gl.FRAMEBUFFER, this.ao2.fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }

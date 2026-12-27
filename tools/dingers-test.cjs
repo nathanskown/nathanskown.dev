@@ -12,6 +12,18 @@ for (const mode of ["daily","innings","practice","tutorial"]) {
   assert.equal(D.warning(mode,true,.83,true,false),false);
   assert.equal(D.warning(mode,true,.8,false,true),false);
 }
+// Truer baseball (rules v9): from its first day on, and in every mode that isn't dated. Days before it play exactly as they did.
+{ const before=new Date(Date.parse(S.LOGIC_FROM)-864e5).toISOString().slice(0,10); assert.equal(S.challenge(before).v,8); for(const k of [S.LOGIC_FROM,"practice-a"]) assert.equal(S.challenge(k).v,9);
+  const seen={}, sc=S.challenge("practice-v9"), r=S.rng("v9"); let r13=0, singles=0, strikes=0, n30=0;
+  for(let i=0;i<24000;i++) { const on=[[1,0,0],[1,1,0],[1,0,1],[1,1,1]][i%4], tied=i%8<4, gs=Object.assign(S.newState(sc),{us:tied?3:0,them:3,outs:i%3===2?1:0,runners:on,b:i%5?0:3,s:0,pa:i,h:"t"+i});
+    const ab=S.nextAB(sc,gs); if(gs.b===3){n30++; strikes+=S.isStrike(ab.pitch);} const o=S.play(sc,gs,ab,{action:"swing",dt:(r()+r()+r()-1.5)*140,under:(r()-.5)*.9,side:0,power:r()<.6,sit:null,touch:false}), x=o.res;
+    if(!x.paEnd || x.kind[0]==="K") continue; const outs=o.gs.outs-gs.outs, sum=(a)=>a.reduce((p,q)=>p+q,0);
+    if(!x.walkoff && o.gs.outs<3) assert.equal(sum(on)+1,sum(o.gs.runners)+x.runs+outs,"a runner lost: "+x.label);
+    if(tied && !gs.outs) assert(!(x.kind==="DP" && x.walkoff),"a double play let the winning run in");
+    if(x.at) { seen[x.at.join()]=(seen[x.at.join()]||0)+1; assert.equal(x.at.length,outs); if(x.at[0]===4) assert.equal(x.runs,0); }
+    if(x.kind==="1B" && !x.walkoff && !on[1]) { singles++; r13+=o.gs.runners[2]; } }
+  assert.deepEqual(Object.keys(seen).sort(),["2","4","4,1"]); assert(r13/singles>.12 && r13/singles<.5,"first to third "+r13/singles); assert(Math.abs(strikes/n30-.78)<.03);
+  const hit=(ph,bh)=>S.contact({pitch:{t:"FF",mph:95,x:0,z:.5},s:0,v:9,ph,bh},{dt:0,under:0,side:0,power:true}).ev; assert(hit("L","R")>hit("R","R") && hit("L","R")-hit("R","R")<2); }
 const adapt = D.pacing();
 let q = 1;
 for(let i=0; i<3; i++) q=adapt(Array(100).fill(16.67),q,2);
@@ -160,6 +172,10 @@ assert.deepEqual(stage.planRuns({...ground,dp:true}).plan,{
   1:{to:2,out:true},2:{to:3,out:false},3:{to:4,out:false}
 });
 assert.equal(stage.planRuns({...ground,ra:[1,1,1],runs:0}).plan[3].out,true);
+// Rules v9: a force at second, a throw home and a home-to-first double play retire the right runner, and the batter is safe unless the out is at first.
+{ const v9={...ground,at:[2],ra:[1,0,1],runs:1}, a=stage.planRuns(v9); assert.deepEqual(a.plan,{1:{to:2,out:true},2:{to:3,out:false},3:{to:4,out:false}}); assert.equal(a.force,true);
+  const home=stage.planRuns({...ground,at:[4],rb:[1,0,1],ra:[1,1,0],runs:0}); assert.deepEqual(home.plan,{1:{to:2,out:false},3:{to:4,out:true}}); assert.equal(home.force,true);
+  const two=stage.planRuns({...ground,dp:true,at:[4,1],ra:[0,1,1],runs:0}); assert.equal(two.plan[3].out,true); assert.equal(two.plan[1].out,false); assert.equal(two.force,false); }
 const sac=stage.planRuns({...ground,ground:false,ra:[1,1,0]});
 assert.equal(sac.wait,1.25);
 assert.equal(sac.plan[3].to,4);
@@ -238,9 +254,9 @@ for(const fps of [24,60]) for(const [bk,ground,ang,dist] of [["1B",false,0,220],
 
 // A force out is made with a foot on the bag: when the ball gets there, one of his cleats is on it. At first, second (a double play) and home,
 // from every infielder, and when the first baseman takes it himself.
-for(const [ang,dist,dp,rb] of [[-18,135],[18,135],[-38,100],[4,52],[38,95],[-14,130,1,[1,0,0]],[17,130,1,[1,0,0]],[-30,100,0,[1,1,1]]]) {
+for(const [ang,dist,dp,rb,at,after] of [[-18,135],[18,135],[-38,100],[4,52],[38,95],[-14,130,1,[1,0,0]],[17,130,1,[1,0,0]],[-30,100,0,[1,1,1]],[-22,140,0,[1,0,0],[2],[1,0,0]],[21,130,0,[1,1,0],[2],[1,0,1]],[-12,120,0,[1,0,1],[4],[1,1,0]],[15,120,1,[1,1,1],[4,1],[0,1,1]]]) {
   const t=ang*Math.PI/180, on=rb||[0,0,0], ab={bh:"R",ph:"R",runners:on};
-  const bb={ground:true,out:true,dp:!!dp,reach:false,hr:false,bk:dp?"DP":"OUT",runs:0,rb:on,ra:dp?[0,0,0]:on,to:{x:dist*Math.sin(t),y:dist*Math.cos(t),z:0},h:0,dur:Math.max(900,dist*5.2)};
+  const bb={ground:true,out:true,dp:!!dp,reach:false,hr:false,bk:dp?"DP":"OUT",runs:0,rb:on,at,ra:after||(dp?[0,0,0]:on),to:{x:dist*Math.sin(t),y:dist*Math.cos(t),z:0},h:0,dur:Math.max(900,dist*5.2)};
   const man=()=>{const m=standIn(stage,{drawables:[]}); m.pose=function(q){this.q=q;}; return m;};
   Object.assign(stage,{time:0,fielders:Array.from({length:7},man),pitcher:man(),catcher:man(),play:null,playKey:null,park:null,
     fieldHome:[[60,88],[30,126],[-30,126],[-60,88],[-165,255],[0,305],[165,255]]});
@@ -254,7 +270,7 @@ for(const [ang,dist,dp,rb] of [[-18,135],[18,135],[-38,100],[4,52],[38,95],[-14,
       const near=Math.min(...["footL","footR"].map(k=>{const q=p.q[k],s=Math.sin(p.yaw),c=Math.cos(p.yaw),x=p.mirror?-q[0]:q[0];return Math.hypot(p.pos[0]+x*c+q[2]*s-f[0],-(p.pos[2]-x*s+q[2]*c)-f[1]);}));
       assert(near<.45,"no foot on base "+w.to+" for a ball at "+ang+": "+near.toFixed(2)+" ft"); }
   }
-  assert.equal(seen.size,want.length);
+  assert.equal(seen.size,want.length); if(at) assert.deepEqual([...seen],at);
 }
 
 // The ball off the bat: always moving on, always slowing down, never under the ground, each hop lower than the last, and never through the fence.

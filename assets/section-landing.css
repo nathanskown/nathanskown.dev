@@ -54,6 +54,25 @@ html.modern .show-text .show-src,html.modern .cert span{font-size:var(--fs);colo
 html.modern .show-num b{display:block;font:640 clamp(40px,4.6vw,72px)/var(--lh-num) var(--sans);letter-spacing:-.06em}
 html.modern .show.no-art :is(page-art,.cert,.bill,.flags){display:none}
 html.modern .show page-art{min-height:200px}
+/* hold each drawing's own height until it arrives, so the page doesn't jump while someone reads or tabs through it */
+html.modern .show page-art:not([data-v]):is([kind=register],[kind=weather],[kind=sieve]){min-height:560px}
+html.modern .show page-art[kind=barcode]:not([data-v]){min-height:448px}
+html.modern .show page-art[kind=climb]:not([data-v]){min-height:520px}
+html.modern .show page-art[kind=quilt]:not([data-v]){min-height:502px}
+html.modern .show:not(.no-art) .show-src:empty{min-height:45px}
+html.modern .show:not(.no-art) .show-num:empty{min-height:86px}
+html.modern .show:not(.no-art) #barsNum:empty{min-height:113px}
+html.modern .show:not(.no-art) #sieveNote:empty{min-height:68px}
+@media(max-width:700px){
+ html.modern .show:not(.no-art) .show-src:empty{min-height:68px}
+ html.modern .show:not(.no-art) .show-num:empty{min-height:66px}
+ html.modern .show:not(.no-art) #barsNum:empty{min-height:91px}
+ html.modern .show:not(.no-art) :is(#climbNote,#trackNote):empty{min-height:45px}
+ html.modern .show page-art:is([kind=register],[kind=quilt]):not([data-v]){min-height:330px}
+ html.modern .show page-art[kind=weather]:not([data-v]){min-height:460px}
+ html.modern .show page-art[kind=sieve]:not([data-v]){min-height:384px}
+ html.modern .show page-art[kind=climb]:not([data-v]){min-height:310px}
+}
 @media(hover:hover){html.modern .show h2 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 .05em no-repeat;transition:background-size .35s}html.modern .show:hover h2 a{background-size:100% .05em}}
 
 html.modern .show-cert{background:var(--soft)}
