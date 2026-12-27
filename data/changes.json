@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-27T05:08:49+00:00",
+ "updated": "2026-12-27T07:52:50+00:00",
  "items": [
+  {
+   "at": "2026-12-27T07:51:25+00:00",
+   "msg": "Dingers: fielders settle between plays, clearer crowd, one walk-up song a game"
+  },
+  {
+   "at": "2026-12-27T06:59:06+00:00",
+   "msg": "Group market questions, improve mobile reading and defer unused scoreboard work"
+  },
   {
    "at": "2026-12-26T18:47:43+00:00",
    "msg": "Dingers: corner cameras, cleaner catches, open-hand waves, story logic"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-25T19:28:15+00:00",
    "msg": "Dingers: front yard for day-three draft picks, smooth indoor shadows, logo fits wide screens"
-  },
-  {
-   "at": "2026-12-25T19:28:15+00:00",
-   "msg": "Dingers: runners stay on the bag after a replay, live scoreboard, graphics test"
-  },
-  {
-   "at": "2026-12-25T19:28:15+00:00",
-   "msg": "Dingers: career scenes in real 3D places"
   }
  ]
 }
