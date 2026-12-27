@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-27T08:13:44+00:00",
+ "updated": "2026-12-27T08:17:59+00:00",
  "items": [
+  {
+   "at": "2026-12-27T08:17:23+00:00",
+   "msg": "Markets city: draw the window lights on very short building sections"
+  },
   {
    "at": "2026-12-27T08:11:48+00:00",
    "msg": "Dingers: the skip link leaves at once instead of covering the next control"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-25T23:19:23+00:00",
    "msg": "Dingers: close buttons always in view, retired career tabs, umpire fade, team names"
-  },
-  {
-   "at": "2026-12-25T19:49:18+00:00",
-   "msg": "Dingers: returning players get the new Career picture right away"
   }
  ]
 }
