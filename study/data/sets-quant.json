@@ -2188,6 +2188,1565 @@
      ]
     }
    ]
+  },
+  {
+   "id": "quant-21",
+   "topic": "quant",
+   "title": "Pricing lofts in Halden",
+   "text": [
+    "Signe Okoro advises a family that wants to buy apartments in the old harbor district of Halden and rent them out. Before the family makes an offer, she wants a fair way to estimate the rent that each apartment should bring in. An agent has given her the details of 85 apartments that were rented during the past 12 months.",
+    "## The model",
+    "Okoro regresses monthly rent, in dollars, on three variables. Exhibit 1 shows her results.",
+    "[1]",
+    "The first apartment on the family's list has 70 square meters. It is 2 kilometers from the station and 10 years old. It has two bedrooms and a view of the water, which the agent mentions several times.",
+    "## The plot",
+    "Okoro then draws a plot, with the predicted rent along the bottom and the residuals up the side. For cheap apartments, the residuals lie close to zero. For expensive ones, they are spread far above and below it. On average, they are zero along the whole range.",
+    "## One more variable",
+    "The family's son, Leif, wants to improve the model. \"Many buyers think in square feet,\" he says. \"Why don't you add the size in square feet as a fourth variable, and keep the size in square meters too?\" One square meter is always 10.76 square feet. Okoro says that this would break one of the assumptions of the model.",
+    "The family hopes to buy six apartments by the summer and will borrow about half of the price."
+   ],
+   "tables": [
+    {
+     "title": "Regression of monthly rent",
+     "head": [
+      "Variable",
+      "Coefficient",
+      "t-statistic"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "420",
+       "6.3"
+      ],
+      [
+       "Size, square meters",
+       "11.5",
+       "9.8"
+      ],
+      [
+       "Distance to the station, km",
+       "−65",
+       "−4.1"
+      ],
+      [
+       "Age, years",
+       "−3",
+       "−1.1"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Predicted value",
+     "note": "QM-RB4",
+     "q": "The model's predicted rent for the first apartment is *closest* to:",
+     "choices": [
+      "$645",
+      "$1,065",
+      "$1,095"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the intercept: 11.5 × 70 − 65 × 2 − 3 × 10 = $645.",
+      "420 + 11.5 × 70 − 65 × 2 − 3 × 10 = $1,065.",
+      "This leaves out age because its t-statistic is small: 420 + 11.5 × 70 − 65 × 2 = $1,095. The other coefficients were estimated with age in the model, so it has to stay."
+     ]
+    },
+    {
+     "c": "Meaning of a slope",
+     "note": "QM-RB1",
+     "q": "The coefficient on distance *most likely* means that:",
+     "choices": [
+      "Rent falls by $65 for each extra kilometer, for apartments of the same size and age",
+      "Rent falls by $65 for each extra kilometer, whatever happens to size and age",
+      "Rent falls by 65% for each extra kilometer from the station"
+     ],
+     "answer": 0,
+     "why": [
+      "A slope is the effect of one variable while the others are held constant.",
+      "If size or age changes too, their own effects are added.",
+      "Rent is measured in dollars, so the slope is in dollars too."
+     ]
+    },
+    {
+     "c": "Residual plot",
+     "note": "QM-RB3",
+     "q": "Okoro's plot *most likely* shows that:",
+     "choices": [
+      "The relation between rent and the variables is curved",
+      "The residuals are related to one another over time",
+      "The variance of the errors isn't constant"
+     ],
+     "answer": 2,
+     "why": [
+      "A curve would leave residuals mostly above zero in some places and mostly below it in others. Here they average zero all along.",
+      "A plot against predicted rent doesn't show the order in time.",
+      "The residuals fan out as the predicted rent rises."
+     ]
+    },
+    {
+     "c": "Assumptions of regression",
+     "note": "QM-RB2",
+     "q": "Leif's idea would break the assumption that:",
+     "choices": [
+      "The errors are normally distributed",
+      "The errors have the same variance",
+      "No variable is an exact linear function of the others"
+     ],
+     "answer": 2,
+     "why": [
+      "The new variable adds no information, so it doesn't change the shape of the errors.",
+      "That is about how the errors spread, not about which variables are copies of each other.",
+      "Square feet are always 10.76 times square meters, so the two effects can't be told apart."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-22",
+   "topic": "quant",
+   "title": "Why do hotels fill up?",
+   "text": [
+    "Paloma Reyes manages a fund that owns 48 small hotels in Portugal and Spain. Some are full for most of the year, and others stand half empty. She asks an analyst, Henrik Aas, to find out why. Aas has no experience in the hotel business, but he has a good set of data.",
+    "## What the model says",
+    "Aas uses last year's figures for each hotel. He regresses occupancy, the percentage of rooms sold, on the hotel's guest rating, its average price and the number of large events held nearby. Exhibit 1 shows the coefficients.",
+    "[1]",
+    "Hotel Miramar has a rating of 4. Its average price is $160, and there were 3 events nearby last year. It sold 65% of its rooms, which makes Reyes proud, because the building needs repairs.",
+    "## A doubt from a colleague",
+    "A colleague, Tomas Brandl, looks at the data. \"Prices aren't normally distributed,\" he says. \"A few of the hotels are very expensive. The model can't be valid.\" Aas checks the residuals. They form a neat bell shape.",
+    "## A second look",
+    "Next, Aas plots the residuals against the predicted occupancy. They are mostly positive at the low end, mostly negative in the middle and positive again at the high end. They spread about equally far from their average all along the range.",
+    "Reyes wants to sell five of the hotels next year. She would like to spend the money on new kitchens for the others."
+   ],
+   "tables": [
+    {
+     "title": "Regression of occupancy, in percentage points",
+     "head": [
+      "Variable",
+      "Coefficient"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "38.0"
+      ],
+      [
+       "Guest rating, from 1 to 5",
+       "6.2"
+      ],
+      [
+       "Average price, dollars",
+       "−0.05"
+      ],
+      [
+       "Large events nearby",
+       "1.5"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Effect of two changes",
+     "note": "QM-RB1",
+     "q": "A hotel raises its average price by $20 in a year with 2 more events nearby. Its expected occupancy changes by an amount *closest* to:",
+     "choices": [
+      "2.0 percentage points",
+      "3.0 percentage points",
+      "4.0 percentage points"
+     ],
+     "answer": 0,
+     "why": [
+      "−0.05 × 20 + 1.5 × 2 = 2.0. The two effects are added.",
+      "This leaves out the higher price: 1.5 × 2 = 3.0.",
+      "This has the sign of the price effect wrong: 0.05 × 20 + 1.5 × 2 = 4.0."
+     ]
+    },
+    {
+     "c": "Residual",
+     "note": "QM-RB4",
+     "q": "The residual for Hotel Miramar is *closest* to:",
+     "choices": [
+      "−5.7 percentage points",
+      "5.7 percentage points",
+      "10.2 percentage points"
+     ],
+     "answer": 1,
+     "why": [
+      "This is predicted less actual: 59.3 − 65 = −5.7. A residual is actual less predicted.",
+      "The model predicts 38 + 6.2 × 4 − 0.05 × 160 + 1.5 × 3 = 59.3. The hotel did better, by 65 − 59.3 = 5.7.",
+      "This leaves the events out of the prediction: 65 − (38 + 6.2 × 4 − 0.05 × 160) = 10.2."
+     ]
+    },
+    {
+     "c": "Which variables must be normal?",
+     "note": "QM-RB2",
+     "q": "The *best* response to Brandl is that:",
+     "choices": [
+      "He is right, and the expensive hotels should be removed",
+      "The errors should be normally distributed, but the variables needn't be",
+      "Neither the errors nor the variables need any particular distribution"
+     ],
+     "answer": 1,
+     "why": [
+      "Unusual values may deserve a look, but they don't break an assumption by themselves.",
+      "The bell shape of the residuals supports the assumption that matters.",
+      "The usual assumptions include errors that are normally distributed."
+     ]
+    },
+    {
+     "c": "Pattern in the residuals",
+     "note": "QM-RB3",
+     "q": "Aas's second look *most likely* suggests that:",
+     "choices": [
+      "The model fits well and needs no change",
+      "The variance of the errors rises with occupancy",
+      "A straight line is the wrong form for the relation"
+     ],
+     "answer": 2,
+     "why": [
+      "Residuals should show no pattern at all.",
+      "The spread is about the same along the whole range.",
+      "Residuals that go from positive to negative and back trace out a curve."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-23",
+   "topic": "quant",
+   "title": "Do high fees scare investors away?",
+   "text": [
+    "Rahel Mbeki is writing a paper on mutual funds for an investors' association in Nairobi. The association believes that high fees drive investors away. The fund industry says that investors care only about returns. Mbeki doesn't plan to predict anything or to choose any funds. She wants to see whether the data support the association's belief.",
+    "## Data and results",
+    "She collects monthly figures for 40 funds over three years. The variable to be explained is the net flow of money into a fund, as a percentage of its assets. Exhibit 1 shows her regression.",
+    "[1]",
+    "One of the funds, Baobab Growth, had a return of 8% last year. It charges a fee of 1.1% and has 4 stars.",
+    "## Checking the errors",
+    "Mbeki studies the residuals in two ways. First, she makes a normal Q-Q plot. The points follow a straight line in the middle, but at both ends they bend far away from it.",
+    "Then she puts the residuals of each fund in order of time. When a fund's residual is positive in one month, it is usually positive in the next month too. The same holds for negative ones.",
+    "## Next steps",
+    "Her editor would like the paper to be ready in March. It will have about 20 pages, and it will name none of the funds. The association has 9,000 members and was founded in 1996."
+   ],
+   "tables": [
+    {
+     "title": "Regression of net flows, % of assets",
+     "head": [
+      "Variable",
+      "Coefficient",
+      "t-statistic"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "1.2",
+       "2.6"
+      ],
+      [
+       "Return last year, %",
+       "0.45",
+       "5.9"
+      ],
+      [
+       "Fee, %",
+       "−2.0",
+       "−3.4"
+      ],
+      [
+       "Stars, from 1 to 5",
+       "0.30",
+       "2.2"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Purposes of regression",
+     "note": "QM-RB1",
+     "q": "Mbeki's *main* reason for using a regression is to:",
+     "choices": [
+      "Forecast flows into funds",
+      "Test a theory about fees",
+      "Find funds with high returns"
+     ],
+     "answer": 1,
+     "why": [
+      "She says that she doesn't plan to predict anything.",
+      "She wants to know if the data support the belief that fees drive investors away.",
+      "Flows are the variable that she wants to explain, not returns."
+     ]
+    },
+    {
+     "c": "Predicted flow",
+     "note": "QM-RB4",
+     "q": "The predicted net flow for Baobab Growth is *closest* to:",
+     "choices": [
+      "3.8%",
+      "6.0%",
+      "8.2%"
+     ],
+     "answer": 0,
+     "why": [
+      "1.2 + 0.45 × 8 − 2.0 × 1.1 + 0.30 × 4 = 3.8.",
+      "This enters the fee as 0.011 instead of 1.1: 1.2 + 0.45 × 8 − 2.0 × 0.011 + 0.30 × 4 = 6.0.",
+      "This has the sign of the fee wrong: 1.2 + 0.45 × 8 + 2.0 × 1.1 + 0.30 × 4 = 8.2."
+     ]
+    },
+    {
+     "c": "Q-Q plot",
+     "note": "QM-RB3",
+     "q": "The Q-Q plot *most likely* shows that the errors:",
+     "choices": [
+      "Have a mean that isn't zero",
+      "Have a variance that rises with flows",
+      "Have more extreme values than a normal distribution"
+     ],
+     "answer": 2,
+     "why": [
+      "A regression with an intercept always gives residuals that average zero.",
+      "A Q-Q plot compares the shape of the residuals with a normal distribution. It doesn't show how they move with flows.",
+      "If the errors were normal, the points would stay close to the line at the ends as well."
+     ]
+    },
+    {
+     "c": "Errors over time",
+     "note": "QM-RB2",
+     "q": "The pattern in the residuals over time breaks the assumption that:",
+     "choices": [
+      "The relation is linear",
+      "The errors aren't correlated with one another",
+      "The variables aren't exact functions of one another"
+     ],
+     "answer": 1,
+     "why": [
+      "A pattern in time doesn't tell us whether the relation with the variables is straight.",
+      "The sign of one month's residual helps to predict the next one.",
+      "That concerns fees, returns and stars, not the residuals."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-24",
+   "topic": "quant",
+   "title": "What does a voyage cost?",
+   "text": [
+    "Corinna Vale is the finance director of a shipping line in Rotterdam that runs 14 container ships. Customers ask for fixed prices, so she needs to know what a voyage will cost before it begins. Until now, the captains have made a guess, and the guesses have often been far too low.",
+    "## The model",
+    "Vale asks an analyst, Bao Trinh, to look at the last 110 voyages. He regresses the cost of a voyage, in thousands of dollars, on its length in days, the number of containers and the price of fuel. The results are in Exhibit 1.",
+    "[1]",
+    "A customer in Santos wants a price for a voyage of 12 days with 200 containers. Fuel costs $80 a barrel.",
+    "## A simpler model",
+    "Trinh also tries a regression with only one variable, the number of containers. There the coefficient is 1.5, more than twice as large as in Exhibit 1. Vale is puzzled. \"How can a container cost $1,500 in one model and $600 in the other?\" she asks. Trinh explains that ships with more containers usually make longer voyages.",
+    "## The residuals",
+    "Finally, he plots the residuals of the model in Exhibit 1 against its predicted costs. The points form an even band around zero, without any shape. Vale wants to know whether that is good news.",
+    "The company was founded in 1964. Its oldest ship will be sold for scrap in the autumn."
+   ],
+   "tables": [
+    {
+     "title": "Regression of voyage cost, $ thousands",
+     "head": [
+      "Variable",
+      "Coefficient",
+      "t-statistic"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "120",
+       "4.4"
+      ],
+      [
+       "Days",
+       "14",
+       "11.2"
+      ],
+      [
+       "Containers",
+       "0.6",
+       "7.5"
+      ],
+      [
+       "Fuel price, dollars a barrel",
+       "1.1",
+       "1.4"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Predicted cost",
+     "note": "QM-RB4",
+     "q": "The predicted cost of the voyage to Santos, in thousands, is *closest* to:",
+     "choices": [
+      "$376",
+      "$408",
+      "$496"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the intercept: 14 × 12 + 0.6 × 200 + 1.1 × 80 = $376.",
+      "This drops the fuel price because its t-statistic is low: 120 + 14 × 12 + 0.6 × 200 = $408. A prediction uses every coefficient in the model.",
+      "120 + 14 × 12 + 0.6 × 200 + 1.1 × 80 = $496."
+     ]
+    },
+    {
+     "c": "Comparing two voyages",
+     "note": "QM-RB1",
+     "q": "Two voyages carry the same number of containers and pay the same for fuel. One takes 3 days longer. Its expected cost is higher by an amount *closest* to:",
+     "choices": [
+      "$14,000",
+      "$42,000",
+      "$162,000"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the cost of one extra day: 14 × 1,000 = $14,000.",
+      "14 × 3 × 1,000 = $42,000. Everything else cancels.",
+      "This adds the intercept: (120 + 14 × 3) × 1,000 = $162,000. Both voyages have the same intercept, so it cancels."
+     ]
+    },
+    {
+     "c": "Why a slope changes",
+     "note": "QM-RB1",
+     "q": "The *best* explanation for the larger coefficient in the simpler model is that it:",
+     "choices": [
+      "Includes part of the effect of longer voyages",
+      "Is measured in different units from the one in Exhibit 1",
+      "Rests on fewer voyages than the one in Exhibit 1"
+     ],
+     "answer": 0,
+     "why": [
+      "Days aren't held constant there. Containers and days rise together, so containers get credit for both.",
+      "Both coefficients are in thousands of dollars for each container.",
+      "Both models use the same 110 voyages."
+     ]
+    },
+    {
+     "c": "A plot without a pattern",
+     "note": "QM-RB3",
+     "q": "The last plot *most likely* means that:",
+     "choices": [
+      "A straight-line model with constant error variance looks reasonable",
+      "The model explains nearly all of the differences in cost",
+      "All three variables have a significant effect on the cost of a voyage"
+     ],
+     "answer": 0,
+     "why": [
+      "There is no curve and no fan, which are the two warning signs in this plot.",
+      "The plot shows no pattern, but it doesn't say how much is explained.",
+      "That comes from the t-statistics, and the one for fuel is low."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-25",
+   "topic": "quant",
+   "title": "How good is the car sales model?",
+   "text": [
+    "Ulrika Fenn works for a maker of car seats in Gothenburg. Orders depend on how many cars her customers sell, so she has built a model of car sales in 64 regions. She will use it for one thing only: to forecast next year's orders. Her chief, Dario Conti, doesn't trust models and wants to see proof that this one works.",
+    "## Model 1",
+    "Model 1 has three variables: income, the price of fuel and the age of the cars on the road. The total variation in sales is 500. The variation that the model leaves unexplained is 200.",
+    "## Model 2",
+    "Conti has an idea of his own. \"People buy cars when the sun shines,\" he says. Fenn adds hours of sunshine as a fourth variable to make Model 2. R-squared rises from 0.600 to 0.605, and Conti feels that he has been proved right.",
+    "## More candidates",
+    "A colleague suggests two more models with other variables. Fenn collects the usual measures in Exhibit 1.",
+    "[1]",
+    "All of the models use the same 64 regions and the same variable to be explained. The regions cover six countries, and the smallest has only 90,000 people. Fenn's company employs 700 people, and it changed its accounting software in the spring. Conti would like to have the forecast before the budget meeting in November."
+   ],
+   "tables": [
+    {
+     "title": "Measures of fit for the other candidates",
+     "head": [
+      "Measure",
+      "Model 3",
+      "Model 4"
+     ],
+     "rows": [
+      [
+       "Number of variables",
+       "3",
+       "6"
+      ],
+      [
+       "AIC",
+       "214",
+       "209"
+      ],
+      [
+       "BIC",
+       "223",
+       "225"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "R-squared",
+     "note": "QM-FT1",
+     "q": "The R-squared of Model 1 is *closest* to:",
+     "choices": [
+      "0.40",
+      "0.60",
+      "0.67"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the share that isn't explained: 200 ÷ 500 = 0.40.",
+      "1 − 200 ÷ 500 = 0.60.",
+      "This compares unexplained with explained variation: 200 ÷ (500 − 200) = 0.67."
+     ]
+    },
+    {
+     "c": "Adjusted R-squared",
+     "note": "QM-FT2",
+     "q": "The adjusted R-squared of Model 1 is *closest* to:",
+     "choices": [
+      "0.57",
+      "0.58",
+      "0.60"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the wrong number of variables, 4 instead of 3: 1 − 63 ÷ 59 × 0.40 = 0.57.",
+      "1 − (64 − 1) ÷ (64 − 3 − 1) × (1 − 0.60) = 0.58.",
+      "This is R-squared without any adjustment: 1 − 0.40 = 0.60."
+     ]
+    },
+    {
+     "c": "One more variable",
+     "note": "QM-FT2",
+     "q": "Did hours of sunshine improve the model?",
+     "choices": [
+      "Yes, because R-squared is higher",
+      "Yes, because adjusted R-squared is higher",
+      "No, because adjusted R-squared is lower"
+     ],
+     "answer": 2,
+     "why": [
+      "R-squared never falls when a variable is added, even a useless one.",
+      "It falls: 1 − 63 ÷ 59 × (1 − 0.605) = 0.578, compared with 0.580 before.",
+      "It falls from 0.580 to 1 − 63 ÷ 59 × (1 − 0.605) = 0.578. The small gain in fit doesn't make up for the extra variable."
+     ]
+    },
+    {
+     "c": "AIC and BIC",
+     "note": "QM-FT3",
+     "q": "Given Fenn's purpose, which model in Exhibit 1 should she *most likely* prefer?",
+     "choices": [
+      "Model 3, because its BIC is lower",
+      "Model 3, because it has fewer variables",
+      "Model 4, because its AIC is lower"
+     ],
+     "answer": 2,
+     "why": [
+      "BIC penalizes extra variables more. It suits a search for the best description, not a forecast.",
+      "Both measures already take the number of variables into account.",
+      "AIC suits forecasting, and a lower value is better."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-26",
+   "topic": "quant",
+   "title": "Do branch managers matter?",
+   "text": [
+    "A bank in Lyon has 50 branches, and their profits differ widely. The head of the branches, Odile Garnier, believes that good managers make the difference. The chief economist, Yusuf Demir, believes that location explains almost everything. They ask an analyst, Petra Lindqvist, to settle the matter with data.",
+    "## The full model",
+    "Lindqvist regresses the profit of each branch on four variables. Two describe the location: the income of the area and the number of competitors. Two describe the manager: years of experience and a score for training. Exhibit 1 shows the results.",
+    "[1]",
+    "## Testing the managers",
+    "Then she leaves out the two variables that describe the manager and estimates the model again. The unexplained variation rises to 265. She wants to test both variables together, at the 5% level. The critical value is 3.20.",
+    "\"The t-statistics of the two variables are 1.6 and 1.7,\" Demir points out. \"Neither is significant. So managers don't matter, and there is nothing left to test.\" Lindqvist notes that experience and training scores tend to go together.",
+    "## A third model",
+    "Garnier proposes a model with three other variables: the size of the branch, the age of the building and the number of parking spaces. She asks Lindqvist to compare it with the full model by means of the same kind of test.",
+    "The bank plans to close four branches next year. Lindqvist has worked there since 2021."
+   ],
+   "tables": [
+    {
+     "title": "Full model of branch profit, 50 branches",
+     "head": [
+      "Source",
+      "Variation"
+     ],
+     "rows": [
+      [
+       "Explained by the regression",
+       "360"
+      ],
+      [
+       "Unexplained",
+       "225"
+      ],
+      [
+       "Total",
+       "585"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "F-test of the model",
+     "note": "QM-FT4",
+     "q": "The F-statistic for the full model is *closest* to:",
+     "choices": [
+      "1.6",
+      "18.0",
+      "18.4"
+     ],
+     "answer": 1,
+     "why": [
+      "This doesn't divide by the degrees of freedom: 360 ÷ 225 = 1.6.",
+      "(360 ÷ 4) ÷ (225 ÷ (50 − 4 − 1)) = 18.0.",
+      "This forgets the intercept in the degrees of freedom: (360 ÷ 4) ÷ (225 ÷ (50 − 4)) = 18.4."
+     ]
+    },
+    {
+     "c": "Joint test",
+     "note": "QM-FT5",
+     "q": "The statistic for the joint test of the two manager variables is *closest* to:",
+     "choices": [
+      "3.5",
+      "4.0",
+      "8.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses the restricted model in the bottom half: ((265 − 225) ÷ 2) ÷ (265 ÷ 47) = 3.5.",
+      "((265 − 225) ÷ 2) ÷ (225 ÷ 45) = 4.0.",
+      "This doesn't divide by the number of variables left out: (265 − 225) ÷ (225 ÷ 45) = 8.0."
+     ]
+    },
+    {
+     "c": "Meaning of the joint test",
+     "note": "QM-FT5",
+     "q": "Based on the joint test, Lindqvist should conclude that:",
+     "choices": [
+      "At least one of the two manager variables matters",
+      "Both of the manager variables matter",
+      "Neither of the manager variables matters"
+     ],
+     "answer": 0,
+     "why": [
+      "The statistic of 4.0 is above 3.20. Because the two go together, their t-statistics can both be low.",
+      "Rejecting the hypothesis means that they aren't both zero. It doesn't show that each one matters.",
+      "That would follow from a statistic below 3.20."
+     ]
+    },
+    {
+     "c": "Nested models",
+     "note": "QM-FT5",
+     "q": "Can the same kind of test compare Garnier's model with the full model?",
+     "choices": [
+      "Yes, because both models explain the profit of the branches",
+      "Yes, as long as both models use the same 50 branches",
+      "No, because neither model contains all the variables of the other"
+     ],
+     "answer": 2,
+     "why": [
+      "That is needed, but it isn't enough.",
+      "That is needed too, but one model must also be a smaller version of the other.",
+      "The test asks what is lost when variables are left out. Here the variables are simply different."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-27",
+   "topic": "quant",
+   "title": "The consultant who loved R-squared",
+   "text": [
+    "Gideon Marsh sells forecasting models to retailers. He tells every customer to choose the model with the highest R-squared. Anneke Visser, who buys for a chain of 21 garden centers, has asked him for a model of sales. She studied statistics many years ago, and she asks a lot of questions.",
+    "## The first model",
+    "Marsh's first model explains the sales of the 21 stores with five variables, among them the color of the sign and the day on which the store first opened. Its R-squared is 0.20. \"Not bad for a first try,\" he says.",
+    "## The second model",
+    "For the second model, Marsh uses the chain's weekly sales over two years. The total variation is 1,250, and R-squared is 0.36. The p-value of the F-test for the whole model is 0.002.",
+    "## A choice",
+    "Marsh has also prepared two versions of a model for the chain's online shop. Visser wants the version that best describes what drives online sales. She doesn't want to forecast, and she would like a strong penalty for extra variables. Exhibit 1 shows the measures.",
+    "[1]",
+    "Both versions use the same data. The online shop opened four years ago and brings in 12% of all sales. Marsh charges $15,000 for each model, whichever version is chosen. Visser has a meeting with the board on Friday."
+   ],
+   "tables": [
+    {
+     "title": "Two versions of the online model",
+     "head": [
+      "Measure",
+      "Version A",
+      "Version B"
+     ],
+     "rows": [
+      [
+       "R-squared",
+       "0.71",
+       "0.74"
+      ],
+      [
+       "AIC",
+       "388",
+       "384"
+      ],
+      [
+       "BIC",
+       "397",
+       "402"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Adjusted R-squared can be negative",
+     "note": "QM-FT2",
+     "q": "The adjusted R-squared of Marsh's first model is *closest* to:",
+     "choices": [
+      "−0.07",
+      "0.00",
+      "0.20"
+     ],
+     "answer": 0,
+     "why": [
+      "1 − (21 − 1) ÷ (21 − 5 − 1) × (1 − 0.20) = −0.07. With so many weak variables, the model is worse than none.",
+      "It isn't cut off at zero. The formula can give a negative number.",
+      "This is R-squared before any adjustment for the five variables."
+     ]
+    },
+    {
+     "c": "Unexplained variation",
+     "note": "QM-FT1",
+     "q": "The variation in weekly sales that the second model leaves unexplained is *closest* to:",
+     "choices": [
+      "450",
+      "800",
+      "1,250"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the part that the model explains: 0.36 × 1,250 = 450.",
+      "(1 − 0.36) × 1,250 = 800.",
+      "This is the total variation, explained and unexplained."
+     ]
+    },
+    {
+     "c": "Reading the F-test",
+     "note": "QM-FT4",
+     "q": "The p-value of the F-test *most likely* shows that:",
+     "choices": [
+      "All of the slopes in the second model differ from zero",
+      "The second model explains most of the variation in sales",
+      "At least one slope in the second model differs from zero"
+     ],
+     "answer": 2,
+     "why": [
+      "The test can reject even if only one slope matters.",
+      "It explains 36%. A small p-value says that this is more than chance, not that it is large.",
+      "The hypothesis that all slopes are zero is rejected at any usual level."
+     ]
+    },
+    {
+     "c": "Choosing by BIC",
+     "note": "QM-FT3",
+     "q": "Which version of the online model fits Visser's request *best*?",
+     "choices": [
+      "Version A, because its BIC is lower",
+      "Version B, because its AIC is lower",
+      "Version B, because its R-squared is higher"
+     ],
+     "answer": 0,
+     "why": [
+      "BIC has the stronger penalty for extra variables, and lower is better.",
+      "AIC suits a forecast, and its penalty is weaker.",
+      "R-squared has no penalty for extra variables at all."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-28",
+   "topic": "quant",
+   "title": "Rooms by the lake",
+   "text": [
+    "A chain of holiday homes on Lake Annen wants to understand its bookings. Its owner, Marek Dudek, has eight and a half years of quarterly figures, which makes 34 observations. He gives them to a student, Ines Carvalho, who is spending the summer at the company.",
+    "## The basic model",
+    "Carvalho regresses the number of nights booked on three variables: average price, money spent on advertising and the exchange rate. Exhibit 1 shows how the variation in bookings divides up.",
+    "[1]",
+    "Dudek asks her whether the model as a whole is worth anything. The critical value for the test at the 5% level is 2.92.",
+    "## Three more models",
+    "Over the next week, Carvalho tries other combinations of variables. She writes them on the board in her office.",
+    "- Model P: price, advertising, exchange rate and fuel price.",
+    "- Model Q: price and advertising.",
+    "- Model R: price, average temperature and hours of rain.",
+    "All of them use the same 34 quarters. She would like to compare some of them with an F-test for groups of variables.",
+    "## The seasons",
+    "Dudek reminds her that July and August are always full, while the homes stand almost empty in winter. Carvalho agrees that the model should have variables for the seasons. It will keep its intercept. The company owns 62 homes, and 15 of them were painted this spring. Carvalho's contract ends in September."
+   ],
+   "tables": [
+    {
+     "title": "Variation in nights booked, thousands",
+     "head": [
+      "Source",
+      "Variation"
+     ],
+     "rows": [
+      [
+       "Explained by the regression",
+       "150"
+      ],
+      [
+       "Unexplained",
+       "90"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "R-squared from a table",
+     "note": "QM-FT1",
+     "q": "The R-squared of the basic model is *closest* to:",
+     "choices": [
+      "0.375",
+      "0.600",
+      "0.625"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the unexplained share: 90 ÷ (150 + 90) = 0.375.",
+      "This compares the two parts with each other: 90 ÷ 150 = 0.600.",
+      "150 ÷ (150 + 90) = 0.625."
+     ]
+    },
+    {
+     "c": "Is the model worth anything?",
+     "note": "QM-FT4",
+     "q": "The F-statistic of the basic model, and the conclusion at the 5% level, are *closest* to:",
+     "choices": [
+      "1.7, so the slopes may all be zero",
+      "16.7, so at least one slope isn't zero",
+      "50.0, so at least one slope isn't zero"
+     ],
+     "answer": 1,
+     "why": [
+      "This doesn't divide by the degrees of freedom: 150 ÷ 90 = 1.7.",
+      "(150 ÷ 3) ÷ (90 ÷ (34 − 3 − 1)) = 16.7, far above 2.92.",
+      "This doesn't divide the explained part by the number of slopes: 150 ÷ (90 ÷ 30) = 50.0."
+     ]
+    },
+    {
+     "c": "Which models can be compared?",
+     "note": "QM-FT5",
+     "q": "Which two models can Carvalho compare with an F-test for a group of variables?",
+     "choices": [
+      "P and Q",
+      "P and R",
+      "Q and R"
+     ],
+     "answer": 0,
+     "why": [
+      "Q has only variables that are also in P. The test asks whether the exchange rate and fuel price add anything.",
+      "R contains temperature and rain, which aren't in P.",
+      "Advertising is missing from R, and temperature and rain are missing from Q."
+     ]
+    },
+    {
+     "c": "Variables for the seasons",
+     "note": "QM-EX5",
+     "q": "The number of dummy variables that Carvalho should add for the four seasons is:",
+     "choices": [
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 1,
+     "why": [
+      "Two dummies would put two of the seasons into one group.",
+      "The season without a dummy is the base, and each slope is the gap from it.",
+      "With an intercept, four dummies always add up to 1, so they are an exact function of it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-29",
+   "topic": "quant",
+   "title": "Who answers the call?",
+   "text": [
+    "A charity in Leeds raises money by telephone. Its director, Fergus Adeyemi, wants to call only those people who are likely to give. He has records of 1,500 calls from last year. In each case, the person either gave or didn't.",
+    "## The first model",
+    "His analyst, Mireille Kano, first tries an ordinary linear regression with 1 for people who gave and 0 for those who didn't. For some people it predicts values such as 1.3 or −0.2. She drops it and estimates a logistic regression instead. Exhibit 1 shows the result.",
+    "[1]",
+    "Kano looks up one person on the list. Mrs. Haldane gave twice before, and it is 3 years since her last gift.",
+    "## A larger model",
+    "Kano then adds two more variables, the person's age and the distance from the nearest city. The log likelihood changes from −620.4 to −614.1. The critical value of the chi-square distribution at the 5% level is 5.99 for two degrees of freedom and 3.84 for one.",
+    "## What the director says",
+    "\"So each earlier gift raises the chance of a new one by 70 percentage points,\" Adeyemi says as he studies Exhibit 1. Kano shakes her head and tries to explain what the coefficient means.",
+    "The charity has 24 volunteers who make the calls, and they work on three evenings a week. Last year it raised $310,000, most of it in December."
+   ],
+   "tables": [
+    {
+     "title": "Logistic regression: did the person give?",
+     "head": [
+      "Variable",
+      "Coefficient"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "−0.40"
+      ],
+      [
+       "Number of earlier gifts",
+       "0.70"
+      ],
+      [
+       "Years since the last gift",
+       "−0.20"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "When to use logistic regression",
+     "note": "QM-EX7",
+     "q": "Kano's *best* reason for dropping the linear regression is that:",
+     "choices": [
+      "Its coefficients can't be estimated for 1,500 calls",
+      "It predicts values that can't be probabilities",
+      "It can't include more than one variable"
+     ],
+     "answer": 1,
+     "why": [
+      "A linear regression could be estimated without any trouble.",
+      "The outcome is yes or no. A logistic model keeps every prediction between 0 and 1.",
+      "Both kinds of regression can have many variables."
+     ]
+    },
+    {
+     "c": "Probability from a logistic model",
+     "note": "QM-EX8",
+     "q": "The probability that Mrs. Haldane gives is *closest* to:",
+     "choices": [
+      "0.40",
+      "0.60",
+      "1.49"
+     ],
+     "answer": 1,
+     "why": [
+      "This stops at the log odds: −0.40 + 0.70 × 2 − 0.20 × 3 = 0.40.",
+      "The log odds are −0.40 + 0.70 × 2 − 0.20 × 3 = 0.40. The odds are e to the power 0.40, or 1.49, and 1.49 ÷ (1 + 1.49) = 0.60.",
+      "These are the odds, e to the power 0.40. A probability can't be above 1."
+     ]
+    },
+    {
+     "c": "Reading a logistic coefficient",
+     "note": "QM-EX9",
+     "q": "With the other variable unchanged, one more earlier gift:",
+     "choices": [
+      "Raises the probability of giving by 70 percentage points",
+      "Raises the probability of giving by 0.7 percentage points",
+      "Roughly doubles the odds of giving"
+     ],
+     "answer": 2,
+     "why": [
+      "The coefficient works on the log odds, not on the probability.",
+      "The change in probability depends on where the person starts, so no single number describes it.",
+      "The odds are multiplied by e to the power 0.70, which is 2.01."
+     ]
+    },
+    {
+     "c": "Likelihood ratio test",
+     "note": "QM-EX10",
+     "q": "The likelihood ratio statistic for the two added variables, and the conclusion, are *closest* to:",
+     "choices": [
+      "6.3, so they don't improve the model",
+      "12.6, so they don't improve the model",
+      "12.6, so they improve the model"
+     ],
+     "answer": 2,
+     "why": [
+      "This forgets to multiply by 2: 620.4 − 614.1 = 6.3.",
+      "The number is right, but it is above the critical value of 5.99.",
+      "−2 × (−620.4 + 614.1) = 12.6, which is above 5.99 for two degrees of freedom."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-30",
+   "topic": "quant",
+   "title": "Three strange stores",
+   "text": [
+    "Lorcan Whitby is head of research at a chain of 60 bakeries. He explains weekly sales with three variables: the floor area of the store, the number of staff and the number of people who walk past. The model fits well, but three stores trouble him.",
+    "## Unusual stores",
+    "Exhibit 1 shows some measures for them. They were worked out from the regression with all 60 stores.",
+    "[1]",
+    "Store 7 is at an airport, and far more people walk past it than past any other store. Store 23 has an oven that is broken half of the time. Store 41 opened only in May.",
+    "Whitby estimates the model again without Store 7. The coefficients hardly change. When he leaves out Store 41 instead, the coefficient on staff falls by half.",
+    "## City and country",
+    "Whitby also wants to know if floor area is worth more in cities than in the country. For this, he uses a simpler model. City is 1 for stores in a city and 0 for the others. Sales are in thousands of dollars, and area is in square meters.",
+    "- Sales = 5 + 0.20 × area + 3 × city + 0.05 × city × area",
+    "The average store has 80 square meters. The chain sells 41 kinds of bread and has raised its prices once in the past two years. Whitby will show his results to the managers in June."
+   ],
+   "tables": [
+    {
+     "title": "Measures for three stores",
+     "head": [
+      "Store",
+      "Leverage",
+      "Studentized residual",
+      "Cook's distance"
+     ],
+     "rows": [
+      [
+       "7",
+       "0.31",
+       "0.4",
+       "0.02"
+      ],
+      [
+       "23",
+       "0.05",
+       "−3.6",
+       "0.17"
+      ],
+      [
+       "41",
+       "0.24",
+       "3.1",
+       "1.35"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Flagging high leverage",
+     "note": "QM-EX2",
+     "q": "A common rule flags stores with leverage above three times the average. In Whitby's model, that limit is *closest* to:",
+     "choices": [
+      "0.07",
+      "0.15",
+      "0.20"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the average itself: (3 + 1) ÷ 60 = 0.07.",
+      "This forgets the intercept: 3 × 3 ÷ 60 = 0.15.",
+      "3 × (3 + 1) ÷ 60 = 0.20. Stores 7 and 41 are above it."
+     ]
+    },
+    {
+     "c": "Leverage, outlier or influence",
+     "note": "QM-EX1",
+     "q": "Store 7 is *best* described as:",
+     "choices": [
+      "A high-leverage point that isn't influential",
+      "An outlier that is influential",
+      "An outlier that isn't influential"
+     ],
+     "answer": 0,
+     "why": [
+      "Its number of passers-by is extreme, but the results hardly change without it.",
+      "Its residual is small, so its sales are close to what the model predicts.",
+      "An outlier has an extreme value of sales. Here a variable that explains sales is extreme."
+     ]
+    },
+    {
+     "c": "Cook's distance",
+     "note": "QM-EX4",
+     "q": "Which store *most likely* has a large effect on the results of the regression?",
+     "choices": [
+      "Store 23, because its residual is the largest",
+      "Store 41, because its Cook's distance is above 1",
+      "Store 7, because its leverage is the highest"
+     ],
+     "answer": 1,
+     "why": [
+      "A large residual isn't enough. Its leverage is low, and its Cook's distance is only 0.17.",
+      "The measure combines residual and leverage. Whitby's second estimate confirms it.",
+      "Its residual is close to zero, so its Cook's distance is only 0.02."
+     ]
+    },
+    {
+     "c": "Slope dummy",
+     "note": "QM-EX6",
+     "q": "In the simpler model, the expected effect of one more square meter on the weekly sales of a city store is *closest* to:",
+     "choices": [
+      "$50",
+      "$200",
+      "$250"
+     ],
+     "answer": 2,
+     "why": [
+      "This is only the extra effect in a city: 0.05 × 1,000 = $50.",
+      "This is the effect for a store in the country: 0.20 × 1,000 = $200.",
+      "(0.20 + 0.05) × 1,000 = $250. The 3 shifts sales up, but it doesn't change the slope."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-31",
+   "topic": "quant",
+   "title": "Four warnings about one model",
+   "text": [
+    "Beatrix Olander manages a bond fund in Stockholm. A bank has sent her a model that explains the monthly returns of 90 corporate bonds with two variables, the bond's credit spread and its trading volume. The bank calls it \"a model that you can rely on.\" Olander asks a statistician, Kofi Rennard, to look for problems before she uses it.",
+    "## Changing variance",
+    "Rennard regresses the squared residuals on the two variables. The R-squared of that regression is 0.08. The critical value of the chi-square distribution at the 5% level is 5.99 for two degrees of freedom.",
+    "## Two variables that move together",
+    "Next, he regresses credit spread on trading volume and three other variables that the bank tested before. He finds an R-squared of 0.88.",
+    "## A missing variable",
+    "Rennard learns that the bank once had the maturity of each bond in the model and took it out \"to keep things simple.\" Maturity has a strong effect on returns. It is also closely related to the credit spread.",
+    "## Errors over time",
+    "For a second model, one that follows the average return over 120 months, he looks at the residuals in order of time. The correlation between each residual and the one before it is 0.35. The model has no lagged returns in it.",
+    "Olander's fund holds 140 bonds from 11 countries. The bank offers its model free of charge to customers who trade with it at least once a month."
+   ],
+   "questions": [
+    {
+     "c": "Breusch-Pagan test",
+     "note": "QM-MS5",
+     "q": "The statistic for Rennard's first test, and the conclusion at the 5% level, are *closest* to:",
+     "choices": [
+      "0.2, so the variance looks constant",
+      "7.2, so the variance looks constant",
+      "7.2, so the variance changes with the variables"
+     ],
+     "answer": 2,
+     "why": [
+      "This multiplies by the number of variables instead of the number of bonds: 2 × 0.08 = 0.2.",
+      "The number is right, but it is above the critical value.",
+      "90 × 0.08 = 7.2, which is above 5.99."
+     ]
+    },
+    {
+     "c": "Variance inflation factor",
+     "note": "QM-MS13",
+     "q": "The variance inflation factor for credit spread is *closest* to:",
+     "choices": [
+      "1.1",
+      "8.3",
+      "12.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by R-squared instead of by one less R-squared: 1 ÷ 0.88 = 1.1.",
+      "1 ÷ (1 − 0.88) = 8.3. A value above 5 deserves a closer look.",
+      "This is the unexplained share in percentage points: (1 − 0.88) × 100 = 12.0."
+     ]
+    },
+    {
+     "c": "Omitted variable",
+     "note": "QM-MS1",
+     "q": "Leaving out maturity *most likely* means that the coefficient on credit spread:",
+     "choices": [
+      "Is biased, even in a very large sample",
+      "Is correct, but its standard error is too small",
+      "Is correct, because maturity isn't in the model"
+     ],
+     "answer": 0,
+     "why": [
+      "Maturity matters for returns and is related to the spread, so the spread takes over part of its effect.",
+      "That would describe serial correlation. A missing variable of this kind makes the coefficient itself wrong.",
+      "The model still feels the missing variable through the spread."
+     ]
+    },
+    {
+     "c": "Durbin-Watson statistic",
+     "note": "QM-MS9",
+     "q": "For the second model, the Durbin-Watson statistic is *closest* to:",
+     "choices": [
+      "0.7",
+      "1.3",
+      "2.7"
+     ],
+     "answer": 1,
+     "why": [
+      "This multiplies the correlation by 2: 2 × 0.35 = 0.7.",
+      "2 × (1 − 0.35) = 1.3. A value well below 2 points to positive serial correlation.",
+      "This adds the correlation: 2 × (1 + 0.35) = 2.7. That would point to negative serial correlation."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-32",
+   "topic": "quant",
+   "title": "Power for the northern towns",
+   "text": [
+    "Aurelie Sandoz plans the output of a power company that serves 30 towns in the north of Norway. If she plans too little, the company has to buy power from abroad at a high price. She uses time-series models and checks them with care.",
+    "## The weekly model",
+    "Exhibit 1 shows her model for the use of power, x, in gigawatt-hours a week. It is an AR(1) model. This week's use was 50.",
+    "[1]",
+    "A test of the residuals shows that they are correlated with one another over time. A trainee, Nils Berge, isn't worried. \"Serial correlation only makes the standard errors wrong,\" he says. \"The coefficients are still consistent, so we can go on using them.\"",
+    "## The long run",
+    "For the plan until 2035, Sandoz uses a yearly trend. The natural logarithm of yearly use is explained by the year, t.",
+    "- ln(use) = 7.10 + 0.034 × t",
+    "Berge asks how fast use grows according to this model. Sandoz tells him that the answer isn't exactly 3.4%.",
+    "## Other news",
+    "The company is building a new dam that will open in three years. It has 410 employees, and one in five of them works outdoors all year. Last winter was the mildest since 1990, and use fell in most of the towns."
+   ],
+   "tables": [
+    {
+     "title": "AR(1) model of weekly use",
+     "head": [
+      "Term",
+      "Coefficient"
+     ],
+     "rows": [
+      [
+       "Intercept",
+       "12.0"
+      ],
+      [
+       "Use in the week before",
+       "0.70"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Forecast two steps ahead",
+     "note": "QM-TS5",
+     "q": "The model's forecast for the week after next is *closest* to:",
+     "choices": [
+      "44.9",
+      "47.0",
+      "50.0"
+     ],
+     "answer": 0,
+     "why": [
+      "Next week is 12 + 0.70 × 50 = 47.0, and the week after is 12 + 0.70 × 47.0 = 44.9.",
+      "This is the forecast for next week: 12 + 0.70 × 50 = 47.0.",
+      "This is what the model would give if use were a random walk. Here it moves toward its average."
+     ]
+    },
+    {
+     "c": "Mean-reverting level",
+     "note": "QM-TS7",
+     "q": "The level toward which weekly use tends to return is *closest* to:",
+     "choices": [
+      "17.1",
+      "40.0",
+      "50.0"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the coefficient instead of one less the coefficient: 12 ÷ 0.70 = 17.1.",
+      "12 ÷ (1 − 0.70) = 40.0. Use is above it now, so the forecasts fall.",
+      "This is the current value, which the model expects to fall."
+     ]
+    },
+    {
+     "c": "Growth from a log-linear trend",
+     "note": "QM-TS2",
+     "q": "The yearly growth rate in the long-run model is *closest* to:",
+     "choices": [
+      "3.34%",
+      "3.40%",
+      "3.46%"
+     ],
+     "answer": 2,
+     "why": [
+      "This goes the wrong way. It is the logarithm of 1.034, not the growth that a coefficient of 0.034 stands for.",
+      "This reads the coefficient as the growth rate. It is the change in the logarithm.",
+      "Each year, use is multiplied by e to the power 0.034, which is 1.0346, so it grows by 1.0346 − 1 = 3.46%."
+     ]
+    },
+    {
+     "c": "Serial correlation with a lagged variable",
+     "note": "QM-MS8",
+     "q": "The *best* response to Berge's view of the weekly model is that he is:",
+     "choices": [
+      "Right, and the standard errors can be corrected",
+      "Right, because the model has only one variable",
+      "Wrong, because the coefficients aren't consistent here"
+     ],
+     "answer": 2,
+     "why": [
+      "That would be true of a regression without a lagged value of the variable that it explains.",
+      "The number of variables isn't the issue. The one it has is a lagged value of use.",
+      "The model explains use with its own past. If the errors are correlated too, the coefficients themselves can't be trusted."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-33",
+   "topic": "quant",
+   "title": "The wine merchant's machine",
+   "text": [
+    "Hugo Lachance imports wine to Montreal. He buys from 700 growers and has collected 180 measurements for each wine, from its acidity to the rainfall in the year of the harvest. His daughter, Elodie, studies data science and offers to help him.",
+    "## Predicting prices",
+    "First, Lachance wants to predict the price that a wine will sell for. Elodie fears that most of the 180 measurements are useless. She would like a method that predicts a number and drops the useless measurements by itself.",
+    "## Will it sell?",
+    "Next, he wants to know whether a wine will sell within a year. Elodie grows a single decision tree. It is right for almost every wine that it was trained on and wrong for many new ones. She replaces it with a random forest of 500 trees.",
+    "## Families of wine",
+    "Finally, Lachance wants to put his wines into families with a similar taste. Nobody has told him what the families are or how many there should be. He would like to see the whole structure in one picture, from single wines up to large groups.",
+    "Elodie also tries another method, in which she has to choose the number of groups first. She runs it three times with 8 groups. Each time, she gets a somewhat different result, although the data are the same.",
+    "Lachance has 11 employees and two warehouses. His best customers are restaurants, which buy about 60% of his wine."
+   ],
+   "questions": [
+    {
+     "c": "Penalized regression",
+     "note": "QM-ML5",
+     "q": "Which method fits Elodie's first task *best*?",
+     "choices": [
+      "LASSO",
+      "K-nearest neighbor",
+      "Principal components analysis"
+     ],
+     "answer": 0,
+     "why": [
+      "It is a regression with a penalty, and it sets the coefficients of weak features to zero.",
+      "It uses every feature to measure distance. It doesn't drop any of them.",
+      "It has no target. It mixes features into new ones and doesn't predict a price."
+     ]
+    },
+    {
+     "c": "Random forest",
+     "note": "QM-ML10",
+     "q": "The random forest will *most likely*:",
+     "choices": [
+      "Be easier to explain to Lachance than the single tree",
+      "Fit the training data even more closely than the tree",
+      "Do better on new wines than the single tree"
+     ],
+     "answer": 2,
+     "why": [
+      "A single tree can be drawn and read. A vote of 500 trees can't.",
+      "Its aim is to follow the noise in the training data less closely.",
+      "Each tree sees a random sample of wines and features. Averaging them reduces overfitting."
+     ]
+    },
+    {
+     "c": "Hierarchical clustering",
+     "note": "QM-ML13",
+     "q": "For the families of wine, Lachance should *most likely* use:",
+     "choices": [
+      "A support vector machine",
+      "Hierarchical clustering",
+      "K-means clustering"
+     ],
+     "answer": 1,
+     "why": [
+      "It needs wines that already have labels.",
+      "It needs no number of groups in advance, and its tree diagram shows every level.",
+      "The number of groups has to be chosen first, and there is no picture of the levels."
+     ]
+    },
+    {
+     "c": "K-means clustering",
+     "note": "QM-ML12",
+     "q": "The three different results are *most likely* caused by:",
+     "choices": [
+      "A mistake in the measurements",
+      "The number of groups",
+      "The random starting points"
+     ],
+     "answer": 2,
+     "why": [
+      "The data were the same each time, so a mistake would have the same effect each time.",
+      "It was 8 in all three runs.",
+      "The method begins with random centers, and the final groups can depend on them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-34",
+   "topic": "quant",
+   "title": "Reading ten thousand letters",
+   "text": [
+    "An insurer in Dublin receives thousands of letters and emails from customers each week. A few of them are complaints that the law requires it to answer within five days. Saoirse Quill leads a team that is building a model to find these complaints automatically.",
+    "## Preparing the features",
+    "One feature is the number of words in a letter. The shortest letter in the data has 20 words and the longest has 520. Quill wants every feature to lie between 0 and 1. A letter from a Mr. Doyle has 145 words.",
+    "Another feature shows how much a word tells about a letter. The word \"ombudsman\" makes up 0.02 of all the words in Doyle's letter. It appears in 100 of the 10,000 letters.",
+    "## Testing the model",
+    "Quill tests the model on 1,000 letters that it hasn't seen before. Exhibit 1 compares its answers with the truth.",
+    "[1]",
+    "\"It gets 95% of the letters right,\" says the head of customer service, Declan Moy. \"That's all I need to know.\" Quill answers that the law punishes the insurer for each complaint that it overlooks. A letter that is flagged by mistake costs only a minute of someone's time.",
+    "The insurer has 800,000 customers. It has promised the regulator a full report on the new system by the end of the year."
+   ],
+   "tables": [
+    {
+     "title": "Test of the complaints model, 1,000 letters",
+     "head": [
+      "Model's answer",
+      "Really a complaint",
+      "Not a complaint"
+     ],
+     "rows": [
+      [
+       "Complaint",
+       "40",
+       "30"
+      ],
+      [
+       "Not a complaint",
+       "20",
+       "910"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Normalization",
+     "note": "QM-BD4",
+     "q": "The normalized value of the length of Doyle's letter is *closest* to:",
+     "choices": [
+      "0.25",
+      "0.28",
+      "0.29"
+     ],
+     "answer": 0,
+     "why": [
+      "(145 − 20) ÷ (520 − 20) = 0.25.",
+      "This forgets to take off the minimum: 145 ÷ 520 = 0.28.",
+      "This takes the minimum off only at the bottom: 145 ÷ (520 − 20) = 0.29."
+     ]
+    },
+    {
+     "c": "TF-IDF",
+     "note": "QM-BD7",
+     "q": "With natural logarithms, the TF-IDF of \"ombudsman\" in Doyle's letter is *closest* to:",
+     "choices": [
+      "0.02",
+      "0.09",
+      "2.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This is only the share of the word in the letter, before it is multiplied by the logarithm.",
+      "The natural logarithm of 100 is 4.605, and 0.02 × 4.605 = 0.09. The word is rare elsewhere, which raises its weight.",
+      "This leaves out the logarithm: 0.02 × (10,000 ÷ 100) = 2.00."
+     ]
+    },
+    {
+     "c": "Which measure matters?",
+     "note": "QM-BD9",
+     "q": "Given what Quill says about costs, the measure that matters *most*, and its value, are:",
+     "choices": [
+      "Accuracy, 95%",
+      "Precision, 57%",
+      "Recall, 67%"
+     ],
+     "answer": 2,
+     "why": [
+      "It mixes both kinds of mistake: (40 + 910) ÷ 1,000 = 95%. Most letters aren't complaints, so a high value is easy to reach.",
+      "It shows how many flagged letters are complaints: 40 ÷ (40 + 30) = 57%. False alarms are cheap here.",
+      "40 ÷ (40 + 20) = 67%. It shows how many of the complaints the model finds, and a missed one is costly."
+     ]
+    },
+    {
+     "c": "F1 score",
+     "note": "QM-BD10",
+     "q": "The model's F1 score is *closest* to:",
+     "choices": [
+      "38%",
+      "62%",
+      "95%"
+     ],
+     "answer": 1,
+     "why": [
+      "This multiplies precision by recall without the rest of the formula: 0.571 × 0.667 = 38%.",
+      "2 × 0.571 × 0.667 ÷ (0.571 + 0.667) = 62%.",
+      "This is accuracy: (40 + 910) ÷ 1,000 = 95%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quant-35",
+   "topic": "quant",
+   "title": "A model for the museum shop",
+   "text": [
+    "The shop of a museum in Vienna sells 2,400 different articles. Its manager, Katharina Pohl, wants to know a month in advance which articles will run out. A student of statistics, Emeka Larsen, builds a model for her as part of his degree.",
+    "## Splitting the data",
+    "Larsen divides his data into three parts. He trains several models on the first part. On the second part, he compares them and adjusts their settings. The third part stays untouched until the very end.",
+    "Pohl is in a hurry. \"You're wasting a third of the data,\" she says. \"Let's use the third part for adjusting the settings as well.\"",
+    "## Too many features",
+    "Larsen has 95 features for each article. Many of them say almost the same thing, such as sales in the past 7, 10 and 14 days. He wants to replace them with a few new features that keep most of the information. He has no need to explain what the new ones mean.",
+    "## Extreme values",
+    "On one day, a cruise company bought 900 copies of a single postcard. Larsen doesn't want to lose that day, but he doesn't want it to dominate either. He replaces the 900 with 60, the highest value that he allows.",
+    "## Comparing two models",
+    "At the end, he compares two models on the third part of the data. The area under the ROC curve is 0.52 for Model S and 0.86 for Model T. The shop had 310,000 visitors last year and is open every day except Christmas."
+   ],
+   "questions": [
+    {
+     "c": "Three samples",
+     "note": "QM-ML3",
+     "q": "The *best* answer to Pohl is that the third part should be kept because it:",
+     "choices": [
+      "Makes the training sample larger",
+      "Helps to choose the settings of the models",
+      "Gives a fair final test on data that played no role before"
+     ],
+     "answer": 2,
+     "why": [
+      "It does the opposite, since it takes data away from training.",
+      "That is what the second part is for.",
+      "If it were used for adjusting the models, its result would look too good."
+     ]
+    },
+    {
+     "c": "Reducing the number of features",
+     "note": "QM-ML11",
+     "q": "For the 95 features, Larsen should *most likely* use:",
+     "choices": [
+      "Principal components analysis",
+      "K-means clustering",
+      "A classification tree"
+     ],
+     "answer": 0,
+     "why": [
+      "It turns features that move together into a few that don't, and these are hard to interpret.",
+      "It puts articles into groups. It doesn't reduce the number of features.",
+      "It predicts a label and doesn't combine similar features into new ones."
+     ]
+    },
+    {
+     "c": "Extreme values",
+     "note": "QM-BD3",
+     "q": "What Larsen does with the postcards is *best* described as:",
+     "choices": [
+      "Trimming",
+      "Winsorizing",
+      "Standardizing"
+     ],
+     "answer": 1,
+     "why": [
+      "That would remove the day from the data.",
+      "An extreme value is replaced with the highest value allowed.",
+      "That would subtract the mean from every value and divide by the standard deviation."
+     ]
+    },
+    {
+     "c": "ROC curve",
+     "note": "QM-BD11",
+     "q": "The two areas under the ROC curve *most likely* mean that:",
+     "choices": [
+      "Model S is hardly better than guessing, and Model T is much better",
+      "Model S is right for 52% of the articles, and Model T for 86%",
+      "Model S is better, because it makes fewer false alarms"
+     ],
+     "answer": 0,
+     "why": [
+      "An area of 0.5 is what guessing would give, and 1.0 is perfect.",
+      "That would be accuracy at one cutoff. The area sums up all cutoffs.",
+      "A larger area is better, and it doesn't show the number of false alarms at one cutoff."
+     ]
+    }
+   ]
   }
  ]
 }
