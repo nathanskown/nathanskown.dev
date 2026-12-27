@@ -18,7 +18,7 @@ function tower([sym,x,y,h],i){
  for(const side of [-1,1]){
  a+='<g transform="translate(0 '+base+') matrix('+side+' -.46 0 1 0 0)"><rect y="-'+height+'" width="'+width+'" height="'+height+'" fill="'+(side<0?'#287e72':'#0b4046')+'"/>';
  a+=repeat(Math.floor(height/8),k=>'<path d="M2 -'+(k*8+4)+'h'+(width-4)+'" stroke="'+(side<0?'#8ad6b5':'#38746a')+'" stroke-width="4" stroke-dasharray="'+(i%3===0?'3 2':'7 2')+'"/>');
- a+='<path class="lights" style="animation-delay:-'+i*.7+'s" stroke="#ffe196" stroke-width="4" d="'+repeat(Math.ceil(height/9),j=>'M'+(2+((j*23+i*13+side*7+45)%Math.floor((width-6)/5))*5)+' -'+(4+8*((j*7+i)%Math.floor(height/8)))+'h3')+'"/>';
+ a+='<path class="lights" style="animation-delay:-'+i*.7+'s" stroke="#ffe196" stroke-width="4" d="'+repeat(Math.ceil(height/9),j=>'M'+(2+((j*23+i*13+side*7+45)%Math.floor((width-6)/5))*5)+' -'+(4+8*((j*7+i)%Math.max(1,Math.floor(height/8))))+'h3')+'"/>';
  if(i%3===2&&width>=40)a+=repeat(4,j=>'<path stroke="#99c7a4" d="M'+j*10+' 0v-'+height+'"/>');
  a+='</g>';
  }
