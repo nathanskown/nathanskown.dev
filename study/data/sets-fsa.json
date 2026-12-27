@@ -2472,14 +2472,14 @@
      "q": "In Lindqvist's report, the subsidiary's sales will be *closest* to:",
      "choices": [
       "$65 million",
-      "$104 million",
-      "$80 million"
+      "$80 million",
+      "$104 million"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "This leaves out the restatement for inflation: 520 ÷ 8 = $65 million.",
-      "This starts from prices at the beginning of the year: 520 × 160 ÷ 100 ÷ 8 = $104 million.",
-      "Sales were earned at average prices: 520 × 160 ÷ 130 ÷ 8 = $80 million."
+      "Sales were earned at average prices: 520 × 160 ÷ 130 ÷ 8 = $80 million.",
+      "This starts from prices at the beginning of the year: 520 × 160 ÷ 100 ÷ 8 = $104 million."
      ]
     },
     {
@@ -2766,15 +2766,15 @@
      "note": "FSA-FI6",
      "q": "Harbor Mutual's combined ratio, before dividends to policyholders, is *closest* to:",
      "choices": [
+      "94%",
       "100%",
-      "103%",
-      "94%"
+      "103%"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
+      "This divides both costs by premiums written: (70 + 33) ÷ 110 = 94%.",
       "70 ÷ 100 + 33 ÷ 110 = 100%.",
-      "This divides both costs by premiums earned: (70 + 33) ÷ 100 = 103%.",
-      "This divides both costs by premiums written: (70 + 33) ÷ 110 = 94%."
+      "This divides both costs by premiums earned: (70 + 33) ÷ 100 = 103%."
      ]
     },
     {
@@ -2789,7 +2789,7 @@
      "answer": 1,
      "why": [
       "The dividend is another cost, so the result can't be better than before.",
-      "The ratio rises to 100 + 3 = 103% of premiums, because the dividend is 3 ÷ 100 = 3%. Anything above 100% is a loss.",
+      "The dividend is 3 ÷ 100 = 3% of premiums earned, so the ratio rises from 100% to 103%. Anything above 100% is a loss.",
       "This is the result before the dividend."
      ]
     },
@@ -2879,7 +2879,7 @@
      "answer": 1,
      "why": [
       "This assumes that receivables grew as fast as sales. They grew much faster.",
-      "They were 90 ÷ 730 × 365 = 45 days and are now 150 ÷ 912.5 × 365 = 60 days.",
+      "They were 90 ÷ 730 × 365 = 45 days and are now 150 ÷ 912.5 × 365 = 60 days, and 60 − 45 = 15.",
       "This is the new level, not the change: 150 ÷ 912.5 × 365 = 60 days."
      ]
     },
@@ -2888,15 +2888,15 @@
      "note": "FSA-QR11",
      "q": "Because of the way it recorded the repairs, Solenne's profit before tax this year is higher by an amount *closest* to:",
      "choices": [
+      "$10 million",
       "$30 million",
-      "$40 million",
-      "$10 million"
+      "$40 million"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
+      "This is the depreciation: 40 ÷ 4 = $10 million.",
       "It has a cost of 40 ÷ 4 = 10 instead of 40, so profit is higher by 40 − 10 = $30 million.",
-      "This forgets the depreciation for the first year.",
-      "This is the depreciation: 40 ÷ 4 = $10 million."
+      "This forgets the depreciation for the first year."
      ]
     },
     {
@@ -3029,14 +3029,14 @@
      "note": "FSA-QR3",
      "q": "This year's accruals ratio is *closest* to:",
      "choices": [
-      "−6%",
       "3%",
+      "−6%",
       "12%"
      ],
      "answer": 2,
      "why": [
-      "This has the sign of the investing cash flow wrong: (50 − 35 − 45) ÷ 500 = −6%.",
       "This leaves out the investing cash flow: (50 − 35) ÷ 500 = 3%.",
+      "This has the sign of the investing cash flow wrong: (50 − 35 − 45) ÷ 500 = −6%.",
       "(50 − 35 − (−45)) ÷ 500 = 12%. It was 2% a year ago, so less of the profit is backed by cash."
      ]
     }
@@ -3111,15 +3111,15 @@
      "note": "FSA-IN5",
      "q": "Bramwell's cost of sales under FIFO would be *closest* to:",
      "choices": [
+      "$840 million",
       "$885 million",
-      "$915 million",
-      "$840 million"
+      "$915 million"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
+      "This subtracts the whole reserve: 900 − 60 = $840 million.",
       "900 − (60 − 45) = $885 million. When prices rise, FIFO puts older and lower costs into the income statement.",
-      "This adds the change in the reserve: 900 + (60 − 45) = $915 million.",
-      "This subtracts the whole reserve: 900 − 60 = $840 million."
+      "This adds the change in the reserve: 900 + (60 − 45) = $915 million."
      ]
     },
     {
@@ -3168,7 +3168,7 @@
     "## The pensions",
     "The pension plan owes $80 million more than it owns. Sable River's borrowing from banks amounts to $300 million. The tax rate is 25%, and payments into the pension plan can be deducted from tax. Tran treats the gap in the plan, after tax, as a debt.",
     "## Cash",
-    "Finally, Tran looks at cash. Cash flow from operations was $70 million, after $12 million of interest and $18 million of tax had been paid. For the hotels, she uses an operating profit of $125 million from another year, in which the brewery had no profit at all.",
+    "Finally, Tran looks at cash. Cash flow from operations was $30 million, after $12 million of interest and $18 million of tax had been paid. The brewery paid no dividend, so all of this cash came from the hotels. Tran compares it with the operating profit of the hotels alone, without the brewery.",
     "Sable River has 22 hotels. The one in Banff has a ghost, according to its website."
    ],
    "tables": [
@@ -3254,17 +3254,17 @@
     {
      "c": "Cash conversion",
      "note": "FSA-IN6",
-     "q": "If Tran compares the cash flow with an operating profit of $125 million, cash conversion is *closest* to:",
+     "q": "The cash conversion of the hotels is *closest* to:",
      "choices": [
-      "56%",
-      "80%",
-      "66%"
+      "40%",
+      "67%",
+      "80%"
      ],
-     "answer": 1,
+     "answer": 2,
      "why": [
-      "This compares cash after interest and tax with a profit before them: 70 ÷ 125 = 56%.",
-      "(70 + 12 + 18) ÷ 125 = 80%. Both figures are now before interest and tax.",
-      "This adds back only the interest: (70 + 12) ÷ 125 = 66%."
+      "This compares cash after interest and tax with a profit before them: 30 ÷ (90 − 15) = 40%.",
+      "This forgets to take the brewery out of the profit: (30 + 12 + 18) ÷ 90 = 67%.",
+      "(30 + 12 + 18) ÷ (90 − 15) = 80%. Both figures are now before interest and tax."
      ]
     }
    ]
@@ -3475,14 +3475,14 @@
      "q": "After Whitcomb's adjustment, Fjellheim's operating profit is *closest* to:",
      "choices": [
       "$94 million",
-      "$112 million",
-      "$106 million"
+      "$106 million",
+      "$112 million"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "This has the sign of the adjustment wrong: 100 − (18 − 12) = $94 million.",
-      "This adds back the part that belongs in operating profit: 100 + 12 = $112 million.",
-      "Only $12 million should be subtracted, so 100 + (18 − 12) = $106 million."
+      "Only $12 million should be subtracted, so 100 + (18 − 12) = $106 million.",
+      "This adds back the part that belongs in operating profit: 100 + 12 = $112 million."
      ]
     }
    ]
@@ -3621,7 +3621,7 @@
     "Dunstan's paid back most of its loans in the spring. Profit before tax is now 95% of operating profit. In the year before, it was 80%.",
     "## Cash",
     "Cash flow from operations was $54 million, after $4 million of interest and $22 million of tax. Operating profit was $80 million.",
-    "The first store opened in 1938 and still has its wooden floor. Venkataraman buys her paint there."
+    "The first store opened in 1938 and still has its wooden floor. Venkataraman buys her paint there. Finch has until the end of the month, and he plans to visit six of the stores before he writes a word."
    ],
    "tables": [
     {
@@ -3649,14 +3649,14 @@
      "q": "For a fair comparison with its rivals, the gross margin of Dunstan's should be *closest* to:",
      "choices": [
       "28%",
-      "32%",
-      "30%"
+      "30%",
+      "32%"
      ],
-     "answer": 1,
+     "answer": 2,
      "why": [
       "This adds the change in the reserve to the cost: (1,000 − 720) ÷ 1,000 = 28%.",
-      "The cost of sales under FIFO is 700 − 20 = 680, and (1,000 − 680) ÷ 1,000 = 32%.",
-      "This is the margin under LIFO: (1,000 − 700) ÷ 1,000 = 30%."
+      "This is the margin under LIFO: (1,000 − 700) ÷ 1,000 = 30%.",
+      "The cost of sales under FIFO is 700 − 20 = 680, and (1,000 − 680) ÷ 1,000 = 32%."
      ]
     },
     {

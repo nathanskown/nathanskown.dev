@@ -1878,15 +1878,15 @@
      "note": "CORP-EG2",
      "q": "Of each dollar that Vantaggio earns, the share that belongs to the Moretti family is *closest* to:",
      "choices": [
-      "60%",
       "31%",
-      "51%"
+      "51%",
+      "60%"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "This is the family's part of the holding company, not of Vantaggio.",
       "0.60 × 0.51 = 31%. The family still controls more than half of the votes.",
-      "This is the holding company's part. The family owns only 60% of that company."
+      "This is the holding company's part. The family owns only 60% of that company.",
+      "This is the family's part of the holding company, not of Vantaggio."
      ]
     },
     {
@@ -2009,15 +2009,15 @@
      "note": "CORP-CC4",
      "q": "Cape Sorrow's cost of debt after tax is *closest* to:",
      "choices": [
-      "3.4%",
-      "5.5%",
-      "4.3%"
+      "2.8%",
+      "4.3%",
+      "5.5%"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
-      "This applies the tax to the government yield and adds only a part of the spread: 3.6 × (1 − 0.22) + 1.9 × 0.31 = 3.4.",
-      "This is the cost before tax: 3.6 + 1.9 = 5.5.",
-      "(3.6 + 1.9) × (1 − 0.22) = 4.3."
+      "This leaves out the spread that lenders ask for: 3.6 × (1 − 0.22) = 2.8.",
+      "(3.6 + 1.9) × (1 − 0.22) = 4.3.",
+      "This is the cost before tax: 3.6 + 1.9 = 5.5."
      ]
     }
    ]
@@ -2179,15 +2179,15 @@
      "note": "CORP-CR16",
      "q": "If the ferries are sold, Tidewater's net income next year will be *closest* to:",
      "choices": [
+      "$210 million",
       "$225 million",
-      "$230 million",
-      "$210 million"
+      "$230 million"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
+      "This leaves out the interest that is saved: 240 − 30 = $210 million.",
       "It loses 30 and saves interest of 400 × 0.05 × (1 − 0.25) = 15 after tax. So 240 − 30 + 15 = $225 million.",
-      "This leaves out the tax on the interest that is saved: 240 − 30 + 400 × 0.05 = $230 million.",
-      "This leaves out the interest that is saved: 240 − 30 = $210 million."
+      "This leaves out the tax on the interest that is saved: 240 − 30 + 400 × 0.05 = $230 million."
      ]
     },
     {

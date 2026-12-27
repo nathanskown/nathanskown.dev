@@ -2907,14 +2907,14 @@
      "note": "QM-FT2",
      "q": "The adjusted R-squared of Marsh's first model is *closest* to:",
      "choices": [
-      "−0.07",
       "0.00",
+      "−0.07",
       "0.20"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
-      "1 − (21 − 1) ÷ (21 − 5 − 1) × (1 − 0.20) = −0.07. With so many weak variables, the model is worse than none.",
       "It isn't cut off at zero. The formula can give a negative number.",
+      "1 − (21 − 1) ÷ (21 − 5 − 1) × (1 − 0.20) = −0.07. With so many weak variables, the model is worse than none.",
       "This is R-squared before any adjustment for the five variables."
      ]
     },
@@ -3214,13 +3214,13 @@
       [
        "23",
        "0.05",
-       "−3.6",
-       "0.17"
+       "−4.6",
+       "0.20"
       ],
       [
        "41",
-       "0.24",
-       "3.1",
+       "0.30",
+       "4.0",
        "1.35"
       ]
      ]
@@ -3270,7 +3270,7 @@
      ],
      "answer": 1,
      "why": [
-      "A large residual isn't enough. Its leverage is low, and its Cook's distance is only 0.17.",
+      "A large residual isn't enough. Its leverage is low, and its Cook's distance is only 0.20.",
       "The measure combines residual and leverage. Whitby's second estimate confirms it.",
       "Its residual is close to zero, so its Cook's distance is only 0.02."
      ]

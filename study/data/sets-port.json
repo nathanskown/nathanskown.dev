@@ -3004,15 +3004,15 @@
      "note": "PC-BT11",
      "q": "After trading costs, the rule's return is *closest* to:",
      "choices": [
-      "8.65%",
       "4.80%",
-      "6.60%"
+      "6.60%",
+      "8.65%"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "This counts the cost only once a year: 9.0 − (0.15 + 0.20) = 8.65.",
       "The rule trades 12 times a year: 9.0 − 12 × (0.15 + 0.20) = 4.80. That is less than the index.",
-      "This leaves out the cost of selling: 9.0 − 12 × 0.20 = 6.60."
+      "This leaves out the cost of selling: 9.0 − 12 × 0.20 = 6.60.",
+      "This counts the cost only once a year: 9.0 − (0.15 + 0.20) = 8.65."
      ]
     },
     {

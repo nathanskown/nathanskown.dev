@@ -2206,14 +2206,14 @@
      "note": "FI-AF1",
      "q": "The profit from buying the bond on Monday and selling its payments separately is *closest* to:",
      "choices": [
-      "0.73",
       "0.69",
+      "0.73",
       "2.63"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
-      "The parts are worth 5 ÷ 1.03 + 105 ÷ 1.04^2 = 101.93, and 101.93 − 101.20 = 0.73.",
       "This uses 4% for both payments: 5 ÷ 1.04 + 105 ÷ 1.04^2 = 101.89, and 101.89 − 101.20 = 0.69.",
+      "The parts are worth 5 ÷ 1.03 + 105 ÷ 1.04^2 = 101.93, and 101.93 − 101.20 = 0.73.",
       "This uses 3% for both payments: 5 ÷ 1.03 + 105 ÷ 1.03^2 = 103.83, and 103.83 − 101.20 = 2.63."
      ]
     },
@@ -2270,21 +2270,21 @@
   {
    "id": "fixed-22",
    "topic": "fixed",
-   "title": "Insurance against Corvane",
+   "title": "Insurance against Skarholm",
    "text": [
-    "Corvane is a maker of ski lifts with a lot of debt. A pension fund in Bern owns its bonds and worries about two winters without much snow. The fund's risk manager, Severine Roth, buys protection with a credit default swap from a bank.",
+    "Skarholm is a maker of ski lifts with a lot of debt. A pension fund in Bern owns its bonds and worries about two winters without much snow. The fund's risk manager, Severine Roth, buys protection with a credit default swap from a bank.",
     "## The contract",
-    "Exhibit 1 shows the terms. The spread is what the market asks for protection on Corvane today. The coupon is fixed by the rules of the market.",
+    "Exhibit 1 shows the terms. The spread is what the market asks for protection on Skarholm today. The coupon is fixed by the rules of the market.",
     "[1]",
     "## Three months later",
     "A third warm winter begins, and the spread rises to 3.70%. The duration of the swap is still about 4. Roth could close the position now and take the gain, but she decides to keep it.",
-    "## The end of Corvane",
-    "In the following autumn, Corvane files for bankruptcy. The auction for its bonds sets a recovery rate of 35%. Two of its bonds may be delivered under the swap. The bond with the longer maturity trades at 33, and the other one trades at 38. The fund has owned some of each since the beginning.",
-    "Corvane had 1,100 employees and had built lifts in 14 countries. A competitor from Italy buys its largest factory and keeps about half of the workers. The fund pays pensions to 26,000 people."
+    "## The end of Skarholm",
+    "In the following autumn, Skarholm files for bankruptcy. The auction for its bonds sets a recovery rate of 35%. Two of its bonds may be delivered under the swap. The bond with the longer maturity trades at 33, and the other one trades at 38. The fund has owned some of each since the beginning.",
+    "Skarholm had 1,100 employees and had built lifts in 14 countries. A competitor from Italy buys its largest factory and keeps about half of the workers. The fund pays pensions to 26,000 people."
    ],
    "tables": [
     {
-     "title": "Terms of the credit default swap on Corvane",
+     "title": "Terms of the credit default swap on Skarholm",
      "head": [
       "Term",
       "Value"

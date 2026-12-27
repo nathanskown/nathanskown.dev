@@ -2419,14 +2419,14 @@
      "q": "If Madsen is right, how much of the $12 comes from Rosenthal's own error?",
      "choices": [
       "$5",
-      "$12",
-      "$7"
+      "$7",
+      "$12"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "This is the market's error: 45 − 40 = $5.",
-      "This is the whole gap: 52 − 40 = $12.",
-      "Her estimate is too high by 52 − 45 = $7. The other 45 − 40 = $5 is a real error of the market."
+      "Her estimate is too high by 52 − 45 = $7. The other 45 − 40 = $5 is a real error of the market.",
+      "This is the whole gap: 52 − 40 = $12."
      ]
     },
     {
@@ -2698,8 +2698,8 @@
      ],
      "answer": 1,
      "why": [
-      "This discounts the value at the end of year 2 for three years: 2.20 ÷ 1.09 + 2.42 ÷ 1.09^2 + 50.34 ÷ 1.09^3 = $42.93.",
-      "The dividends are 2.20 and 2.42. At the end of year 2, the share is worth 2.42 × 1.04 ÷ (0.09 − 0.04) = 50.34. So 2.20 ÷ 1.09 + (2.42 + 50.34) ÷ 1.09^2 = $46.42.",
+      "This discounts the value at the end of year 2 for three years: 2.20 ÷ 1.09 + 2.42 ÷ 1.09^2 + 50.336 ÷ 1.09^3 = $42.92.",
+      "The dividends are 2.20 and 2.42. At the end of year 2, the share is worth 2.42 × 1.04 ÷ (0.09 − 0.04) = 50.336. So 2.20 ÷ 1.09 + (2.42 + 50.336) ÷ 1.09^2 = $46.42.",
       "This lets the third dividend grow by 10% as well: 2.20 ÷ 1.09 + (2.42 + 2.42 × 1.10 ÷ 0.05) ÷ 1.09^2 = $48.87."
      ]
     },
@@ -2724,15 +2724,15 @@
      "note": "EQ-DD9",
      "q": "The justified leading P/E of Barre Granite is *closest* to:",
      "choices": [
+      "8.0",
       "12.0",
-      "12.5",
-      "8.0"
+      "12.5"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
+      "This uses the share of earnings that is kept: 0.40 ÷ (0.09 − 0.04) = 8.0.",
       "0.60 ÷ (0.09 − 0.04) = 12.0.",
-      "This is the trailing P/E: 0.60 × 1.04 ÷ (0.09 − 0.04) = 12.5.",
-      "This uses the share of earnings that is kept: 0.40 ÷ (0.09 − 0.04) = 8.0."
+      "This is the trailing P/E: 0.60 × 1.04 ÷ (0.09 − 0.04) = 12.5."
      ]
     },
     {
@@ -2905,12 +2905,14 @@
       [
        "1",
        "$20.00",
-       "$0.80 |"
+       "$0.80",
+       "—"
       ],
       [
        "2",
        "$22.80",
-       "$0.91 |"
+       "$0.91",
+       "—"
       ],
       [
        "3",
@@ -2927,14 +2929,14 @@
      "note": "EQ-RI8",
      "q": "The book value of a share will be $29.63 at the end of year 3. The present value of the residual income after year 3 is *closest* to:",
      "choices": [
-      "$5.93",
       "$4.46",
+      "$5.93",
       "$26.72"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "This isn't discounted: 35.56 − 29.63 = $5.93.",
       "The premium over book value stands for all later residual income: (35.56 − 29.63) ÷ 1.10^3 = $4.46.",
+      "This isn't discounted: 35.56 − 29.63 = $5.93.",
       "This discounts the whole price, not only the premium: 35.56 ÷ 1.10^3 = $26.72."
      ]
     },

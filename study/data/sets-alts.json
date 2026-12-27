@@ -1592,14 +1592,14 @@
      "note": "AI-CM9",
      "q": "The total return on the gas futures last year was *closest* to:",
      "choices": [
-      "8.0%",
       "5.0%",
+      "8.0%",
       "11.0%"
      ],
-     "answer": 1,
+     "answer": 0,
      "why": [
-      "This leaves out the cost of rolling: 6.0 + 2.0 = 8.0.",
       "The roll return is (50.00 − 51.50) ÷ 50.00 = −3.0%, and 6.0 − 3.0 + 2.0 = 5.0.",
+      "This leaves out the cost of rolling: 6.0 + 2.0 = 8.0.",
       "This adds the roll return with the wrong sign: 6.0 + 3.0 + 2.0 = 11.0."
      ]
     },
@@ -1730,7 +1730,7 @@
      "answer": 1,
      "why": [
       "This uses her required return without the growth: 1.58 ÷ 0.085 = $18.6 million.",
-      "The rate is 8.5 − 2.0 = 6.5%, and 1.58 ÷ 0.065 = $24.3 million.",
+      "The rate is 8.5 − 2.0 = 6.5, and 1.58 ÷ 0.065 = $24.3 million.",
       "This leaves out the empty spaces and costs: 2.4 ÷ 0.065 = $36.9 million."
      ]
     },
@@ -1739,15 +1739,15 @@
      "note": "AI-RE5",
      "q": "The value from Sloane's approach is *closest* to:",
      "choices": [
+      "$19.0 million",
       "$24.0 million",
-      "$27.0 million",
-      "$19.0 million"
+      "$27.0 million"
      ],
-     "answer": 0,
+     "answer": 1,
      "why": [
+      "This leaves out the land: 22.0 − 3.0 = $19.0 million.",
       "5.0 + 22.0 − 3.0 = $24.0 million.",
-      "This leaves out the wear: 5.0 + 22.0 = $27.0 million.",
-      "This leaves out the land: 22.0 − 3.0 = $19.0 million."
+      "This leaves out the wear: 5.0 + 22.0 = $27.0 million."
      ]
     },
     {
@@ -2045,15 +2045,15 @@
      "note": "AI-RT6",
      "q": "Mercy Square's adjusted funds from operations per share are *closest* to:",
      "choices": [
+      "$1.40",
       "$1.50",
-      "$1.80",
-      "$1.40"
+      "$1.80"
      ],
-     "answer": 2,
+     "answer": 0,
      "why": [
+      "(90 − 11 − 4 − 5) ÷ 50 = $1.40. This is closer to the cash that can be paid out.",
       "This leaves in the rent that hasn't been paid in cash: (90 − 11 − 4) ÷ 50 = $1.50.",
-      "These are the funds from operations before any adjustment: 90 ÷ 50 = $1.80.",
-      "(90 − 11 − 4 − 5) ÷ 50 = $1.40. This is closer to the cash that can be paid out."
+      "These are the funds from operations before any adjustment: 90 ÷ 50 = $1.80."
      ]
     },
     {
@@ -2062,14 +2062,14 @@
      "q": "The ratio of price to funds from operations is *closest* to:",
      "choices": [
       "15.0",
-      "19.3",
-      "18.0"
+      "18.0",
+      "19.3"
      ],
      "answer": 0,
      "why": [
       "27.00 ÷ (90 ÷ 50) = 15.0.",
-      "This uses the adjusted figure: 27.00 ÷ 1.40 = 19.3.",
-      "This uses only a part of the adjustments: 27.00 ÷ 1.50 = 18.0."
+      "This uses only a part of the adjustments: 27.00 ÷ 1.50 = 18.0.",
+      "This uses the adjusted figure: 27.00 ÷ 1.40 = 19.3."
      ]
     },
     {
@@ -2145,14 +2145,14 @@
      "q": "After Prairie's sale of new shares, its net asset value per share will be *closest* to:",
      "choices": [
       "$18.00",
-      "$20.00",
-      "$19.60"
+      "$19.60",
+      "$20.00"
      ],
-     "answer": 2,
+     "answer": 1,
      "why": [
       "This is the price of the new shares only.",
-      "This would be right only if the new shares were sold at net asset value.",
-      "(100 × 20.00 + 25 × 18.00) ÷ 125 = $19.60. The old owners lose a little."
+      "(100 × 20.00 + 25 × 18.00) ÷ 125 = $19.60. The old owners lose a little.",
+      "This would be right only if the new shares were sold at net asset value."
      ]
     },
     {

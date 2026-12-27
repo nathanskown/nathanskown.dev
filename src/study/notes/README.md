@@ -18,10 +18,12 @@ The pages at `/study/notes/` are made from these files by `python3 tools/build_s
 - OpenStax is not used: its terms bar feeding the book to AI tools without permission.
 - Nothing about what appeared on an actual exam, ever.
 
-**Where things stand**: all ten topics have notes, flashcards and item sets (168 practice sets and two mock exams of 22). Every confirmed or
-derived note now has at least one question. The nine notes still
+**Where things stand**: all ten topics have notes, flashcards and item sets (264 practice sets and two mock exams of 22). Every confirmed or
+derived note has at least one question, and each of the 51 official modules has at least 20 practice questions, mocks not counted. The nine notes still
 flagged were searched twice without a second source, and are left out for good. On December 23, 2026 every question was worked again
 and every story was rewritten at close to exam length. Topics, weights and format follow the 2027 outline (first exam window May 2027).
+On December 27, 2026 the notes were compared with the 2027 outline module by module and with CFA Institute's notice of corrections to
+the 2027 curriculum. Read that notice again before the exam: https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam
 
 **Writing an item set the way the exam frames one** (style learned from CFA Institute's free sample, wording never copied)
 - The story runs 250 to 400 words: named people, a reason for the work, short headings, numbered exhibits, and some true detail that no

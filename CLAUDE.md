@@ -166,7 +166,7 @@ On the site **or anywhere in the public repo** (including commit messages):
 
 ## Study tool (`/study/`)
 CFA Level II study pages, public but not in the main menu (`noindex` until the owner links them). Site green in Classic.
-- Pages: `study/`, `study/notes/` (generated, see below), `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`. Shared code: `assets/study-sync.js` (all pages), `assets/study.js` (home and
+- Pages: `study/`, `study/notes/` (generated, see below), `study/cards/`, `study/sets/` (practice), `study/mocks/`, `study/mistakes/`, `study/checklist/` and `study/results/` (both `assets/study-progress.js`). Shared code: `assets/study-sync.js` (all pages), `assets/study.js` (home and
   cards), `assets/study-sets.js` (the other three), `assets/study.css`. Review timing: ts-fsrs (MIT), kept in
   `assets/vendor/`. Cards and the week-by-week calendar: `study/data/` (hand-written, not touched by the data bots).
 - Notes come first: `src/study/notes/` (rules in its README). A card or question may rest only on a note marked confirmed in
@@ -180,6 +180,9 @@ CFA Level II study pages, public but not in the main menu (`noindex` until the o
   or the order of its questions or choices: saved answers are kept by position. Stories are 250 to 400 words with numbered exhibits, and
   questions use the exam's phrasing (*closest*, *most likely*). The markup and writing rules are in the notes README.
 - The bar with the clock (and, up to 860px, the Story and Questions tabs) stays at the top while a set is open. Each tab keeps its place.
+- Modules: `study/data/modules.json` (51 official modules and the notes in each) is **generated** by `build_study_notes.py`. The check
+  fails if a module has under 20 practice questions. `/study/sets/?module=<id>` practices one module. The checklist's marks live in
+  `state.marks` (`{id: [value, when]}`, latest wins). The levels it suggests (12 tried and 70% right, 20 tried and 85%) are our own rule of thumb.
 - Study sources are listed in the notes, not on Under the Hood. No OpenStax: its terms bar AI use.
 - Write everything from scratch. Never copy or closely paraphrase the CFA curriculum, outlines, mocks, prep providers or
   other people's question sets. Never publish anything about what appeared on an actual exam.
