@@ -1239,6 +1239,194 @@
      ]
     }
    ]
+  },
+  {
+   "id": "econ-12",
+   "topic": "econ",
+   "title": "Can Tarrow keep growing?",
+   "text": [
+    "The Republic of Tarrow has grown by 5% a year for four years. A fund in Geneva owns shares and bonds there. Its economist, Eleonora Banti, flies to the capital to find out if this can go on. She has two days and a long list of questions.",
+    "## The numbers",
+    "At the ministry of finance, she receives the figures in Exhibit 1. They describe what the ministry expects for an average year over the next decade. The share of capital in the country's income is 35%.",
+    "[1]",
+    "## The central bank",
+    "At the central bank, a director tells her that factories are working day and night, and that companies can't find enough workers. He believes that the country now produces about 3% more than it can sustain.",
+    "## The brokers",
+    "In the evening, Banti has dinner with two brokers. \"Profits of our companies have grown by 9% a year,\" one of them says. \"There's no reason why they shouldn't do so for the next 50 years. Our market is cheap.\" Banti smiles and orders the fish.",
+    "Tarrow has 14 million people and a famous opera house. The fund has invested $80 million there, about two thirds of it in bonds. Banti will write her report on the flight home."
+   ],
+   "tables": [
+    {
+     "title": "Expected growth in an average year",
+     "head": [
+      "Item",
+      "Growth"
+     ],
+     "rows": [
+      [
+       "Capital",
+       "4.0%"
+      ],
+      [
+       "Labor",
+       "1.0%"
+      ],
+      [
+       "Total factor productivity",
+       "1.2%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Growth accounting",
+     "note": "EC-GR1",
+     "q": "According to the ministry's figures, the economy will grow each year by an amount *closest* to:",
+     "choices": [
+      "2.60%",
+      "3.25%",
+      "4.15%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the workers: 1.2 + 0.35 × 4.0 = 2.60.",
+      "1.2 + 0.35 × 4.0 + 0.65 × 1.0 = 3.25.",
+      "This gives capital the share that belongs to labor: 1.2 + 0.65 × 4.0 + 0.35 × 1.0 = 4.15."
+     ]
+    },
+    {
+     "c": "Steady state growth",
+     "note": "EC-GR11",
+     "q": "In the steady state of the neoclassical model, the economy would grow each year by an amount *closest* to:",
+     "choices": [
+      "1.85%",
+      "2.85%",
+      "4.43%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the growth for each worker only: 1.2 ÷ (1 − 0.35) = 1.85.",
+      "1.2 ÷ (1 − 0.35) + 1.0 = 2.85.",
+      "This divides by the wrong share: 1.2 ÷ 0.35 + 1.0 = 4.43."
+     ]
+    },
+    {
+     "c": "Output above potential",
+     "note": "EC-GR6",
+     "q": "What Banti hears at the central bank is *most likely*:",
+     "choices": [
+      "Bad for the fund's bonds, because inflation may rise",
+      "Good for the fund's bonds, because the economy is strong",
+      "Good for the fund's bonds, because workers will soon be easier to find"
+     ],
+     "answer": 0,
+     "why": [
+      "When an economy produces more than it can sustain, prices tend to go up, and bonds lose value.",
+      "Strong growth above what is sustainable points to inflation and higher interest rates.",
+      "Nothing suggests this. Companies are competing for too few workers."
+     ]
+    },
+    {
+     "c": "Profits and the economy",
+     "note": "EC-GR5",
+     "q": "What the broker says about the next 50 years is *best* answered by the fact that:",
+     "choices": [
+      "Profits can't grow at all once an economy is mature",
+      "Profits don't matter for the value of shares over such a long time",
+      "Profits can't grow faster than the economy forever"
+     ],
+     "answer": 2,
+     "why": [
+      "They can still grow together with the economy.",
+      "They are what the value of shares depends on in the end.",
+      "If they did, they would sooner or later be larger than everything that the country produces."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "econ-13",
+   "topic": "econ",
+   "title": "A minister with ambitions",
+   "text": [
+    "Kasimir Doran has just become minister of the economy in Vellin, a country of nine million people. He wants to be remembered as the one who made it rich. In his first week, he invites a professor, Augusta Reinholt, to explain what makes a country grow.",
+    "## Labor",
+    "Reinholt begins with a sheet of figures. Total factor productivity grows by 0.9% a year. Capital for each worker grows by 3.0% a year, and capital's share of income is 30%. The labor force grows by 0.5% a year. \"Is that good or bad?\" asks Doran.",
+    "## Laboratories",
+    "Doran wants to know why the companies in Vellin spend so little on research. Reinholt tells him about a company that invented a new kind of brake. Within two years, all of its competitors had copied the idea. The company never invented anything again.",
+    "## Borders",
+    "Vellin has high tariffs and doesn't let foreigners own companies. Doran's party likes it this way. \"We can make everything ourselves,\" a colleague tells him.",
+    "## A find in the mountains",
+    "In the last hour, a messenger arrives. Large amounts of lithium have been found in the north, and mining companies from abroad are ready to pay for it. The exporters of cheese and furniture, however, are worried.",
+    "Vellin's largest city has a tram that is 110 years old. Doran takes it to work every morning."
+   ],
+   "questions": [
+    {
+     "c": "Labor productivity growth",
+     "note": "EC-GR3",
+     "q": "Each year, labor productivity in Vellin grows by an amount *closest* to:",
+     "choices": [
+      "0.9%",
+      "1.8%",
+      "3.9%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is only the growth of total factor productivity. Workers also get more capital to work with.",
+      "0.9 + 0.30 × 3.0 = 1.8.",
+      "This counts the capital in full instead of its share: 0.9 + 3.0 = 3.9."
+     ]
+    },
+    {
+     "c": "Potential growth",
+     "note": "EC-GR2",
+     "q": "Vellin's potential growth rate is *closest* to:",
+     "choices": [
+      "1.4%",
+      "1.8%",
+      "2.3%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the capital: 0.9 + 0.5 = 1.4.",
+      "This is the growth of output for each worker. The number of workers grows as well.",
+      "0.9 + 0.30 × 3.0 + 0.5 = 2.3."
+     ]
+    },
+    {
+     "c": "Research and spillovers",
+     "note": "EC-GR14",
+     "q": "The story of the brake supports the view that the state should:",
+     "choices": [
+      "Leave research to companies, because they know best what to invent",
+      "Forbid companies to use any ideas from abroad",
+      "Support research, for example with patents or lower taxes"
+     ],
+     "answer": 2,
+     "why": [
+      "On their own, they invest too little, because others share in the gains.",
+      "New ideas from abroad help a country to grow.",
+      "The gains to the country are larger than those to the inventor, who needs a reason to go on."
+     ]
+    },
+    {
+     "c": "A find of natural resources",
+     "note": "EC-GR8",
+     "q": "The exporters of cheese and furniture are *most likely* worried that:",
+     "choices": [
+      "The currency will rise and make their goods more expensive abroad",
+      "Lithium will replace cheese and furniture in people's homes",
+      "The currency will fall and make their materials more expensive"
+     ],
+     "answer": 0,
+     "why": [
+      "This is known as Dutch disease. Sales of the raw material push the currency up.",
+      "The goods don't compete with each other.",
+      "Large exports bring foreign money into the country, which strengthens the currency."
+     ]
+    }
+   ]
   }
  ]
 }

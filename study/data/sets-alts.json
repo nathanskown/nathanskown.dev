@@ -1460,6 +1460,734 @@
      ]
     }
    ]
+  },
+  {
+   "id": "alts-14",
+   "topic": "alts",
+   "title": "Coffee in the old tobacco hall",
+   "text": [
+    "Leandro Pires buys coffee for a roasting company in Porto. The company keeps its beans in an old tobacco hall by the river. Until now, Pires has bought coffee when he needed it. After a year of wild prices, the owner wants him to use futures.",
+    "## A price for later",
+    "Pires looks at the figures in Exhibit 1. They are for 100 pounds of coffee to be delivered in one year. The benefit of having beans in the hall is hard to see, but a colleague at the exchange has estimated it.",
+    "[1]",
+    "## Empty halls",
+    "There is very little coffee in the world's warehouses this winter, because frost has destroyed a part of the harvest in Brazil. Roasters are afraid that they will run out. The futures price is below today's price.",
+    "## A fixed price",
+    "A bank offers Pires a different contract. For one year, his company would pay a fixed price of $190 for 100 pounds of coffee. In return, the bank would pay the average market price over the year. The contract covers one million pounds, and no beans would change hands.",
+    "The roasting company has 70 employees and sells its coffee in 400 shops. The hall still smells of tobacco on warm days, which the owner likes."
+   ],
+   "tables": [
+    {
+     "title": "Coffee, dollars for 100 pounds",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Price today",
+       "200.00"
+      ],
+      [
+       "Interest for one year",
+       "8.00"
+      ],
+      [
+       "Storage for one year",
+       "6.00"
+      ],
+      [
+       "Convenience yield for one year",
+       "24.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "What sets futures prices",
+     "note": "AI-CM5",
+     "q": "The futures price for delivery in one year should be *closest* to:",
+     "choices": [
+      "$214.00",
+      "$190.00",
+      "$176.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the benefit of having the beans: 200.00 + 8.00 + 6.00 = $214.00.",
+      "200.00 + 8.00 + 6.00 − 24.00 = $190.00.",
+      "This leaves out interest and storage: 200.00 − 24.00 = $176.00."
+     ]
+    },
+    {
+     "c": "Shape of the futures curve",
+     "note": "AI-CM4",
+     "q": "The market for coffee this winter is in:",
+     "choices": [
+      "Backwardation, because futures cost less than coffee today",
+      "Contango, because futures cost less than coffee today",
+      "Contango, because storage and interest cost money"
+     ],
+     "answer": 0,
+     "why": [
+      "This is common when a good is scarce.",
+      "Contango is the opposite case, with futures above today's price.",
+      "They push futures up, but here the benefit of having beans is larger."
+     ]
+    },
+    {
+     "c": "Convenience yield",
+     "note": "AI-CM6",
+     "q": "The convenience yield is high this winter *mainly* because:",
+     "choices": [
+      "Interest rates are higher than storage costs",
+      "The old hall is a cheap place to store beans",
+      "Stocks of coffee are low all over the world"
+     ],
+     "answer": 2,
+     "why": [
+      "Interest and storage are separate parts of the futures price.",
+      "That concerns the cost of storing, not the benefit of having beans.",
+      "When a good may run out, it is worth a lot to have some on hand."
+     ]
+    },
+    {
+     "c": "Commodity swap",
+     "note": "AI-CM12",
+     "q": "If the average market price turns out to be $215, the company's payment under the bank's contract is *closest* to:",
+     "choices": [
+      "$250,000, which it pays",
+      "$250,000, which it receives",
+      "$2,150,000, which it receives"
+     ],
+     "answer": 1,
+     "why": [
+      "The amount is right, but the market price is above the fixed price, so the bank pays.",
+      "The contract covers 10,000 units of 100 pounds: (215 − 190) × 10,000 = $250,000. This makes up for the higher cost of the beans.",
+      "This leaves out the fixed price that the company owes: 215 × 10,000 = $2,150,000."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-15",
+   "topic": "alts",
+   "title": "The commodity corner of the portfolio",
+   "text": [
+    "The board of a nurses' pension fund in Leeds has read that commodities protect against inflation. It asks its adviser, Winston Achebe, to explain what the fund would be buying. Achebe brings along a partner, Freya Lund, who knows hedge funds as well.",
+    "## Where returns come from",
+    "Achebe shows what an investment in gas futures earned last year. The contracts were rolled once, all of them at the same time. The near contract cost $50.00 on that day, and the next one cost $51.50. The price of gas rose by 6.0% over the year. The cash behind the contracts earned 2.0%.",
+    "## Two indexes",
+    "There are two well-known indexes. One gives each commodity a weight that depends on how much of it the world produces, and more than half of it is energy. The other limits each group of commodities to a third of the index.",
+    "## Who is on the other side?",
+    "\"Why would anyone sell us futures at a price that is too low?\" asks a member of the board, Harriet Cole. Achebe speaks of a wheat farmer who wants to be sure of his price in the fall.",
+    "## A different idea",
+    "Lund then describes a hedge fund that buys commodity companies. Investors may take their money out only twice a year. It charges 2% a year and 20% of any profit.",
+    "The pension fund has 31,000 members and assets of £1.2 billion."
+   ],
+   "questions": [
+    {
+     "c": "Commodity total return",
+     "note": "AI-CM9",
+     "q": "The total return on the gas futures last year was *closest* to:",
+     "choices": [
+      "8.0%",
+      "5.0%",
+      "11.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the cost of rolling: 6.0 + 2.0 = 8.0.",
+      "The roll return is (50.00 − 51.50) ÷ 50.00 = −3.0%, and 6.0 − 3.0 + 2.0 = 5.0.",
+      "This adds the roll return with the wrong sign: 6.0 + 3.0 + 2.0 = 11.0."
+     ]
+    },
+    {
+     "c": "Commodity index design",
+     "note": "AI-CM11",
+     "q": "Compared with the second index, the first one *most likely*:",
+     "choices": [
+      "Spreads its risk more evenly",
+      "Contains only futures and no cash",
+      "Reacts more strongly to the price of oil and gas"
+     ],
+     "answer": 2,
+     "why": [
+      "More than half of it depends on energy.",
+      "Nothing suggests a difference of this kind.",
+      "Weights by production give energy a large part of the index."
+     ]
+    },
+    {
+     "c": "Insurance theory",
+     "note": "AI-CM7",
+     "q": "Achebe's example suggests that futures may cost less than the price expected in the fall because:",
+     "choices": [
+      "Farmers give up a little to be rid of the risk",
+      "Farmers know less about prices than investors do",
+      "Wheat is always cheaper in the fall than in the spring"
+     ],
+     "answer": 0,
+     "why": [
+      "Buyers of futures take on the risk that prices fall, and they want to be paid for it.",
+      "The theory doesn't depend on a lack of knowledge.",
+      "The expected price already takes the season into account."
+     ]
+    },
+    {
+     "c": "Features of hedge funds",
+     "note": "AI-HF1",
+     "q": "Which feature of the fund that Lund describes is typical of hedge funds?",
+     "choices": [
+      "Both the limits on withdrawals and the share of the profit",
+      "Only the limits on withdrawals",
+      "Only the share of the profit"
+     ],
+     "answer": 0,
+     "why": [
+      "Hedge funds often limit withdrawals and charge a yearly fee as well as an incentive fee.",
+      "The share of the profit is typical as well.",
+      "The limits on withdrawals are typical as well."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-16",
+   "topic": "alts",
+   "title": "The parking garage on Fifth Street",
+   "text": [
+    "Dolores Quigley owns a small company that buys buildings in Cincinnati. The city wants to sell a parking garage on Fifth Street, and bids are due in ten days. She has never owned a garage, but she knows how to value a building.",
+    "## Income and costs",
+    "Exhibit 1 shows the figures that the city has sent. Quigley would borrow a part of the price, and she has added her own interest costs to the list.",
+    "[1]",
+    "## The rate",
+    "Quigley would like to earn 8.5% a year on a building of this kind. She expects the garage's income to grow by 2.0% a year for as long as she can think.",
+    "## Another approach",
+    "Her partner, Emmett Sloane, goes about it in another way. Similar land without a building costs $5.0 million. To build the same garage today would cost $22.0 million. The present one is 15 years old, and he estimates its wear at $3.0 million.",
+    "## Risks",
+    "People have started to work from home, and a tram line will open two blocks away. Most drivers pay by the hour, and nobody has signed a contract for longer than a month.",
+    "The garage has 640 spaces on six floors. The city will use the money for a new swimming pool."
+   ],
+   "tables": [
+    {
+     "title": "The garage on Fifth Street, a year",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Income if all of the spaces are taken",
+       "$2,400,000"
+      ],
+      [
+       "Spaces that are empty",
+       "5%"
+      ],
+      [
+       "Operating costs",
+       "$700,000"
+      ],
+      [
+       "Depreciation",
+       "$300,000"
+      ],
+      [
+       "Interest on Quigley's loan",
+       "$500,000"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net operating income",
+     "note": "AI-RE2",
+     "q": "The net operating income of the garage is *closest* to:",
+     "choices": [
+      "$1,080,000",
+      "$1,280,000",
+      "$1,580,000"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts the interest: 2,400,000 × 0.95 − 700,000 − 500,000 = $1,080,000.",
+      "This subtracts depreciation: 2,400,000 × 0.95 − 700,000 − 300,000 = $1,280,000.",
+      "2,400,000 × 0.95 − 700,000 = $1,580,000. Interest and depreciation come later."
+     ]
+    },
+    {
+     "c": "Value from the capitalization rate",
+     "note": "AI-RE4",
+     "q": "The value of the garage from Quigley's figures is *closest* to:",
+     "choices": [
+      "$18.6 million",
+      "$24.3 million",
+      "$36.9 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This uses her required return without the growth: 1.58 ÷ 0.085 = $18.6 million.",
+      "The rate is 8.5 − 2.0 = 6.5%, and 1.58 ÷ 0.065 = $24.3 million.",
+      "This leaves out the empty spaces and costs: 2.4 ÷ 0.065 = $36.9 million."
+     ]
+    },
+    {
+     "c": "Cost approach",
+     "note": "AI-RE5",
+     "q": "The value from Sloane's approach is *closest* to:",
+     "choices": [
+      "$24.0 million",
+      "$27.0 million",
+      "$19.0 million"
+     ],
+     "answer": 0,
+     "why": [
+      "5.0 + 22.0 − 3.0 = $24.0 million.",
+      "This leaves out the wear: 5.0 + 22.0 = $27.0 million.",
+      "This leaves out the land: 22.0 − 3.0 = $19.0 million."
+     ]
+    },
+    {
+     "c": "Length of leases",
+     "note": "AI-RE7",
+     "q": "Compared with an office building with leases of ten years, the garage's income will *most likely*:",
+     "choices": [
+      "Be steadier, because many different people park there",
+      "Be equally steady, because both are property",
+      "React faster to changes in the economy"
+     ],
+     "answer": 2,
+     "why": [
+      "Many customers help, but all of them can leave from one day to the next.",
+      "Property types differ a great deal in how fast their income changes.",
+      "Without long contracts, prices and use of the spaces adjust at once."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-17",
+   "topic": "alts",
+   "title": "How smooth is property?",
+   "text": [
+    "A foundation for rare birds in Wellington has $60 million in shares and bonds. Its director, Tamsin Whaanga, wonders if it should own buildings too. She asks a professor of property, Edmund Harcourt, for his opinion.",
+    "## An attractive chart",
+    "A seller of property funds has sent Whaanga the chart behind Exhibit 1. \"Look at that,\" she says. \"Buildings earn almost as much as shares, with a quarter of the risk.\" Harcourt asks her where the prices come from. They come from experts who estimate the value of each building once a year.",
+    "[1]",
+    "## Better prices",
+    "Harcourt mentions two other ways to follow the prices of buildings. One uses only buildings that have been sold at least twice. The other puts all sales into a regression with the size, age and place of each building.",
+    "## A warehouse",
+    "The foundation could buy a warehouse near the harbor for $9 million. \"It isn't like buying shares,\" Harcourt warns. \"You can't buy half of it, you can't sell it in an afternoon, and someone has to repair the roof.\"",
+    "## Before signing",
+    "The warehouse once belonged to a maker of paint. Whaanga likes the location and would like to sign next week.",
+    "The foundation protects 14 species and has 30 employees. Its office is in a former post office."
+   ],
+   "tables": [
+    {
+     "title": "Yearly results over 20 years",
+     "head": [
+      "Investment",
+      "Average return",
+      "Standard deviation"
+     ],
+     "rows": [
+      [
+       "Shares",
+       "8.0%",
+       "16.0%"
+      ],
+      [
+       "Buildings",
+       "7.2%",
+       "4.0%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Smooth prices",
+     "note": "AI-RE8",
+     "q": "The low risk of buildings in Exhibit 1 is *most likely*:",
+     "choices": [
+      "Correct, because buildings can't be sold quickly",
+      "Too low, because values from experts lag behind the market",
+      "Too high, because experts disagree with one another"
+     ],
+     "answer": 1,
+     "why": [
+      "That buildings are hard to sell is itself a risk. It doesn't make the figure right.",
+      "They change slowly and hide sharp moves, so the standard deviation looks smaller than it is.",
+      "Estimates once a year make prices look calmer, not wilder."
+     ]
+    },
+    {
+     "c": "Two kinds of index",
+     "note": "AI-RE9",
+     "q": "The regression that Harcourt mentions is known as:",
+     "choices": [
+      "A repeat-sales index",
+      "An appraisal-based index",
+      "A hedonic index"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the first one, which uses buildings that have been sold at least twice.",
+      "Such an index uses estimates of value. Here, all of the prices come from sales.",
+      "It uses sales and takes account of how the buildings differ."
+     ]
+    },
+    {
+     "c": "Features of property",
+     "note": "AI-RE1",
+     "q": "Harcourt's warning about the warehouse *mainly* says that property is:",
+     "choices": [
+      "Hard to divide, hard to sell and in need of care",
+      "Riskier than shares in every year",
+      "Free of any costs once it has been bought"
+     ],
+     "answer": 0,
+     "why": [
+      "These features set it apart from shares and bonds.",
+      "He doesn't compare the size of the risks.",
+      "He says the opposite when he mentions the roof."
+     ]
+    },
+    {
+     "c": "Due diligence",
+     "note": "AI-RE10",
+     "q": "Given the history of the warehouse, Whaanga should *first*:",
+     "choices": [
+      "Sign quickly, before another buyer comes along",
+      "Have the ground tested for harmful substances",
+      "Ask for a list of the paint maker's old customers"
+     ],
+     "answer": 1,
+     "why": [
+      "She could end up with costs that she doesn't know about.",
+      "A maker of paint may have left some behind, and cleaning up can cost more than the building.",
+      "This would tell her nothing about the value of the building."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-18",
+   "topic": "alts",
+   "title": "Greenhouse REIT opens its books",
+   "text": [
+    "Greenhouse is a company that owns 34 garden centers and rents them out. It is a real estate investment trust, and its shares trade in New York for $16.50. Beckett Moran, who manages money for a church in Ohio, wants to know if this is a fair price.",
+    "## The figures",
+    "Exhibit 1 shows what Moran has collected. There are 40 million shares. He believes that investors would pay for such buildings at a capitalization rate of 6%.",
+    "[1]",
+    "## The balance sheet",
+    "Greenhouse's own balance sheet shows equity of only $310 million. \"So the shares cost more than twice what they are worth,\" says a member of the church council. Moran points out that the oldest garden center was bought in 1987.",
+    "## The dividend",
+    "Greenhouse pays out almost all of its taxable income. Every two or three years, it sells new shares in order to buy more garden centers. The same member of the council asks why it doesn't simply keep its profits for this.",
+    "The church has 1,800 members. Moran doesn't charge it for his work, and he plants the tulips in front of it every fall."
+   ],
+   "tables": [
+    {
+     "title": "Greenhouse, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Expected net operating income, in cash",
+       "60"
+      ],
+      [
+       "Other assets",
+       "40"
+      ],
+      [
+       "Debt",
+       "420"
+      ],
+      [
+       "Other liabilities",
+       "20"
+      ],
+      [
+       "Net income",
+       "28"
+      ],
+      [
+       "Depreciation of buildings",
+       "22"
+      ],
+      [
+       "Gains on buildings sold",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "NAV per share",
+     "note": "AI-RT3",
+     "q": "The net asset value of a share is *closest* to:",
+     "choices": [
+      "$14.00",
+      "$15.00",
+      "$26.00"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the other assets: (60 ÷ 0.06 − 420 − 20) ÷ 40 = $14.00.",
+      "(60 ÷ 0.06 + 40 − 420 − 20) ÷ 40 = $15.00.",
+      "This leaves out the debt and the other liabilities: (60 ÷ 0.06 + 40) ÷ 40 = $26.00."
+     ]
+    },
+    {
+     "c": "Funds from operations",
+     "note": "AI-RT5",
+     "q": "Greenhouse's funds from operations are *closest* to:",
+     "choices": [
+      "$44 million",
+      "$50 million",
+      "$56 million"
+     ],
+     "answer": 0,
+     "why": [
+      "28 + 22 − 6 = $44 million.",
+      "This leaves the gains in: 28 + 22 = $50 million.",
+      "This adds the gains, which are already in net income: 28 + 22 + 6 = $56 million."
+     ]
+    },
+    {
+     "c": "Book value of a REIT",
+     "note": "AI-RT4",
+     "q": "The remark about the balance sheet is misleading because it shows the buildings at:",
+     "choices": [
+      "What they would sell for today",
+      "What it would cost to build them again",
+      "What they cost, less depreciation"
+     ],
+     "answer": 2,
+     "why": [
+      "If it did, the figure would be much closer to Moran's estimate.",
+      "Balance sheets don't use this value.",
+      "For a building from 1987, this can be far below what it would sell for."
+     ]
+    },
+    {
+     "c": "Paying out income",
+     "note": "AI-RT2",
+     "q": "The *best* answer to the question about the profits is that Greenhouse:",
+     "choices": [
+      "Must pay out most of its income to avoid company tax",
+      "Isn't allowed to buy any buildings with its own cash",
+      "Has no profits, because depreciation is so high"
+     ],
+     "answer": 0,
+     "why": [
+      "This leaves it with little cash of its own, so it issues shares to grow.",
+      "It may do so, but it keeps little cash after its dividends.",
+      "Exhibit 1 shows net income of $28 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-19",
+   "topic": "alts",
+   "title": "Two ways to own a clinic",
+   "text": [
+    "Rosalie Finch has sold her business in Tucson and wants to invest $3 million in medical buildings. A friend offers her a third of a clinic. Her adviser, Gideon Park, suggests a listed company, Mercy Square REIT, which owns 60 clinics. He draws up a comparison.",
+    "## Mercy Square's cash",
+    "Exhibit 1 starts with the company's funds from operations. Mercy Square has 50 million shares, and they trade at $27.00. \"Which figure shows what they can really pay me?\" Finch asks.",
+    "[1]",
+    "## The other kind",
+    "Finch's brother owns shares in a different trust. It doesn't own a single building. It has lent money to the owners of 900 houses and shops and lives from the interest.",
+    "## The price",
+    "Mercy Square's shares cost 12% more than its net asset value. Three years ago, they cost 8% less. The company has built six clinics since then, all of which were rented out before they were finished.",
+    "## Pros and cons",
+    "Finch would like to be able to get her money back within a week. On the other hand, she would like to have a say in how a clinic is run. She doesn't like it when her investments go up and down with the stock market.",
+    "She has two horses and a pilot's license."
+   ],
+   "tables": [
+    {
+     "title": "Mercy Square REIT, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Funds from operations",
+       "90"
+      ],
+      [
+       "Recurring spending on the buildings",
+       "11"
+      ],
+      [
+       "Leasing costs",
+       "4"
+      ],
+      [
+       "Rent in the accounts that isn't paid in cash yet",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Adjusted funds from operations",
+     "note": "AI-RT6",
+     "q": "Mercy Square's adjusted funds from operations per share are *closest* to:",
+     "choices": [
+      "$1.50",
+      "$1.80",
+      "$1.40"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves in the rent that hasn't been paid in cash: (90 − 11 − 4) ÷ 50 = $1.50.",
+      "These are the funds from operations before any adjustment: 90 ÷ 50 = $1.80.",
+      "(90 − 11 − 4 − 5) ÷ 50 = $1.40. This is closer to the cash that can be paid out."
+     ]
+    },
+    {
+     "c": "Price multiple of a REIT",
+     "note": "AI-RT7",
+     "q": "The ratio of price to funds from operations is *closest* to:",
+     "choices": [
+      "15.0",
+      "19.3",
+      "18.0"
+     ],
+     "answer": 0,
+     "why": [
+      "27.00 ÷ (90 ÷ 50) = 15.0.",
+      "This uses the adjusted figure: 27.00 ÷ 1.40 = 19.3.",
+      "This uses only a part of the adjustments: 27.00 ÷ 1.50 = 18.0."
+     ]
+    },
+    {
+     "c": "Two kinds of REIT",
+     "note": "AI-RT1",
+     "q": "The trust that Finch's brother owns is *best* described as:",
+     "choices": [
+      "An equity REIT",
+      "A mortgage REIT",
+      "A fund of hedge funds"
+     ],
+     "answer": 1,
+     "why": [
+      "Such a company owns buildings and collects rent.",
+      "It lends money against property and earns interest.",
+      "This would invest in other funds, not in loans on houses and shops."
+     ]
+    },
+    {
+     "c": "Shares or a building",
+     "note": "AI-RT8",
+     "q": "Which of Finch's wishes speaks for Mercy Square?",
+     "choices": [
+      "Only the wish to get her money back quickly",
+      "The wish to have a say in how a clinic is run",
+      "The wish to avoid the ups and downs of the stock market"
+     ],
+     "answer": 0,
+     "why": [
+      "Listed shares can be sold in a day. They give her little say, though, and they move with the stock market.",
+      "A small shareholder has almost no influence on a single clinic.",
+      "The shares are a part of this market and tend to move with it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alts-20",
+   "topic": "alts",
+   "title": "A price below the bricks",
+   "text": [
+    "Balthazar Quinn runs a fund in Chicago that buys shares in companies that own buildings. This week, he looks at three questions that his younger colleague, Imogen Tate, has put on his desk.",
+    "## Cheap or not?",
+    "The shares of Lakeside REIT cost 15% less than its net asset value. Lakeside owns old offices, half of them in towns that people are leaving. \"We're buying a dollar for 85 cents,\" Tate writes. The net asset value comes from estimates that are nine months old. Since then, rents for offices have fallen.",
+    "## New shares",
+    "Another company, Prairie Storage, plans to sell new shares at $18.00. Its net asset value is $20.00 a share. It will use the money to buy ordinary buildings at a fair price. Prairie has 100 million shares today and will sell 25 million more.",
+    "## A comparison",
+    "Tate wants to compare Prairie with two competitors. One of them owns its buildings through many small partnerships, and the three companies have different amounts of debt.",
+    "## Apartments and shops",
+    "Finally, Quinn wants to buy into a city where many young families have settled in the past five years. Jobs in its offices haven't changed, and most people there do their shopping online.",
+    "Quinn's fund has $700 million and 14 employees. Its own office is rented."
+   ],
+   "questions": [
+    {
+     "c": "Discount to net asset value",
+     "note": "AI-RT9",
+     "q": "The discount on Lakeside *most likely* means that:",
+     "choices": [
+      "Investors expect the value of its buildings to fall further",
+      "Its shares are a bargain that will soon disappear",
+      "Its managers are better than those of its competitors"
+     ],
+     "answer": 0,
+     "why": [
+      "The estimates are old. The price of the shares already shows what has happened to offices since then.",
+      "A gap may be justified. Weak towns and falling rents are good reasons for it.",
+      "Good managers usually lead to a premium."
+     ]
+    },
+    {
+     "c": "Selling shares below net asset value",
+     "note": "AI-RT3",
+     "q": "After Prairie's sale of new shares, its net asset value per share will be *closest* to:",
+     "choices": [
+      "$18.00",
+      "$20.00",
+      "$19.60"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the price of the new shares only.",
+      "This would be right only if the new shares were sold at net asset value.",
+      "(100 × 20.00 + 25 × 18.00) ÷ 125 = $19.60. The old owners lose a little."
+     ]
+    },
+    {
+     "c": "A measure for the comparison",
+     "note": "AI-RT7",
+     "q": "For the comparison of the three storage companies, Tate should *most likely* use:",
+     "choices": [
+      "The ratio of price to book value",
+      "The ratio of price to adjusted funds from operations",
+      "The ratio of price to net income"
+     ],
+     "answer": 1,
+     "why": [
+      "Book value shows buildings at old costs, so it says little about their worth today.",
+      "It is based on the cash that each company can pay out to its owners.",
+      "Net income is lowered by depreciation, although many buildings hold their value."
+     ]
+    },
+    {
+     "c": "What drives demand",
+     "note": "AI-RE6",
+     "q": "In the city that Quinn has in mind, demand should be strongest for:",
+     "choices": [
+      "Apartments",
+      "Offices",
+      "Shops"
+     ],
+     "answer": 0,
+     "why": [
+      "A growing population needs places to live.",
+      "Demand for them depends on jobs, and these haven't changed.",
+      "Demand for them depends on spending in stores, and most people there buy online."
+     ]
+    }
+   ]
   }
  ]
 }

@@ -2381,6 +2381,912 @@
      ]
     }
    ]
+  },
+  {
+   "id": "equity-22",
+   "topic": "equity",
+   "title": "What is Teller Clocks worth?",
+   "text": [
+    "Annika Rosenthal is a young analyst at a pension fund in Copenhagen. For her first project, she values Teller Clocks, a maker of church clocks whose shares trade at $40. Her mentor, Jorgen Madsen, has valued companies for 30 years. He reads her drafts with a red pen in his hand.",
+    "## The first draft",
+    "Rosenthal arrives at a value of $52. \"It's a bargain,\" she writes, \"because the price will rise by $12.\" Madsen knows the company very well. In his opinion, a person who understood everything about it would pay $45.",
+    "## The second draft",
+    "In the second draft, Rosenthal compares Teller with six other makers of clocks. Its price is 14 times its earnings, and the average of the six is 18. Investors have been very fond of such companies for the past two years, and Madsen believes that all of them cost too much.",
+    "## The third draft",
+    "For the third draft, Rosenthal wants to use a model based on dividends. Teller hasn't paid a dividend for nine years, because its founder prefers to keep the money. The pension fund would own about 1% of the shares.",
+    "Teller has 420 employees and 11 competitors in Europe. It repaired the clock on the town hall of Aarhus last spring. Rosenthal has to hand in the final version by the end of the month."
+   ],
+   "questions": [
+    {
+     "c": "Intrinsic value",
+     "note": "EQ-AP1",
+     "q": "The intrinsic value of a Teller share is *best* described as:",
+     "choices": [
+      "$40, because this is what investors pay today",
+      "$45, because a person who fully understands the company would pay this",
+      "$52, because this comes from the latest estimate"
+     ],
+     "answer": 1,
+     "why": [
+      "The price can differ from the value.",
+      "Intrinsic value rests on a complete understanding of what is being valued.",
+      "An estimate can be wrong. It is only an attempt to find the intrinsic value."
+     ]
+    },
+    {
+     "c": "Sources of mispricing",
+     "note": "EQ-AP2",
+     "q": "If Madsen is right, how much of the $12 comes from Rosenthal's own error?",
+     "choices": [
+      "$5",
+      "$12",
+      "$7"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the market's error: 45 − 40 = $5.",
+      "This is the whole gap: 52 − 40 = $12.",
+      "Her estimate is too high by 52 − 45 = $7. The other 45 − 40 = $5 is a real error of the market."
+     ]
+    },
+    {
+     "c": "A group that costs too much",
+     "note": "EQ-AP6",
+     "q": "The comparison in the second draft may mislead, *most likely* because:",
+     "choices": [
+      "The whole group could be overpriced",
+      "A comparison needs more than six companies",
+      "Teller's own multiple is too low to be useful"
+     ],
+     "answer": 0,
+     "why": [
+      "A relative model shows only that Teller is cheaper than the others, not that it is cheap.",
+      "Six similar companies can be enough. Their prices are the problem.",
+      "A low multiple can be compared with others without any difficulty."
+     ]
+    },
+    {
+     "c": "Choosing a model",
+     "note": "EQ-AP8",
+     "q": "Why is a dividend model a poor choice for the third draft?",
+     "choices": [
+      "Teller's dividends don't reflect what it earns",
+      "The fund would own too few shares to use it",
+      "Dividend models work only for young companies"
+     ],
+     "answer": 0,
+     "why": [
+      "A model has to fit the company. With no dividends for nine years, there is little to go on.",
+      "A small owner without control is just the kind of investor for whom dividends matter.",
+      "They fit mature companies with steady dividends best."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-23",
+   "topic": "equity",
+   "title": "The brewery on the canal",
+   "text": [
+    "The Van Houten brewery stands beside a canal in Utrecht. Its owner died in the spring, and his two children don't agree on what should become of it. They ask an expert, Liesbeth Kuiper, for a valuation.",
+    "## Two futures",
+    "The son, Ruben, would like to close the brewery and sell the building, the kettles and the brand one by one. The daughter, Fenna, wants to run it as before. Kuiper prepares a value for each case. It would take about a year to sell everything at good prices. Ruben would like to be finished in four weeks.",
+    "## Two buyers",
+    "Kuiper also asks what others would pay. An ordinary buyer who knows the market and isn't in a hurry would pay about $8 million. A large brewery nearby could use the kettles for its own beer and would save on transport. For it alone, the Van Houten brewery would be worth $10 million.",
+    "## The market for beer",
+    "Finally, Kuiper describes the industry. New breweries open every month, because it takes little money to start one. Drinkers switch easily to wine or cider. Two supermarket chains buy almost half of all the beer and demand lower prices each year.",
+    "The brewery sells 30,000 barrels a year and has 26 employees. The oldest of them started there in 1981. The brand shows a swan."
+   ],
+   "questions": [
+    {
+     "c": "Two kinds of value",
+     "note": "EQ-AP3",
+     "q": "The value that fits Fenna's plan *best* is:",
+     "choices": [
+      "Going concern value",
+      "Liquidation value",
+      "Fair value for financial reporting"
+     ],
+     "answer": 0,
+     "why": [
+      "It assumes that the business goes on.",
+      "It assumes that the assets are sold off, which is what Ruben wants.",
+      "This is a price between market participants for use in accounts. It doesn't depend on Fenna's plan."
+     ]
+    },
+    {
+     "c": "A sale in a hurry",
+     "note": "EQ-AP3",
+     "q": "Compared with a sale over a year, a sale within four weeks would *most likely* bring:",
+     "choices": [
+      "The same amount, because the assets are the same",
+      "More, because buyers like to decide quickly",
+      "Less, because there is no time to find the best buyers"
+     ],
+     "answer": 2,
+     "why": [
+      "Buyers know that the seller is in a hurry, and few of them can be found in so short a time.",
+      "A shortage of time weakens the seller, not the buyers.",
+      "A forced sale usually brings less than an orderly one."
+     ]
+    },
+    {
+     "c": "Definitions of value",
+     "note": "EQ-AP4",
+     "q": "The figures of $8 million and $10 million are *best* described as:",
+     "choices": [
+      "Investment value and then fair market value",
+      "Fair market value and then investment value",
+      "Two estimates of fair market value"
+     ],
+     "answer": 1,
+     "why": [
+      "It is the other way around.",
+      "The first assumes any willing and informed buyer. The second includes savings that only one buyer can make.",
+      "Fair market value leaves out savings that are open to only one particular buyer."
+     ]
+    },
+    {
+     "c": "Industry structure",
+     "note": "EQ-AP5",
+     "q": "Based on Kuiper's description, the profitability of the industry is *most likely*:",
+     "choices": [
+      "High, because it takes little money to start a brewery",
+      "High, because two customers buy almost half of the beer",
+      "Low, because several of the competitive forces are strong"
+     ],
+     "answer": 2,
+     "why": [
+      "That brings in new competitors, who push profits down.",
+      "Such large customers can demand lower prices.",
+      "New entrants, substitutes and powerful buyers all hold down profits."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-24",
+   "topic": "equity",
+   "title": "Three businesses under one roof",
+   "text": [
+    "Osterman Group makes elevators, runs a chain of laundries and owns a small bank. Its shares have done badly for years. Vikram Desai, who manages a fund in Mumbai, thinks that the three parts might be worth more than the whole. He asks an analyst, Solange Petit, to find out.",
+    "## The parts",
+    "Petit starts with elevators and laundries. Exhibit 1 shows their operating profit before depreciation and the multiple at which similar companies trade. She values the bank at $60 million. Osterman has debt of $130 million, and its shares are worth $420 million at today's price.",
+    "[1]",
+    "## Two ways to value",
+    "Petit knows of two ways to value the elevator business. She could forecast its cash flows and discount them. Or she could apply the multiple of similar companies. She chooses the second way, because it is quicker.",
+    "## The laundries",
+    "Laundries face little competition in the towns where Osterman owns them. A new laundry needs a costly license, and the number of licenses is limited. Customers have nowhere else to go.",
+    "Desai holds 2% of Osterman's shares. He can't force the company to do anything, but he can speak at the annual meeting in May. The founder's grandson has been the chairman since 1998 and likes all three businesses equally."
+   ],
+   "tables": [
+    {
+     "title": "Two of Osterman's businesses",
+     "head": [
+      "Business",
+      "EBITDA, $ millions",
+      "Multiple"
+     ],
+     "rows": [
+      [
+       "Elevators",
+       "40",
+       "10"
+      ],
+      [
+       "Laundries",
+       "25",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Sum of the parts",
+     "note": "EQ-AP7",
+     "q": "The sum of the parts, after debt, is *closest* to:",
+     "choices": [
+      "$420 million",
+      "$480 million",
+      "$610 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the bank: 40 × 10 + 25 × 6 − 130 = $420 million.",
+      "40 × 10 + 25 × 6 + 60 − 130 = $480 million.",
+      "This doesn't subtract the debt: 40 × 10 + 25 × 6 + 60 = $610 million."
+     ]
+    },
+    {
+     "c": "Why sum the parts?",
+     "note": "EQ-AP7",
+     "q": "This method suits Osterman *mainly* because its businesses:",
+     "choices": [
+      "Differ in growth and in risk",
+      "Are all located in the same country",
+      "Will certainly be sold one by one"
+     ],
+     "answer": 0,
+     "why": [
+      "One multiple for the whole group wouldn't fit elevators, laundries and a bank.",
+      "The place isn't what makes the method useful.",
+      "The method can be used even if no sale is planned."
+     ]
+    },
+    {
+     "c": "Absolute or relative",
+     "note": "EQ-AP6",
+     "q": "The way that Petit chooses for the elevators is:",
+     "choices": [
+      "An absolute model, because it gives a value in dollars",
+      "A relative model, because it uses the prices of similar companies",
+      "An absolute model, because it uses the company's own profit"
+     ],
+     "answer": 1,
+     "why": [
+      "Both kinds of model can give a value in dollars.",
+      "The value depends on what investors pay for the others.",
+      "The profit is Osterman's own, but the multiple comes from other companies."
+     ]
+    },
+    {
+     "c": "Barriers to entry",
+     "note": "EQ-AP5",
+     "q": "The limited number of licenses *most likely*:",
+     "choices": [
+      "Supports the laundries' profits, because new rivals are kept out",
+      "Hurts the laundries' profits, because licenses are costly",
+      "Has no effect on profits, because customers need clean clothes anyway"
+     ],
+     "answer": 0,
+     "why": [
+      "A low threat of new entrants lets a business charge more.",
+      "Osterman already has its licenses. The cost keeps others away.",
+      "Customers do need them, and the lack of competitors means that they have to pay Osterman's price."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-25",
+   "topic": "equity",
+   "title": "A dividend with two speeds",
+   "text": [
+    "Hollis Crane manages the savings of a teachers' union in Vermont. He looks for companies that pay good dividends, and he has found one in Mapleton Syrup. It has a patent on a way to boil syrup, which runs out in two years.",
+    "## Mapleton",
+    "The company has just paid a dividend of $2.00. Crane expects it to grow by 10% a year for two years. When the patent is gone, growth will drop at once to 4% and stay there. He requires a return of 9%. The shares trade at $45.90.",
+    "## A mature neighbor",
+    "Another company, Barre Granite, is already mature. It pays out 60% of its earnings, and its dividends grow by 4% a year. Here, too, Crane requires 9%.",
+    "## A third company",
+    "Crane's assistant, Lydia Marsh, looks at Stowe Skis. Exhibit 1 shows the ratios from its latest accounts. Stowe pays out 60% of its earnings and doesn't plan to issue any shares. Marsh would like to know how fast it can grow in the long run.",
+    "[1]",
+    "The union has 7,400 members. Its savings are worth $210 million, and Crane reports to a committee of five teachers. Two of them ski."
+   ],
+   "tables": [
+    {
+     "title": "Stowe Skis",
+     "head": [
+      "Ratio",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net profit margin",
+       "8.0%"
+      ],
+      [
+       "Sales divided by assets",
+       "1.25"
+      ],
+      [
+       "Assets divided by equity",
+       "2.0"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Two-stage dividend model",
+     "note": "EQ-DD11",
+     "q": "The value of a Mapleton share is *closest* to:",
+     "choices": [
+      "$42.92",
+      "$46.42",
+      "$48.87"
+     ],
+     "answer": 1,
+     "why": [
+      "This discounts the value at the end of year 2 for three years: 2.20 ÷ 1.09 + 2.42 ÷ 1.09^2 + 50.34 ÷ 1.09^3 = $42.93.",
+      "The dividends are 2.20 and 2.42. At the end of year 2, the share is worth 2.42 × 1.04 ÷ (0.09 − 0.04) = 50.34. So 2.20 ÷ 1.09 + (2.42 + 50.34) ÷ 1.09^2 = $46.42.",
+      "This lets the third dividend grow by 10% as well: 2.20 ÷ 1.09 + (2.42 + 2.42 × 1.10 ÷ 0.05) ÷ 1.09^2 = $48.87."
+     ]
+    },
+    {
+     "c": "Reading the result",
+     "note": "EQ-DD19",
+     "q": "Given the uncertainty in his inputs, Crane should *most likely* regard Mapleton as:",
+     "choices": [
+      "Clearly undervalued",
+      "Clearly overvalued",
+      "Roughly fairly valued"
+     ],
+     "answer": 2,
+     "why": [
+      "The gap is only about 1% of the price. A small change in growth would remove it.",
+      "His estimate is slightly above the price, not below it.",
+      "His estimate and the price are so close that the difference means little."
+     ]
+    },
+    {
+     "c": "Justified P/E",
+     "note": "EQ-DD9",
+     "q": "The justified leading P/E of Barre Granite is *closest* to:",
+     "choices": [
+      "12.0",
+      "12.5",
+      "8.0"
+     ],
+     "answer": 0,
+     "why": [
+      "0.60 ÷ (0.09 − 0.04) = 12.0.",
+      "This is the trailing P/E: 0.60 × 1.04 ÷ (0.09 − 0.04) = 12.5.",
+      "This uses the share of earnings that is kept: 0.40 ÷ (0.09 − 0.04) = 8.0."
+     ]
+    },
+    {
+     "c": "Sustainable growth with DuPont",
+     "note": "EQ-DD18",
+     "q": "The sustainable growth rate of Stowe Skis is *closest* to:",
+     "choices": [
+      "4.0%",
+      "8.0%",
+      "12.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the use of debt: 0.40 × 0.08 × 1.25 = 4.0%.",
+      "0.40 × 0.08 × 1.25 × 2.0 = 8.0%.",
+      "This uses the share that is paid out: 0.60 × 0.08 × 1.25 × 2.0 = 12.0%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-26",
+   "topic": "equity",
+   "title": "Cash from the paper mill",
+   "text": [
+    "Ragnhild Foss wants to buy shares in a paper mill in Finland for a foundation. The mill pays small dividends and has a lot of cash, so she looks at free cash flow. The manager of the mill, Eero Laine, has sent her a page of figures.",
+    "## The figures",
+    "Exhibit 1 shows what Laine expects for next year. After that, free cash flow to the firm should grow by 4% a year forever. The mill's debt is $200 million, and there are 50 million shares.",
+    "[1]",
+    "## What Laine plans",
+    "Laine mentions two decisions that his board might take. The first is to double the dividend. The second is to buy back 2% of the shares. \"Either one would lower our free cash flow,\" he writes, \"so I'm against both.\"",
+    "## Before the visit",
+    "Foss will travel to the mill in June. She has read that it takes its water from a lake and returns it cleaner than before. The mill was built in 1928, and its largest customer prints maps. The foundation has $95 million and has never owned more than 1% of a company."
+   ],
+   "tables": [
+    {
+     "title": "Forecast for next year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "EBITDA",
+       "90"
+      ],
+      [
+       "Depreciation",
+       "20"
+      ],
+      [
+       "Interest",
+       "12"
+      ],
+      [
+       "Investment in fixed assets",
+       "30"
+      ],
+      [
+       "Investment in working capital",
+       "5"
+      ],
+      [
+       "New borrowing, net",
+       "10"
+      ],
+      [
+       "Tax rate",
+       "25%"
+      ],
+      [
+       "Weighted average cost of capital",
+       "9%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "FCFF from EBITDA",
+     "note": "EQ-FC7",
+     "q": "The free cash flow to the firm next year is *closest* to:",
+     "choices": [
+      "$32.5 million",
+      "$37.5 million",
+      "$52.5 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the tax that depreciation saves: 90 × (1 − 0.25) − 30 − 5 = $32.5 million.",
+      "90 × (1 − 0.25) + 20 × 0.25 − 30 − 5 = $37.5 million.",
+      "This adds all of the depreciation, which is still in EBITDA: 90 × (1 − 0.25) + 20 − 30 − 5 = $52.5 million."
+     ]
+    },
+    {
+     "c": "FCFE from FCFF",
+     "note": "EQ-FC8",
+     "q": "Starting from free cash flow to the firm of $37.5 million, the free cash flow to equity next year is *closest* to:",
+     "choices": [
+      "$18.5 million",
+      "$35.5 million",
+      "$38.5 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts the new borrowing instead of adding it: 37.5 − 12 × (1 − 0.25) − 10 = $18.5 million.",
+      "This forgets that interest lowers the tax bill: 37.5 − 12 + 10 = $35.5 million.",
+      "37.5 − 12 × (1 − 0.25) + 10 = $38.5 million."
+     ]
+    },
+    {
+     "c": "Value of one share",
+     "note": "EQ-FC13",
+     "q": "The value of one share of the mill is *closest* to:",
+     "choices": [
+      "$11.00",
+      "$11.60",
+      "$15.00"
+     ],
+     "answer": 0,
+     "why": [
+      "The firm is worth 37.5 ÷ (0.09 − 0.04) = 750. So (750 − 200) ÷ 50 = $11.00.",
+      "This lets next year's cash flow grow once more: (37.5 × 1.04 ÷ 0.05 − 200) ÷ 50 = $11.60.",
+      "This forgets the debt: 750 ÷ 50 = $15.00."
+     ]
+    },
+    {
+     "c": "Dividends, buybacks and cash flow",
+     "note": "EQ-FC11",
+     "q": "Is Laine right about the two decisions?",
+     "choices": [
+      "No, because neither of them changes free cash flow",
+      "Yes, because both of them cost the mill money",
+      "Only about the buyback, because it reduces the number of shares"
+     ],
+     "answer": 0,
+     "why": [
+      "Dividends and buybacks are ways to use free cash flow. They don't affect how much there is.",
+      "They do, but the money leaves after free cash flow has been measured.",
+      "Fewer shares change the value of each share, not the mill's free cash flow."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-27",
+   "topic": "equity",
+   "title": "Locks that never rust",
+   "text": [
+    "Larkin Locks makes padlocks for ships. It is growing quickly and puts all of its earnings back into the business. Oscar Bellweather, an analyst in Bristol, wants to value the shares with a residual income model. His colleague, Ingeborg Wahl, has never used one.",
+    "## The forecast",
+    "Bellweather requires a return of 10%. The book value of a share is $20.00 today. He expects a return on equity of 14% in each of the next three years. In three years, the shares should trade at 1.2 times their book value. Exhibit 1 shows his figures.",
+    "[1]",
+    "## Wahl's shortcut",
+    "Wahl looks at the exhibit for a while. \"There are no dividends,\" she says. \"If I expect a price of $35.56 in three years, why don't I simply discount it and forget the rest?\" Bellweather asks her to try it and to compare the results.",
+    "## Doubts",
+    "Wahl also wonders how long a maker of padlocks can earn 14%. Three competitors have started to copy Larkin's design. The patent for the lock has already run out.",
+    "Larkin employs 340 people in Plymouth. Its founder tests every new model himself by leaving it in the sea for a month."
+   ],
+   "tables": [
+    {
+     "title": "Forecast for one share of Larkin Locks",
+     "head": [
+      "Year",
+      "Book value at the start",
+      "Residual income",
+      "Price at the end"
+     ],
+     "rows": [
+      [
+       "1",
+       "$20.00",
+       "$0.80 |"
+      ],
+      [
+       "2",
+       "$22.80",
+       "$0.91 |"
+      ],
+      [
+       "3",
+       "$25.99",
+       "$1.04",
+       "$35.56"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Continuing value from a price",
+     "note": "EQ-RI8",
+     "q": "The book value of a share will be $29.63 at the end of year 3. The present value of the residual income after year 3 is *closest* to:",
+     "choices": [
+      "$5.93",
+      "$4.46",
+      "$26.72"
+     ],
+     "answer": 1,
+     "why": [
+      "This isn't discounted: 35.56 − 29.63 = $5.93.",
+      "The premium over book value stands for all later residual income: (35.56 − 29.63) ÷ 1.10^3 = $4.46.",
+      "This discounts the whole price, not only the premium: 35.56 ÷ 1.10^3 = $26.72."
+     ]
+    },
+    {
+     "c": "Agreement between models",
+     "note": "EQ-RI13",
+     "q": "Compared with the residual income model, Wahl's shortcut gives a value that is:",
+     "choices": [
+      "Lower, because it leaves out the residual income",
+      "Higher, because it counts the book value twice",
+      "The same, because the forecasts are consistent"
+     ],
+     "answer": 2,
+     "why": [
+      "The residual income is already part of the growth in book value and price.",
+      "It counts nothing twice. It only discounts the price.",
+      "20.00 + 0.80 ÷ 1.10 + 0.91 ÷ 1.10^2 + 1.04 ÷ 1.10^3 + 4.46 = $26.72, and 35.56 ÷ 1.10^3 = $26.72."
+     ]
+    },
+    {
+     "c": "Why use residual income",
+     "note": "EQ-RI6",
+     "q": "An advantage of the residual income model for Larkin is that:",
+     "choices": [
+      "Most of the value is recognized early",
+      "No forecast of the return on equity is needed",
+      "Accounting choices have no effect on the inputs"
+     ],
+     "answer": 0,
+     "why": [
+      "Book value and three years of residual income make up most of the total. Less depends on the distant future.",
+      "The model depends on this forecast in every year.",
+      "Book value and earnings both come from the accounts, so such choices do matter."
+     ]
+    },
+    {
+     "c": "Fading returns",
+     "note": "EQ-RI9",
+     "q": "Considering what Wahl says about the competitors, Bellweather should *most likely* expect that:",
+     "choices": [
+      "Residual income grows faster after year 3",
+      "The cost of equity rises to 14%",
+      "The return on equity moves toward 10%"
+     ],
+     "answer": 2,
+     "why": [
+      "New competition makes this less likely, not more.",
+      "Competition works on the return that Larkin earns, not on what investors require.",
+      "Copies push prices down until the company earns little more than its cost of equity."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-28",
+   "topic": "equity",
+   "title": "Good years and bad years at Fortuna Tiles",
+   "text": [
+    "Fortuna Tiles makes roof tiles in Valencia. When many houses are built, it earns a lot. When few are built, it earns almost nothing. Consuelo Vidal manages a fund that thinks about buying the shares, and she asks an analyst, Bram Hendriks, for a report.",
+    "## A bad year",
+    "Last year was the worst in a decade. Earnings fell to $0.50 a share, and the shares cost $45.00. Over a full cycle, Fortuna has earned an average of 12% on its equity. The book value of a share is $30.00 today, about twice as high as ten years ago.",
+    "## Economic profit",
+    "For the company as a whole, Hendriks uses the figures in Exhibit 1. He wants to show if Fortuna earned more than its capital costs in an average year.",
+    "[1]",
+    "## Growth in the price",
+    "Then he asks how much growth is contained in the price of $45.00. He assumes a cost of equity of 10% and, from now on, a constant return on equity of 13%.",
+    "## A gain in the accounts",
+    "Fortuna owns a factory in Brazil. When the Brazilian currency rose, the company added $14 million to its equity, without showing it as a part of net income.",
+    "The company has 1,900 employees, and its tiles come in nine colors. The red ones sell best."
+   ],
+   "tables": [
+    {
+     "title": "Fortuna Tiles in an average year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net operating profit after tax",
+       "48"
+      ],
+      [
+       "Capital invested",
+       "400"
+      ],
+      [
+       "Weighted average cost of capital",
+       "9%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Normalized earnings",
+     "note": "EQ-MB9",
+     "q": "Using the average return on equity, Fortuna's normalized earnings per share are *closest* to:",
+     "choices": [
+      "$0.50",
+      "$3.60",
+      "$5.40"
+     ],
+     "answer": 1,
+     "why": [
+      "These are last year's earnings, from the bottom of the cycle.",
+      "0.12 × 30.00 = $3.60. This fits the size of the company today.",
+      "This applies the return to the price of the share: 0.12 × 45.00 = $5.40."
+     ]
+    },
+    {
+     "c": "Economic value added",
+     "note": "EQ-RI2",
+     "q": "In an average year, Fortuna's economic value added is *closest* to:",
+     "choices": [
+      "$12 million",
+      "$36 million",
+      "$48 million"
+     ],
+     "answer": 0,
+     "why": [
+      "48 − 0.09 × 400 = $12 million.",
+      "This is the cost of the capital: 0.09 × 400 = $36 million.",
+      "This is the profit before the cost of capital is subtracted."
+     ]
+    },
+    {
+     "c": "Growth implied by the price",
+     "note": "EQ-RI5",
+     "q": "The growth rate contained in the price of $45.00 is *closest* to:",
+     "choices": [
+      "4.0%",
+      "6.0%",
+      "8.0%"
+     ],
+     "answer": 0,
+     "why": [
+      "0.10 − (0.13 − 0.10) × 30.00 ÷ (45.00 − 30.00) = 4.0%.",
+      "This is the part that has to be subtracted from the cost of equity: 0.03 × 30.00 ÷ 15.00 = 6.0%.",
+      "This divides by the price instead of the premium: 0.10 − 0.03 × 30.00 ÷ 45.00 = 8.0%."
+     ]
+    },
+    {
+     "c": "Clean surplus",
+     "note": "EQ-RI10",
+     "q": "The $14 million from Brazil matters for a residual income model because it:",
+     "choices": [
+      "Lowers the cash flow of the company",
+      "Has been counted twice in net income",
+      "Changes equity without passing through net income"
+     ],
+     "answer": 2,
+     "why": [
+      "A change in an exchange rate on paper doesn't move any cash.",
+      "It isn't in net income at all.",
+      "The model assumes that book value moves only with earnings and with payments to or from owners."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-29",
+   "topic": "equity",
+   "title": "The puppet theater",
+   "text": [
+    "For 40 years, Otto and Greta Lindemann have run a company in Salzburg that makes puppets and puts on shows. They are tired and want to sell. A bank sends them an expert on small companies, Theo Achterberg, who begins with the accounts.",
+    "## The accounts",
+    "Exhibit 1 shows the profit of the past year and some notes. The Lindemanns have always paid themselves less than a hired manager would earn. The company also paid for their holiday in Italy.",
+    "[1]",
+    "## Assets",
+    "Achterberg values the working capital at $3.0 million and the building with its stage at $8.0 million. He requires a return of 6% on the first and 10% on the second. For the rest, such as the name and the secret of the glue, he requires 15%.",
+    "He expects normal earnings of $2.0 million next year. The part of the earnings that comes from the name and the secret should grow by 3% a year.",
+    "## A second opinion",
+    "A nephew suggests something simpler. \"Just add up what everything would sell for and take off the debts,\" he says. The theater is full every night, and shows are sold out until March.",
+    "The company has 28 employees. Its most famous puppet, a dragon, is 11 feet long."
+   ],
+   "tables": [
+    {
+     "title": "Profit of the past year, before tax",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Reported profit",
+       "$1,900,000"
+      ],
+      [
+       "Salaries paid to the Lindemanns",
+       "$100,000"
+      ],
+      [
+       "Salaries of hired managers for the same work",
+       "$260,000"
+      ],
+      [
+       "Holiday in Italy, included in costs",
+       "$20,000"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Normalized earnings of a private company",
+     "note": "EQ-PV3",
+     "q": "The normalized profit of the past year, before tax, is *closest* to:",
+     "choices": [
+      "$1,720,000",
+      "$1,760,000",
+      "$2,020,000"
+     ],
+     "answer": 1,
+     "why": [
+      "This subtracts the holiday, although it lowered the profit already: 1,900,000 + 100,000 − 260,000 − 20,000 = $1,720,000.",
+      "1,900,000 + 100,000 − 260,000 + 20,000 = $1,760,000.",
+      "This removes the owners' salaries but doesn't put in those of hired managers: 1,900,000 + 100,000 + 20,000 = $2,020,000."
+     ]
+    },
+    {
+     "c": "Excess earnings",
+     "note": "EQ-PV9",
+     "q": "Next year's earnings from the name and the secret of the glue are *closest* to:",
+     "choices": [
+      "$1.02 million",
+      "$1.82 million",
+      "$2.00 million"
+     ],
+     "answer": 0,
+     "why": [
+      "2.0 − 0.06 × 3.0 − 0.10 × 8.0 = $1.02 million.",
+      "This leaves out the return on the building: 2.0 − 0.06 × 3.0 = $1.82 million.",
+      "These are all of the earnings, including those that the other assets bring in."
+     ]
+    },
+    {
+     "c": "Value from excess earnings",
+     "note": "EQ-PV9",
+     "q": "With the excess earnings method, the value of the company is *closest* to:",
+     "choices": [
+      "$8.5 million",
+      "$17.8 million",
+      "$19.5 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This is only the value of the name and the secret: 1.02 ÷ (0.15 − 0.03) = $8.5 million.",
+      "This leaves out the growth: 3.0 + 8.0 + 1.02 ÷ 0.15 = $17.8 million.",
+      "3.0 + 8.0 + 1.02 ÷ (0.15 − 0.03) = $19.5 million."
+     ]
+    },
+    {
+     "c": "Asset-based approach",
+     "note": "EQ-PV7",
+     "q": "The nephew's method *most likely*:",
+     "choices": [
+      "Suits the company badly, because it is healthy and operating",
+      "Suits the company well, because it is small",
+      "Suits the company well, because the assets are easy to see"
+     ],
+     "answer": 0,
+     "why": [
+      "It would miss much of what makes the business worth buying. It fits holding companies or firms that are worth more in pieces.",
+      "Size alone doesn't decide this. A tiny or new company might fit, but this one earns good profits.",
+      "The most valuable ones, the name and the secret, are the hardest to see."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equity-30",
+   "topic": "equity",
+   "title": "A tenth of the lighthouse company",
+   "text": [
+    "Beacon Works repairs lighthouses along the coast of Nova Scotia. It isn't listed on any exchange. One of its five owners, Magnus Tait, wants to sell his 10% of the shares. A valuer, Clementine Roy, has been hired by the person who may buy them.",
+    "## The whole company",
+    "Roy finds that three similar companies were bought as a whole in the past two years. She uses the prices that were paid and arrives at $50 million for all of Beacon Works. The buyers paid 25% more than the shares had been worth to small owners.",
+    "## A small part",
+    "Whoever owns 10% can't decide anything on his own. It could also take years to find someone who would buy such shares. Roy estimates that this lowers the value by another 25%.",
+    "## A second method",
+    "As a check, Roy uses the price-to-earnings ratios of four listed companies that build harbors. Her assistant, Wendel Marsh, wants to take the discount for lack of control off this result as well.",
+    "## The required return",
+    "Marsh also has to find a required return for Beacon Works. He takes the beta of the largest of the listed companies, which is 200 times as big, and uses it without any change.",
+    "Beacon Works has 60 employees and three boats. Tait wants to move to Portugal."
+   ],
+   "questions": [
+    {
+     "c": "Discount for lack of control",
+     "note": "EQ-PV11",
+     "q": "The discount for lack of control is *closest* to:",
+     "choices": [
+      "20%",
+      "25%",
+      "80%"
+     ],
+     "answer": 0,
+     "why": [
+      "1 − 1 ÷ (1 + 0.25) = 20%.",
+      "This is the premium for control. The discount starts from the higher value, so it is smaller.",
+      "This is what remains after the discount: 1 ÷ (1 + 0.25) = 80%."
+     ]
+    },
+    {
+     "c": "Combining discounts",
+     "note": "EQ-PV13",
+     "q": "The value of Tait's shares is *closest* to:",
+     "choices": [
+      "$2.75 million",
+      "$3.00 million",
+      "$4.00 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This adds the two discounts: 0.10 × 50 × (1 − 0.20 − 0.25) = $2.75 million.",
+      "0.10 × 50 × (1 − 0.20) × (1 − 0.25) = $3.00 million. The second discount applies to what is left after the first.",
+      "This leaves out the difficulty of selling the shares: 0.10 × 50 × (1 − 0.20) = $4.00 million."
+     ]
+    },
+    {
+     "c": "Matching the discount to the method",
+     "note": "EQ-PV14",
+     "q": "Marsh's idea about the second method is:",
+     "choices": [
+      "Right, because Tait's shares come without control",
+      "Right, because every private company needs both discounts",
+      "Wrong, because prices of listed shares are already those of small owners"
+     ],
+     "answer": 2,
+     "why": [
+      "They do, but the starting value already takes this into account.",
+      "Which discounts are needed depends on where the value comes from.",
+      "They don't include control. Only the discount for shares that are hard to sell is needed."
+     ]
+    },
+    {
+     "c": "Required return for a small company",
+     "note": "EQ-PV5",
+     "q": "The *main* problem with Marsh's required return is that:",
+     "choices": [
+      "A private company has no required return",
+      "The beta should have come from Beacon Works' own share price",
+      "A beta from a much larger company fits a very small one poorly"
+     ],
+     "answer": 2,
+     "why": [
+      "Every investment has one. It is only harder to estimate.",
+      "Beacon Works isn't listed, so there is no such price.",
+      "Small companies carry risks that the beta of a giant doesn't show. A build-up of premiums may work better."
+     ]
+    }
+   ]
   }
  ]
 }

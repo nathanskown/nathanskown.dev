@@ -1827,6 +1827,418 @@
      ]
     }
    ]
+  },
+  {
+   "id": "corp-18",
+   "topic": "corp",
+   "title": "The family behind Vantaggio",
+   "text": [
+    "Vantaggio makes kitchen machines near Bologna. Its shares are listed in Milan, and a pension fund from Toronto wants to buy some. The fund's analyst, Maeve Donnelly, finds that it isn't easy to say who is in charge.",
+    "## The chain",
+    "The Moretti family owns 60% of a holding company. The holding company owns 51% of Vantaggio. All of the shares have one vote each. The rest of Vantaggio belongs to about 4,000 small investors.",
+    "## The building",
+    "Vantaggio rents its factory from a cousin of the family. The rent is about 40% higher than for similar buildings nearby. The report mentions this in a note. The board approved the contract in ten minutes, and the two members of the family voted as well.",
+    "## The board",
+    "Exhibit 1 describes the board. Donnelly wonders which change would protect small investors best.",
+    "[1]",
+    "## A new idea",
+    "Next year, Vantaggio wants to issue a second class of shares with ten votes each. Only the family could buy them. \"It lets us plan for the next generation,\" says the chairman, Ottavio Moretti.",
+    "Vantaggio's best-known machine makes noodles in the shape of stars. It has 2,300 employees."
+   ],
+   "tables": [
+    {
+     "title": "The board of Vantaggio",
+     "head": [
+      "Feature",
+      "Today"
+     ],
+     "rows": [
+      [
+       "Members",
+       "9"
+      ],
+      [
+       "Members who are independent of the family",
+       "2"
+      ],
+      [
+       "Chair and chief executive",
+       "The same person"
+      ],
+      [
+       "Independent audit committee",
+       "No"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Control beyond ownership",
+     "note": "CORP-EG2",
+     "q": "Of each dollar that Vantaggio earns, the share that belongs to the Moretti family is *closest* to:",
+     "choices": [
+      "60%",
+      "31%",
+      "51%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the family's part of the holding company, not of Vantaggio.",
+      "0.60 × 0.51 = 31%. The family still controls more than half of the votes.",
+      "This is the holding company's part. The family owns only 60% of that company."
+     ]
+    },
+    {
+     "c": "Related-party deals",
+     "note": "CORP-EG5",
+     "q": "The contract for the factory *most likely*:",
+     "choices": [
+      "Moves money from small investors to the family",
+      "Is harmless, because it is mentioned in the report",
+      "Helps small investors, because the landlord is reliable"
+     ],
+     "answer": 0,
+     "why": [
+      "The rent is too high, and the board didn't look at it with independent eyes.",
+      "Disclosure helps, but small investors still pay their part of the high rent.",
+      "A reliable landlord isn't worth 40% more than the going rate."
+     ]
+    },
+    {
+     "c": "Judging a board",
+     "note": "CORP-EG6",
+     "q": "Which change would *most likely* do the most to protect small investors?",
+     "choices": [
+      "A larger board with more members of the family",
+      "Longer meetings with the same members",
+      "More independent members and an audit committee made up of them"
+     ],
+     "answer": 2,
+     "why": [
+      "This would weaken the independent members even more.",
+      "Those who decide would still have the same interests.",
+      "They could question contracts such as the one for the factory."
+     ]
+    },
+    {
+     "c": "Dual-class shares",
+     "note": "CORP-EG3",
+     "q": "The new shares would *most likely*:",
+     "choices": [
+      "Give small investors more influence, because there would be more votes",
+      "Support long-term plans but weaken small investors",
+      "Prove that Vantaggio will do better than other companies"
+     ],
+     "answer": 1,
+     "why": [
+      "The new votes would all belong to the family.",
+      "This is the usual trade-off with extra votes for insiders.",
+      "Studies of such companies have found mixed results."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-19",
+   "topic": "corp",
+   "title": "Rising water at Cape Sorrow",
+   "text": [
+    "Cape Sorrow Seafoods freezes and packs fish in a town on the coast of Norway. A bank in Oslo wants to value the shares, and one of its analysts, Ingvild Strand, has been asked to include questions of the environment.",
+    "## What matters",
+    "Strand starts with a list of 60 topics that a consultant sent her. It includes the use of paper in the office, fish stocks, water, energy and the number of bicycles in front of the building. She crosses out more than 50 of them.",
+    "## Two dangers",
+    "Two topics stay at the top. First, the factory stands less than two meters above the sea, and storms have flooded it twice. Second, the state plans a tax on the gases that Cape Sorrow uses for freezing. It would start in four years.",
+    "## In the model",
+    "Strand puts both into her forecast. She adds the cost of a sea wall and, from the fifth year on, the new tax. Her boss, Aksel Brandt, likes this. \"To be safe, let's also add 2 percentage points to the discount rate for the same two dangers,\" he says.",
+    "## A bond",
+    "Cape Sorrow has a bond with a rating of BBB. Its yield is 1.9 percentage points above that of government bonds. The company also has an older bond, which hardly ever trades. The tax rate is 22%, and government bonds of the same maturity yield 3.6%.",
+    "The town has 3,000 people, and a third of them work for Cape Sorrow."
+   ],
+   "questions": [
+    {
+     "c": "Materiality by industry",
+     "note": "CORP-EG7",
+     "q": "Strand *most likely* crosses out a topic if it:",
+     "choices": [
+      "Can't reasonably affect cash flow, financing or the cost of capital",
+      "Can't be measured in dollars with full precision",
+      "Isn't mentioned in the company's own report"
+     ],
+     "answer": 0,
+     "why": [
+      "Paper and bicycles matter little for a company that freezes fish. Fish stocks matter a lot.",
+      "Topics that are hard to measure can still be important.",
+      "Companies may leave out just the topics that hurt them."
+     ]
+    },
+    {
+     "c": "Physical and transition risk",
+     "note": "CORP-EG8",
+     "q": "The two dangers at the top of the list are:",
+     "choices": [
+      "Both physical risks",
+      "A transition risk and then a physical risk",
+      "A physical risk and then a transition risk"
+     ],
+     "answer": 2,
+     "why": [
+      "The tax comes from a new rule, not from the weather.",
+      "It is the other way around.",
+      "Storms cause damage. The tax belongs to the change toward a cleaner economy."
+     ]
+    },
+    {
+     "c": "Double counting",
+     "note": "CORP-EG10",
+     "q": "Brandt's idea should be:",
+     "choices": [
+      "Accepted, because it makes the value safer",
+      "Rejected, because the dangers are already in the cash flows",
+      "Accepted, if the discount rate rises by only 1 percentage point"
+     ],
+     "answer": 1,
+     "why": [
+      "It would make the value too low.",
+      "Raising the discount rate as well would count the same dangers twice.",
+      "Even a smaller increase would count them a second time."
+     ]
+    },
+    {
+     "c": "Cost of debt",
+     "note": "CORP-CC4",
+     "q": "Cape Sorrow's cost of debt after tax is *closest* to:",
+     "choices": [
+      "3.4%",
+      "5.5%",
+      "4.3%"
+     ],
+     "answer": 2,
+     "why": [
+      "This applies the tax to the government yield and adds only a part of the spread: 3.6 × (1 − 0.22) + 1.9 × 0.31 = 3.4.",
+      "This is the cost before tax: 3.6 + 1.9 = 5.5.",
+      "(3.6 + 1.9) × (1 − 0.22) = 4.3."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-20",
+   "topic": "corp",
+   "title": "An offer for the lamp maker",
+   "text": [
+    "Ember & Pole makes street lamps in Pittsburgh. On Monday, a larger company called Northgate Electric offers to buy it for $36 a share. Tobias Renner owns shares of both, and he spends the evening with a calculator.",
+    "## The price",
+    "The offer was no secret. On Friday, the shares of Ember & Pole closed at $33. Two weeks earlier, before a newspaper wrote about secret talks, they had cost $30.",
+    "## The figures",
+    "Exhibit 1 shows what Northgate expects for the first year after the deal. It will pay partly with new shares and partly with borrowed money. It has 100 million shares today and will issue 20 million more.",
+    "[1]",
+    "## Another way to pay",
+    "A banker suggests paying only with shares. Northgate trades at 20 times its earnings. It would pay 15 times the earnings of Ember & Pole. \"Our earnings per share would go up,\" the banker says, \"so the deal creates value, even if we don't save a single dollar.\"",
+    "## The strategy",
+    "Northgate has always said that it wants to leave the business with cities, because they pay late. Nine out of ten customers of Ember & Pole are cities.",
+    "Ember & Pole has 500 employees and delivered the lamps for a bridge in Portland."
+   ],
+   "tables": [
+    {
+     "title": "Forecast for the first year, $ millions, after tax",
+     "head": [
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "Net income of Northgate",
+       "200"
+      ],
+      [
+       "Net income of Ember & Pole",
+       "60"
+      ],
+      [
+       "Savings from the deal",
+       "12"
+      ],
+      [
+       "Interest on new debt",
+       "18"
+      ],
+      [
+       "New amortization",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Takeover premium",
+     "note": "CORP-CR9",
+     "q": "The premium that Northgate offers is *closest* to:",
+     "choices": [
+      "9%",
+      "17%",
+      "20%"
+     ],
+     "answer": 2,
+     "why": [
+      "This uses Friday's price, which already contained the news: 36 ÷ 33 − 1 = 9%.",
+      "This divides by the offer instead of the old price: (36 − 30) ÷ 36 = 17%.",
+      "36 ÷ 30 − 1 = 20%."
+     ]
+    },
+    {
+     "c": "EPS after a deal",
+     "note": "CORP-CR12",
+     "q": "Northgate's earnings per share in the first year after the deal are *closest* to:",
+     "choices": [
+      "$2.00",
+      "$2.10",
+      "$2.52"
+     ],
+     "answer": 1,
+     "why": [
+      "These are its earnings per share without the deal: 200 ÷ 100 = $2.00.",
+      "(200 + 60 + 12 − 18 − 2) ÷ (100 + 20) = $2.10.",
+      "This forgets the new shares: (200 + 60 + 12 − 18 − 2) ÷ 100 = $2.52."
+     ]
+    },
+    {
+     "c": "P/E and all-share deals",
+     "note": "CORP-CR13",
+     "q": "The banker's conclusion is:",
+     "choices": [
+      "Wrong, because the rise comes only from the two multiples",
+      "Right, because higher earnings per share mean more value",
+      "Wrong, because earnings per share would fall"
+     ],
+     "answer": 0,
+     "why": [
+      "Without savings, nothing new is created. A company with a high multiple simply buys earnings at a lower one.",
+      "Earnings per share can rise although the two companies together earn the same as before.",
+      "They would rise, because 20 is higher than 15."
+     ]
+    },
+    {
+     "c": "First look at a restructuring",
+     "note": "CORP-CR18",
+     "q": "Apart from its size, the deal should catch Renner's attention because:",
+     "choices": [
+      "It was announced on a Monday",
+      "It doesn't fit the strategy that Northgate has described",
+      "Ember & Pole has fewer employees than Northgate"
+     ],
+     "answer": 1,
+     "why": [
+      "The day of the week tells him nothing.",
+      "It wanted to do less business with cities. A deal that doesn't fit is worth a closer look.",
+      "A smaller target is normal."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corp-21",
+   "topic": "corp",
+   "title": "What to do with the ferries",
+   "text": [
+    "Tidewater Group owns hotels and ferries on the west coast of Canada. The ferries earn less every year, and some shareholders want them gone. The finance chief, Renata Kowalczyk, writes a paper for the board with several possible solutions.",
+    "## A sale",
+    "A shipping company would pay $400 million for the ferries, after tax. Tidewater would use the money to pay back loans that cost 5% a year. Exhibit 1 shows the figures for next year without a sale. The tax rate is 25%.",
+    "[1]",
+    "## No sale",
+    "Kowalczyk also describes a way without a buyer. Tidewater's shareholders would each receive shares in a new ferry company, according to how many shares of Tidewater they own.",
+    "## A purchase",
+    "There is a third idea. With the ferries sold and the old loans paid back, Tidewater could buy a chain of small hotels. After the sale, Tidewater would have debt of $500 million, cash of $100 million and yearly EBITDA of $300 million. The chain has debt of $100 million, which Tidewater would take over, and EBITDA of $100 million. Tidewater would borrow another $300 million.",
+    "## A visitor",
+    "A fund from New York would like to buy all of Tidewater with borrowed money. It likes the hotels, which are full all year.",
+    "The oldest ferry is called Marguerite and has a piano on board."
+   ],
+   "tables": [
+    {
+     "title": "Tidewater next year without a sale, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "240"
+      ],
+      [
+       "Net income of the ferries, included above",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Income after selling a unit",
+     "note": "CORP-CR16",
+     "q": "If the ferries are sold, Tidewater's net income next year will be *closest* to:",
+     "choices": [
+      "$225 million",
+      "$230 million",
+      "$210 million"
+     ],
+     "answer": 0,
+     "why": [
+      "It loses 30 and saves interest of 400 × 0.05 × (1 − 0.25) = 15 after tax. So 240 − 30 + 15 = $225 million.",
+      "This leaves out the tax on the interest that is saved: 240 − 30 + 400 × 0.05 = $230 million.",
+      "This leaves out the interest that is saved: 240 − 30 = $210 million."
+     ]
+    },
+    {
+     "c": "Spin-off",
+     "note": "CORP-CR2",
+     "q": "Compared with the sale, the way without a buyer would:",
+     "choices": [
+      "Bring in more cash for Tidewater",
+      "End the shareholders' interest in the ferries",
+      "Bring in no cash for Tidewater"
+     ],
+     "answer": 2,
+     "why": [
+      "No one pays anything for the new shares.",
+      "They would own the ferry company directly.",
+      "This is a spin-off. The shareholders simply receive shares in the new company."
+     ]
+    },
+    {
+     "c": "Leverage after a deal",
+     "note": "CORP-CR14",
+     "q": "After the purchase of the hotels, the ratio of net debt to EBITDA would be *closest* to:",
+     "choices": [
+      "1.3",
+      "2.0",
+      "2.7"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the ratio before the purchase: (500 − 100) ÷ 300 = 1.3.",
+      "(500 + 100 + 300 − 100) ÷ (300 + 100) = 2.0.",
+      "This leaves out the chain's EBITDA: (500 + 100 + 300 − 100) ÷ 300 = 2.7."
+     ]
+    },
+    {
+     "c": "Leveraged buyout",
+     "note": "CORP-CR5",
+     "q": "What makes Tidewater attractive for the fund from New York is *most likely*:",
+     "choices": [
+      "The falling profit of its ferries",
+      "The steady cash flow of its hotels",
+      "The high level of debt that it would have after a purchase"
+     ],
+     "answer": 1,
+     "why": [
+      "Falling profit makes it harder to pay interest on a large loan.",
+      "In such a purchase, the company's own cash flow has to pay the interest and the loans.",
+      "Much existing debt leaves less room to borrow."
+     ]
+    }
+   ]
   }
  ]
 }

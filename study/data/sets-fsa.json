@@ -2387,6 +2387,1327 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fsa-20",
+   "topic": "fsa",
+   "title": "When prices run away",
+   "text": [
+    "Halberg Pumps, a company from Denver, bought a small factory in the country of Ostrania eight years ago. Since then, life there has become difficult. Prices have risen by 150% over the past three years. Halberg's chief accountant, Rosamund Pike, is preparing the yearly report.",
+    "## The factory",
+    "The factory buys its steel in dollars. It sells all of its pumps in the United States, at prices set in dollars. Only wages are paid in the local currency, the ostra. The factory keeps its books in ostras.",
+    "## Two sets of rules",
+    "Halberg uses US GAAP. Its main competitor, Lindqvist, is a Swedish company and uses IFRS. Lindqvist also has a subsidiary in Ostrania, which sells everything in the local market. Pike wants to understand how Lindqvist will show it. Exhibit 1 has the figures that she could find.",
+    "[1]",
+    "Lindqvist's subsidiary earned its sales evenly over the year. All year long, it held 200 million ostras more in cash and receivables than it owed.",
+    "The Halberg factory has 230 workers. They are now paid every week instead of every month, so that they can shop before prices rise again."
+   ],
+   "tables": [
+    {
+     "title": "Lindqvist's subsidiary and prices in Ostrania",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Sales, millions of ostras",
+       "520"
+      ],
+      [
+       "Price index, start of the year",
+       "100"
+      ],
+      [
+       "Price index, average of the year",
+       "130"
+      ],
+      [
+       "Price index, end of the year",
+       "160"
+      ],
+      [
+       "Exchange rate at the end of the year, ostras for one dollar",
+       "8"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Functional currency",
+     "note": "FSA-MN14",
+     "q": "The functional currency of Halberg's factory is *most likely*:",
+     "choices": [
+      "The dollar, because it sets the factory's prices and most of its costs",
+      "The ostra, because the factory stands in Ostrania",
+      "The ostra, because the books are kept in it"
+     ],
+     "answer": 0,
+     "why": [
+      "The functional currency is that of the economy in which the business really works.",
+      "This makes the ostra the local currency. It doesn't decide the functional one.",
+      "The way the books are kept doesn't decide the question either."
+     ]
+    },
+    {
+     "c": "High inflation under US GAAP",
+     "note": "FSA-MN8",
+     "q": "If a US company owned a subsidiary like Lindqvist's, US GAAP would require it to:",
+     "choices": [
+      "Restate the accounts for inflation and then use the closing rate",
+      "Use the temporal method and show the result in net income",
+      "Use the current rate method and show the result in equity"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the method under IFRS.",
+      "With 150% over three years, inflation is above 100%. The subsidiary is treated as if the dollar were its functional currency.",
+      "This method isn't used when inflation is that high."
+     ]
+    },
+    {
+     "c": "High inflation under IFRS",
+     "note": "FSA-MN9",
+     "q": "In Lindqvist's report, the subsidiary's sales will be *closest* to:",
+     "choices": [
+      "$65 million",
+      "$104 million",
+      "$80 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves out the restatement for inflation: 520 ÷ 8 = $65 million.",
+      "This starts from prices at the beginning of the year: 520 × 160 ÷ 100 ÷ 8 = $104 million.",
+      "Sales were earned at average prices: 520 × 160 ÷ 130 ÷ 8 = $80 million."
+     ]
+    },
+    {
+     "c": "Purchasing power gain or loss",
+     "note": "FSA-MN10",
+     "q": "From the cash and receivables, Lindqvist's subsidiary has:",
+     "choices": [
+      "A purchasing power gain of about $15 million",
+      "No gain or loss, because the amount in ostras didn't change",
+      "A purchasing power loss of about $15 million"
+     ],
+     "answer": 2,
+     "why": [
+      "The amount is right, but money loses value when prices rise. Only someone who owes money gains.",
+      "The amount is the same, but it buys much less.",
+      "To keep up with prices, it would need 200 × 160 ÷ 100 = 320 million ostras. It is short of 320 − 200 = 120 million, or 120 ÷ 8 = $15 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-21",
+   "topic": "fsa",
+   "title": "Tractors for two continents",
+   "text": [
+    "Prairie Star builds tractors in Nebraska and sells them in America and Europe. An analyst from Omaha, Desmond Oyelowo, follows the company. The yearly report arrived this morning, and he has four questions about it.",
+    "## Growth",
+    "Sales went up by 12%. Prairie Star bought a maker of trailers in January, which added 5 percentage points. The dollar became stronger during the year, and this took away 2 percentage points.",
+    "## A large customer",
+    "In November, Prairie Star sold tractors for 10 million euros to a farm in France. On that day, one euro cost $1.10. The farm will pay in February. At the end of the year, one euro cost $1.06.",
+    "## Taxes",
+    "Exhibit 1 shows where the company earned its profit. Next year, half of the profit should come from Ireland, because a new factory will open there. The total should stay the same.",
+    "[1]",
+    "## The Irish subsidiary",
+    "The Irish subsidiary works mostly in euros, and Prairie Star translates its accounts with the current rate method. It owns much more than it owes.",
+    "Prairie Star was founded by two brothers in 1919. Its tractors are orange. Oyelowo's uncle still drives one from 1974."
+   ],
+   "tables": [
+    {
+     "title": "Profit before tax this year",
+     "head": [
+      "Country",
+      "Profit, $ millions",
+      "Tax rate"
+     ],
+     "rows": [
+      [
+       "United States",
+       "200",
+       "25%"
+      ],
+      [
+       "Ireland",
+       "100",
+       "13%"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Organic growth",
+     "note": "FSA-MN12",
+     "q": "Prairie Star's organic growth in sales was *closest* to:",
+     "choices": [
+      "5%",
+      "9%",
+      "14%"
+     ],
+     "answer": 1,
+     "why": [
+      "This takes off the currency effect instead of adding it back: 12 − 5 − 2 = 5.",
+      "12 − 5 + 2 = 9. The purchase is taken out, and the loss from the stronger dollar is added back.",
+      "This leaves the purchase in: 12 + 2 = 14."
+     ]
+    },
+    {
+     "c": "Transaction gains and losses",
+     "note": "FSA-MN1",
+     "q": "From the sale to the French farm, this year's report shows:",
+     "choices": [
+      "A loss of $0.4 million in net income",
+      "A loss of $0.4 million in other comprehensive income",
+      "No gain or loss until the farm pays in February"
+     ],
+     "answer": 0,
+     "why": [
+      "10 × (1.06 − 1.10) = −$0.4 million. It is recorded even though the farm hasn't paid yet.",
+      "Changes in the value of a receivable go through net income.",
+      "Receivables in foreign currency are valued at the rate on the day of the report."
+     ]
+    },
+    {
+     "c": "Effective tax rate and profit mix",
+     "note": "FSA-MN13",
+     "q": "Next year, the effective tax rate should change from 21% to a rate *closest* to:",
+     "choices": [
+      "13%",
+      "19%",
+      "23%"
+     ],
+     "answer": 1,
+     "why": [
+      "This is the Irish rate. Half of the profit is still taxed at 25%.",
+      "(150 × 0.25 + 150 × 0.13) ÷ 300 = 19%.",
+      "This moves profit the wrong way: (250 × 0.25 + 50 × 0.13) ÷ 300 = 23%."
+     ]
+    },
+    {
+     "c": "Direction of translation gains",
+     "note": "FSA-MN6",
+     "q": "The fall of the euro over the year *most likely* led to:",
+     "choices": [
+      "A translation gain in Prairie Star's equity",
+      "A translation loss in Prairie Star's net income",
+      "A translation loss in Prairie Star's equity"
+     ],
+     "answer": 2,
+     "why": [
+      "A gain would need a stronger euro, or a subsidiary that owes more than it owns.",
+      "Under the current rate method, the result doesn't go through net income.",
+      "The subsidiary's net assets are worth fewer dollars. The loss is collected in other comprehensive income."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-22",
+   "topic": "fsa",
+   "title": "The bank on the market square",
+   "text": [
+    "Severin Holt has analyzed makers of furniture for years. In March, his boss gives him a bank to look at. It is called Kirkwall Savings and has its head office on the market square of a town in Scotland. Holt starts in the way that he always does.",
+    "## The first page",
+    "\"The bank owes more than nine times as much as it owns itself,\" he writes. \"It should pay down its debt at once.\" His colleague Morag Sinclair, who has covered banks since 2009, crosses out the sentence.",
+    "## The figures",
+    "Sinclair gives him Exhibit 1 and asks him to calculate the usual ratios. In a crisis that lasts 30 days, Kirkwall expects to pay out $300 million more than it receives. It holds $360 million in cash and government bonds.",
+    "[1]",
+    "## A good grade",
+    "Kirkwall received the second-best grade in each of the six parts of the CAMELS system. \"Then we know all we need to know,\" says Holt. Sinclair reminds him that a much larger bank will open a branch across the square. Also, Kirkwall has promised loans of $400 million that don't appear on its balance sheet yet.",
+    "Kirkwall has 45 branches and sponsors the local rugby team. Its clock is always four minutes late."
+   ],
+   "tables": [
+    {
+     "title": "Kirkwall Savings, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Interest received less interest paid",
+       "84"
+      ],
+      [
+       "Other income",
+       "21"
+      ],
+      [
+       "Operating costs without interest",
+       "63"
+      ],
+      [
+       "Average earning assets",
+       "2,400"
+      ],
+      [
+       "Average total assets",
+       "2,800"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "How banks differ",
+     "note": "FSA-FI9",
+     "q": "Sinclair *most likely* crosses out Holt's sentence because:",
+     "choices": [
+      "Banks don't have to pay back what they owe",
+      "A bank's debt doesn't matter for its risk",
+      "Deposits and other debt are what a bank works with"
+     ],
+     "answer": 2,
+     "why": [
+      "They do, and depositors can often ask for their money at any time.",
+      "It matters a great deal, which is why regulators set the capital that a bank must hold.",
+      "A bank takes in money and lends it out. High debt is normal for it, unlike for a maker of furniture."
+     ]
+    },
+    {
+     "c": "Net interest margin",
+     "note": "FSA-FI5",
+     "q": "Kirkwall's net interest margin is *closest* to:",
+     "choices": [
+      "3.0%",
+      "3.5%",
+      "4.4%"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by all of the assets: 84 ÷ 2,800 = 3.0%.",
+      "84 ÷ 2,400 = 3.5%.",
+      "This includes other income: (84 + 21) ÷ 2,400 = 4.4%."
+     ]
+    },
+    {
+     "c": "Liquidity coverage ratio",
+     "note": "FSA-FI3",
+     "q": "Kirkwall's liquidity coverage ratio is *closest* to:",
+     "choices": [
+      "120%, which meets the minimum",
+      "120%, which doesn't meet the minimum",
+      "83%, which doesn't meet the minimum"
+     ],
+     "answer": 0,
+     "why": [
+      "360 ÷ 300 = 120%. The minimum is 100%.",
+      "The ratio is right, but only 100% is required.",
+      "This turns the ratio around: 300 ÷ 360 = 83%."
+     ]
+    },
+    {
+     "c": "Beyond CAMELS",
+     "note": "FSA-FI10",
+     "q": "Holt's last remark is wrong because the CAMELS grades leave out:",
+     "choices": [
+      "How much capital the bank holds",
+      "How well the bank could meet sudden withdrawals",
+      "New competition and promises that aren't on the balance sheet"
+     ],
+     "answer": 2,
+     "why": [
+      "This is the C in the name.",
+      "Liquidity is one of the six parts.",
+      "An analyst has to look at these as well, along with the chance of help from the state."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-23",
+   "topic": "fsa",
+   "title": "Rain on every roof",
+   "text": [
+    "Harbor Mutual insures houses in Louisiana. It also owns a small bank, Harbor Trust, which lends money to people who want to build a house. Beatriz Lemos, an analyst at a pension fund in Texas, visits both on the same day.",
+    "## The insurer",
+    "Last year brought two storms, but fewer than people had feared. Exhibit 1 shows the results. Harbor Mutual divides claims by premiums earned, and it divides other costs by premiums written. At the end of the year, it paid $3 million back to its policyholders as a dividend.",
+    "[1]",
+    "## The bank",
+    "In the afternoon, Lemos goes to the bank. Its risk-weighted assets are $1,000 million. It has common equity of $52 million, other Tier 1 capital of $8 million and Tier 2 capital of $12 million.",
+    "The bank's list of bad loans has become longer. Borrowers are no longer paying on loans of $60 million. The bank has set aside $45 million for losses. A year ago, it had set aside $40 million for bad loans of $40 million.",
+    "Harbor Mutual was founded after a flood in 1927. Its headquarters stand on wooden posts, 12 feet above the ground. Lemos has to be back in Houston by the evening."
+   ],
+   "tables": [
+    {
+     "title": "Harbor Mutual last year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Premiums written",
+       "110"
+      ],
+      [
+       "Premiums earned",
+       "100"
+      ],
+      [
+       "Claims and the cost of handling them",
+       "70"
+      ],
+      [
+       "Other underwriting costs",
+       "33"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Combined ratio",
+     "note": "FSA-FI6",
+     "q": "Harbor Mutual's combined ratio, before dividends to policyholders, is *closest* to:",
+     "choices": [
+      "100%",
+      "103%",
+      "94%"
+     ],
+     "answer": 0,
+     "why": [
+      "70 ÷ 100 + 33 ÷ 110 = 100%.",
+      "This divides both costs by premiums earned: (70 + 33) ÷ 100 = 103%.",
+      "This divides both costs by premiums written: (70 + 33) ÷ 110 = 94%."
+     ]
+    },
+    {
+     "c": "Combined ratio after dividends",
+     "note": "FSA-FI7",
+     "q": "After the dividend to policyholders, Harbor Mutual's underwriting result was:",
+     "choices": [
+      "A small profit",
+      "A small loss",
+      "Exactly zero"
+     ],
+     "answer": 1,
+     "why": [
+      "The dividend is another cost, so the result can't be better than before.",
+      "The ratio rises to 100 + 3 = 103% of premiums, because the dividend is 3 ÷ 100 = 3%. Anything above 100% is a loss.",
+      "This is the result before the dividend."
+     ]
+    },
+    {
+     "c": "Basel capital ratios",
+     "note": "FSA-FI2",
+     "q": "Compared with the Basel III minimums, before any buffers, the bank falls short in:",
+     "choices": [
+      "Common equity",
+      "Tier 1 capital",
+      "Total capital"
+     ],
+     "answer": 2,
+     "why": [
+      "52 ÷ 1,000 = 5.2%, which is above 4.5%.",
+      "(52 + 8) ÷ 1,000 = 6.0%, which is just enough.",
+      "(52 + 8 + 12) ÷ 1,000 = 7.2%, which is below 8%."
+     ]
+    },
+    {
+     "c": "Coverage of bad loans",
+     "note": "FSA-FI8",
+     "q": "Compared with a year ago, the bank's cushion against bad loans is:",
+     "choices": [
+      "Thicker, because it has set aside $5 million more",
+      "Thinner, because it covers a smaller part of the bad loans",
+      "Just as thick, because the bank reacted to the bad loans"
+     ],
+     "answer": 1,
+     "why": [
+      "The amount is larger, but the bad loans have grown by more.",
+      "It covers 45 ÷ 60 = 75% now, compared with 40 ÷ 40 = 100% a year ago.",
+      "It did react, but not by enough to keep up."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-24",
+   "topic": "fsa",
+   "title": "A year too good at Solenne",
+   "text": [
+    "Solenne makes swimming pools in Arizona. It has just reported the best year in its history, and the share price has doubled. Winona Gray, an analyst in Phoenix, reads the report twice. After the second time, she starts to make a list.",
+    "## Sales",
+    "Exhibit 1 shows two years of figures. In the last week of December, Solenne sent bills for 900 pools that are still standing in its own yard. The customers have asked for delivery in May.",
+    "[1]",
+    "## Repairs",
+    "Solenne spent $40 million on repairs of its machines. In the past, it recorded such repairs as a cost. This year, it recorded them as an asset and will depreciate them over four years, beginning this year.",
+    "## Suppliers",
+    "Solenne now pays its suppliers after 95 days. A year ago, it paid after 50 days. \"Look at our cash flow,\" says its finance chief, Thaddeus Cole. \"It has never been stronger. We expect it to rise by the same amount every year.\"",
+    "## A sale of land",
+    "A part of the profit came from the sale of a piece of land near Tucson. The report says so clearly, on page three and in large letters.",
+    "Solenne has 800 employees and a waiting list for its blue pools."
+   ],
+   "tables": [
+    {
+     "title": "Solenne, $ millions",
+     "head": [
+      "Item",
+      "Last year",
+      "This year"
+     ],
+     "rows": [
+      [
+       "Sales",
+       "730.0",
+       "912.5"
+      ],
+      [
+       "Receivables at the end of the year",
+       "90.0",
+       "150.0"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Days of sales in receivables",
+     "note": "FSA-QR10",
+     "q": "From last year to this year, days of sales in receivables have risen by a number *closest* to:",
+     "choices": [
+      "0 days",
+      "15 days",
+      "60 days"
+     ],
+     "answer": 1,
+     "why": [
+      "This assumes that receivables grew as fast as sales. They grew much faster.",
+      "They were 90 ÷ 730 × 365 = 45 days and are now 150 ÷ 912.5 × 365 = 60 days.",
+      "This is the new level, not the change: 150 ÷ 912.5 × 365 = 60 days."
+     ]
+    },
+    {
+     "c": "Costs recorded as assets",
+     "note": "FSA-QR11",
+     "q": "Because of the way it recorded the repairs, Solenne's profit before tax this year is higher by an amount *closest* to:",
+     "choices": [
+      "$30 million",
+      "$40 million",
+      "$10 million"
+     ],
+     "answer": 0,
+     "why": [
+      "It has a cost of 40 ÷ 4 = 10 instead of 40, so profit is higher by 40 − 10 = $30 million.",
+      "This forgets the depreciation for the first year.",
+      "This is the depreciation: 40 ÷ 4 = $10 million."
+     ]
+    },
+    {
+     "c": "Boosts to operating cash flow",
+     "note": "FSA-QR12",
+     "q": "What Cole expects for the cash flow is *most likely*:",
+     "choices": [
+      "Right, because suppliers have agreed to be paid later",
+      "Right, because sales are growing as well",
+      "Wrong, because paying later helps only while the delay keeps growing"
+     ],
+     "answer": 2,
+     "why": [
+      "Their agreement helps once. It doesn't bring new cash each year.",
+      "Growth in sales ties up more cash in receivables. It doesn't repeat the effect of paying later.",
+      "Once Solenne pays after 95 days every year, the boost is gone."
+     ]
+    },
+    {
+     "c": "Reporting quality and earnings quality",
+     "note": "FSA-QR9",
+     "q": "The profit from the land is *best* described as an example of:",
+     "choices": [
+      "Good reporting but poor earnings quality",
+      "Poor reporting but good earnings quality",
+      "Poor reporting and poor earnings quality"
+     ],
+     "answer": 0,
+     "why": [
+      "The report is open about it, but the gain won't come again.",
+      "Nothing about the sale is hidden, and the gain isn't lasting.",
+      "Only the second half is true. The report explains the sale clearly."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-25",
+   "topic": "fsa",
+   "title": "What the notes say about Corvidae",
+   "text": [
+    "Corvidae makes cameras for people who watch birds. A bank in Minneapolis has lent it $90 million and wants to know if it should lend more. The bank's analyst, Ansel Whitby, has the yearly report on his desk, and he doesn't start with the first page. He starts at the back.",
+    "## The last pages",
+    "The auditor writes that the figures are correct. She adds that there is serious doubt whether Corvidae can continue for another year. The company also has a new auditor. It dismissed the old one in June, and it mentioned this for the first time in the yearly report in December.",
+    "## What isn't there",
+    "In a note on page 88, Whitby finds that Corvidae has promised to buy lenses for $120 million over the next six years, whether it needs them or not. The balance sheet doesn't show this.",
+    "## Accruals",
+    "Exhibit 1 contains the figures for a simple test. A year ago, the same ratio was 2%. Whitby follows the version of the ratio that subtracts both operating and investing cash flow.",
+    "[1]",
+    "Corvidae's president is a famous photographer of owls. The company has 310 employees and moved to a larger building last year. Whitby's boss wants a recommendation by Thursday."
+   ],
+   "tables": [
+    {
+     "title": "Corvidae, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Net income",
+       "50"
+      ],
+      [
+       "Cash flow from operations",
+       "35"
+      ],
+      [
+       "Cash flow from investing",
+       "−45"
+      ],
+      [
+       "Average net operating assets",
+       "500"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Where to look for risk",
+     "note": "FSA-QR14",
+     "q": "Which of Whitby's findings should worry the bank *most*?",
+     "choices": [
+      "The auditor's doubt that Corvidae can continue",
+      "The auditor's statement that the figures are correct",
+      "The page number on which the lenses are mentioned"
+     ],
+     "answer": 0,
+     "why": [
+      "If the company fails, the bank may not get its money back.",
+      "This is what one hopes to read.",
+      "Notes are often long. What they say matters more than where."
+     ]
+    },
+    {
+     "c": "Change of auditor",
+     "note": "FSA-QR14",
+     "q": "As a US company with listed shares, Corvidae should have reported the change of its auditor:",
+     "choices": [
+      "In the next yearly report, as it did",
+      "Only if the old auditor had found a mistake",
+      "Within four business days"
+     ],
+     "answer": 2,
+     "why": [
+      "Investors would then learn of it only after many months.",
+      "The duty doesn't depend on the reason.",
+      "A change of auditor can be a warning sign, so it has to be made public quickly."
+     ]
+    },
+    {
+     "c": "Balance sheet quality",
+     "note": "FSA-QR13",
+     "q": "Because of the promise to buy lenses, Corvidae's ratio of debt to equity *most likely*:",
+     "choices": [
+      "Makes the company look riskier than it is",
+      "Makes the company look safer than it is",
+      "Gives a fair picture, because the note explains the promise"
+     ],
+     "answer": 1,
+     "why": [
+      "Something is missing from the debts, so the ratio looks better than it should.",
+      "The promise works much like a debt of up to $120 million, but the ratio doesn't include it.",
+      "The note helps a careful reader. The ratio itself is still incomplete."
+     ]
+    },
+    {
+     "c": "Cash flow accruals ratio",
+     "note": "FSA-QR3",
+     "q": "This year's accruals ratio is *closest* to:",
+     "choices": [
+      "−6%",
+      "3%",
+      "12%"
+     ],
+     "answer": 2,
+     "why": [
+      "This has the sign of the investing cash flow wrong: (50 − 35 − 45) ÷ 500 = −6%.",
+      "This leaves out the investing cash flow: (50 − 35) ÷ 500 = 3%.",
+      "(50 − 35 − (−45)) ÷ 500 = 12%. It was 2% a year ago, so less of the profit is backed by cash."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-26",
+   "topic": "fsa",
+   "title": "Two ways to count nails",
+   "text": [
+    "Bramwell and Oakes both sell nails, screws and hinges. Bramwell is an American company and uses LIFO for its inventory. Oakes is from Ireland and uses FIFO. Philippa Dorset, who works for an investor in Boston, has to say which of them is run better.",
+    "## Making them alike",
+    "Before she compares anything, Dorset moves Bramwell's figures to FIFO. Exhibit 1 shows what she finds in its report. Prices of steel have been rising for years.",
+    "[1]",
+    "## Return on equity",
+    "Next, she looks at how the two companies earn their return on equity. For Oakes, she finds these numbers.",
+    "- Net income is 75% of profit before tax.",
+    "- Profit before tax is 80% of operating profit.",
+    "- Operating profit is 10% of sales.",
+    "- Sales are 1.5 times average assets.",
+    "- Average assets are 2.0 times average equity.",
+    "## A plan",
+    "Oakes is thinking about borrowing more and buying back some of its shares. Its president believes that this will raise every part of the calculation.",
+    "Bramwell's best product is a nail for wooden boats. Oakes has 90 stores, and each of them has a cat. Dorset's report is due in a week."
+   ],
+   "tables": [
+    {
+     "title": "Bramwell, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Inventory, LIFO",
+       "240"
+      ],
+      [
+       "LIFO reserve at the start of the year",
+       "45"
+      ],
+      [
+       "LIFO reserve at the end of the year",
+       "60"
+      ],
+      [
+       "Cost of sales, LIFO",
+       "900"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Inventory under FIFO",
+     "note": "FSA-IN5",
+     "q": "At the end of the year, Bramwell's inventory under FIFO would be *closest* to:",
+     "choices": [
+      "$180 million",
+      "$255 million",
+      "$300 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts the reserve: 240 − 60 = $180 million.",
+      "This adds only the change in the reserve: 240 + 60 − 45 = $255 million.",
+      "240 + 60 = $300 million."
+     ]
+    },
+    {
+     "c": "Cost of sales under FIFO",
+     "note": "FSA-IN5",
+     "q": "Bramwell's cost of sales under FIFO would be *closest* to:",
+     "choices": [
+      "$885 million",
+      "$915 million",
+      "$840 million"
+     ],
+     "answer": 0,
+     "why": [
+      "900 − (60 − 45) = $885 million. When prices rise, FIFO puts older and lower costs into the income statement.",
+      "This adds the change in the reserve: 900 + (60 − 45) = $915 million.",
+      "This subtracts the whole reserve: 900 − 60 = $840 million."
+     ]
+    },
+    {
+     "c": "Five-part DuPont",
+     "note": "FSA-IN1",
+     "q": "The return on equity of Oakes is *closest* to:",
+     "choices": [
+      "9%",
+      "18%",
+      "30%"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the ratio of assets to equity: 0.75 × 0.80 × 0.10 × 1.5 = 9%.",
+      "0.75 × 0.80 × 0.10 × 1.5 × 2.0 = 18%.",
+      "This leaves out taxes and interest: 0.10 × 1.5 × 2.0 = 30%."
+     ]
+    },
+    {
+     "c": "Reading DuPont",
+     "note": "FSA-IN2",
+     "q": "With regard to the plan, what the president of Oakes believes is:",
+     "choices": [
+      "Right, because borrowing always raises the return on equity",
+      "Wrong, because higher interest leaves less of the operating profit",
+      "Wrong, because borrowing doesn't change any of the parts"
+     ],
+     "answer": 1,
+     "why": [
+      "It raises one part and lowers another. The result can go either way.",
+      "Assets rise compared with equity, but profit before tax becomes a smaller part of operating profit.",
+      "It changes at least two of them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-27",
+   "topic": "fsa",
+   "title": "Peeling the onion",
+   "text": [
+    "Sable River runs hotels in Canada. It also owns 30% of a brewery, and it has promised pensions to its older employees. Giselle Tran, an analyst in Montreal, says that its accounts are like an onion. She takes off one layer after another, until only the hotels are left.",
+    "## The brewery",
+    "Sable River uses the equity method for the brewery. Exhibit 1 shows that its share of the brewery's profit is a part of operating profit. The brewery's sales aren't a part of Sable River's sales.",
+    "[1]",
+    "## The pensions",
+    "The pension plan owes $80 million more than it owns. Sable River's borrowing from banks amounts to $300 million. The tax rate is 25%, and payments into the pension plan can be deducted from tax. Tran treats the gap in the plan, after tax, as a debt.",
+    "## Cash",
+    "Finally, Tran looks at cash. Cash flow from operations was $70 million, after $12 million of interest and $18 million of tax had been paid. For the hotels, she uses an operating profit of $125 million from another year, in which the brewery had no profit at all.",
+    "Sable River has 22 hotels. The one in Banff has a ghost, according to its website."
+   ],
+   "tables": [
+    {
+     "title": "Sable River last year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Sales",
+       "1,000"
+      ],
+      [
+       "Operating profit, including the brewery",
+       "90"
+      ],
+      [
+       "Share of the brewery's profit",
+       "15"
+      ],
+      [
+       "Average assets",
+       "800"
+      ],
+      [
+       "Investment in the brewery, average",
+       "160"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Margin without associates",
+     "note": "FSA-IN3",
+     "q": "The operating margin of the hotels alone is *closest* to:",
+     "choices": [
+      "7.5%",
+      "9.0%",
+      "10.5%"
+     ],
+     "answer": 0,
+     "why": [
+      "(90 − 15) ÷ 1,000 = 7.5%.",
+      "This leaves the brewery in the profit, although its sales aren't included: 90 ÷ 1,000 = 9.0%.",
+      "This adds the brewery's profit a second time: (90 + 15) ÷ 1,000 = 10.5%."
+     ]
+    },
+    {
+     "c": "Asset turnover without associates",
+     "note": "FSA-IN3",
+     "q": "The asset turnover of the hotels alone is *closest* to:",
+     "choices": [
+      "1.04",
+      "1.25",
+      "1.56"
+     ],
+     "answer": 2,
+     "why": [
+      "This adds the investment instead of taking it off: 1,000 ÷ (800 + 160) = 1.04.",
+      "This leaves the brewery in the assets: 1,000 ÷ 800 = 1.25.",
+      "1,000 ÷ (800 − 160) = 1.56."
+     ]
+    },
+    {
+     "c": "Pension gap as debt",
+     "note": "FSA-IN4",
+     "q": "With Tran's method, Sable River's debt is *closest* to:",
+     "choices": [
+      "$300 million",
+      "$360 million",
+      "$380 million"
+     ],
+     "answer": 1,
+     "why": [
+      "This leaves out the pensions.",
+      "300 + 80 × (1 − 0.25) = $360 million. Paying the gap would save some tax.",
+      "This doesn't take the tax into account: 300 + 80 = $380 million."
+     ]
+    },
+    {
+     "c": "Cash conversion",
+     "note": "FSA-IN6",
+     "q": "If Tran compares the cash flow with an operating profit of $125 million, cash conversion is *closest* to:",
+     "choices": [
+      "56%",
+      "80%",
+      "66%"
+     ],
+     "answer": 1,
+     "why": [
+      "This compares cash after interest and tax with a profit before them: 70 ÷ 125 = 56%.",
+      "(70 + 12 + 18) ÷ 125 = 80%. Both figures are now before interest and tax.",
+      "This adds back only the interest: (70 + 12) ÷ 125 = 66%."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-28",
+   "topic": "fsa",
+   "title": "The numbers behind Tilly's Toys",
+   "text": [
+    "Tilly's Toys sells wooden toys from Vermont. A family in Maine might buy a part of the company, and it asks Jerome Abernathy, a retired accountant, to look at the books. He does it for a basket of apples.",
+    "## Operating assets",
+    "Abernathy first wants to know how much the business has grown apart from its cash and its debts. At the end of last year, net operating assets were $500 million. Exhibit 1 shows the figures for this year.",
+    "[1]",
+    "## Inventory",
+    "Tilly's uses LIFO, and wood has become more expensive every year. Abernathy wants to compare the company with a German rival, which uses FIFO. Tilly's LIFO reserve has grown by $8 million this year.",
+    "## Cash",
+    "For three years in a row, cash flow from operations before interest and tax has been about 45% of operating profit. \"That's normal for toys,\" says the founder, Matilda Fairweather. \"Children don't pay with cash.\" In the same three years, the German rival had a figure of about 95%.",
+    "Tilly's most popular toy is a duck on wheels. The company has 1,200 employees, and all of them receive a duck when they start. The family in Maine has five children."
+   ],
+   "tables": [
+    {
+     "title": "Tilly's Toys at the end of this year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Total assets",
+       "900"
+      ],
+      [
+       "Cash and short-term investments",
+       "100"
+      ],
+      [
+       "Total liabilities",
+       "500"
+      ],
+      [
+       "Debt, included in liabilities",
+       "300"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net operating assets",
+     "note": "FSA-QR1",
+     "q": "Net operating assets at the end of this year are *closest* to:",
+     "choices": [
+      "$300 million",
+      "$400 million",
+      "$600 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This subtracts all of the liabilities, including debt: (900 − 100) − 500 = $300 million.",
+      "This is equity: 900 − 500 = $400 million.",
+      "(900 − 100) − (500 − 300) = $600 million."
+     ]
+    },
+    {
+     "c": "Balance sheet accruals ratio",
+     "note": "FSA-QR2",
+     "q": "The balance sheet accruals ratio for this year is *closest* to:",
+     "choices": [
+      "16.7%",
+      "18.2%",
+      "20.0%"
+     ],
+     "answer": 1,
+     "why": [
+      "This divides by the closing value: (600 − 500) ÷ 600 = 16.7%.",
+      "(600 − 500) ÷ ((600 + 500) ÷ 2) = 18.2%.",
+      "This divides by the opening value: (600 − 500) ÷ 500 = 20.0%."
+     ]
+    },
+    {
+     "c": "Profit under FIFO",
+     "note": "FSA-IN5",
+     "q": "If Tilly's moved to FIFO, its profit before tax this year would be:",
+     "choices": [
+      "Higher by $8 million",
+      "Lower by $8 million",
+      "The same, because only the balance sheet would change"
+     ],
+     "answer": 0,
+     "why": [
+      "The reserve grew by $8 million, so the cost of sales would be lower by the same amount.",
+      "FIFO uses older, cheaper wood in the cost of sales, so profit rises.",
+      "Inventory and the cost of sales are linked. A change in one shows up in the other."
+     ]
+    },
+    {
+     "c": "Weak cash conversion",
+     "note": "FSA-IN6",
+     "q": "Abernathy should *most likely* conclude that the figure of 45%:",
+     "choices": [
+      "Is normal, because Fairweather knows the business well",
+      "Shows that Tilly's pays too much interest and tax",
+      "Suggests that much of the profit isn't turning into cash"
+     ],
+     "answer": 2,
+     "why": [
+      "The rival sells toys too, and it turns almost all of its profit into cash.",
+      "The figure is measured before interest and tax.",
+      "One weak year may be chance. Three in a row are a warning sign."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-29",
+   "topic": "fsa",
+   "title": "Pensions, options and a stubborn president",
+   "text": [
+    "Gunnar Isaksen is the president of Fjellheim, an American maker of skis with Norwegian roots. He doesn't like the notes in his own yearly report. \"Too long,\" he says, \"and nobody reads them.\" Clara Whitcomb, who works for a fund in Seattle, reads every one of them.",
+    "## The pension plan",
+    "Fjellheim uses US GAAP. Exhibit 1 shows the figures of its pension plan at the start of the year. Next year, the discount rate will go up from 4% to 5%. Isaksen worries that the company will owe more to its retired workers.",
+    "[1]",
+    "## Options",
+    "The employees hold 10 million options, which allow them to buy shares at $20. The average price of a share was $25 during the year. The average cost that hasn't been recorded yet is $2.50 for each option.",
+    "## Operating profit",
+    "Fjellheim reports an operating profit of $100 million. In last year's version, the whole pension cost of $18 million was subtracted before this figure. Only $12 million of it was for the work that employees did during the year. Whitcomb wants to compare Fjellheim with rivals that show only this part in operating profit.",
+    "The company makes 300,000 pairs of skis a year. Isaksen tests them himself."
+   ],
+   "tables": [
+    {
+     "title": "Fjellheim's pension plan at the start of the year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Pension obligation",
+       "400"
+      ],
+      [
+       "Plan assets, market-related value",
+       "350"
+      ],
+      [
+       "Losses not yet recorded in income",
+       "70"
+      ],
+      [
+       "Average remaining service life, years",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Corridor method",
+     "note": "FSA-EC7",
+     "q": "The loss that Fjellheim must amortize this year is *closest* to:",
+     "choices": [
+      "$3.0 million",
+      "$3.5 million",
+      "$7.0 million"
+     ],
+     "answer": 0,
+     "why": [
+      "The corridor is 10% of the larger amount: 0.10 × 400 = 40. So (70 − 40) ÷ 10 = $3.0 million.",
+      "This takes the corridor from the plan assets: (70 − 0.10 × 350) ÷ 10 = $3.5 million.",
+      "This leaves out the corridor: 70 ÷ 10 = $7.0 million."
+     ]
+    },
+    {
+     "c": "Higher discount rate",
+     "note": "FSA-EC9",
+     "q": "Because of the new discount rate, the pension obligation will:",
+     "choices": [
+      "Rise, because interest on it becomes more expensive",
+      "Fall, because future pensions are worth less today",
+      "Stay the same, because the pensions haven't changed"
+     ],
+     "answer": 1,
+     "why": [
+      "Later interest may rise, but the value today is smaller.",
+      "A higher rate lowers the present value of the payments.",
+      "The payments are the same, but their present value isn't."
+     ]
+    },
+    {
+     "c": "Treasury stock method",
+     "note": "FSA-EC11",
+     "q": "The options add a number of shares to diluted earnings per share that is *closest* to:",
+     "choices": [
+      "1.0 million",
+      "2.0 million",
+      "10.0 million"
+     ],
+     "answer": 0,
+     "why": [
+      "The assumed proceeds are 10 × (20 + 2.50) = 225, which would buy 225 ÷ 25 = 9 million shares. So 10 − 9 = 1.0 million are added.",
+      "This leaves out the cost that hasn't been recorded yet: 10 − 10 × 20 ÷ 25 = 2.0 million.",
+      "This assumes that the company does nothing with the money that it receives."
+     ]
+    },
+    {
+     "c": "Pension cost in operating profit",
+     "note": "FSA-IN4",
+     "q": "After Whitcomb's adjustment, Fjellheim's operating profit is *closest* to:",
+     "choices": [
+      "$94 million",
+      "$112 million",
+      "$106 million"
+     ],
+     "answer": 2,
+     "why": [
+      "This has the sign of the adjustment wrong: 100 − (18 − 12) = $94 million.",
+      "This adds back the part that belongs in operating profit: 100 + 12 = $112 million.",
+      "Only $12 million should be subtracted, so 100 + (18 − 12) = $106 million."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-30",
+   "topic": "fsa",
+   "title": "A lender and its largest customer",
+   "text": [
+    "Coastal Bank in Maine has lent a lot of money to Pemaquid, a chain of 60 seafood restaurants. Ruth Ellery works for the state's pension fund, which owns bonds of the bank and shares of the restaurants. She decides to look at both in the same report.",
+    "## The bank",
+    "Coastal Bank has available stable funding of $540 million. According to the rules, it needs $600 million. An inspector has graded the bank on the usual scale of six parts. For capital and earnings, it received a 2. For asset quality, it received a 4, because so much of its money is in one industry.",
+    "## The restaurants",
+    "Exhibit 1 compares Pemaquid's results in two years. Its president, Horatio Bell, is delighted. \"Our return on equity has gone from 12% to more than 14%,\" he tells Ellery. \"It shows how much better we run our kitchens now.\"",
+    "[1]",
+    "## Lunch",
+    "Bell takes Ellery to one of the restaurants. The soup is excellent, but a third of the tables are empty. A waiter tells her that the kitchen was repainted in 2019.",
+    "Pemaquid employs 2,600 people in the summer and half as many in the winter. Coastal Bank has 19 branches, some of them on islands."
+   ],
+   "tables": [
+    {
+     "title": "Pemaquid's return on equity",
+     "head": [
+      "Part",
+      "Two years ago",
+      "Last year"
+     ],
+     "rows": [
+      [
+       "Net income ÷ profit before tax",
+       "0.75",
+       "0.75"
+      ],
+      [
+       "Profit before tax ÷ operating profit",
+       "0.80",
+       "0.60"
+      ],
+      [
+       "Operating profit ÷ sales",
+       "0.10",
+       "0.08"
+      ],
+      [
+       "Sales ÷ average assets",
+       "1.00",
+       "1.00"
+      ],
+      [
+       "Average assets ÷ average equity",
+       "2.00",
+       "4.00"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Net stable funding ratio",
+     "note": "FSA-FI4",
+     "q": "The bank's net stable funding ratio is *closest* to:",
+     "choices": [
+      "111%, which meets the minimum",
+      "90%, which meets the minimum",
+      "90%, which doesn't meet the minimum"
+     ],
+     "answer": 2,
+     "why": [
+      "This turns the ratio around: 600 ÷ 540 = 111%.",
+      "The ratio is right, but the minimum is 100%.",
+      "540 ÷ 600 = 90%, below the required 100%."
+     ]
+    },
+    {
+     "c": "CAMELS ratings",
+     "note": "FSA-FI1",
+     "q": "The grade of 4 for asset quality means that the bank is:",
+     "choices": [
+      "Weaker in this part than in capital and earnings",
+      "Stronger in this part than in capital and earnings",
+      "In the best group for this part"
+     ],
+     "answer": 0,
+     "why": [
+      "The scale runs from 1, the best, to 5, the worst.",
+      "A higher number is worse on this scale.",
+      "The best grade is 1."
+     ]
+    },
+    {
+     "c": "Five-part DuPont",
+     "note": "FSA-IN1",
+     "q": "Last year's return on equity was *closest* to:",
+     "choices": [
+      "12.0%",
+      "14.4%",
+      "19.2%"
+     ],
+     "answer": 1,
+     "why": [
+      "This was the figure two years ago: 0.75 × 0.80 × 0.10 × 1.00 × 2.00 = 12.0%.",
+      "0.75 × 0.60 × 0.08 × 1.00 × 4.00 = 14.4%.",
+      "This leaves out the higher cost of interest: 0.75 × 0.80 × 0.08 × 1.00 × 4.00 = 19.2%."
+     ]
+    },
+    {
+     "c": "What lies behind the change",
+     "note": "FSA-IN2",
+     "q": "Bell's explanation for the higher return is *most likely*:",
+     "choices": [
+      "Wrong, because it came from more debt",
+      "Right, because the margin from the kitchens improved",
+      "Right, because assets were used better"
+     ],
+     "answer": 0,
+     "why": [
+      "The margin fell, and interest took more of the profit. Only the ratio of assets to equity rose.",
+      "Operating profit fell from 10% to 8% of sales.",
+      "Sales compared with assets didn't change."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fsa-31",
+   "topic": "fsa",
+   "title": "The hardware in the back room",
+   "text": [
+    "Dunstan's is a chain of 140 hardware stores in Ohio. Its shares cost less than those of its rivals, and Priya Venkataraman, who manages a fund in Cleveland, wants to know if they deserve to. She sends her newest analyst, Lowell Finch, to find out.",
+    "## Margins",
+    "Dunstan's uses LIFO, and the rivals use FIFO. Exhibit 1 shows the figures for last year. During the year, the LIFO reserve rose by $20 million.",
+    "[1]",
+    "## A stake in a rival",
+    "Dunstan's also owns 25% of a chain in Indiana. Its share of that chain's profit is included in the profit of Dunstan's. Finch divides the whole profit by the sales of the 140 stores and gets a wonderful margin.",
+    "## Interest",
+    "Dunstan's paid back most of its loans in the spring. Profit before tax is now 95% of operating profit. In the year before, it was 80%.",
+    "## Cash",
+    "Cash flow from operations was $54 million, after $4 million of interest and $22 million of tax. Operating profit was $80 million.",
+    "The first store opened in 1938 and still has its wooden floor. Venkataraman buys her paint there."
+   ],
+   "tables": [
+    {
+     "title": "Dunstan's last year, $ millions",
+     "head": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Sales",
+       "1,000"
+      ],
+      [
+       "Cost of sales, LIFO",
+       "700"
+      ]
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "c": "Gross margin under FIFO",
+     "note": "FSA-IN5",
+     "q": "For a fair comparison with its rivals, the gross margin of Dunstan's should be *closest* to:",
+     "choices": [
+      "28%",
+      "32%",
+      "30%"
+     ],
+     "answer": 1,
+     "why": [
+      "This adds the change in the reserve to the cost: (1,000 − 720) ÷ 1,000 = 28%.",
+      "The cost of sales under FIFO is 700 − 20 = 680, and (1,000 − 680) ÷ 1,000 = 32%.",
+      "This is the margin under LIFO: (1,000 − 700) ÷ 1,000 = 30%."
+     ]
+    },
+    {
+     "c": "A margin that is too good",
+     "note": "FSA-IN3",
+     "q": "Finch's margin is misleading *mainly* because:",
+     "choices": [
+      "The profit includes the stake in Indiana, but the sales don't",
+      "The sales include those of the chain in Indiana",
+      "A stake of 25% has to be left out of all accounts"
+     ],
+     "answer": 0,
+     "why": [
+      "He should take the share of that chain's profit out before he divides.",
+      "Under the equity method, they don't.",
+      "It belongs in the accounts, on one line. It only has to be removed for this comparison."
+     ]
+    },
+    {
+     "c": "Interest burden",
+     "note": "FSA-IN2",
+     "q": "The change in the ratio of profit before tax to operating profit, taken by itself:",
+     "choices": [
+      "Lowers the return on equity",
+      "Has no effect on the return on equity",
+      "Raises the return on equity"
+     ],
+     "answer": 2,
+     "why": [
+      "A higher ratio means that more of the profit is left.",
+      "The ratio is one of the five parts of the return on equity.",
+      "Interest takes less of the profit. Lower debt also lowers the ratio of assets to equity, which works the other way."
+     ]
+    },
+    {
+     "c": "Cash conversion",
+     "note": "FSA-IN6",
+     "q": "The cash conversion of Dunstan's was *closest* to:",
+     "choices": [
+      "68%",
+      "95%",
+      "100%"
+     ],
+     "answer": 2,
+     "why": [
+      "This leaves interest and tax out of the cash flow: 54 ÷ 80 = 68%.",
+      "This adds back only the tax: (54 + 22) ÷ 80 = 95%.",
+      "(54 + 4 + 22) ÷ 80 = 100%. The profit is fully backed by cash."
+     ]
+    }
+   ]
   }
  ]
 }
