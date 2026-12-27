@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-27T07:52:50+00:00",
+ "updated": "2026-12-27T08:13:44+00:00",
  "items": [
+  {
+   "at": "2026-12-27T08:11:48+00:00",
+   "msg": "Dingers: the skip link leaves at once instead of covering the next control"
+  },
+  {
+   "at": "2026-12-27T08:11:48+00:00",
+   "msg": "Dingers: truer baseball rules from Jan 1 2027, tougher careers, cleaner shading; landing pages hold their place"
+  },
   {
    "at": "2026-12-27T07:51:25+00:00",
    "msg": "Dingers: fielders settle between plays, clearer crowd, one walk-up song a game"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-25T19:49:18+00:00",
    "msg": "Dingers: returning players get the new Career picture right away"
-  },
-  {
-   "at": "2026-12-25T19:40:47+00:00",
-   "msg": "Dingers graphics: new share, home and Career pictures with the new players"
-  },
-  {
-   "at": "2026-12-25T19:28:15+00:00",
-   "msg": "Dingers: front yard for day-three draft picks, smooth indoor shadows, logo fits wide screens"
   }
  ]
 }
