@@ -344,8 +344,9 @@
       return true;
     }
     if (X.y === c.year || c.season.played < 3 || (X.n != null && c.n - X.n < 8) || (c.season.debut && !big(c))) return false;
+    // each career is dealt about nine of the fifteen, so the next one holds some this one didn't
     const r = roll(c, "open"); if (r() > 0.22) return false;
-    const ok = ROADS.filter((e) => { try { return !X.done[e.id] && e.when(c); } catch (err) { return false; } }); if (!ok.length) return false;
+    const ok = ROADS.filter((e) => { try { return !X.done[e.id] && S.rng(`${c.seed}|dealt|${e.id}`)() < 0.62 && e.when(c); } catch (err) { return false; } }); if (!ok.length) return false;
     open(c, ok[Math.floor(r() * ok.length)].id); return true;
   }
   function open(c, id) {

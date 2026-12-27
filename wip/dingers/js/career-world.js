@@ -6,6 +6,7 @@
    daily challenge: its randomness comes from its own seeds ("dingers-world|..."). */
 (function (root) {
   "use strict";
+  const LGE = root.DingersCareerLeague || (typeof require !== "undefined" ? require("./career-league.js") : null);
   const S = root.DingersSim || (typeof require !== "undefined" ? require("./sim.js") : null);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rng = (k) => S.rng("dingers-world|" + k);
@@ -133,10 +134,13 @@
       const avg = i === 0 ? 0.34 + r() * 0.045 : star ? 0.315 + r() * 0.04 : 0.255 + r() * 0.06, hrp = star ? 0.045 + r() * 0.035 : 0.018 + r() * 0.04, iso = 0.12 + hrp * 3.2 + r() * 0.04, obp = avg + 0.06 + r() * (star ? 0.06 : 0.05), rbi = 0.07 + hrp * 1.6 + r() * 0.03; // a full season: about 80 for a regular, 125 to 155 for the league leader
       out.push({ id: `${lg}${i}`, name: `${FN[(i * 5 + year) % FN.length]} ${LN[(i * 7 + year * 3 + lg.length) % LN.length]}`, avg, hrp, slg: avg + iso, obp, rbi, team: null });
     }
+    // the majors' hitters are the same people from year to year (career-league.js). The seasons above are as they always were
+    if (level === "MLB" && LGE && (lg === "AL" || lg === "NL")) { const who = LGE.cast(seed, year, lg); out.forEach((x, i) => { const p = who[i]; Object.assign(x, { name: p.name, pid: p.id, club: p.club, pos: p.pos, age: p.age }); }); }
     return out;
   }
+  if (LGE) LGE.bind(others, LG);
   // totals after g games (4.2 plate appearances a game)
-  function line(x, g) { const pa = Math.round(g * 4.2), ab = Math.round(pa * 0.89); return { name: x.name, id: x.id, g, pa, ab, h: Math.round(ab * x.avg), hr: Math.round(pa * x.hrp), rbi: Math.round(pa * x.rbi), avg: x.avg, ops: x.obp + x.slg, obp: x.obp, slg: x.slg }; }
+  function line(x, g) { const pa = Math.round(g * 4.2), ab = Math.round(pa * 0.89); return { name: x.name, id: x.id, pid: x.pid, club: x.club, g, pa, ab, h: Math.round(ab * x.avg), hr: Math.round(pa * x.hrp), rbi: Math.round(pa * x.rbi), avg: x.avg, ops: x.obp + x.slg, obp: x.obp, slg: x.slg }; }
   // league leaders, with you in the mix. me: { name, g, pa, ab, h, hr, rbi, obp, slg }
   function leaders(seed, L, lg, me) {
     const g = Math.max(1, L.day), rows = others(seed, L.year, L.level, lg || "X").map((x) => line(x, g));
@@ -146,7 +150,7 @@
     return { avg: by("avg", true), hr: by("hr"), rbi: by("rbi"), ops: by("ops", true), min };
   }
 
-  const api = { DIVS, LG, DIV, PLAN, ROUNDS, teamGames, complexOf, make, day, catchUp, byId, standings, seeds, race, bracket, mine, alive, simRound, record, advance, winner, roundName, leaders, pct };
+  const api = { others, DIVS, LG, DIV, PLAN, ROUNDS, teamGames, complexOf, make, day, catchUp, byId, standings, seeds, race, bracket, mine, alive, simRound, record, advance, winner, roundName, leaders, pct };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerWorld = api;
 })(typeof self !== "undefined" ? self : this);

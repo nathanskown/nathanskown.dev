@@ -10,6 +10,8 @@
   const S = root.DingersSim || (typeof require !== "undefined" ? require("./sim.js") : null);
   const X = root.DingersCrossroads || (typeof require !== "undefined" ? require("./career-crossroads.js") : null);
   const ST = root.DingersCareerStory || (typeof require !== "undefined" ? require("./career-story.js") : null);
+  const need = (n, f) => root[n] || (typeof require !== "undefined" ? require(f) : null);
+  const DEAL = need("DingersCareerDeals", "./career-deals.js"), DEEP = need("DingersCareerDeep", "./career-deep.js"), VO = need("DingersCareerVoices", "./career-voices.js");
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rng = (k) => S.rng("dingers-life|" + k);
   const pick = (r, a) => a[Math.floor(r() * a.length)];
@@ -29,7 +31,7 @@
   // a rating: your tools plus everything training, coaching, gear and the story have added, minus age
   function dev(car, k) {
     const b = BASE[k] ? car.r[BASE[k]] : 0, x = (car.dx && car.dx[k]) || 0, age = Math.max(0, car.age - 31) * (k === "lead" ? 0 : k === "cons" ? 0.4 : 1.5);
-    return clamp(Math.round((b + x - age) * 10) / 10, 20, 80);
+    return clamp(Math.round((b + x - age + DEEP.adj(car, k)) * 10) / 10, 20, 80); // adj: the specialty you chose, and its cost
   }
   // Each branch requires its first skill before the second. Spending is optional.
   const SKILLS = [
@@ -83,12 +85,13 @@
   function standing(car) {
     return { trust: Math.round(((car.trust + 3) / 6) * 100), rep: Math.round(car.rep || 0), chem: Math.round(((car.chem + 3) / 6) * 100), fans: Math.round(car.fans), mkt: market(car), lead: Math.round(((dev(car, "lead") - 20) / 60) * 100) };
   }
+  const BIG = new Set(["NYY", "NYM", "LAD", "LAA", "CHC", "CWS", "BOS", "PHI", "SF", "TOR"]); // big markets: sponsors pay a little more attention
   function market(car) {
     const pe = { showman: 14, clown: 9, grinder: 3, quiet: 0 }[car.p.personality] || 0, lv = K ? K.LV[car.level].i : 0;
     // how you're hitting right now counts most: nobody puts a .190 hitter on a cereal box
     const se = car.season && car.season.stats, ops = se && se.pa >= 40 ? K.slash(se).ops : 0.7, perf = clamp((ops - 0.7) * 120, -25, 20);
     const recentAw = (car.awards || []).filter((a) => a.y >= car.year - 2).length;
-    return clamp(Math.round(car.fans * 0.4 + perf + (car.p.nick ? 5 : 0) + Math.min(24, recentAw * 3) + pe + lv * 3 + (car.perks && car.perks["tr-media"] ? 8 : 0) + (car.titles || 0) * 6), 0, 100);
+    return clamp(Math.round(car.fans * 0.4 + perf + (car.level === "MLB" && BIG.has(car.club) ? 5 : 0) + (car.p.nick ? 5 : 0) + Math.min(24, recentAw * 3) + pe + lv * 3 + (car.perks && car.perks["tr-media"] ? 8 : 0) + (car.titles || 0) * 6), 0, 100);
   }
   const word = (v) => (v >= 80 ? "Elite" : v >= 65 ? "Strong" : v >= 50 ? "Solid" : v >= 35 ? "Shaky" : "Low");
   const relWord = (v) => (v >= 60 ? "Close" : v >= 25 ? "Friendly" : v > -25 ? "Neutral" : v > -60 ? "Tense" : "Bad blood");
@@ -698,10 +701,20 @@
     motors: "The commercial involves pointing at a sedan.", grocer: "Your face is now on the store's reusable bags. Your mom bought forty.",
     sluggr: "They measured your hands, your swing and, for some reason, your shoe size.", hydro: "The ad was shot in one take, in slow motion, in a fake rainstorm.",
     ironclad: "The glove fitting took longer than your first contract negotiation.", stride: "The billboard in Times Square is four stories tall. So is your nose." };
+  const quote = (car, b, m) => { const pe = car.p.personality, mult = pe === "showman" ? 1.25 : pe === "quiet" ? 0.9 : 1; return Math.round((b.pay * mult * (0.8 + m / 250)) / 500) * 500; };
   // offers come at the start of a season and after a big moment
+  DEAL.install(BRANDS, CAMPAIGNS); // what each company makes and expects (career-deals.js), and a dozen more of them
+  // how a brand comes back: with more, if you kept your word
+  function renewal(car) {
+    const q = car.spRenew && car.spRenew.shift(); if (!q) return null; const b = BRANDS.find((x) => x.id === q.id); if (!b || DEAL.clash(car, b.id)) return renewal(car);
+    const n = (car.spLoyal || {})[b.id] || 0, life = n >= 9 && car.age >= 33 && b.lv >= 6 && !(car.spons || []).some((s) => s.life), up = 1 + Math.min(0.4, n * 0.12), o = { id: b.id, kind: "spons", brand: b.name, what: b.kind, pay: Math.round(q.pay * up / 500) * 500, years: b.lv >= 6 ? 3 : 2, gear: !!b.gear, ask: "renew", renew: n, life: life || undefined };
+    car.offers = [o]; return o;
+  }
   function sponsorOffer(car, why) {
+    if (car.offers && car.offers.length) return null;
+    const again = renewal(car); if (again) return again;
     const m = market(car), lv = lvIdx(car), have = (car.spons || []).map((s) => s.id), r = rng(`${car.seed}|spons|${car.n}|${why}`);
-    const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && !(car.sponsorBlockedUntil?.[b.id] >= car.year) && !(car.cool["sp-" + b.id] > car.n));
+    const ok = BRANDS.filter((b) => m >= b.mkt && lv >= b.lv && !have.includes(b.id) && (!DEAL.clash(car, b.id) || DEAL.clash(car, b.id).pay * 1.2 < quote(car, b, m)) && !(car.sponsorBlockedUntil?.[b.id] >= car.year) && !(car.cool["sp-" + b.id] > car.n));
     if (!ok.length || (car.offers && car.offers.length)) return null;
     // a brand that pitched you in the last three years waits its turn, so each year brings someone new
     const asked = car.spAsked || (car.spAsked = {}), recent = (b) => asked[b.id] != null && car.year - asked[b.id] < 3;
@@ -713,8 +726,7 @@
       return local + r()*1.6 + Number(affinity) + b.lv*.19 - (car.flags["campaign-"+b.id]?5:0) + (asked[b.id] == null ? 1.5 : 0) - (recent(b) ? 4 : 0);
     };
     const b = pool.map(b=>({b,n:score(b)})).sort((a,b)=>b.n-a.n)[0].b;
-    const pe = car.p.personality, mult = pe === "showman" ? 1.25 : pe === "quiet" ? 0.9 : 1;
-    const o = { id: b.id, kind: "spons", brand: b.name, what: b.kind, pay: Math.round((b.pay * mult * (0.8 + m / 250)) / 500) * 500, years: b.lv >= 6 ? 2 : 1, gear: !!b.gear, ask: why };
+    const o = { id: b.id, kind: "spons", brand: b.name, what: b.kind, pay: quote(car, b, m), years: b.lv >= 6 ? 2 : 1, gear: !!b.gear, ask: why };
     car.cool["sp-" + b.id] = car.n + 25; asked[b.id] = car.year;
     car.offers = [o];
     return o;
@@ -725,26 +737,27 @@
     if (k === "no") { H.news(`${nm(car)} turned down an endorsement from ${o.brand}. ${pv(car, { quiet: "No comment.", showman: "\"I'm holding out for my own cereal.\"", clown: "\"They wanted me to sing. I don't sing for less than a parade.\"", grinder: "\"I'd rather be in the cage.\"" })}`, "story"); return "no"; }
     let pay = o.pay;
     if (k === "haggle") { const r = rng(`${car.seed}|haggle|${car.n}|${o.id}`); if (r() < (car.p.personality === "showman" ? 0.6 : 0.5)) pay = Math.round((pay * 1.25) / 500) * 500; else { H.news(`${o.brand} walked away after ${nm(car)}'s agent asked for more. "We'll circle back," they said. They will not.`, "story"); return "walked"; } }
-    const conflict = o.gear && (car.spons || []).find((s) => s.gear);
+    const conflict = DEAL.clash(car, o.id); // one brand for each kind of product
     if (conflict) {
-      // Include the rest of this year and two full seasons.
-      (car.sponsorBlockedUntil ||= {})[conflict.id] = car.year + 2;
+      // Include the rest of this year and four full seasons: a dropped brand doesn't forget quickly.
+      (car.sponsorBlockedUntil ||= {})[conflict.id] = car.year + 4; if (car.sig && car.sig.id === conflict.id) { car.sig = null; H.news(`${conflict.brand} takes ${nm(car)}'s signature model off the shelves.`, "story"); }
       car.campaigns=car.campaigns?.filter(x=>x.id!==conflict.id); car.spons = car.spons.filter((s) => s !== conflict); H.news(`${o.brand} and ${conflict.brand} can't share a locker. ${nm(car)} drops ${conflict.brand.replace(/\.$/, "")}.`, "story"); }
-    (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year });
+    (car.spons || (car.spons = [])).push({ id: o.id, brand: o.brand, what: o.what, pay, left: o.years, gear: o.gear, since: car.year, at: car.year, early: car.stage !== "winter" && car.season && car.season.played <= 2 ? 1 : undefined, win: car.stage === "winter" ? 1 : undefined, duty: DEAL.duty(o.id, car), life: o.life });
+    DEEP.tell(car, "SPONSOR_SIGNED", `spons-${o.id}-${car.year}`, { significance: `Signs with ${o.brand}`, data: Object.assign({ brand: o.brand, pay, years: o.life ? "life" : o.years, renewal: !!o.renew }, DEAL.meta(o.id)) }); voice(car, "sponsor", { brandTag: o.brand.replace(/[^A-Za-z0-9]/g, "") });
     pay2(car, pay, `Sponsor: ${o.brand}`);
     if (CAMPAIGNS[o.id] && !car.flags["campaign-"+o.id]) {
       car.flags["campaign-"+o.id] = true;
       car.scenes.push({id:"sponsor",brand:o.brand,key:o.id,pay,raised:pay>o.pay});
       (car.campaigns ||= []).push({id:o.id,brand:o.brand,due:car.n+5,goal:car.career.h+4});
     }
-    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.years > 1 ? ` for ${o.years} seasons` : ""}. ${SHOOT[o.id] || CAMPAIGNS[o.id]?.[1] || ""}`, "story");
+    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.life ? " for life" : o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.renew ? "They came back with a raise." : ""} ${o.renew ? "" : SHOOT[o.id] || CAMPAIGNS[o.id]?.[1] || ""}`, "story");
     return "yes";
   }
   function pay2(car, v, t) { pay(car, v, t); }
   // a new season: sponsors pay again, or the deal ends
-  function sponsorSeason(car) {
-    for (const s of car.spons || []) { s.left--; if (s.left > 0) pay(car, s.pay, `Sponsor: ${s.brand}`); }
-    car.spons = (car.spons || []).filter((s) => s.left > 0);
+  function sponsorSeason(car, H) {
+    const last = car.seasons[car.seasons.length - 1] || {}, line = (last.byLevel && last.byLevel.MLB && last.byLevel.MLB.pa >= 150 && last.byLevel.MLB) || last.stats || K.blank();
+    car.spRenew = DEAL.season(car, line, H || K.helpers(car), pay, K.money, (id, y) => { (car.sponsorBlockedUntil ||= {})[id] = car.year + y; });
     car.campaigns=car.campaigns?.filter(x=>car.spons.some(y=>y.id===x.id));
   }
 
@@ -759,14 +772,17 @@
     return Math.round(base / 50000) * 50000;
   }
   function incentives(car, sal) { return [{ k: "hr", n: 15, pay: Math.round(sal * 0.06 / 5000) * 5000, t: "15 homers" }, { k: "allstar", n: 1, pay: Math.round(sal * 0.05 / 5000) * 5000, t: "All-Star selection" }, { k: "mvp", n: 1, pay: Math.round(sal * 0.1 / 5000) * 5000, t: "MVP" }]; }
-  function contract(o) { return { promise:["fa","ext"].includes(o.kind), club: o.club, years: o.years, left: o.years, salary: o.salary, bonus: o.bonus || 0, inc: o.inc || [], role: o.role || "", kind: o.kind, from: o.from }; }
+  function contract(o) { return { promise:["fa","ext"].includes(o.kind), club: o.club, years: o.years, left: o.years, salary: o.salary, bonus: o.bonus || 0, inc: o.inc || [], role: o.role || "", kind: o.kind, from: o.from, ntc: o.ntc || undefined, opt: o.opt || undefined }; }
   // the offseason: arbitration, an extension, or free agency
   function winter(car, strOf) {
     const c = car.contract, svc = car.svc || 0;
-    if (c && c.left > 0) return null; // still under contract
+    if (c && c.left > 0) { // still under contract, unless there's a way out of it
+      if (c.opt && c.years - c.left === c.opt && worth(car) > c.salary * 0.9 && car.age <= 37) { c.opt = 0; car.pending.push({ id: "optout", deep: "optout", title: "The way out", text: `Your contract lets you walk away this winter. There ${c.left === 1 ? "is one year" : `are ${c.left} years`} and ${K.money(c.salary * c.left)} left on it. ${(car.people && car.people.agent || {}).name || "Your agent"} thinks the market would say about ${K.money(worth(car))} a year.`, choices: [["stay", "Stay", "The money you know, the room you know"], ["go", "Opt out and test the market", "Maybe more, maybe somewhere else, maybe for fewer years"]] }); }
+      return null;
+    }
     // once, between your second and fifth seasons, the club tries to lock you up before free agency
     const lastMLB = car.seasons.filter((s) => s.level === "MLB" || (s.byLevel && s.byLevel.MLB)).slice(-1)[0], lastOps = lastMLB ? K.slash((lastMLB.byLevel && lastMLB.byLevel.MLB) || lastMLB.stats).ops : 0;
-    if (svc >= 2 && svc < 5 && !car.extOffered && devOverall(car) >= 46 && lastOps >= 0.72) { car.extOffered = car.year; const w = worth(car), yrs = 4 + (car.age <= 26 ? 1 : 0); car.offers = [{ kind: "ext", club: car.club, years: yrs, salary: Math.round(w * 0.88 / 50000) * 50000, bonus: Math.round(w * 0.5 / 50000) * 50000, role: role(car), inc: incentives(car, w), comp: compete(strOf(car.club)), rec: yrs >= 5 || car.age >= 28 ? "Take it. Security and real money." : "Wait. You're worth more on the open market." }]; return "ext"; }
+    if (svc >= 2 && svc < 5 && !car.extOffered && devOverall(car) >= 46 && lastOps >= 0.72) { car.extOffered = car.year; const w = worth(car), yrs = 4 + (car.age <= 26 ? 1 : 0); car.offers = [{ kind: "ext", club: car.club, years: yrs, salary: Math.round(w * 0.88 / 50000) * 50000, bonus: Math.round(w * 0.5 / 50000) * 50000, role: role(car), inc: incentives(car, w), comp: compete(strOf(car.club)), ntc: car.trust >= 1 ? 1 : 0, rec: yrs >= 5 || car.age >= 28 ? "Take it. Security and real money." : "Wait. You're worth more on the open market." }]; return "ext"; }
     return renew(car, strOf);
   }
   // no extension: the usual path. Near the minimum, then arbitration, then free agency
@@ -778,7 +794,9 @@
     const r = rng(`${car.seed}|fa|${car.year}`), w = worth(car), pool = K.CLUBS.filter((x) => x !== car.club);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const clubs = [car.club].concat(pool.slice(0, 2 + Math.floor(r() * 2)));
-    const offers = clubs.map((cl, i) => { const st = strOf(cl), yrs = clamp(Math.round((car.age <= 29 ? 5 : car.age <= 32 ? 3 : 1) + (r() - 0.5) * 2), 1, 7), sal = Math.round(w * (0.85 + r() * 0.35 + (i === 0 ? 0.03 : 0)) / 50000) * 50000; return { kind: "fa", club: cl, years: yrs, salary: sal, bonus: Math.round(sal * r() * 0.4 / 50000) * 50000, inc: incentives(car, sal), role: role(car), comp: compete(st), str: st, home: i === 0 }; });
+    const r2 = rng(`${car.seed}|clauses|${car.year}`);
+    const offers = clubs.map((cl, i) => { const st = strOf(cl), yrs = clamp(Math.round((car.age <= 29 ? 5 : car.age <= 32 ? 3 : 1) + (r() - 0.5) * 2), 1, 7), sal = Math.round(w * (0.85 + r() * 0.35 + (i === 0 ? 0.03 : 0)) / 50000) * 50000; return { kind: "fa", club: cl, years: yrs, salary: sal, bonus: Math.round(sal * r() * 0.4 / 50000) * 50000, inc: incentives(car, sal), role: role(car), comp: compete(st), str: st, home: i === 0, big: BIG.has(cl), ntc: i === 0 ? (car.trust >= 1 || loyal(car) >= 6 ? 1 : 0) : r2() < (svc >= 8 ? 0.4 : 0.15) ? 1 : 0, opt: yrs >= 4 && r2() < 0.5 ? 2 + (yrs >= 6 ? 1 : 0) : 0 }; });
+    if (loyal(car) >= 6) { offers[0].years = Math.min(7, offers[0].years + 1); offers[0].bonus += Math.round(offers[0].salary * 0.1 / 50000) * 50000; offers[0].opt = 0; } // years in one place are worth something to the people who watched them
     // each club sells something different: the strongest roster has less room, the weakest builds around you
     { const RL = ["Bench bat", "Platoon starter", "Everyday starter", "Everyday starter, middle of the order"], base = RL.indexOf(role(car));
       const byStr = offers.slice().sort((a, b) => b.str - a.str), byPay = offers.slice().sort((a, b) => b.salary * b.years + b.bonus - (a.salary * a.years + a.bonus));
@@ -788,26 +806,35 @@
     const best = offers.slice().sort((a, b) => score(b) - score(a))[0]; best.rec = "Sid's pick: the best mix of money, years and a chance to win.";
     car.offers = offers; return "fa";
   }
+  const loyal = (car) => car.seasons.filter((s) => s.byLevel && s.byLevel.MLB && s.team === K.teamFor({ club: car.club }, "MLB").full).length;
+  // an offer's fine print, in words
+  const clauses = (o) => [o.ntc ? "No-trade clause: they can't move you unless you ask" : "", o.opt ? `You can opt out after ${o.opt} years` : "", o.kind === "fa" && o.big ? "Big market: sponsors pay more attention" : ""].filter(Boolean);
+  function optAnswer(car, k, H) {
+    if (k !== "go") { H.trust(0.4); H.news(`${nm(car)} stays put and passes on the opt-out. "I like my locker."`, "story", "sunny"); return; }
+    H.trust(-0.3); H.news(`${nm(car)} opts out and tests the market.`, "big", "priya"); car.contract.left = 0; car.offers = null; renew(car, K.strIn(car));
+  }
+  const signed = (car) => { const c = car.contract; DEEP.tell(car, "CONTRACT_SIGNED", `deal-${car.year}-${c.kind}`, { significance: `${c.years} year${c.years === 1 ? "" : "s"}, ${K.money(c.salary * c.years + c.bonus)}`, data: Object.assign({}, c) }); if (c.kind !== "arb") voice(car, "deal", { what: `${c.years} year${c.years === 1 ? "" : "s"}, ${K.money(c.salary * c.years + c.bonus)}` }); };
+  const voice = (car, topic, d) => VO.say(car, topic, d, post);
   function arbAnswer(car, k, H) {
     const o = car.offers[0]; car.offers = null;
     let sal = o.salary;
     if (k === "hearing") { const won = rng(`${car.seed}|arb|${car.year}`)() < 0.5 + (devOverall(car) - 50) / 100; sal = won ? o.ask : o.salary; H.trust(won ? -0.5 : -0.2); H.news(won ? `${nm(car)} wins in arbitration: ${K.money(sal)} for next season. The front office smiled for the cameras. Mostly.` : `The arbitrator sides with the club: ${nm(car)} gets ${K.money(sal)}. "No hard feelings," says everyone, with hard feelings.`, "story", "priya"); }
     else { H.trust(0.5); H.news(`${nm(car)} and the club agree on ${K.money(sal)}, no hearing needed.`, "story", "priya"); }
-    car.contract = contract({ club: car.club, years: 1, salary: sal, kind: "arb", inc: incentives(car, sal) });
+    car.contract = contract({ club: car.club, years: 1, salary: sal, kind: "arb", inc: incentives(car, sal) }); signed(car);
   }
   function extAnswer(car, k, H) {
     const o = car.offers[0]; car.offers = null;
-    const strOf = () => 0.5;
+    const strOf = K.strIn(car);
     if (k === "no") { H.trust(-0.5); H.news(`${nm(car)} turns down an extension: "Let's see what the market says." Bold.`, "story", "marv"); renew(car, strOf); return; }
     let sal = o.salary; if (k === "haggle") { const ok = rng(`${car.seed}|ext|${car.year}`)() < 0.5; if (!ok) { H.news(`Extension talks between ${nm(car)} and the club break down over the last few dollars.`, "story", "marv"); H.trust(-0.5); renew(car, strOf); return; } sal = Math.round(sal * 1.1 / 50000) * 50000; }
-    car.contract = contract({ club: car.club, years: o.years, salary: sal, bonus: o.bonus, inc: o.inc, role: o.role, kind: "ext" });
+    car.contract = contract({ club: car.club, years: o.years, salary: sal, bonus: o.bonus, inc: o.inc, role: o.role, kind: "ext", ntc: o.ntc }); signed(car);
     pay(car, o.bonus * 0.6, "Extension signing bonus (after taxes)"); trophy(car, "paid"); H.trust(1);
     H.news(`EXTENSION: ${nm(car)} signs for ${o.years} years and ${K.money(sal * o.years + o.bonus)}. "This is home."`, "big", "sunny");
   }
   // pick a free agency offer (index), or stay put with a one-year deal if nothing's chosen
   function faAnswer(car, i, H, trade) {
     const o = car.offers[i]; car.offers = null; if (!o) return;
-    car.contract = contract({ club: o.club, years: o.years, salary: o.salary, bonus: o.bonus, inc: o.inc, role: o.role, kind: "fa" });
+    car.contract = contract({ club: o.club, years: o.years, salary: o.salary, bonus: o.bonus, inc: o.inc, role: o.role, kind: "fa", ntc: o.ntc, opt: o.opt }); signed(car);
     pay(car, o.bonus * 0.6, "Free agent signing bonus (after taxes)"); trophy(car, "fa");
     const moved = o.club !== car.club;
     H.news(`FREE AGENCY: ${nm(car)} signs with the ${K.teamFor({ club: o.club }, "MLB").full}: ${o.years} year${o.years > 1 ? "s" : ""}, ${K.money(o.salary * o.years + o.bonus)}.`, "big", "priya");
@@ -913,7 +940,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);

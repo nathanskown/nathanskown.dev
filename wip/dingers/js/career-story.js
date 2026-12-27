@@ -272,7 +272,7 @@
     if (/^(field|mentee|vet|lastYear|contractYear|coachOffer|deadline|rookie)/.test(e.id)) return true;
     let h=17;
     for (const ch of [e.id,c.p.pos,c.p.style,c.p.personality,c.seed].join("|")) h=Math.imul(h^ch.charCodeAt(0),16777619);
-    return (h>>>0)%100 < 73;
+    return (h>>>0)%100 < 60;
   }
   // an event whose condition can't be checked (a missing person, an old save) just doesn't happen
   function safe(e, car, x) { try { return !!e.when(car, x); } catch (err) { return false; } }

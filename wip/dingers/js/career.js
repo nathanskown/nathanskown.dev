@@ -17,9 +17,10 @@
   const W = need("DingersCareerWorld", "./career-world.js");
   const L = need("DingersCareerLife", "./career-life.js");
   const X = need("DingersCrossroads", "./career-crossroads.js"); // the big decisions (career-crossroads.js)
+  const DEEP = need("DingersCareerDeep", "./career-deep.js"), ARC = need("DingersCareerArcs", "./career-arcs.js"), TALE = need("DingersCareerTales", "./career-tales.js"), TIES = need("DingersCareerTies", "./career-ties.js"), DEAL = need("DingersCareerDeals", "./career-deals.js"); // stories, people, sponsors, milestones and goals
   const Y = need("DingersCareerPlays", "./career-plays.js"); // live plays on the bases and in the field, round numbers, the season film
   const J=need("DingersJourney","./career-journey.js"), PIT=need("DingersPitching","./pitching.js");
-  const VERSION = 4;
+  const VERSION = 5;
   const FAR = 99; // a lead sim.js can never reach: an at-bat that can't end the game (see innings.js)
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rnd = (seed) => S.rng("dingers-career|" + seed);
@@ -235,6 +236,7 @@
   function setCrew(car) {
     const t = teamFor(car, car.level), key = `${car.level}|${t.id}`;
     if (car.crewKey === key) return;
+    TIES.leave(car); // the people here are remembered before the new ones arrive
     car.crewKey = key; car.crew = ST.crew(rnd(`${car.seed}|crew|${key}`));
     // a cast you can tell apart: the new manager, roommate and coach don't share a surname with anyone you already know
     const rn = rnd(`${car.seed}|crewNames|${key}`);
@@ -242,6 +244,8 @@
     const T = car.level === "MLB" && TMS() ? TMS().byId[car.club] : null;
     car.crewInfo = T ? { city: T.city || T.name, name: T.name } : { city: t.city, name: t.name };
     car.crewTeam = car.crewInfo.name;
+    if (car.level === "MLB" && car.mgrs && car.mgrs[car.club]) car.crew.mgr = car.mgrs[car.club]; // the club changed managers since the first one
+    const back = TIES.reunion(car); if (back) news(car, back.text, "story", "lou");
     L.meetPros(car);
   }
   const planOf = (lv) => W.PLAN[lv] || W.PLAN.A;
@@ -343,6 +347,8 @@
     if (g.ace) return car.level==="COL" ? `First look at ${car.people.ace.name} in front of the scouts.` : `College rematch against ${car.people.ace.name}.`;
     if (g.post) return g.label;
     if (g.town) return "Hometown night. Look for the bus crew behind first base.";
+    if (g.arms && TIES.active(car).some((f) => f.name === g.arms[0].name)) return TIES.say(car, g.arms[0], true);
+    const old = TIES.across(car, g); if (old) return `${old.name}, your old ${TIES.ROLE[old.role]} from the ${old.team}, is in the other dugout tonight.`;
     if (car.level==="MLB") {
       if (car.teams.some(t=>t.club===g.opp.id && t.club!==car.club)) return `A reunion with your old club, ${g.opp.full}.`;
       for (const [stat,marks] of [["hr",[1,10,50,100,200,300,400,500,600,700]],["h",[1,100,500,1000,1500,2000,2500,3000,3500]]]) {
@@ -404,6 +410,7 @@
       else if (A.club && A.club !== car.club && r2() < (car.flags.feud ? 0.3 : 0.2) && aceRoom(car, lv) && (lv !== "R" || W.complexOf(A.club) === W.complexOf(car.club))) { aceOn = true; opp = lv === "MLB" ? { id: A.club, full: teamFor({ club: A.club }, "MLB").full, club: A.club, mlb: true } : Object.assign(affiliate(A.club, lv), { parent: A.club }); }
     }
     const g = { n, opp, home, line, inns, arms: [aceOn ? aceArm(car) : starter, pen], pas: [], i: 0, mine: 0, town, key: `career-${car.seed}-${car.year}-${lv}-${n}-${car.n}`, ace: !!aceOn };
+    TIES.nameArms(car, g); // whose arms these are. What they throw was decided above and doesn't change
     if(lv==="MLB"&&!ser) g.session=Lg.day===0?"Opening Day":(Lg.day+1)%6===0?"Day game":"Night game";
     g.crowd = crowdFor(car, g, ser);
     if (ser) { g.post = true; g.label = `${W.roundName(car.post, ser)} · Game ${ser.wa + ser.wb + 1}`; }
@@ -458,7 +465,7 @@
       // the showcase is on a college field, not a big league park
       parkName: car.level === "COL" ? `${(g.home ? COL[car.college] : COL[g.opp.id] || COL[car.college] || {}).name || "College"} Field` : FARM_PARK[car.level],
       big: (clutch && i === 3) || !!g.post,
-      intro: `${i === 0 ? `Now batting${car.level === "COL" ? "" : ` for the ${teamFor(car, car.level).name || "home team"}`}, number ${car.p.num}, ${car.p.nick ? `${car.p.name.split(/\s+/)[0]} "${car.p.nick}" ${car.p.name.split(/\s+/).slice(1).join(" ")}` : car.p.name}. (Walk-up song: "${car.p.song}".) ` : ""}${g.post && i === 0 ? `${g.label}. ` : ""}${clutch && i === 3 ? "BIG MOMENT. The crowd is on its feet. " : ""}${sit}. ${goal}. On the mound: ${a.name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.${A ? (A.h2h.pa ? ` Your old rival. Career: ${A.h2h.h} for ${A.h2h.ab}.` : " The arm everyone's been talking about. First look.") : ""}${weak ? ` The scouting report is out: expect ${S.PITCHES[weak.t].short.toLowerCase()}s.` : ""}`,
+      intro: `${i === 0 ? `Now batting${car.level === "COL" ? "" : ` for the ${teamFor(car, car.level).name || "home team"}`}, number ${car.p.num}, ${car.p.nick ? `${car.p.name.split(/\s+/)[0]} "${car.p.nick}" ${car.p.name.split(/\s+/).slice(1).join(" ")}` : car.p.name}. (Walk-up song: "${car.p.song}".) ` : ""}${g.post && i === 0 ? `${g.label}. ` : ""}${clutch && i === 3 ? "BIG MOMENT. The crowd is on its feet. " : ""}${sit}. ${goal}. On the mound: ${a.name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.${A ? (A.h2h.pa ? ` Your old rival. Career: ${A.h2h.h} for ${A.h2h.ab}.` : " The arm everyone's been talking about. First look.") : TIES.say(car, a)}${weak ? ` The scouting report is out: expect ${S.PITCHES[weak.t].short.toLowerCase()}s.` : ""}`,
     };
     return sc;
   }
@@ -523,7 +530,7 @@
   function recordPA(car, sc, gs, log) {
     const g = car.game, res = log[log.length - 1].res, line = paLine(res);
     basePath(car, g, sc, res.kind, line, res.walkoff);
-    g.pas.push({ kind: res.kind, label: res.label, banner: res.walkoff ? "Walk-off " + res.banner.toLowerCase() : res.banner, runs: res.runs || 0, dist: res.dist || null, ev: res.ev || null, walkoff: !!res.walkoff, line, inn: sc.inn, ace: !!sc.ace });
+    g.pas.push({ kind: res.kind, label: res.label, banner: res.walkoff ? "Walk-off " + res.banner.toLowerCase() : res.banner, runs: res.runs || 0, dist: res.dist || null, ev: res.ev || null, walkoff: !!res.walkoff, line, inn: sc.inn, arm: sc.inn >= 7 ? 1 : 0, ace: !!sc.ace });
     g.i++; g.mine += res.runs || 0;
     J.record(car,res);
     track(car, log);
@@ -543,6 +550,7 @@
   }
   // the bookkeeping every featured at-bat gets, played or simmed: splits, the rival, records, first-time moments
   function paExtras(car, g, sc, res, line) {
+    DEEP.atBat(car, g, sc, res, line, true);
     const sp = car.splits || (car.splits = {}), lateClose = sc.inn >= 7 && Math.abs(sc.us - sc.them) <= 1;
     for (const key of [`vs${sc.ph || "R"}`, g.home ? "home" : "away", lateClose ? "late" : null, g.post ? "post" : null]) if (key) add(sp[key] || (sp[key] = blank()), line);
     if (sc.ace) L.aceAB(car, res, { dist: res.dist });
@@ -561,7 +569,7 @@
   }
   // you didn't want to play this at-bat: the sim plays it from your ratings
   function simPA(car, g) {
-    const r = rnd(`${g.key}|sim|${g.i}`), sc = moment(car, g), o = outcome(car, r), line = simLine(car, o, r), k = g.inns[g.i];
+    const r = rnd(`${g.key}|sim|${g.i}`), sc = moment(car, g), o = outcome(car, r, null, DEEP.late(car, sc)), line = simLine(car, o, r), k = g.inns[g.i];
     // Featured games have actual baserunners. Use those even when skipping a PA.
     const [first, second, third] = sc.runners;
     const count = first + second + third;
@@ -582,7 +590,7 @@
     // say what kind of out or hit it was (its own dice, so the game itself plays out the same)
     const w = simWord(o, runs, rnd(`${g.key}|simWord|${g.i}`));
     const res = { kind: o, label: w, banner: walkoff ? "Walk-off " + w.toLowerCase() : w, runs, hit: ["1B", "2B", "3B", "HR"].includes(o), walkoff };
-    g.pas.push({ kind: o, label: w, banner: res.banner, runs, sim: true, line, inn: k, walkoff, ace: !!sc.ace });
+    g.pas.push({ kind: o, label: w, banner: res.banner, runs, sim: true, line, inn: k, arm: k >= 7 ? 1 : 0, walkoff, ace: !!sc.ace });
     g.i++; if (walkoff) g.walkoff = true;
     car.simShare = (car.simShare || 0) * 0.97 + 0.03; // the sim played it: its share of your at-bats grows
     car.form = clamp(car.form * 0.9, -1, 1);
@@ -604,11 +612,11 @@
   // you take yourself never reads them
   function rates(car, level) {
     const Lv = LV[level], dv = { con: L.dev(car, "con"), pow: L.dev(car, "pow"), eye: L.dev(car, "dis") };
-    const g = (k) => ((dv[k] != null ? dv[k] : car.r[k]) - Lv.par) / 10, f = car.form * (0.6 - (L.dev(car, "cons") - 45) / 200), inj = car.injury && car.injury.through ? 0.85 : 1;
+    const g = (k) => ((dv[k] != null ? dv[k] : car.r[k]) - Lv.par) / 10, f = DEEP.formOf(car) * (0.6 - (L.dev(car, "cons") - 45) / 200), inj = car.injury && car.injury.through ? 0.85 : 1;
     const K = clamp(0.22 - 0.03 * g("con") - 0.015 * g("eye") - 0.02 * f, 0.08, 0.4);
     const BB = clamp(0.08 + 0.015 * g("eye"), 0.03, 0.18);
     const HR = clamp((0.028 + 0.011 * g("pow") + 0.004 * f) * inj, 0.003, 0.1);
-    const T3 = clamp(0.004 + 0.003 * g("spd"), 0, 0.02);
+    const T3 = clamp(0.004 + 0.003 * (g("spd") + DEEP.adj(car, "spd") / 10), 0, 0.02);
     const D2 = clamp(0.045 + 0.006 * g("pow") + 0.004 * g("con"), 0.02, 0.09);
     const S1 = clamp(0.145 + 0.02 * g("con") + 0.006 * g("spd") + 0.01 * f, 0.08, 0.24);
     const pl = car.pl;
@@ -626,8 +634,9 @@
     if (s > 0) { base.K = clamp(base.K + 0.075 * s, 0, 0.5); base.BB *= 1 - 0.15 * s; base["1B"] *= 1 - 0.25 * s; base["2B"] *= 1 - 0.35 * s; base["3B"] *= 1 - 0.35 * s; base.HR *= 1 - 0.4 * s; }
     return base;
   }
-  function outcome(car, r, level) {
+  function outcome(car, r, level, clutch) {
     const p = rates(car, level || car.level); let x = r();
+    if (clutch) { p.K = Math.max(0.05, p.K - clutch); p["1B"] += clutch * 0.7; p.HR += clutch * 0.3; } // the clutch specialty, late in a close game
     for (const k of ["HR", "3B", "2B", "1B", "BB", "K"]) { if (x < p[k]) return k; x -= p[k]; }
     return "OUT";
   }
@@ -637,7 +646,9 @@
     l.rbi = o === "HR" ? 1 + (r() < 0.4) + (r() < 0.15) : o === "2B" || o === "3B" ? +(r() < 0.45) + (r() < 0.1) : o === "1B" ? +(r() < 0.22) : o === "OUT" ? +(r() < 0.05) : o === "BB" ? +(r() < 0.03) : 0;
     const on = o === "1B" || o === "BB" || o === "2B" || o === "3B";
     if (o === "HR") l.r = 1; else if (on && r() < (o === "3B" ? 0.7 : o === "2B" ? 0.5 : 0.33)) l.r = 1;
-    if ((o === "1B" || o === "BB") && car.r.spd > 50 && r() < (car.r.spd - 50) / 120) l.sb = 1;
+    const spd = car.r.spd + DEEP.adj(car, "spd");
+    if ((o === "1B" || o === "BB") && spd > 50 && r() < (spd - 50) / 120) l.sb = 1;
+    if (o !== "K" && o !== "BB" && l.rbi < 4) l.rbi += DEEP.extraRBI(car, r);
     return l;
   }
   // simulate whole games you don't play (between featured games). Returns their line and each game's result
@@ -681,7 +692,7 @@
   }
   function injuryRoll(car, r) {
     if (car.injury || car.flags.injCD > 0 || (car.season.injN || 0) >= 2) return; // at most two knocks a season, a month apart
-    if (r() < (80 - car.r.dur) / 3500 * (1 + Math.max(0, car.age - 32) * 0.15) * (car.perks && car.perks.nutri ? 0.5 : 1) * (car.perks && car.perks["eq-guard"] ? 0.7 : 1)) {
+    if (r() < (80 - car.r.dur) / 3500 * (1 + Math.max(0, car.age - 32) * 0.15) * (car.perks && car.perks.nutri ? 0.5 : 1) * (car.perks && car.perks["eq-guard"] ? 0.7 : 1) * DEEP.hurt(car)) {
       const parts = ["wrist", "hamstring", "shoulder", "ankle", "oblique"], part = pick(r, parts), games = 6 + Math.floor(r() * 12);
       car.flags.injCD = 30; car.season.injN = (car.season.injN || 0) + 1;
       const roll = rnd(car.seed + "|medical|" + car.year + "|" + car.n), severity = roll();
@@ -803,10 +814,11 @@
     // daily goals count only the at-bats you played yourself
     const mine = g.pas.filter((p) => !p.sim), mineLine = blank(); for (const p of mine) add(mineLine, p.line);
     L.daily(car); recap.daily = L.dailyTick(car, "game", { mine: mine.length ? { line: mineLine, won, aceH: mine.filter((p) => p.ace && ["1B", "2B", "3B", "HR"].includes(p.kind)).length } : null });
+    DEEP.afterGame(car, g, recap, helpers(car));
     J.game(car,g,recap,mine);
     logBoxes(car,[{opp:g.opp.full,won,line,session:g.session,score:us+"–"+them,day:g.post?null:car.league?.day}]);
     car.game = null;
-    if (g.post) { postGame(car, won, recap); car.last = recap; return recap; }
+    if (g.post) { postGame(car, won, recap); DEEP.dayDone(car, g, recap, helpers(car)); car.last = recap; return recap; }
     // between this game and the next: the games you don't play
     // On a recall the farm schedule may leave fewer games than the MLB calendar.
     // Spread the outstanding team dates across the remaining featured games.
@@ -834,6 +846,7 @@
     if (car.season.bigLeague && car.league) W.catchUp(car.season.bigLeague, Math.max(0, Math.min(car.league.day, car.season.bigLeague.total) - car.season.bigLeague.day));
     if (car.level === "MLB") { midseason(car); recap.deal = deadline(car); recap.option = optionDown(car); }
     recap.promo = progress(car);
+    DEEP.dayDone(car, g, recap, helpers(car));
     car.last = recap;
     return recap;
   }
@@ -891,7 +904,7 @@
     if (!X.afterGame(car, g, helpers(car))) ST.afterGame(car, Object.assign({}, line, { walkoff: g.walkoff }), r, helpers(car));
   }
   function trophy(car, id) { if (!car.trophies[id]) { car.trophies[id] = { y: car.year, age: car.age }; const t = ST.TROPHIES.find((x) => x[0] === id); if (t) news(car, `Trophy case: ${t[1]}.`, "trophy"); } }
-  function award(car, name, id) { car.awards.push({ y: car.year, name }); if (id) trophy(car, id); news(car, `${car.p.name} is named ${name}.`, "big", "sunny"); }
+  function award(car, name, id) { car.awards.push({ y: car.year, name }); DEEP.tell(car, "AWARD_WON", `award-${car.year}-${name}`, { significance: name, intensity: /Most Valuable|World Series/.test(name) ? 3 : /Week/.test(name) ? 1 : 2, data: { y: car.year, name } }); if (id) trophy(car, id); news(car, `${car.p.name} is named ${name}.`, "big", "sunny"); }
   // the prospect list: young, good, high up the ladder, and hitting
   function rankScore(car) { const s = slash(car.season.stats.pa >= 30 ? car.season.stats : car.career); return ovr(car) + Math.max(0, 25 - car.age) * 1.3 + LV[car.level].i * 2.2 + clamp((s.ops - 0.72) * 30, -6, 8) + (car.draft && car.draft.pick <= 30 ? 2 : 0) + (car.rep || 0) / 25; }
   function rankUpdate(car) {
@@ -907,8 +920,8 @@
   function helpers(car) {
     const t = car.crewInfo || {};
     const H = { nm: car.p.name, team: t.name || "club",
-      news: (x, k, by) => news(car, x, k || "story", by), fans: (d) => { car.fans = clamp(car.fans + L.fanMove(car, d), 0, 100); }, chem: (d) => { car.chem = clamp(car.chem + d, -3, 3); },
-      trust: (d) => { car.trust = clamp(car.trust + d, -3, 3); }, form: (d) => { car.form = clamp(car.form + d, -1, 1); },
+      news: (x, k, by) => news(car, x, k || "story", by), fans: (d) => { car.fans = clamp(car.fans + L.fanMove(car, DEEP.gain(car, "fans", d)), 0, 100); }, chem: (d) => { car.chem = clamp(car.chem + DEEP.gain(car, "chem", d), -3, 3); },
+      trust: (d) => { car.trust = clamp(car.trust + DEEP.gain(car, "trust", d), -3, 3); }, grow: (k, d) => L.grow(car, k, d), form: (d) => { car.form = clamp(car.form + d, -1, 1); },
       // the story's ratings changes go to the development ratings (never the swing); speed, fielding and durability are the sim's
       bump: (k, d) => (DEVK[k] ? L.grow(car, DEVK[k], d) : bump(car, k, d)),
       cash: (d, why) => L.pay(car, d, why || (d > 0 ? "Story" : "Story expense")), flag: (k) => { car.flags[k] = 1; }, trophy: (id) => trophy(car, id),
@@ -1093,6 +1106,7 @@
     car.pending = car.pending.filter((e) => e !== ev);
     const nm = car.p.name;
     if (ev.cross) return X.resolve(car, ev, k, helpers(car));
+    if (DEEP.resolve(car, ev, k, helpers(car))) return;
     if(J.resolve(car,ev,k)) return;
     if (ev.story) {
       L.dailyTick(car,"talk",1);
@@ -1245,7 +1259,7 @@
     const rp = clamp(pk + clamp(Math.round((0.55 - car.rival.q) * 40 + (r() - 0.5) * 12), -18, 18), 1, 600);
     car.rival.pick = rp === pk ? pk + 1 : rp; car.rival.club = clubAt(car.rival.pick);
     car.draft = { pick: pk, round: roundOf(pk), year: car.year, club: null, bonus: 0, senior: car.age >= 21 };
-    car.stage = "draft";
+    car.stage = "draft"; if (car.draft.year) TALE.beat(car, "draft");
   }
   // the bonus for a pick: about the slot value, smaller for a senior
   function slot(pk, senior) { const v = pk <= 315 ? Math.max(150000, 9.8e6 * Math.exp(-(pk - 1) / 26)) : 150000; return Math.round(v * (senior ? 0.55 : 1) / 5000) * 5000; }
@@ -1284,7 +1298,8 @@
     car.level = start; car.lvGames = 0; car.stage = "debut"; car.rival.level = d.pick < car.rival.pick && start !== "R" ? "A" : start;
     L.aceStep(car, "draft");
     arrive(car, start, true);
-    startSeason(car); car.scenes.push({ id: "bus" });
+    startSeason(car); car.scenes.push({ id: "bus" }); TALE.beat(car, "signed");
+    DEEP.tell(car, "CONTRACT_SIGNED", "draft", { significance: `Signs for ${money(d.bonus)}`, data: { kind: "draft", club: d.club, pick: d.pick, round: d.round, bonus: d.bonus } });
     L.post(car,{who:"@DraftDesk",kind:"analyst",t:`Pick ${car.draft.pick} • ${car.p.name} reports to ${teamFor(car,car.level).full}. First stop, ${FARM_PARK[car.level]}.`,likes:60+car.fans});
     news(car, `${car.p.name} reports to the ${affiliate(car.club, start).full} (${LV[start].name}) to begin a pro career.`, "big", "sunny");
   }
@@ -1355,6 +1370,7 @@
       move(car, to); arrive(car, to); car.lvObj.push({ id: "bounce", t: "Bounce back: a multi-hit game", done: false }); car.flags.slumpAt = to; car.trust = clamp(car.trust + 1, -3, 3);
       news(car, `${car.p.name} is sent down to the ${affiliate(car.club, to).full} to get right. Manager: "It's a reset, not a verdict. Hit and you're back."`, "story", "marv");
       car.scenes.push({ id: "demote", from: lv, to });
+      DEEP.tell(car, "DEMOTION", `down-${car.year}-${car.n}`, { significance: `${LV[lv].name} to ${LV[to].name}`, data: { from: lv, to } }); L.voice(car, "demote", { what: LV[to].name });
       return { down: to, from: lv };
     }
     if (R.games >= R.min && R.pct >= 100) {
@@ -1365,6 +1381,7 @@
       if (skip) { trophy(car, "skip"); news(car, `${car.p.name} skips ${LV[nextLevel(from)].name} entirely: straight from ${LV[from].name} to ${LV[to].name}.`, "big", "sunny"); }
       if (car.flags.bounce && LV[to].i >= LV[car.flags.bounce].i) { trophy(car, "bounce"); car.flags.bounce = null; }
       car.scenes.push({ id: "promo", from, to, skip, mentor, hits });
+      DEEP.mile(car, "promo", { t: `Promoted to ${LV[to].name}`, stats: { hits }, from }); DEEP.tell(car, "PROMOTION", `up-${car.year}-${car.n}`, { significance: `${LV[from].name} to ${LV[to].name}`, data: { from, to, skip } }); L.voice(car, "promo", { what: LV[to].name });
       L.post(car,{who:"@FarmReport",kind:"analyst",t:`${car.p.name} is headed to ${affiliate(car.club,to).full} after ${hits} hits in ${LV[from].name}. ${skip?"Skipped a level!":"Next stop, "+FARM_PARK[to]+"."}`,likes:90+car.fans});
       if (!car.book.some((m) => m.id === "promo1")) L.memory(car, "promo1", { kind: "level", title: "First promotion", head: `${LV[from].name} to ${LV[to].name}`, text: `"Close the door." Your stomach dropped. Then he grinned.` });
       news(car, `${car.p.name} is promoted to the ${affiliate(car.club, to).full} (${LV[to].name}).`, "big", "sunny");
@@ -1404,7 +1421,7 @@
     const ops = me.pa >= 100 ? s.ops : prev && prev.pa >= 150 ? slash(prev).ops : null;
     if (ops == null) return;
     const before = (car.mlb.pa || 0) - me.pa;
-    if (!se.bench && before >= 450 && ops < (car.mlbRunway > 0 ? 0.58 : 0.6)) {
+    if (!se.bench && before >= 450 && ops < (car.mlbRunway > 0 ? 0.58 : 0.6) - (car.trust >= 1 ? 0.02 : car.trust <= -1 ? -0.01 : 0)) { // trust buys time, or costs it
       se.bench = 1;
       if (!se.benchNews) { se.benchNews = 1; news(car, `${car.p.name} loses the everyday job. Manager ${car.crew.mgr}: "${car.mlbRunway > 0 ? "The locker stays yours. " : ""}The lineup card has to be earned." Starts come every other day until the bat wakes up.`, "story", "marv"); }
     } else if (se.bench && me.pa >= 100 && s.ops >= 0.62) {
@@ -1422,6 +1439,7 @@
     if ((car.svc || 0) >= 5) { if (!se.onNotice) { se.onNotice = 1; news(car, `The club asked ${car.p.name} to work it out in Triple-A. With five years in the majors, ${car.p.name} can say no, and did. Now the bat has to answer.`, "story", "marv"); } return null; }
     if (car.options <= 0) { if (!se.onNotice) { se.onNotice = 1; news(car, `${car.p.name} is out of minor league options. The club can't send ${car.p.name} down anymore: hit, or face the winter.`, "story", "marv"); } return null; }
     se.optioned = 1; car.options--; car.stage = "minors"; move(car, "AAA"); arrive(car, "AAA"); car.flags.bounce = "MLB";
+    DEEP.tell(car, "DEMOTION", `down-${car.year}-${car.n}`, { significance: "Optioned to Triple-A", data: { from: "MLB", to: "AAA" } }); L.voice(car, "demote", { what: "Triple-A" });
     news(car, `${car.p.name} is optioned to the ${affiliate(car.club, "AAA").full}. Manager: "Go get your swing back. The locker stays yours." Options left: ${car.options}.`, "story", "marv");
     car.scenes.push({ id: "demote", from: "MLB", to: "AAA" });
     return { down: "AAA", from: "MLB" };
@@ -1442,12 +1460,14 @@
     car.stage = "mlb"; car.lvGames = 0; car.ready = null;
     if (car.flags.bounce) { trophy(car, "bounce"); car.flags.bounce = null; }
     if (car.mlDeal) { car.mlDeal = 0; trophy(car, "comeback"); news(car, `COMEBACK: released, signed to a minor league deal, and now back in the big leagues. ${car.p.name} made it all the way back.`, "big", "sunny"); L.memory(car, `comeback${car.year}`, { kind: "big", title: "The comeback", head: `${car.p.name} is back in the majors`, text: "Released, a minor league deal, a long spring in Triple-A. And then the call, again. The second one meant more.", gold: true }); }
+    DEEP.tell(car, "PROMOTION", `up-${car.year}-${car.n}`, { significance: "Recalled to the majors", data: { from, to: "MLB", recall: true } });
     news(car, `${car.p.name} is recalled from ${LV[from].name}. Back in the big leagues.`, "big", "sunny");
     car.scenes.push({ id: "promo", from, to: "MLB" });
     return { to: "MLB", from, recall: true };
   }
   function callUp(car, from) {
     L.post(car,{who:"@RosterWire",kind:"analyst",t:`Confirmed. ${teamFor(car,"MLB").full} are calling up ${car.p.name} from ${LV[from].name}. Save that ticket stub.`,likes:1400+car.fans*12});
+    DEEP.tell(car, "MLB_CALL_UP", "callup", { significance: "The call to the majors", data: { from, to: "MLB" } });
     car.stage = "callup"; trophy(car, "show"); news(car, `THE CALL. ${car.p.name} is headed to the big leagues.`, "big", "sunny");
     L.memory(car, "callup", { kind: "big", title: "The call-up", head: "Pack a bag", text: "11:48 p.m., a hotel room on the road. The manager never calls this late.", team: teamFor(car, "MLB").full, gold: true });
     return { to: "MLB", from };
@@ -1496,6 +1516,8 @@
     car.game = null; car.stage = "mlb"; car.lvGames = 1; car.ready = null; car.goal = null;
     if (p.line.h) trophy(car, "debutHit"); car.fans = clamp(car.fans + 10, 0, 100);
     news(car, `${car.p.name}'s first big league at-bat: ${p.banner.toLowerCase()}${p.dist && p.kind === "HR" ? `, ${p.dist} feet` : ""}.`, "big", "sunny");
+    DEEP.mile(car, "debut", { opp: g.opp.full, by: g.arms[1].name, park: parkFor(car, g), what: p.banner, dist: p.dist || undefined, stats: { h: p.line.h, ab: p.line.ab }, score: us + "–" + them, big: 1 });
+    DEEP.tell(car, "MLB_DEBUT", "debut", { opponent: g.opp.full, stadium: parkFor(car, g), significance: `Big league debut: ${p.banner.toLowerCase()}`, data: car.debut }); L.voice(car, "debut");
     const P = L.people(car);
     L.memory(car, "debut", { kind: "big", title: "Big league debut", head: `${car.p.name}, number ${car.p.num}, makes a major league debut`, text: `First at-bat: ${p.banner.toLowerCase()}, against the ${g.opp.full}. In the stands: the family, a sign with glitter${P.coach ? `, and ${P.coach.name}, the hitting coach from rookie ball` : ""}${P.kid ? `, and ${P.kid.name} in a homemade jersey` : ""}.`, team: teamFor(car, "MLB").full, opp: g.opp.full, level: "MLB", stats: p.banner + " · " + (won ? "W " : "L ") + us + "–" + them, gold: true });
     if (p.line.h && !car.book.some((m) => m.id === "mlbHit")) { L.memory(car, "mlbHit", { kind: "first", title: "First big league hit", head: "In the very first at-bat", text: `A ${p.banner.toLowerCase()} off ${g.arms[1].name}. The ball's in a case already.`, team: teamFor(car, "MLB").full, gold: true }); trophy(car, "mlbHit"); }
@@ -1534,6 +1556,7 @@
     const ask = car.flags.deadline, r = rnd(`${car.seed}|deadline|${car.year}`);
     const chance = ask === "request" ? 0.8 : ask === "explore" ? 0.3 : ask === "commit" ? 0 : 0.04;
     car.flags.deadline = null;
+    if (car.contract && car.contract.ntc && ask !== "request") return null; // a no-trade clause means it
     if (r() >= chance) return null;
     const me = W.byId(car.league, car.club), pool = car.league.teams.filter((t) => t.club !== car.club).sort((a, b) => W.pct(b) - W.pct(a)).slice(0, 8);
     const rv = car.rival.level === "MLB" && car.rival.club && car.rival.club !== car.club && pool.some((t) => t.club === car.rival.club) && r() < 0.35 ? car.rival.club : null;
@@ -1553,6 +1576,7 @@
     const T = teamFor(car, car.level).full, F = teamFor({ club: from }, "MLB").full;
     if (why !== "fa") { trophy(car, "traded"); news(car, `TRADED: ${car.p.name} goes from the ${F} to the ${T}.`, "big", "priya"); car.scenes.push({ id: "trade", from, to: club }); L.memory(car, `trade${car.year}${club}`, { kind: "move", title: "Traded", head: `${car.p.name} joins the ${T}`, text: `Your agent called at 6:10 a.m. By noon your locker in ${F.split(" ").slice(0, -1).join(" ") || "the old clubhouse"} was empty.`, team: T }); }
     else { car.scenes.push({ id: "fa", from, to: club }); L.memory(car, `fa${car.year}${club}`, { kind: "move", title: "Free agent signing", head: `${car.p.name} signs with the ${T}`, text: "A press conference, a new jersey held up for the cameras, a new city to learn.", team: T, gold: true }); }
+    L.voice(car, "traded", { club: clubName(club) });
     if (car.rival.club === club) { news(car, `Plot twist: ${car.rival.name}, the draft-class rival, is now ${car.p.name}'s teammate. Their lockers are next to each other. Somebody did that on purpose.`, "rival", "lou"); L.rel(car, "rival", 20, "Became teammates"); }
   }
   // the regular season is over: awards, and the postseason or the winter
@@ -1581,7 +1605,7 @@
       trophy(car, "october"); news(car, `OCTOBER: the ${teamFor(car, "MLB").full} are in, as the No. ${sd.indexOf(car.club) + 1} seed.`, "big", "sunny");
       // the top two seeds wait out the wild card round
       if (sd.indexOf(car.club) <= 1) { W.simRound(car.post, car.league); W.advance(car.post, car.league); }
-      matchups(car);
+      matchups(car); L.voice(car, "october"); TALE.beat(car, "october");
       return "post";
     }
     news(car, `The ${teamFor(car, "MLB").full} miss the postseason. ${car.p.name} finishes at ${f3(s.avg)} with ${me.hr} homers and ${me.rbi} RBI.`, "story", "marv");
@@ -1619,11 +1643,14 @@
     if (mvp) award(car, "World Series MVP", "psMVP");
     news(car, `WORLD CHAMPIONS. The ${teamFor(car, "MLB").full} win the World Series. ${car.p.name}: ${pl.h} for ${pl.ab}${pl.hr ? `, ${pl.hr} HR` : ""} in October.`, "big", "sunny");
     L.memory(car, `champ${car.year}`, { kind: "champ", title: "World Series champions", head: `${car.year} World Champions: the ${teamFor(car, "MLB").full}`, text: `Confetti in your hair for a week. ${mvp ? "And the World Series MVP trophy on the passenger seat. " : ""}A parade where you could hear ${car.p.town ? car.p.town : "your hometown"} cheering from three states away.`, stats: `${pl.h}-for-${pl.ab}, ${pl.hr} HR in October`, gold: true });
+    DEEP.mile(car, "champ", { t: `${car.year} World Series champions`, stats: { h: pl.h, ab: pl.ab, hr: pl.hr }, big: 1 }); DEEP.tell(car, "CHAMPIONSHIP", `champ-${car.year}`, { significance: "World Series champions", data: { y: car.year, mvp, line: pl } }); L.voice(car, "champ");
     car.scenes.push({ id: "champ", mvp });
   }
+  const strIn = (car) => (club) => { const t = car.league && W.byId(car.league, club); return t ? t.str : 0.5; };
   // the season's over (no October, or October's done): contracts, sponsors, then a new year
   function winterStart(car) {
     car.stage = "winter";
+    { const H = helpers(car); DEEP.seasonEnd(car, H); DEEP.winter(car, H, car.league && car.league.level === "MLB" ? car.league : null, car.post); }
     clubWinter(car);
     if (review(car)) news(car,review(car),"story","priya");
     const relWhy = releaseCheck(car);
@@ -1635,11 +1662,12 @@
     if (car.contract) car.contract.left = Math.max(0, car.contract.left - 1);
     if ((car.svc || 0) >= 10) trophy(car, "decade");
     if (car.seasons.filter((s) => s.level !== "COL").length >= 10) trophy(car, "decade");
-    const strOf = (club) => { const t = car.league && W.byId(car.league, club); return t ? t.str : 0.5; };
+    const strOf = strIn(car);
     mentorWinter(car);
     if (relWhy) { release(car, relWhy); return "winter"; }
     L.winter(car, strOf);
     if (!car.offers) L.sponsorOffer(car, "winter");
+    if (!mustRetire(car)) TALE.beat(car, "winterBig");
     return "winter";
   }
   // a new year in the big leagues
@@ -1647,7 +1675,7 @@
     if (car.stage !== "winter" || car.offers) return false;
     if (car.contract && car.contract.left <= 0 && car.level === "MLB") car.contract = L.contract({ club: car.club, years: 1, salary: Math.max(L.MIN, Math.round(L.worth(car) * 0.8 / 50000) * 50000), kind: "min" });
     car.year++; car.age++; offseason(car); car.post = null;
-    L.sponsorSeason(car);
+    L.sponsorSeason(car, helpers(car));
     const inMinors = car.level !== "MLB";
     car.stage = inMinors ? "minors" : "mlb"; car.lvGames = 0; startSeason(car);
     if (inMinors) arrive(car, car.level);
@@ -1661,6 +1689,7 @@
     }
     if (car.age >= 32) news(car, `${car.p.name} turns ${car.age}. ${L.pv(car, { grinder: "Still first in the cage.", quiet: "Still says nothing. Still hits.", showman: "Still has the bat flip. Slightly lower trajectory.", clown: "Still pranks the rookies. Slower getaway now." })}`, "story");
     spring(car);
+    { const H = helpers(car); DEEP.newManager(car, H); DEEP.spring(car, H); DEAL.signature(car); }
     return true;
   }
   /* ---------- released: a club lets you go. You choose a minor league deal somewhere else, or retirement ---------- */
@@ -1727,6 +1756,8 @@
   function retire(car) {
     if (!canRetire(car) && !mustRetire(car)) return null;
     const h = L.ballot(car, L.hof(car));
+    { const H = helpers(car), last = car.last; ARC.closeAll(car, H); if (last && last.line) DEEP.mile(car, "last", { opp: last.opp, stats: { h: last.line.h, ab: last.line.ab, hr: last.line.hr }, score: `${last.us}–${last.them}`, what: `${last.line.h} for ${last.line.ab}`, big: 1 }); }
+    car.pending = []; car.ask = null; car.sgoal = null;
     car.stage = "retired"; car.retired = { year: car.year, age: car.age, hof: h, teams: Array.from(new Set(car.teams.map((t) => t.club))) };
     if (!car.flags.relRetire) trophy(car, "farewell"); // a farewell tour is for going out on your own terms, not after a release
     news(car, `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.`, "big", "sunny");
@@ -1738,7 +1769,9 @@
       L.memory(car,"rafters",{kind:"award",title:"Number retired",head:teamFor(car,"MLB").full,text:"Number "+car.p.num+" joins the rafters.",gold:true});
     }
     if(loyal>=10&&h.inducted)J.scene(car,"statue","Outside the gates","A bronze figure stands in your "+car.p.stance+" stance.","The inscription reads "+car.p.name+" · "+car.mlb.h+" hits.");
-    car.scenes.push({ id: "retire" });
+    car.scenes.push({ id: "retire" }); L.voice(car, "retire"); if (car.debut) TALE.beat(car, "after", { rookie: affiliate(car.club, "R").full });
+    DEEP.tell(car, "RETIREMENT", "retire", { significance: `Retires after ${car.svc || 0} big league seasons`, stats: { h: car.mlb.h, hr: car.mlb.hr, rbi: car.mlb.rbi }, data: { svc: car.svc || 0, titles: car.titles || 0, score: h.score } });
+    if (h.inducted) DEEP.tell(car, "HALL_OF_FAME", "hof", { significance: "Elected to the Hall of Fame", data: { score: h.score, first: h.first, ballot: h.ballot } });
     if (h.inducted) {
       const interview=car.seasons.flatMap(x=>x.decisions||[]).at(-1);
       if(interview) J.scene(car,"column","The last column","I was skeptical when you chose “"+interview.choice+".”","I kept that interview. Today I wrote your name on my ballot.");
@@ -1798,6 +1831,7 @@
       move(car, "MLB"); W.catchUp(car.league, Math.max(0, car.league.total - car.league.day)); car.lvGames = 0;
       return winterStart(car);
     }
+    { const H = helpers(car); DEEP.seasonEnd(car, H); DEEP.winter(car, H, null, null); }
     clubWinter(car); // the big league club's winter, shown on the season-end screen
     Y.gloveAward(car);
     // awards: the league's best, the best rookie, and the round numbers
@@ -1812,9 +1846,10 @@
     const s = slash(car.season.stats);
     news(car,review(car) || `${car.year} · ${car.season.team} closes the season.`, "story","priya");
     car.year++; car.age++; offseason(car);
-    L.sponsorSeason(car);
+    L.sponsorSeason(car, helpers(car));
     startSeason(car);
     spring(car);
+    if (!car.scenes.length) TALE.beat(car, "winterFarm");
     // a prospect who stalls: the organization lets go
     const lvi = LV[car.level].i;
     if (car.age >= 31 || (car.age >= 26 && lvi <= LV.AA.i && s.ops < 0.62) || (car.age >= 28 && s.ops < 0.68)) release(car, "minors");
@@ -1876,6 +1911,7 @@
     if (car.people.ace && !car.people.ace.school) car.people.ace.school = COLLEGES.find((c) => c.id !== car.college).id;
     if (car.club && car.people.ace.level === "COL") L.aceStep(car, "draft");
     if (!car.crew && car.season) setCrew(car); else L.meetPros(car);
+    DEEP.clean(car);
     if (car.club && !car.teams.length) car.teams.push({ club: car.club, y: car.draft ? car.draft.year : car.year, how: "draft" });
     if ((car.v || 1) < 2) {
       if (car.stage === "callup" && car.level === "MLB") { car.level = "AAA"; if (car.season) { car.season.level = "AAA"; car.season.team = teamFor(car, "AAA").full; } } // v1 set the level at the call; v2 sets it at the debut
@@ -1902,7 +1938,7 @@
   function exportCode(car) { const s = JSON.stringify(car); let b = ""; const u = new TextEncoder().encode(s); for (let i = 0; i < u.length; i++) b += String.fromCharCode(u[i]); return "DGC1." + btoa(b); }
   function importCode(code) {
     const m = /^DGC1\.([A-Za-z0-9+/=\s]+)$/.exec(String(code || "").trim()); if (!m) return null;
-    try { const b = atob(m[1].replace(/\s+/g, "")), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const c = JSON.parse(new TextDecoder().decode(u)); return c && [1,2,3,VERSION].includes(c.v) && c.p && c.r && c.season ? c : null; } catch (e) { return null; }
+    try { const b = atob(m[1].replace(/\s+/g, "")), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const c = JSON.parse(new TextDecoder().decode(u)); return c && [1,2,3,4,VERSION].includes(c.v) && c.p && c.r && c.season ? c : null; } catch (e) { return null; }
   }
   // the short version of a finished career, kept after it's gone (the Hall of careers on this device)
   function summary(car) {
@@ -1920,8 +1956,8 @@
       if (until && until(car)) return true;
       const nx = next(car);
       if (nx.k === "scene") { car.scenes.shift(); continue; }
-      if (nx.k === "choice") { const ch = nx.ev.choices; resolve(car, nx.ev.id, nx.ev.id === "school" ? ch[ch.length - 1][0] : ch[0][0]); continue; }
-      if (nx.k === "offers") { answerOffer(car, nx.kind === "fa" || nx.kind === "rel" ? 0 : nx.kind === "spons" ? "yes" : nx.kind === "ext" ? "yes" : "take"); continue; }
+      if (nx.k === "choice") { const ch = nx.ev.choices; if (o.choose) { resolve(car, nx.ev.id, o.choose(nx.ev, car)); continue; } resolve(car, nx.ev.id, nx.ev.id === "school" ? ch[ch.length - 1][0] : ch[0][0]); continue; }
+      if (nx.k === "offers") { if (o.offer) { answerOffer(car, o.offer(nx, car)); continue; } answerOffer(car, nx.kind === "fa" || nx.kind === "rel" ? 0 : nx.kind === "spons" ? "yes" : nx.kind === "ext" ? "yes" : "take"); continue; }
       if (nx.k === "draft") { drafted(car, o.club || "SEA"); continue; }
       if (nx.k === "showcaseEnd") { endShowcase(car); continue; }
       if (nx.k === "seasonEnd") { endSeason(car); continue; }
@@ -1944,11 +1980,11 @@
     return null;
   }
 
-  const api = { tidy, review, J, X, Y, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
+  const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
-  L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });
+  DEEP.bind(api, L, W); L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareer = api;
 })(typeof self !== "undefined" ? self : this);
