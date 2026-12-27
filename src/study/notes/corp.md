@@ -337,6 +337,10 @@ the cost of debt and the cost of equity. More debt does not automatically lower 
 earned on the proceeds. A spin-off removes the unit's profit with no proceeds, but shareholders still own it directly.
 From CR2, CR3 and DV17.
 
+**CORP-CR18 [confirmed]** **First look at a restructuring.** Ask what is happening, when, why, and whether it is material. A deal can matter because it is
+large next to the company, or because it doesn't fit what you expected of its strategy. *CFA Institute reading on corporate
+restructuring, Deloitte divestiture survey (search extracts, December 27, 2026).*
+
 **CORP-CR17 [flagged]** Size thresholds for when a restructuring is material enough to model. No free source found. Searched again December 23, 2026 and left out for good.
 
 ### Worked example

@@ -54,6 +54,9 @@ files = [(t["sets"], t["id"]) for t in plan["topics"] if "sets" in t] + [(m["fil
 nsets = nq = nsums = 0
 look = []
 place = [0, 0, 0]
+MODULES = json.loads((DATA / "modules.json").read_text())["topics"]
+module = {n: m["id"] for t in MODULES for m in t["modules"] for n, _ in m["notes"]}
+practice = dict.fromkeys(module.values(), 0)
 for name, topic in files:
     d = json.loads((DATA / name).read_text())
     if topic is None and len(d["sets"]) != 22:
@@ -83,6 +86,8 @@ for name, topic in files:
             nq += 1
             place[q["answer"]] += 1
             used.add(q["note"])
+            if topic and q["note"] in module:
+                practice[module[q["note"]]] += 1
             if status.get(q["note"]) not in ("confirmed", "derived"):
                 bad.append(f"{where}: note {q['note']} is {status.get(q['note'], 'missing')}")
             if len(q["choices"]) != 3 or len(q["why"]) != 3 or not all(q["choices"]) or not all(q["why"]) or not q["c"]:
@@ -103,6 +108,10 @@ for name, topic in files:
                         bad.append(f"{where}: {'wrong sum' if ok is False else 'unreadable sum'}: {left} = {right}")
                 if numeric and first_number(c) not in results:
                     look.append(f"look: {where}: no sum gives the choice {c}")
+
+if len(practice) != 51:
+    bad.append(f"modules.json has {len(practice)} modules, the 2027 outline has 51")
+bad += [f"module {m}: {n} practice questions, needs at least 20" for m, n in practice.items() if n < 20]
 
 bad += [f"{p}: doesn't match the notes, run python3 tools/build_study_notes.py" for p in build_study_notes.stale()]
 

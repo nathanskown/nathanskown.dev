@@ -1,6 +1,6 @@
 # Financial Statement Analysis
 
-Exam weight 10-15%. Six modules in the 2027 outline. Checked December 23, 2026.
+Exam weight 10-15%. Six modules in the 2027 outline. Checked December 27, 2026.
 Status marks and rules: see `README.md`. Worked examples use fictional figures.
 
 ## Source keys
@@ -223,6 +223,11 @@ liabilities gains, because the debt is repaid in cheaper units. *Also stated in 
 **FSA-MN13 [confirmed]** **Effective tax rate and profit mix.** A multinational's effective tax rate moves with where it earns profit. More profit in low-tax countries lowers it. The
 tax note shows this as a line for foreign rate differences. *KPMG effective tax rate study, NBER Digest (2014) (search extracts, December 23, 2026), and arithmetic.*
 
+**FSA-MN14 [confirmed]** **Three kinds of currency.** Functional currency: the one of the main economy a business works in, judged first by what
+drives its selling prices and its costs. Presentation currency: the one the statements are shown in, which can be any. Local
+currency: the one of the country it sits in. A subsidiary's local and functional currencies can differ.
+*IFRS (IAS 21), KPMG and BDO articles on IAS 21 (search extracts, December 27, 2026).*
+
 ### Worked example
 Local net assets 250. Monetary assets 100, monetary liabilities 350. The rate moves from 1.00 to 1.20, balances constant.
 - Current rate: 250 x 0.20 = **+50** to OCI.
@@ -269,6 +274,13 @@ whatever the vignette defines.
 **FSA-FI8 [confirmed]** **Coverage of bad loans.** `Coverage of bad loans = allowance / nonperforming loans`. Higher means more cushion. Other versions use net charge-offs and
 need defining in the question. *ECB banking supervision, BBVA, American Banker (search extracts, December 23, 2026).*
 
+**FSA-FI9 [confirmed]** **How banks differ.** Debt is a bank's raw material as well as its financing. Its assets are mostly financial, and many are
+carried close to market value, so book equity tells more than it does elsewhere. Regulators set the capital it must hold, because
+one failure can spread to others. *Damodaran (chapter on financial service firms), BIS (search extracts, December 27, 2026).*
+
+**FSA-FI10 [confirmed]** **Beyond CAMELS.** The six ratings leave out likely government support, the bank's competitive setting, and
+exposures off the balance sheet. *S&P bank rating method, AnalystPrep (search extracts, December 27, 2026).*
+
 ### Worked example
 Premiums written 1,000, earned 800. Losses and adjustment expense 560, underwriting expense 280, policyholder dividends 8.
 - 560 / 800 = 70%. 280 / 1,000 = 28%. Combined **98%**. After dividends (8 / 800 = 1%): **99%**.
@@ -307,6 +319,32 @@ likely. The cutoff is -1.78 with these weights. *WIKI, CFA-BLOG.*
 **FSA-QR8 [confirmed]** **Accruals weight in the M-score.** The TATA weight in the M-score is 4.679. One source printed 4.697, which looks like two swapped digits. *Wikipedia (Beneish
 M-score), LSEG developer article (search extracts, December 23, 2026).*
 
+**FSA-QR9 [confirmed]** **Reporting quality and earnings quality.** Reporting quality asks if the statements show what really happened. Earnings
+quality asks if the profit is adequate and can last. A company can report honestly and still have poor earnings, such as a
+one-time gain. Without good reporting, earnings quality can't be judged. *CFA Institute reading on financial reporting
+quality, IFT (search extracts, December 27, 2026).*
+
+**FSA-QR10 [confirmed]** **Signs of early revenue.** Receivables growing faster than sales, so customers seem to take longer to pay. Bill-and-hold sales
+(billed but not shipped). Stuffing distributors with more than they can sell, which comes back later as returns.
+`Days of sales in receivables = receivables / sales x 365`
+*Motley Fool, Journal of Accountancy, Wharton (search extracts, December 27, 2026).*
+
+**FSA-QR11 [confirmed]** **Costs recorded as assets.** Capitalizing a running cost raises profit and assets now, and lowers later profit through depreciation. It
+also moves the payment from operating to investing cash flow, so operating cash flow looks better. Total cash flow is the same.
+WorldCom did this with network costs. *Wharton, Congressional Research Service RS21253 (search extracts, December 27, 2026).*
+
+**FSA-QR12 [confirmed]** **Boosts to operating cash flow.** Paying suppliers later lifts operating cash flow, but only while payables keep growing. A bank that
+pays suppliers early for the company is close to a loan, even if it sits in payables. *Trade Credit newsletter on Carillion,
+Financial Modeling Prep (search extracts, December 27, 2026).*
+
+**FSA-QR13 [confirmed]** **Balance sheet quality.** Ask if it is complete (debts or commitments left off), if values are unbiased (old goodwill, estimates) and if
+it is clear. Purchase commitments and the equity method can both hide debt from the ratios. *CFA Institute reading on evaluating
+reports, Deloitte India, AnalystPrep (search extracts, December 27, 2026).*
+
+**FSA-QR14 [confirmed]** **Where to look for risk.** The auditor's report (doubt about surviving as a going concern matters most), a change of auditor (US companies
+must report it within four business days), the notes and management's discussion. *SEC staff statement (May 2024), PwC
+Viewpoint, Deloitte DART (search extracts, December 27, 2026).*
+
 ### Worked example
 Assets 1,000 then 1,150. Cash 100 then 120. Liabilities 600 then 680. Debt 300 then 330. Net income 90, CFO 70, CFI -60.
 - NOA 900 - 300 = 600, then 1,030 - 350 = 680. Average 640.
@@ -331,6 +369,15 @@ and the investment from assets, before comparing margins and turnover. From IC2 
 
 **FSA-IN4 [confirmed]** **Pension adjustments.** Keep service cost in operating profit, move interest and asset returns to financing,
 and treat the net deficit as debt. Many analysts take the deficit after tax. *Society of Actuaries (2026), Financial Edge (search extracts, December 23, 2026).*
+
+**FSA-IN5 [confirmed]** **Moving LIFO to FIFO.** Do this before comparing with companies that use FIFO.
+`FIFO inventory = LIFO inventory + LIFO reserve`
+`FIFO cost of sales = LIFO cost of sales - rise in the LIFO reserve`
+*AccountingCoach, AccountingTools (search extracts, December 27, 2026).*
+
+**FSA-IN6 [confirmed]** **Cash conversion.** `Cash conversion = operating cash flow before interest and tax / operating profit`
+Well below 1, year after year, means profit isn't turning into cash. Put interest and tax back so both sides match.
+*Fidelity, Financial Edge (search extracts, December 27, 2026).*
 
 ### Worked example
 0.80 x 0.90 x 12.5% x 1.2 x 2.0 = **21.6%**.

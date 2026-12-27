@@ -16,6 +16,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 NOTES, OUT = ROOT / "src/study/notes", ROOT / "study/notes"
 FRAME = ROOT / "study/mistakes/index.html"
 NOTE = re.compile(r"\*\*([A-Z]+-[A-Z]+\d+) \[(\w+)\]\*\* (?:\*\*([^*]+?)\.?\*\* )?(.*)", re.S)
+MAP = ROOT / "study/data/modules.json"
+# Where the notes split one official module into several sections. Every other section is one official module.
+MERGE = {"econ": [("Exchange rates", 3), ("Economic growth", 1)], "deriv": [("Forwards, futures and swaps", 2), ("Options", 3)]}
 ETHICS = ("These rules belong to CFA Institute, so no outside source can confirm them. They're restated here in this site's own words. "
           "For the exact wording, use the official Code and Standards.")
 CHECKED = "Each point was checked in at least two independent sources, or worked out from points that were."
@@ -186,13 +189,27 @@ class Build:
                 + (f'<a class="st-btn" href="/study/notes/{after.id}/">Next: {after.name}</a>' if after else "") + "</div>\n</div>\n</div>")
 
 
+def modules():
+    """The 51 modules of the 2027 outline, in our own names, each with its key points: {note id, heading}."""
+    out = []
+    for t in Build().topics:
+        parts = [[name, [[m[1], m[3]] for m in re.finditer(r"^\*\*([A-Z]+-[A-Z]+\d+) \[(\w+)\]\*\* (?:\*\*([^*]+?)\.?\*\*)?", body, re.M) if m[2] != "flagged"]]
+                 for name, body in t.parts if name in t.modules]
+        for name, n in MERGE.get(t.id, []):
+            group, parts = parts[:n], parts[n:]
+            parts.append([name, [x for _, notes in group for x in notes]])
+        out.append({"id": t.id, "modules": [{"id": f"{t.id}-{i}", "name": name, "notes": notes} for i, (name, notes) in enumerate(parts, 1)]})
+    return json.dumps({"made by": "tools/build_study_notes.py, from the notes. Don't edit.", "topics": out}, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
 def stale():
-    """The pages that don't match the notes."""
-    return [f"study/notes/{name}" for name, text in Build().files() if not (OUT / name).is_file() or (OUT / name).read_text() != text]
+    """The pages, and the module map, that don't match the notes."""
+    return ([] if MAP.is_file() and MAP.read_text() == modules() else ["study/data/modules.json"]) + [f"study/notes/{name}" for name, text in Build().files() if not (OUT / name).is_file() or (OUT / name).read_text() != text]
 
 
 if __name__ == "__main__":
     n = 0
+    MAP.write_text(modules())
     for name, text in Build().files():
         p = OUT / name
         p.parent.mkdir(parents=True, exist_ok=True)

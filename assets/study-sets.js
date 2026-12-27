@@ -231,8 +231,9 @@
       box.push(el('section', 'going', el('h2', '', 'Practice in progress'), el('p', '', 'Set ' + (run.i + 1) + ' of ' + run.ids.length + '.'),
         el('div', 'backup', btn('Continue', () => practice(run), true), btn('Discard', () => { endRun('practice'); save(); setsHome(); }))));
     }
+    const mod = module && el('p', 'one', el('b', '', 'Only ' + module.name + '. '), 'Sets with questions from this module. ', Object.assign(el('a', '', 'Show all sets'), { href: '/study/sets/' }));
     const form = el('form', 'build'), only = new URLSearchParams(location.search).get('topic'); // a notes page links here for its own topic
-    const on = new Set(plan.topics.map(t => t.id).filter((id, i, all) => !all.includes(only) || id === only)), topics = el('fieldset', 'checks', el('legend', '', 'Topics'));
+    const on = new Set(plan.topics.map(t => t.id).filter((id, i, all) => module ? id === module.topic : !all.includes(only) || id === only)), topics = el('fieldset', 'checks', el('legend', '', 'Topics'));
     for (const t of plan.topics) {
       const c = el('input', '');
       c.type = 'checkbox'; c.checked = on.has(t.id); c.value = t.id;
@@ -241,14 +242,14 @@
     }
     const all = btn('Clear all', () => { const v = on.size === 0; topics.querySelectorAll('input').forEach(c => { c.checked = v; v ? on.add(c.value) : on.delete(c.value); }); size(); });
     const pick = (label, opts) => { const s = el('select', ''); opts.forEach(([v, t]) => s.append(new Option(t, v))); s.onchange = size; form.append(el('label', 'field', label, s)); return s; };
-    form.append(topics, all);
+    if (mod) form.append(mod); else form.append(topics, all);
     const which = pick('Which sets', [['new', "Sets I haven't done"], ['missed', 'Sets with questions I missed'], ['all', 'All sets']]);
     const many = pick('How many', [['1', '1 set'], ['2', '2 sets'], ['3', '3 sets'], ['5', '5 sets'], ['11', '11 sets, like half an exam']]);
     const time = pick('Timer', [['on', '12 minutes a set'], ['off', 'No timer']]);
     if (new URLSearchParams(location.search).has('missed')) which.value = 'missed';
     const go = el('button', 'st-btn main', 'Start practice'), found = el('p', 'dim', '');
     go.type = 'submit'; found.setAttribute('role', 'status');
-    const pool = () => sets.filter(s => on.has(s.topic) && (which.value === 'all' ? !s.mock || done.has(s.id) : which.value === 'new' ? !s.mock && !done.has(s.id) : done.has(s.id) && missedIn(s, done.get(s.id)).length));
+    const pool = () => sets.filter(s => on.has(s.topic) && (!module || s.questions.some(q => module.notes.has(q.note))) && (which.value === 'all' ? !s.mock || done.has(s.id) : which.value === 'new' ? !s.mock && !done.has(s.id) : done.has(s.id) && missedIn(s, done.get(s.id)).length));
     function size() { const n = pool().length; all.textContent = on.size ? 'Clear all' : 'Choose all'; found.textContent = n ? plural(n, 'set') + ' to choose from.' : 'No sets match. Try other topics or another choice under Which sets.'; go.disabled = !n; }
     form.onsubmit = e => {
       e.preventDefault();
@@ -391,7 +392,7 @@
   const link = (href, text) => { const a = el('a', 'st-btn main', text); a.href = href; return a; };
 
   /* ---------- start ---------- */
-  let mocks = [];
+  let mocks = [], module = null; // module: from the checklist's "Practice this module"
   async function start() {
     const page = document.querySelector('main').dataset.page;
     read();
@@ -400,6 +401,8 @@
     const synced = S.link() ? S.ready() : null;
     plan = await get('plan.json');
     plan.topics.forEach(t => { names[t.id] = t.name; });
+    const only = page === 'sets' && new URLSearchParams(location.search).get('module');
+    if (only) for (const t of (await get('modules.json')).topics) for (const m of t.modules) if (m.id === only) module = { topic: t.id, name: m.name, notes: new Set(m.notes.map(n => n[0])) };
     if (page !== 'mocks') (await Promise.all(plan.topics.filter(t => t.sets).map(t => get(t.sets)))).forEach(d => add(d.sets));
     await synced;
     // mock questions stay unloaded on the other pages until that mock has been taken

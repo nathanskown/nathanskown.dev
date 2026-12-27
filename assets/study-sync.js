@@ -11,7 +11,8 @@
   const validCards = s => object(s) && s.v === 1 && object(s.cards) && Array.isArray(s.log)
     && Object.values(s.cards).every(c => c && Number.isFinite(c.stability) && Number.isFinite(c.difficulty) && Number.isFinite(c.state) && !isNaN(new Date(c.due)))
     && s.log.every(r => Array.isArray(r) && typeof r[0] === 'string' && Number.isFinite(r[1]) && r[2] >= 1 && r[2] <= 4)
-    && (s.undone === undefined || Array.isArray(s.undone));
+    && (s.undone === undefined || Array.isArray(s.undone))
+    && (s.marks === undefined || object(s.marks) && Object.values(s.marks).every(m => Array.isArray(m) && Number.isFinite(m[0]) && Number.isFinite(m[1])));
   const validSets = s => object(s) && s.v === 1 && Array.isArray(s.tries) && object(s.runs)
     && s.tries.every(t => t && typeof t.set === 'string' && Number.isFinite(t.at) && Array.isArray(t.picks))
     && Object.values(s.runs).every(r => object(r) && Number.isFinite(r.at) && Array.isArray(r.ids) && object(r.picks))
@@ -39,6 +40,12 @@
     const a = mine.extra, b = theirs.extra;
     mine.extra = a && b ? a.day === b.day ? { day: a.day, n: Math.max(a.n, b.n) } : a.day > b.day ? a : b : a || b || null;
     mine.saved = Math.max(mine.saved || 0, theirs.saved || 0) || null;
+    // the checklist: each mark is [value, when], and the one changed last stands, unchecking included
+    if (mine.marks || theirs.marks) {
+      const marks = { ...(mine.marks || {}) };
+      for (const [k, m] of Object.entries(theirs.marks || {})) marks[k] = marks[k] ? later(marks[k], m, x => x[1]) : m;
+      mine.marks = marks;
+    }
     return mine;
   }
 

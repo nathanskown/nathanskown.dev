@@ -1,6 +1,6 @@
 # Ethical and Professional Standards
 
-Exam weight 10-15%. Nine modules in the 2027 outline. Checked December 23, 2026.
+Exam weight 10-15%. Nine modules in the 2027 outline. Checked December 27, 2026.
 Status marks and rules: see `README.md`. Every person and firm in a card is made up.
 
 **Read this first.** These rules have one owner, CFA Institute. No outside source can confirm what they say. Here `[confirmed]` means
@@ -194,6 +194,26 @@ GUIDE.*
 *GUIDE, HB12.*
 
 ---
+
+## 9. Applying the Code and Standards
+
+**ET-AA1 [derived]** **Judge the conduct, not the result.** A good return, a happy client or no harm doesn't make a violation go away, and a loss doesn't
+create one. From PF10, CL9 and AN1.
+
+**ET-AA2 [derived]** **Law, firm rule or Standard.** List every rule that applies to the person, then hold them to the strictest. What is common locally, or an
+order from the boss, is not a defense. From PF1 and PF2.
+
+**ET-AA3 [derived]** **What disclosure can fix.** Disclosure answers a conflict of interest, a referral fee or a paid report. It doesn't make it right to trade on
+inside information, to mislead, or to put yourself ahead of a client. From CI1, CI5, PF7, MK1 and CI3.
+
+**ET-AA4 [derived]** **Whose violation is it?** Look at each person on their own. The one who acted, a member who knew and stayed involved, and a supervisor who made
+no reasonable effort can each be at fault. From PF2 and EM6.
+
+**ET-AA5 [derived]** **Required or only recommended.** A Standard says what must be done. Recommended procedures, such as a gift register or a blackout period, are
+good practice: a firm without one hasn't broken a Standard by that alone. From CI4 and EM7.
+
+**ET-AA6 [derived]** **The first step to take.** Stop the harm or step away, tell a supervisor or compliance, and keep records. Go outside the firm only when the
+law requires it or as a last resort. From PF2, PF3 and EM8.
 
 ## Common traps
 

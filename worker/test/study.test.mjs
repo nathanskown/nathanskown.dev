@@ -68,6 +68,14 @@ test("cards: both devices' reviews are kept, latest wins", () => {
   assert.deepEqual(copy(m.log), [["x", 100, 3], ["y", 150, 3], ["x", 200, 1]]);
   assert.equal(+new Date(m.cards.x.last_review), 200);
 });
+test("checklist: the mark changed last wins, and unchecking sticks", () => {
+  const a = S.blankCards(), b = S.blankCards();
+  a.marks = { "fsa-1": [2, 100], "FSA-IC1": [1, 50] }; b.marks = { "fsa-1": [0, 200], "quant-1": [1, 10] };
+  for (const m of [cards(a, b), cards(b, a)]) assert.deepEqual(copy(m.marks), { "fsa-1": [0, 200], "FSA-IC1": [1, 50], "quant-1": [1, 10] });
+  assert.deepEqual(copy(cards(S.blankCards(), a).marks), a.marks);
+  assert.equal(S.validCards(a), true);
+  assert.equal(S.validCards({ ...a, marks: { x: 1 } }), false);
+});
 test("cards: an undone review stays undone", () => {
   const server = S.blankCards(); review(server, "x", 100); review(server, "x", 200, 1); review(server, "new", 210);
   const a = S.blankCards(); review(a, "x", 100); a.undone = ["x|200", "new|210"];
@@ -97,6 +105,7 @@ test("tries: the later reason wins", () => {
 test("merging gives one answer in any order and is safe to repeat", () => {
   let seed = 5; const r = (n) => (seed = (seed * 48271) % 2147483647) % n;
   const someCards = () => { const s = S.blankCards(); for (let i = r(12); i--;) review(s, "c" + r(4), 1000 + r(30), 1 + r(4)); for (let i = r(3); i--;) (s.undone ||= []).push("c" + r(4) + "|" + (1000 + r(30)));
+    if (r(2)) for (let i = r(4); i--;) (s.marks ||= {})["m" + r(3)] = [r(3), r(4)];
     if (r(2)) s.extra = { day: r(2), n: r(9) }; return S.mergeCards(s, S.blankCards()); };
   const someSets = () => { const s = S.blankSets(); for (let i = r(5); i--;) s.tries.push({ set: "s" + r(3), at: r(5), picks: [1], why: { 0: r(3) }, edited: r(3) || undefined });
     for (const k of ["practice", "mock-1"]) if (r(2)) s.runs[k] = run(1 + r(3), r(3), { s1: [r(2) ? 1 : null] }, { left: r(4) }); if (r(3) === 0) s.ended = { [1 + r(3)]: 1 }; return S.mergeSets(copy(s), S.blankSets()); };

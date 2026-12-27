@@ -24,6 +24,10 @@
   }
   function write() {
     if (broken) return false;
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && valid(s) && s.marks) S.mergeCards(state, { ...blank(), marks: s.marks });
+    } catch { /* nothing newer to keep */ }
     try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch { return false; }
   }
 
@@ -190,7 +194,7 @@
       return tr;
     }));
     const old = !state.saved || now - state.saved > 7 * DAY;
-    const any = state.log.length || practice();
+    const any = state.log.length || practice() || state.marks;
     $('backup-note').textContent = !any ? 'Nothing to back up yet.'
       : state.saved ? 'Last backup: ' + shortDate(new Date(state.saved)) + '.' + (old ? ' Time for a new one.' : '') : 'No backup yet.';
     $('save').disabled = !any;
