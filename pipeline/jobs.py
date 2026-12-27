@@ -2856,7 +2856,7 @@ def screener():
     fill = {k: sum(1 for v in table[k] if v not in (None, "")) for k in keys}
     write("screener.json", {"updated": now_iso(), "asOf": today.isoformat(), "pxDate": px_date, "n": len(rows), "cols": keys, "d": table, "fill": fill,
                             "fy": today.year - 1, "ql": (fund.get("rev") or {}).get("ql"), "sparkBatchFails": spark_fail,
-                            "capBasis": dict(caps), "capCeiling": sc.CAP_CEILING,
+                            "nasdaqCaps": bool(live_caps), "capBasis": dict(caps), "capCeiling": sc.CAP_CEILING,
                             "failures": failures[:40], "universe": {"owned": len(owned), "sp1500": len(sp["sp500"] | sp["sp400"] | sp["sp600"]), "priced": len(hist)}})
     behind = quotes_behind(table)
     if behind:  # publish them with the table they now agree with, not a day later

@@ -147,11 +147,13 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="f-kicker" aria-hidden="true"><span class="classic-only">EQS · filter the US stock market down to the names that fit</span><span class="modern-only">filter the US stock market down to the names that fit</span></div>
 <h1 class="big" style="margin: 0">Stock Screener</h1>
 <div style="color: #c99442; font-size: var(--fs); margin-top: 6px; min-height: 48px">{{subtitle}}</div>
+<sc-if value="{{capWarning}}"><p class="f-late" role="status">{{capWarning}} <a href="/status/">Source status</a></p></sc-if>
 </section>
 <sc-if value="{{missing}}" hint-placeholder-val="{{ false }}">
-<section class="t-panel"><div class="t-pb">{{missingText}}</div></section>
+<section class="t-panel"><div class="t-pb">{{missingText}} <a class="t-chipbtn" href="/finance/screener/">Try again</a> <a class="t-chipbtn" href="/status/">Source status</a></div></section>
 </sc-if>
 
+<sc-if value="{{showControls}}" hint-placeholder-val="{{ true }}">
 <section class="t-panel" aria-label="Presets and universe">
 <div class="t-ph"><h2>Start here</h2><span class="dim">Presets set the dials below; change any of them afterwards</span></div>
 <div class="t-pb" style="display: flex; flex-direction: column; gap: 14px">
@@ -271,6 +273,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div>
 </details>
 </section>
+</sc-if>
 
 </main>
 
@@ -298,6 +301,11 @@ class Component extends DCLogic {
     this.setState(init);
     DC.load('/data/finance/screener.json').then(function (j) {
       self.setState({ data: j });
+      // Older builds predate the coverage flag. Keep their feed check separate from the price date.
+      if (j.nasdaqCaps == null) DC.load('/data/finance/status.json').then(function (status) {
+        var source = ((status.screener || {}).sources || {})['Nasdaq stock screener (market caps)'];
+        if (source && source.ok === false && source.at) self.setState({ capFailure: source.at });
+      }).catch(function () {});
       var p = q.get('preset'); if (p && !self.kept('nsknRows')) self.applyPreset(p);
       if (self.backTo) setTimeout(function () { scrollTo({ top: self.backTo, behavior: 'instant' }); }, 80);
     }).catch(function () { self.setState({ err: true }); });
@@ -472,10 +480,12 @@ class Component extends DCLogic {
     var sortOpts = [{ v: 'sym', t: 'Ticker', sel: st.sortId === 'sym' }].concat(Component.METRICS_ALL.map(function (m) { return { v: m.id, t: m.label, sel: m.id === st.sortId }; }));
     return {
       crt: this.props.crt ?? true,
-      updatedLabel: D ? 'Data built ' + F.day(D.updated) + ', ' + F.time(D.updated) + ' ' + window.TZL + ' · ' + pxWhen(D) : 'Loading…',
-      countTag: D ? n.toLocaleString('en-US') + ' STOCKS' : 'LOADING',
-      subtitle: D ? 'Fundamentals from the last fiscal year (SEC; P/E is price over trailing 12-month diluted EPS), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : 'Loading the screener table…',
-      missing: !D && !!st.err, missingText: 'The screener table is built each morning. It will appear after the next refresh.',
+      capWarning: D && D.nasdaqCaps === false ? 'Nasdaq market caps were unavailable for this build. Some estimates may be missing.' :
+        st.capFailure ? 'Nasdaq market cap check failed ' + F.day(st.capFailure) + ' ' + F.time(st.capFailure) + ' ' + window.TZL + '. Some estimates may be missing.' : '',
+      updatedLabel: D ? 'Data built ' + F.day(D.updated) + ', ' + F.time(D.updated) + ' ' + window.TZL + ' · ' + pxWhen(D) : st.err ? 'Data unavailable' : 'Loading…',
+      countTag: D ? n.toLocaleString('en-US') + ' STOCKS' : st.err ? 'UNAVAILABLE' : 'LOADING',
+      subtitle: D ? 'Fundamentals from the last fiscal year (SEC; P/E is price over trailing 12-month diluted EPS), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : st.err ? 'Stock data is unavailable.' : 'Loading the screener table…',
+      showControls: !!D || !st.err, missing: !D && !!st.err, missingText: 'The screener table could not be loaded. No filters have been applied.',
       sieve: D ? JSON.stringify(layers) : '', sieveAlt: layers.map(function (l) { return l[0] + ': ' + l[1].toLocaleString('en-US'); }).join('. '), sieveNote: D ? (layers.length > 1 ? 'Every stock is one dot. Each dashed line is a filter, and only the matches fall through.' : 'Every stock is one dot, ' + n.toLocaleString('en-US') + ' in all. Pick a preset or a filter and watch the rest get caught.') : '',
       presets: Component.PRESETS.map(function (p) { return { label: p.label, tip: p.tip + (D ? ' · prices through ' + pxShort(D) : ''), pressed: st.preset === p.id ? 'true' : 'false', pick: function () { self.applyPreset(p.id); } }; }),
       clearAll: function () { setState({ f: {}, preset: '', sector: '', exch: '', q: '', limit: L0 }); },

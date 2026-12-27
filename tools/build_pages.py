@@ -202,10 +202,11 @@ def build_page(path, cfg, props, title, section="", route=""):
     if section == "finance" and route in ("", "overview", "quote", "ir"):
         scripts += '<script src="/assets/ticker-box.js"></script>\n'
     # Interactive extras, Light and Dark only (assets/page-extra.js runs them after the page draws)
+    # Scores loads game flow and division races on demand in sports/Main.dc.html.
     extra = {
         ("finance", "overview"): ["desk"], ("finance", "ir"): ["share-graphic", "ownership-explorer"], ("finance", "quote"): ["share-graphic", "chart-explorer", "annotations"],
         ("finance", "headlines"): ["long-lists"], ("finance", "index-calendar"): ["long-lists"],
-        ("sports", "track-record"): ["accuracy"], ("sports", "scores"): ["nfl-race", "scoreboard"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
+        ("sports", "track-record"): ["accuracy"], ("sports", "game"): ["picks"], ("sports", "team"): ["nfl-race", "rewind"],
         ("sports", "simulator"): ["matchup"], ("sports", "odds"): ["nfl-race", "scenarios"],
     }.get((section, route.split("/")[0]), [])
     if extra:

@@ -3,6 +3,16 @@
   const root=document.documentElement;
   const section=location.pathname.split('/')[1];
   const theme=root.dataset.home;
+  // A partially visible tab stop can sit behind a fixed score or market tape.
+  if (['sports','finance','music'].includes(section)) {
+    document.addEventListener('focusin', ({target})=>{
+      const tape=document.querySelector('.s-crawl,.f-tape,.mx-tape');
+      if (!tape || tape.contains(target) || target.closest('dialog') || !target.matches(':focus-visible')) return;
+      if (getComputedStyle(tape).position!=='fixed') return;
+      const bottom=tape.getBoundingClientRect().top-8, rect=target.getBoundingClientRect();
+      if (rect.bottom>bottom && rect.height<bottom-120) window.scrollBy({top:rect.bottom-bottom,behavior:'instant'});
+    });
+  }
   const compact=location.pathname.startsWith('/wip/redrawn/')||location.pathname.startsWith('/wip/nuke-survival-story/');
   if(theme==='classic'||compact){
     if(theme!=='classic') root.dataset.section=location.pathname.includes('nuke-survival-story')?'narrative':section;

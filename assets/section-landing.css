@@ -175,7 +175,7 @@ html.modern #games a:hover b{text-decoration:underline;text-underline-offset:3px
  html.modern body .land section.land-hero{height:168px}
  html.modern body .land section.land-hero #land-title{font-size:clamp(50px,15vw,68px)!important}
  html.modern body .land section.land-field .land-word{padding:18px 20px 0}
- html.modern body .land .land-field .land-word p{max-width:19ch;margin-top:8px!important;font-size:16px}
+ html.modern body .land .land-field .land-word p{max-width:min(18ch,47vw);margin-top:8px!important;font-size:16px}
  html.modern .land-field sports-orbit{width:46%;right:0;top:10%;height:84%}
  html.modern .land-field sports-orbit::part(pause){right:4px;bottom:0}
  html.modern body .land section.land-levels{padding:12px 20px 10px}

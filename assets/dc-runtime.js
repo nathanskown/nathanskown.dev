@@ -363,7 +363,7 @@
       if (modern && typeof val === 'string' && (name === 'style' || name === 'fill' || name === 'stroke')) {
         val = val.replace(/#[a-f0-9]{3,8}\b/gi, themedColor);
       }
-      if (name === 'src' && el.tagName === 'IMG' && typeof val === 'string') {
+      if ((name === 'src' || name === 'data-badge') && el.tagName === 'IMG' && typeof val === 'string') {
         // ESPN logos are 500px files shown at icon size: ask its image server for a 96px copy and reserve the box
         var lm = /^https?:\/\/a\.espncdn\.com\/i\/teamlogos\/([^?]+?)\/500(?:-dark)?\/([^/?]+\.png)$/.exec(val);
         if (lm) { val = 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/' + lm[1] + '/500/' + lm[2] + (/\bs-hero-logo\b/.test(el.className) ? '&w=200&h=200' : '&w=96&h=96'); }

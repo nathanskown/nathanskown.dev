@@ -199,14 +199,14 @@
 </section>
 </div>
 
-<div class="s-cols">
+<div class="s-cols team-health">
 <section class="t-panel" aria-label="Injuries">
 <div class="t-ph"><h2>Injury report</h2><span class="dim">{{injNote}}</span></div>
 <div class="t-pb">
 <sc-if value="{{noInj}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{noInjText}}</div></sc-if>
 <sc-if value="{{hasInj}}" hint-placeholder-val="{{true}}">
 <div class="s-scroll" tabindex="0">
-<table class="s-tbl"><caption class="sr">Injury report</caption>
+<table class="s-tbl team-injuries"><caption class="sr">Injury report</caption>
 <thead><tr><th scope="col">Player</th><th scope="col" class="l">Injury</th><th scope="col" class="l">Status</th><th scope="col">Est. return</th></tr></thead>
 <tbody>
 <sc-for list="{{inj}}" as="i" hint-placeholder-count="4">
@@ -215,6 +215,7 @@
 </tbody>
 </table>
 </div>
+<sc-if value="{{moreInj}}"><button type="button" class="s-tab" aria-expanded="{{expandedInj}}" onClick="{{toggleInj}}">{{injLabel}}</button></sc-if>
 </sc-if>
 </div>
 </section>
@@ -368,7 +369,8 @@ class Component extends DCLogic {
       else if (g.score === '' && g.detail) r.note = g.detail;
       return r;
     });
-    var results = S.showAllRes ? resultsAll : resultsAll.slice(0, 8);
+    var resultLimit = document.documentElement.classList.contains('modern') ? Math.max(4, Math.min(8, up.length), live.length) : 8;
+    var results = S.showAllRes ? resultsAll : resultsAll.slice(0, resultLimit);
     var upAll = up.map(function (g) {
       var r = gameRow(g), o = r.o;
       var p = model ? SD.project(model, g.home ? o.id : id, g.home ? id : o.id, g.neutral, g.start) : null;
@@ -470,6 +472,7 @@ class Component extends DCLogic {
       if (r.past) r.status += ' (' + r.past + ')';
       return r; }).sort(function (x, y) { return (x.coach ? 1 : 0) - (y.coach ? 1 : 0); });
     var pro = ['nfl', 'mlb', 'nhl', 'nba'].indexOf(lg) >= 0;
+    var foldInj = document.documentElement.classList.contains('modern') && inj.length > 8;
     var injNote = pro ? 'ESPN injury feed' + (S.status && S.status.updated ? ', checked ' + F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : '') + '. A return date shows only when ESPN gives a specific one more than 10 days out.' : '';
     var noInjText = !pro ? 'ESPN does not publish injury reports for college teams, so there is no free feed to show here.' : (injRows === null ? 'Injury report loads from the hourly data refresh.' : 'No injuries listed.');
 
@@ -503,13 +506,15 @@ class Component extends DCLogic {
       profile: profile, profileNote: mt && model ? (mt.gp ? 'House rating from ' + (model.games ? model.games + ' league' : 'all league') + ' games this season' : 'No games yet this season: the house rating is a starting point carried over from last season') + (priorLabel ? '; records and splits are the ' + priorLabel + '.' : '') : '',
       margins: margins, hasMargins: margins.length > 1, marginAria: 'Bar chart of game margins: ' + diffs.join(', '),
       results: results, noResults: !S.loading && !resultsAll.length, noResultsText: S.schedErr ? 'The live schedule feed did not respond.' : 'No completed games yet this season.',
-      resNote: done.length ? done.length + ' played' : '', moreResults: resultsAll.length > 8, moreResultsLabel: S.showAllRes ? 'Show fewer' : 'Show all ' + resultsAll.length,
+      resNote: done.length ? done.length + ' played' : '', moreResults: resultsAll.length > resultLimit, moreResultsLabel: S.showAllRes ? 'Show fewer' : 'Show all ' + resultsAll.length,
       toggleRes: () => this.setState({ showAllRes: !S.showAllRes }),
       upcoming: upcoming, noUpcoming: !S.loading && !upAll.length, noUpcomingText: S.schedErr ? 'The live schedule feed did not respond.' : 'No upcoming games on the schedule.',
       upNote: model && upAll.length ? 'Right column: house win probability' : '', moreUpcoming: upAll.length > 8, moreUpcomingLabel: S.showAllUp ? 'Show fewer' : 'Show all ' + upAll.length,
       toggleUp: () => this.setState({ showAllUp: !S.showAllUp }),
       st: stv, odds: odds, hasOdds: odds.length > 0, outlookNote: outlookNote, outlookLead: outlookLead,
-      inj: inj, hasInj: inj.length > 0, noInj: !inj.length, noInjText: noInjText, injNote: injNote,
+      moreInj: foldInj, expandedInj: String(!!S.showInj), toggleInj: () => this.setState({showInj: !S.showInj}),
+      injLabel: S.showInj ? 'Show fewer' : 'Show all ' + inj.length + ' injury reports',
+      inj: foldInj && !S.showInj ? inj.slice(0, 8) : inj, hasInj: inj.length > 0, noInj: !inj.length, noInjText: noInjText, injNote: injNote,
       leaders: leaders, noLeaders: !leaders.length, noLeadersText: noLeadersText, ldTitle: ldTitle, ldNote: ldNote,
       followOn: SD.isFollowed(lg, id) ? 'true' : 'false', followLabel: SD.isFollowed(lg, id) ? '★ FOLLOWING' : '☆ FOLLOW',
       followCls: 's-btn' + (SD.isFollowed(lg, id) ? '' : ' s-off'),

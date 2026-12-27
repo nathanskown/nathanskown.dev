@@ -792,7 +792,17 @@
           clearTimeout(timer); timer = setTimeout(load, live ? 30000 : 300000);
         });
     }
-    load();
+    // Only Scores has a separate full scoreboard. On phones the tape is below
+    // the footer. Other pages, especially the Sports hero, need its data at once.
+    if (location.pathname === '/sports/scores/' && window.IntersectionObserver && getComputedStyle(box).position === 'relative') {
+      var near = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          near.disconnect();
+          load();
+        }
+      }, { rootMargin: '400px' });
+      near.observe(box);
+    } else load();
   }
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crawl); else setTimeout(crawl, 0);

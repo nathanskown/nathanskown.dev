@@ -440,12 +440,17 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="t-panel" aria-label="Prediction market odds" data-desk="odds" style="{{P.odds}}">
 <div class="t-ph"><h2>Prediction market odds</h2><span class="dim">{{oddsNote}}</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 4px 28px; padding-top: 4px">
-<sc-for list="{{odds}}" as="od" hint-placeholder-count="6">
+<sc-for list="{{odds}}" as="market" hint-placeholder-count="3">
+<div class="market-question">
+<h3>{{market.title}}</h3>
+<sc-for list="{{market.answers}}" as="od" hint-placeholder-count="4">
 <div class="t-row" style="padding: 9px 0">
-<div style="font-size:var(--fs); letter-spacing: calc(.1em*var(--ls,1)); color: #a87933; text-transform: uppercase">{{od.group}}</div>
+
 <div style="display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs)"><span>{{od.q}}</span><span style="color: #ffd89d">{{od.v}}</span></div>
 <div aria-hidden="true" style="height: 6px; background: #241a0b; margin: 5px 0 3px"><div style="{{od.bar}}"></div></div>
 <div style="font-size:var(--fs); color: #a87933">{{od.prev}}</div>
+</div>
+</sc-for>
 </div>
 </sc-for>
 <sc-if value="{{noOdds}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs)">{{noOddsMsg}}</div></sc-if>
@@ -557,7 +562,11 @@ class Component extends DCLogic {
       });
       return rows;
     };
-    var oddsList = oddsRows(st.odds);
+    var oddsList = [];
+    oddsRows(st.odds).forEach(function (row) {
+      if (row.group || !oddsList.length) oddsList.push({ title: row.group, answers: [] });
+      oddsList[oddsList.length - 1].answers.push(row);
+    });
     var self = this;
     var D = st.dashboard || {}, M = st.macro || {}, E = st.earnings || {};
     var allTiles = D.tiles || [], tilePick = this.pf('tiles', CZ.tiles);

@@ -243,7 +243,7 @@ if (document.documentElement.classList.contains('modern') && !customElements.get
     a{position:absolute;transform:translate(-50%,-50%);color:var(--ink);text-decoration:none;font-size:12px;text-align:center;min-width:24px;min-height:24px} a img{display:block;margin:auto;object-fit:contain;box-sizing:border-box;padding:3px;border-radius:50%;background:#fffefa}
     a span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px} a:hover,a:focus-visible{z-index:2} a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
     li{display:grid;grid-template-columns:var(--name,220px) minmax(0,1fr) 10px;align-items:center;gap:0 8px;border-top:1px solid var(--hair);color:var(--positive)}
-    li span{color:var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} li i{overflow:hidden;display:block} li b{width:8px;height:8px;border-radius:50%;background:currentColor}
+    li span{color:var(--ink);font-size:var(--fs-sm);line-height:var(--lh-snug);overflow-wrap:anywhere;padding-block:var(--space-2)} li i{overflow:hidden;display:block} li b{width:8px;height:8px;border-radius:50%;background:currentColor}
     li.off{color:var(--negative)} li em{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
     li.part{color:var(--spt)} li.part path{stroke-dasharray:7 5} .go li.ok path{animation:beat 2.6s linear var(--d) infinite} @keyframes beat{to{transform:translateX(118px)}}
     path.co,circle.co{stroke:var(--co)} path.iv,circle.iv{stroke:var(--iv)} path.br,circle.br{stroke:var(--br)} .stop{fill:var(--paper);stroke-width:3.5} .stop.now{fill:var(--br)}

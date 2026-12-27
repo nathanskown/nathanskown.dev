@@ -360,6 +360,8 @@ def _num_or_none(v):
 
 
 def screener(d, c):
+    if 'nasdaqCaps' in d:
+        c.ok(isinstance(d['nasdaqCaps'], bool), 'screener: invalid Nasdaq coverage flag')
     cols, tab = d.get("cols") or [], d.get("d") or {}
     n = d.get("n")
     c.ok(finite(n) and n >= 500, f"screener has {n} rows")

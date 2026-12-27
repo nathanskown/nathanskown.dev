@@ -1657,3 +1657,50 @@ html.modern .e-late>.e-next{order:1}
 html.modern .e-late>.e-bars{order:2}
 /* The same facts sit one tap away under What each role added. */
 @media screen and (max-width:760px){html.modern .stop .kept{display:none}}
+
+/* A question and its outcomes stay in the same column. */
+.market-question{min-width:0}
+.market-question h3{margin:0;padding-block:var(--space-3,12px);font:inherit;font-weight:600}
+@media screen{
+ html.modern .market-question h3{font-size:var(--fs-md);line-height:var(--lh-snug);border-top:1px solid var(--edge)}
+ html.modern body .t main :is(.own-stats,.ir-tiles):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html.modern body .t main [aria-label="Profile"] .s-grid:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+ html.modern body .t main .team-injuries{table-layout:fixed}
+ html.modern body .t main .team-injuries :is(th,td){white-space:normal!important;overflow-wrap:anywhere;vertical-align:top;line-height:var(--lh-snug)}
+ html.modern .team-health .s-tab{margin-top:var(--space-3);min-height:44px}
+ html.modern body .t main .macro-stat>div:first-child a{display:block;min-height:44px}
+ html.modern body .t main .macro-stat>div:first-child{flex-direction:column;gap:0!important}
+ html.modern body .t main .macro-stat>div:first-child span{white-space:normal!important}
+ html.modern body .t main .macro-stat{display:flex;flex-direction:column}
+ html.modern body .t main .macro-stat>div:nth-child(2){margin-top:auto!important}
+ html.modern body .t main .macro-stat>div:nth-child(3){min-height:3em}
+ html.modern .bx #intro .bx-btn,html.modern .rd-dialog .rd-btn{background:var(--accent)!important;border:1px solid var(--accent);color:var(--paper)!important;min-height:44px;border-radius:8px;font:600 var(--fs-md)/var(--lh-snug) var(--sans)!important;letter-spacing:0}
+ html.modern .bx #intro .ghost{background:var(--sheet)!important;color:var(--accent)!important}
+ html.modern .bx #intro .bx-today{padding:var(--space-4);border:0;border-left:3px solid var(--spt);background:var(--wash)}
+ html.modern .bx #intro :is(.bx-kicker,.tag,.name),html.modern .rd-dialog p{font-family:var(--sans)!important;letter-spacing:0;text-transform:none;line-height:var(--lh-body)}
+ html.modern .rd-dialog{padding:var(--space-6);border-radius:16px;border:1px solid var(--edge);background:var(--paper);max-width:min(92vw,52ch);max-height:90dvh;box-sizing:border-box}
+ html.modern .rd-dialog h2{font:650 var(--fs-h2)/var(--lh-tight) var(--sans)!important;margin-bottom:var(--space-3)}
+ html.modern .rd-dialog p{font-size:var(--fs)!important;color:var(--ink)}
+ html.modern #helpClose{width:100%;text-align:center;margin-top:var(--space-3)}
+ html.modern .bx #intro .bx-btn{padding-inline:var(--space-4)!important}
+ html.modern .bx #intro .bx-cta{gap:var(--space-3)}
+ html.modern .bx #intro .bx-today .name{font-size:var(--fs-h2)!important;font-weight:600}
+ html.modern .rd-dialog .rd-btn:not(#helpClose){background:var(--sheet)!important;color:var(--ink)!important;border-color:var(--edge)}
+ html.modern body .t main .market-question h3{min-height:calc(2em * var(--lh-snug));font-size:var(--fs-md)!important}
+ html.modern body .t main .macro-stat>div:first-child a{width:auto;align-self:stretch}
+ html.modern body .t main .ir-read{display:none!important}
+ html.modern .rd-head .rd-hbtn{border-radius:8px;font-family:var(--sans);font-weight:600;letter-spacing:0}
+}
+@media screen and (min-width:1260px){
+ html.modern body .t main :is(.own-stats,.ir-tiles):has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}
+@media screen and (max-width:900px){
+ html.modern body .t main :is(.own-stats,.ir-tiles):has(>:nth-child(6):last-child),html.modern body .t main [aria-label="Profile"] .s-grid,html.modern body .t main [aria-label="Profile"] .s-grid:has(>:nth-child(8):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html.modern body .t main .s-grid>.s-stat:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media screen and (max-width:760px){
+ html.modern body .t main .team-injuries :is(td,th){padding-inline:3px!important;font-size:var(--fs-sm)!important}
+ html.modern body .t main .team-injuries th:first-child{width:28%}
+ html.modern body .t main .team-injuries th:nth-child(3){width:30%}
+ html.modern body .t main .team-injuries th:nth-child(4){width:21%}
+}

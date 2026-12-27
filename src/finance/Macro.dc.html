@@ -153,9 +153,9 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section aria-label="Headline indicators">
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px">
 <sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
-<div class="f-stat" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
+<div class="f-stat macro-stat" style="background: #0E0A05; border: 1px solid #382811; border-radius: 0; padding: 14px 16px">
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
-<a href="{{t.src}}" target="_blank" rel="noopener" style="color: #C99442; font-size:var(--fs)" title="{{t.tip}} · open on FRED">{{t.label}} ↗</a>
+<a href="{{t.src}}" target="_blank" rel="noopener" style="color: #C99442; font-size:var(--fs)" title="{{t.tip}} · open on FRED">{{t.label}}&nbsp;↗</a>
 <span style="color: {{t.color}}; font-size:var(--fs); white-space: nowrap">{{t.chg}}</span>
 </div>
 <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--fs-h2,22px); font-weight: 500; color: #FFD89D; margin-top: 2px">{{t.value}}</div>
@@ -315,15 +315,20 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="t-panel" aria-label="Prediction market odds">
 <div class="t-ph"><h2>Prediction market odds</h2><span class="dim">Fed, CPI and recession · Kalshi</span></div>
 <div class="t-pb" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 4px 28px; padding-top: 4px">
-<sc-for list="{{odds}}" as="od" hint-placeholder-count="6">
+<sc-for list="{{odds}}" as="market" hint-placeholder-count="3">
+<div class="market-question">
+<h3>{{market.title}}</h3>
+<sc-for list="{{market.answers}}" as="od" hint-placeholder-count="4">
 <div class="t-row" style="padding: 9px 0">
-<div style="font-size:var(--fs); letter-spacing: calc(.1em*var(--ls,1)); color: #a87933; text-transform: uppercase">{{od.group}}</div>
+
 <div style="display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs)"><span>{{od.q}}</span><span style="color: #ffd89d">{{od.v}}</span></div>
 <div aria-hidden="true" style="height: 6px; background: #241a0b; margin: 5px 0 3px"><div style="{{od.bar}}"></div></div>
 <div style="font-size:var(--fs); color: #a87933">{{od.prev}}</div>
 </div>
 </sc-for>
-<sc-if value="{{noOdds}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs)">Odds appear after the next market refresh.</div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{noOdds}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs)">{{oddsMessage}}</div></sc-if>
 </div>
 <div style="padding: 0 14px 12px; font-size:var(--fs); color: #a87933">Market prices from Kalshi, not forecasts from this site. {{oddsNote}} Change is measured against the prior day's last reading.</div>
 </section>
@@ -344,7 +349,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 class Component extends DCLogic {
   componentDidMount() {
     var self = this;
-    DC.load('/data/finance/odds.json').then(function (j) { self.setState({ odds: j }); }).catch(function () {});
+    DC.load('/data/finance/odds.json').then(function (j) { self.setState({ odds: j }); }).catch(function () { self.setState({ oddsErr: true }); });
     DC.load('/data/finance/macro.json').then(function (j) { self.setState({ m: j }); }).catch(function () { self.setState({ err: true }); });
   }
   renderVals() {
@@ -373,7 +378,11 @@ class Component extends DCLogic {
       });
       return rows;
     };
-    var oddsList = oddsRows(st.odds);
+    var oddsList = [];
+    oddsRows(st.odds).forEach(function (row) {
+      if (row.group || !oddsList.length) oddsList.push({ title: row.group, answers: [] });
+      oddsList[oddsList.length - 1].answers.push(row);
+    });
     var sel = st.sel || 'UNRATE';
     var defs = {
       UNRATE: { label: 'Unemployment', name: 'Unemployment rate', id: 'UNRATE', unit: '%', dec: 1 },
@@ -453,8 +462,9 @@ class Component extends DCLogic {
     var noData = !!M.updated && !(M.tiles || []).length;
     var headline = st.err ? 'Economic data is not available yet. The first daily refresh fills it in.' : noData ? 'FRED did not answer on the last refresh, so there is no economic data to show yet. It fills in on the next daily refresh after the FRED API key is added.' : (M.updated ? [cpi ? 'CPI inflation ' + cpi.value + ' a year' : '', un ? 'unemployment ' + un.value : '', ff ? 'fed funds ' + ff.value : ''].filter(Boolean).join(' · ') + '. ' + bottom : 'Loading…');
     return {
-      odds: oddsList, noOdds: !!st.odds && !oddsList.length,
-      oddsNote: F.oddsPaused((st.odds || {}).updated) + ((st.odds && st.odds.groups) || []).map(function (g) { return g.plainNote || ''; }).filter(Boolean).join(' ') + (st.odds && st.odds.updated ? ' Read ' + F.day(st.odds.updated) + ' · ' + F.time(st.odds.updated) + ' ' + window.TZL + '.' : ''),
+      odds: oddsList, noOdds: !!(st.odds || st.oddsErr) && !oddsList.length,
+      oddsMessage: st.oddsErr ? 'Kalshi data could not be loaded.' : 'Odds appear after the next market refresh.',
+      oddsNote: (st.odds && st.odds.updated ? 'As of ' + F.day(st.odds.updated) + ' ' + F.time(st.odds.updated) + ' ' + window.TZL + '. ' : '') + F.oddsPaused((st.odds || {}).updated) + ((st.odds && st.odds.groups) || []).map(function (g) { return g.plainNote || ''; }).filter(Boolean).join(' '),
       liveTag: F.updated(M.updated) + (M.updated && !M.keyed ? ' · public CSV' : ''), headline: headline, yearTicks: yearTicks,
       chartAlt: obs.length ? 'Line chart of ' + d.name + ' from ' + F.day(obs[0][0]) + ' ' + obs[0][0].slice(0, 4) + ' to ' + F.day(obs[obs.length - 1][0]) + ' ' + obs[obs.length - 1][0].slice(0, 4) + '; latest ' + f(lastV) : 'No data for this series yet',
       tiles: tiles, seriesTabs: seriesTabs, selName: d.name, selId: d.id, selLast: f(lastV), selNote: obs.length ? notes[sel]() : '', selLine: line, recs: recs,

@@ -71,7 +71,7 @@
 <div class="f-kicker"><span class="classic-only">IR VIEW · shareholder base, as of the {{period}} 13F filings</span><span class="modern-only">IR view</span></div>
 <h1 class="{{nameClass}}" style="margin: 0">{{name}}</h1>
 <div class="ir-sub"><span class="ir-sym">{{sym}}</span> {{subline}}</div>
-<p class="ir-lede modern-only ir-noprint">Who owns a stock, who bought and sold last quarter, and who to call next. Built from SEC filings by Nathan Skown.</p>
+<p class="ir-lede modern-only ir-noprint"><sc-if value="{{hasRead}}">{{readText}}</sc-if><sc-if value="{{noRead}}">Who owns a stock, who bought and sold last quarter, and who to call next. Built from SEC filings by Nathan Skown.</sc-if></p>
 </div>
 <div class="ir-actions ir-noprint">
 <button type="button" class="ir-btn" onClick="{{print}}">⎙ Print tear sheet</button>
@@ -415,6 +415,7 @@ class Component extends DCLogic {
       { k: 'Next earnings', v: nx && nx.date ? F.day(nx.date) + (nx.dateEst ? ' · estimated from last year’s date' : nx.when ? ' ' + nx.when : '') + (!nx.dateEst && F.reportPassed(nx.date, nx.when) ? ' · reported, results pending' : '') + (nx.est !== null && nx.est !== undefined ? ' · EPS est. ' + F.usd(nx.est) + ' (Nasdaq consensus)' : '') : (calendarDown ? 'Calendar unavailable' : 'Date not listed') + (lastRep ? ' · last reported ' + dayY(lastRep) : '') },
       { k: 'Indexes', v: (idxNames.length ? idxNames.join(', ') : NA) + ((M.r1000 || []).length && (M.r2000 || []).length ? '' : ' (Russell membership unavailable right now)') }
     ].filter(function (item) { return item.v !== NA; });
+    var hasRead = !!O.read && okNum((O.tiles || {}).inst, 0, MAXI);
     var peerRows = ((Q && Q.peerRows) || []).slice(0, 6).map(function (p) {
       return { sym: p.sym, cap: okNum(p.mcap, 1e6, 1e13) ? F.money(p.mcap, 1) : NA, pe: okNum(p.pe, 0.5, 500) ? F.n(p.pe, 1) + 'x' : NA, ytd: okNum(p.ytd, -100, 1000) ? F.pct(p.ytd, 1) : NA, y1: okNum(p.y1, -100, 2000) ? F.pct(p.y1, 1) : NA, yc: col(p.ytd || 0), oc: col(p.y1 || 0), st: p.me ? 'background: rgba(255,184,77,.10)' : '' };
     });
@@ -435,7 +436,7 @@ class Component extends DCLogic {
       subline: [sector, idxNames.length ? idxNames[0] : '', mcap ? F.money(mcap, 1) + ' market cap' : ''].filter(Boolean).join(' · '),
       print: function () { window.print(); },
       register: wall, registerAlt: wall ? 'Wall of blocks sized by ownership. The largest holder is ' + F.firm(own[0].n) + ' with ' + F.n(own[0].pct, 1) + '% of shares. The full list is in the table below.' : '', registerNote: 'Block size is the share of the company held on ' + F.day(O.period + 'T12:00:00Z') + '. Source: 13F filings, SEC.',
-      tiles: tiles, hasRead: !!O.read && okNum((O.tiles || {}).inst, 0, MAXI), readText: (dealText ? 'A merger agreement is pending. Shares often move from long-term holders to merger-focused funds after a deal is announced; the holdings here ' + (deal.date > O.period ? 'are from before the announcement. ' : 'may already show that. ') : '') + (instOver ? '13F holdings add up past 100%, which can happen when lent shares or overlapping managers are counted twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
+      tiles: tiles, noRead: !hasRead, hasRead: hasRead, readText: (dealText ? 'A merger agreement is pending. Shares often move from long-term holders to merger-focused funds after a deal is announced; the holdings here ' + (deal.date > O.period ? 'are from before the announcement. ' : 'may already show that. ') : '') + (instOver ? '13F holdings add up past 100%, which can happen when lent shares or overlapping managers are counted twice. ' : '') + String(O.read || '').replace(/ last quarter:/, ' in ' + qtr(O.period) + ':'),
       hasFlow: hasFlow, flowRows: flowRows, flowNote: flowNote, flowSub: qtr(O.prior) + ' → ' + qtr(O.period),
       trend: trendC, trendOver: trend.some(function (t) { return t.inst > 100; }), trendAria: 'Institutional ownership by quarter: ' + trend.map(function (t) { return qtr(t.p) + ' ' + (t.inst === null ? 'n/a' : t.inst + '%'); }).join(', '),
       top: shownTop, topPrinted: Math.min(10, rows.length), topSub: 'Grouped by firm · ' + shownTop.length + ' largest · valued at the ' + F.day(endDay) + ' price', hasStyleMix: styleMix.length > 0, styleMix: styleMix, styleNote: styleNote, moverNote: moverNote,
