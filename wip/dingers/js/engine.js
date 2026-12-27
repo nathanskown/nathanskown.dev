@@ -406,7 +406,8 @@
   float rowF(float row){ return clamp(row/40.,0.,1.); }
   float rowLight(float row){ float f=rowF(row), rm=mod(row,14.);
     float lip=smoothstep(14.,8.5,rm); // the back rows of each deck sit in the shadow of the one above
-    return mix(1.3,.5,pow(f,.7))*mix(.42,1.,lip); }
+    // The batting and pitching views (no real fans) keep the crowd they always had: it is what you see behind a pitch.
+    bool live=uFan.y>1e6; return mix(1.3,live?.5:.68,pow(f,.7))*mix(live?.42:.61,1.,lip); }
   vec3 shirtAvg(){ return uTA*.38+uTB*.09+vec3(.8,.77,.7)*.1+vec3(.05,.052,.07)*.3+vec3(.2,.17,.16)*.2; }
   vec3 seatCol(){ return mix(vec3(.018,.025,.05),uTA*.26,.38); }
   vec3 crowdAvg(){ return mix(seatCol(),shirtAvg()*.9+vec3(.5,.38,.3)*.06,.82); }
@@ -443,6 +444,13 @@
     vec3 face=skin*(1.35-.4*r*r)*mix(.66,1.12,smoothstep(.58,.85,q.y));
     float line=h6>.7?-.1:.18; // long hair comes down round the face
     float top=smoothstep(line-.12-aa*3.,line+.12+aa*3.,hd.y+abs(hd.x)*(h6>.7?.75:.2)); face=mix(face,hair*(.75+.6*max(hd.y,0.)),top);
+    // Brim, cap crown, shaded eyes and a lit shoulder on the distant figures.
+    if(h5>.44&&uFan.y<=1e6) {
+      vec3 cap=h3>.48?uTA:uTB;
+      face=mix(face,cap*(1.15-.42*r),smoothstep(.04,.22,hd.y));
+      face*=1.-.34*smoothstep(.22,.02,abs(hd.y-.05));
+    }
+    if(uFan.y<=1e6) col+=shirt*.24*body*smoothstep(.28,.53,q.y);
     col=mix(col,face,head); float a=max(max(body,neck),head);
     if(up>.02&&h3>.4){ float s=abs(q.x)-(.3+.12*clamp(q.y-.5,0.,.5)); float arm=smoothstep(.055+aa,.055-aa,abs(s))*step(.42,q.y)*smoothstep(1.12+aa,1.12-aa,q.y)*smoothstep(.02,.3,up); col=mix(col,q.y>.72?skin:shirt,arm); a=max(a,arm); }
     return vec4(col,a);
@@ -472,6 +480,8 @@
     avg*=lit;
     avg=mix(avg,haze,rf*.3);
     float real=uFan.y>1e6?0.:smoothstep(uFan.y,uFan.y*1.35,uFan.x/length(vW-uCam))*(1.-aisle)*(1.-tier)*(1.-portal); // bare concrete steps wherever 3D fans sit
+    // Keep the painted row until its full-height spectator takes over.
+    real=smoothstep(.12+.68*h21(floor(u)+91.),.32+.68*h21(floor(u)+91.),real);
     vec3 stepC=vec3(.05,.052,.06)*(f_y(u.y)<.34?1.5:.6)*lit;
     if(far>.99){
       if(real>.99) return stepC*.62;

@@ -296,12 +296,23 @@
     const set = ACT_FOR[look && look.mood] || ["tap", "helmet", "barrel", "sleeve", "glare", "breath"];
     return set[(seed + turn) % set.length];
   }
-  // walk-up music: your Career player's own song; in every other game each spot in the order has one, different every day
-  function songOf(bi) { return game.song || (introSeed((game.key || game.mode) + "songs") + bi * 3) % 10; }
-  function walkupSong(ab) {
-    const M = self.DingersMusic; if (!M || !SND.on) return;
-    SND.play("walkup", songOf(ab.bi));
-    if (!game.song) setTimeout(() => { if (cur && cur.ab === ab) M.record(M.NAMES[songOf((ab.bi + 1) % 9)]).catch?.(() => {}); }, 4000); // have the next one ready
+  // Consume the entrance even when muted. Career rebuilds game for every plate appearance.
+  function walkupSong() {
+    if (game.entered || game.day?.entered || game.log.some(row => row.ab && !row.ab.top)) return;
+    game.entered = true;
+    if (game.day) game.day.entered = true;
+    const M = self.DingersMusic;
+    if (M?.NAMES.length && SND.on) {
+      const tracks = M.NAMES, last = tracks.indexOf(store.lastWalkup);
+      const pick = tracks.indexOf(game.song);
+      const start = pick >= 0 && game.song !== store.walkupChoice && pick !== last
+        ? pick : last >= 0 ? (last + 1) % tracks.length : introSeed(game.key || game.mode) % tracks.length;
+      if (game.song) store.walkupChoice = game.song;
+      store.lastWalkup = tracks[start];
+      SND.play("walkup", store.lastWalkup);
+    }
+    if (game.mode === "innings") hold();
+    save();
   }
   function walkIn(ab) {
     const act = actFor(ab), face = act === "glare" || act === "breath" || act === "barrel" || act === "helmet" || (introSeed(game.key) + ab.bi) % 2 === 0;
@@ -571,7 +582,7 @@
     const gs = game.gs, m = game.mode;
     if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m, game.key); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
-    store.held = Object.assign({}, store.held, { [m]: { key: game.key, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
+    store.held = Object.assign({}, store.held, { [m]: { key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
   // key: only that game (another tab may have left a different one here)
   function drop(m, key) {
@@ -593,7 +604,7 @@
   function pickUp(m) {
     const h = heldOf(m); if (!h) return renderHome();
     const derby = m === "derby", sc = derby ? PIT.derby.setup(h.key) : I.setup(h.key);
-    game = { drives:h.drives||[], mode: m, key: h.key, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
+    game = { drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
     setNo(derby ? (derbyDate(h.key) ? "Daily derby" : "Derby") : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
     if (field) { field.setDay(derby ? "DERBY" : "3 INNINGS"); field.jersey = String(jerseyNum()); }
     cur = null; show("play");
@@ -774,7 +785,7 @@
     cast(ab, game.key); renderDerby(); renderControls();
     if (stage) { if (!o.first || reduceMQ.matches) stage.shot("plate"); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" }); }
     if (o.first) {
-      walkupSong(ab);
+      walkupSong();
       wipe(derbyDate(game.key) ? "Today's derby" : "Derby", S.parks.byId[game.sc.park].name);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const brief = () => { if (cur && cur.ab === ab && phase === "idle") coach("Home Run Derby", `Ten outs at ${S.parks.byId[game.sc.park].name}. Anything that isn't a home run is an out; letting one go by is free. Every fifth swing is at a gold ball, worth two points. Swing on time, a touch under the ball.${b.best ? ` Your best is ${b.best} point${b.best === 1 ? "" : "s"}.` : ""}`, () => {}, "Step in"); };
@@ -977,7 +988,7 @@
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
     }
-    if (newBatter && !tut && !showc && !cur.ab.top) walkupSong(ab);
+    if (newBatter && !tut && !showc && !cur.ab.top) walkupSong();
     const delay = reduceMQ.matches || o.quiet ? 0 : 900;
     if (showc) $("coach").hidden = true;
     else if (o.half) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") inningCard(o.half); }, delay);
@@ -1440,7 +1451,7 @@
     if (phase === "after" && cur.rep) return replayState(st, now);
     if (cur.out && (phase === "after" || phase === "result")) st.call = cur.out.res.kind; // what the umpire has to signal: always the call already made
     if (phase === "result") {
-      st.mode = "result"; st.wind = 1; st.post = 1;
+      st.mode = "result"; st.outs = cur.out?.gs?.outs; st.wind = 1; st.post = 1;
       // A skipped walk-off replay can leave the hitter back in the box.
       if (cur.bb?.reach && !cur.bb.stay && !reduceMQ.matches) st.resultHit=cur.bb;
       st.retired = cur.out?.res.kind==="K" || cur.out?.res.kind==="KL";
@@ -2492,7 +2503,7 @@
     careerAB(o) { // o: { sc, gs?, log?, label, team, opp, name, num }
       clearTimeout(autoT); cancelAnimationFrame(filmT);
       look = { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face, mood: o.mood }; castKey = "";
-      game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label, song: o.song };
+      game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label, song: o.song, entered: o.entered };
       setNo(o.label, o.sc.parkName || (o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "")); // Career can name its own field (a college's park)
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
       if (field) { field.setDay(o.label.toUpperCase()); field.jersey = String(o.num); }

@@ -20,10 +20,10 @@
     // the same dice as the painted crowd, so a fan keeps the same shirt when the picture changes over
     float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7), h5=h21(c+43.3), h6=h21(c+61.9);
     float occ=min(1.,mix(.93,.72,rf)*uAttendance), pocket=smoothstep(.45,.8,vn((c+.5)*vec2(.045,.12)+3.));
-    vL=mate?.8:vendor?1.1:mix(1.3,.5,pow(rf,.7))*mix(.42,1.,smoothstep(14.,8.5,rm))*(1.+uExcite*.18);
+    vL=mate?.8:vendor?1.1:mix(1.3,.68,pow(rf,.7))*mix(.61,1.,smoothstep(14.,8.5,rm))*(1.+uExcite*.18);
     vec3 f=vec3(iD.x,0.,iD.y), r=vec3(f.z,0.,-f.x); // facing the field, and his left
     bool here=extra||h<=occ, home=iS.x<100.;
-    if(k<=.01||(part>0&&!here)||(part==0&&extra)){ gl_Position=vec4(2.,2.,2.,1.); vW=iP; vN=f; vC=vec3(0.); return; }
+    if(k<= (extra?.01:.12+.68*h21(c+91.))||(part>0&&!here)||(part==0&&extra)){ gl_Position=vec4(2.,2.,2.,1.); vW=iP; vN=f; vC=vec3(0.); return; }
     float ex=mate&&!home?0.:uExcite, wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65)*(1.-uSad);
     float keen=smoothstep(h2*.55,h2*.55+.25,ex), tense=uTense*step(h2,.72)*(1.-uSad);
     float near=uReach.y>-900.?smoothstep(15.,5.,length(iP-uReach)):0.;
@@ -77,7 +77,7 @@
       if(mate) p=vec3(0.,1.6,0.); else if(vendor){ col=aN.y>.5?vec3(.8,.75,.7):vec3(.5,.05,.05); }
       else if(phone){ col=vec3(.02); if(aN.z>.4) vE=vec3(.35,.5,.75)*.5; vE+=vec3(1.,.97,.92)*3.*popFlash(c,.004+ex*.05,3.); }
       else if(stand<.4) p=vec3(0.,1.6,0.); else if(towel) col=vec3(.82,.81,.78)*(.8+.2*sin(aP.y*9.)); else if(foam) col=uTB*1.2+.04; else p=vec3(0.,1.6,0.); }
-    vec3 w=iP+(r*p.x+vec3(0.,p.y*k,0.)+f*p.z)*iD.z; vW=w; vN=r*n.x+vec3(0.,n.y,0.)+f*n.z; float ao=mix(.42,1.,smoothstep(.2,2.6,p.y)); vC=col*ao*(part==2?1.15:1.); vS2*=ao;
+    vec3 w=iP+(r*p.x+vec3(0.,p.y,0.)+f*p.z)*iD.z; vW=w; vN=r*n.x+vec3(0.,n.y,0.)+f*n.z; float ao=mix(.42,1.,smoothstep(.2,2.6,p.y)); vC=col*ao*(part==2?1.15:1.); vS2*=ao;
     gl_Position=uVP*vec4(w,1.); }`;
   const FS = `#version 300 es
   precision highp float; in vec3 vW, vN, vC, vE, vS2; in float vL; in vec4 vH; in vec2 vA; out vec4 o;
@@ -196,7 +196,7 @@
     const focal = (H * 0.5) / Math.tan((cam.fov * Math.PI) / 360), size = focal * 3.3, f = V.norm(V.sub(cam.at, cam.eye)), wide = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * Math.hypot(aspect * (1 + Math.abs((cam.shift || [0])[0])), 1 + Math.abs((cam.shift || [0, 0])[1])));
     const see = [];
     for (const it of stands) { if (it.hidden) continue; for (const b of (it.blocks ||= blocks(it.seats))) {
-      const d = V.sub(b.at, cam.eye), L = V.len(d) || 0.01, near = Math.max(2, L - b.R * 0.8);
+      const d = V.sub(b.at, cam.eye), L = V.len(d) || 0.01, near = Math.max(2, L - b.R);
       if (L > b.R && Math.acos(Math.max(-1, Math.min(1, V.dot(d, f) / L))) > wide + Math.asin(Math.min(1, b.R / L))) continue;
       const px = size / near; if (px > o.from) see.push({ b, px }); } }
     see.sort((a, b) => b.px - a.px);
@@ -204,7 +204,7 @@
     for (const s of see) {
       const q = s.px * (o.fine || 1); let hi = q > 150 ? 2 : q > 62 ? 1 : 0; const n = s.b.data.length / 8;
       while (hi && n * cost[hi] > left * (hi === 2 ? 0.45 : 0.6)) hi--;
-      if (n * cost[hi] > left) { from = Math.max(from, s.px * 0.98); break; } // out of room: from here back they stay painted
+      if (n * cost[hi] > left) { from = Math.max(from, s.px); break; } // out of room: from here back they stay painted
       left -= n * cost[hi]; pick[hi].push(s.b); s.b.id ||= ++serial; key = (key * 31 + s.b.id * 3 + hi) % 1e9;
     }
     const lists = key === o.last ? null : pick.map((l) => { const a = new Float32Array(l.reduce((t, b) => t + b.data.length, 0)); let q = 0; for (const b of l) { a.set(b.data, q); q += b.data.length; } return a; });

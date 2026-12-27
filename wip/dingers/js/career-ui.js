@@ -306,7 +306,7 @@
         <p class="cr-lbl">Batting gloves</p>${seg("look.gloves", gearOpts("gloves"))}
         <p class="cr-lbl">Cleats</p>${seg("look.cleats", gearOpts("cleats"))}
         <p class="cr-lbl">Helmet</p>${seg("look.helmet", gearOpts("helmet"))}
-        <label class="cr-lbl" for="crSong">Walk-up song</label><select id="crSong" class="cr-sel">${(f.song && !ST.SONGS.includes(f.song) ? [f.song, ...ST.SONGS] : ST.SONGS).map((x) => `<option${f.song === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
+        <label class="cr-lbl" for="crSong">First song in the walk-up rotation</label><select id="crSong" class="cr-sel">${(f.song && !ST.SONGS.includes(f.song) ? [f.song, ...ST.SONGS] : ST.SONGS).map((x) => `<option${f.song === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
         <button type="button" class="dg-btn" data-a="hearSong" id="crHear">Play this song</button>
         <label class="cr-lbl" for="crCele">Home run celebration</label><select id="crCele" class="cr-sel">${ST.CELEBRATIONS.map((x) => `<option${f.celebrate === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}
       </div>
@@ -549,7 +549,10 @@
   }
   function play(live) {
     const g = live.sc.summer?{label:"Career Derby",opp:P.myTeam(car)}:car.game, t = P.myTeam(car), LK = lookP(car.p);
-    A.careerAB({ song: car.p.song, sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
+    const match = live.sc.summer ? car.summer : g;
+    const entered = !!(match.entered || live.log?.length || (live.sc.summer ? match.pitches : g.pas?.length && g.pas.some(pa => pa && !pa.sim)));
+    if (!match.entered) { match.entered = true; save(); }
+    A.careerAB({ entered, song: car.p.song, sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
   }
   // the at-bat screen calls these
   function pitched(game) {
@@ -976,7 +979,7 @@
     const ribbon = reveal ? `<div class="cr-selection" style="--ink-team:${A.fillOf(team.a)};--trim-team:${team.b}">
       <b>#${esc(car.p.num)}</b><span>Selected by<strong>${esc(P.clubFull(car.draft.club))}</strong></span></div>`
       : farewell || hall ? `<dl class="cr-legacy">${[["MLB seasons",car.svc],["Hits",car.mlb.h],["Homers",car.mlb.hr],["Titles",car.titles || 0]].map(([label,n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl>` : "";
-    body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(18)}</div>` : ""}
+    body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party && scene.i === 0 ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(6)}</div>` : ""}
       <div class="cr-bug"><b>DN</b> ${scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
       ${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>

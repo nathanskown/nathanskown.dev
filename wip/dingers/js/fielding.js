@@ -57,6 +57,39 @@
     this.pitcher.place(P(0, 60.5, 0.83), 0, ab.ph === "L"); this.catcher.place(P(0, -2.6, 0), Math.PI, false);
     this.pitcher.fs = null; this.catcher.fs = null;
   };
+  // Dead-ball movements start on arrival, never on a throw or a live catch.
+  function settle(stage, p, i, t, outs, routine) {
+    const q = readyPose(stage.time + i, 0), beat = (a,b,c,d) => sm((t-a)/(b-a))*(1-sm((t-c)/(d-c)));
+    q.lean=.09; q.pelvis[1]+=.51; q.footL[0]=.69; q.footR[0]=-.69; q.gHand=[.93,2.78,.55]; q.tHand=[-.96,2.68,.36];
+    q.head=.14*Math.sin(stage.time*.84+i); q.nod=0;
+    const signal = (outs===1 || outs===2) && (i===8 || i===1);
+    if (signal) {
+      const a=i===8?.36:.93, k=beat(a,a+.38,a+1.12,a+1.51);
+      q.head+=k*(i===8?.38:-.42); q.chestYaw+=k*.18;
+      q.tHand=V.lerp(q.tHand,[-1.24,5.84,.66],k);
+      q.poleR=[-1,-.65,.3]; q.count=k>.78?outs:0;
+    } else if (i===8) {
+      const k=beat(.38,.78,1.05,1.44);
+      q.tHand=V.lerp(q.tHand,[-.43,5.42,.69],k); q.nod=.12*k;
+    } else if (i===7 && routine===1) {
+      const k=beat(.32,.65,.96,1.38);
+      q.pelvis[0]+=.32*k; q.nod=.38*k;
+      q.footR=[-.69,.19*beat(.32,.52,.61,.74),.75*k-.31*beat(.78,1.07,1.13,1.44)];
+      if(t>=.89 && !p.fs.scuffed){p.fs.scuffed=true;stage.dust(p.W(q.footR),7,{kind:"dirt",a:.26,size:.82,speed:2,up:1,life:.48});}
+    } else if(i===7 && routine===2) {
+      const bend=beat(.65,1.28,1.43,2.05), grip=beat(1.28,1.45,2.56,2.67);
+      q.pelvis[1]-=1.4*bend; q.lean+=1.03*bend; q.nod=.32*bend;
+      q.gHand=V.lerp(q.gHand,[1.34,1.88,.72],bend);
+      q.tHand=V.lerp(V.lerp(q.tHand,[-.6,3.5+.12*Math.sin(t*17),.88],grip),p.local([-1.6,1.02,-62.2]),bend);
+      q.bag=t>=1.29 && t<3.08;
+      if(t>=2.29 && !p.fs.puffed){p.fs.puffed=true;stage.dust(p.W(q.tHand),5,{kind:"chalk",a:.15,size:.7,speed:.85,up:.65,life:.45});}
+    } else if((i===7 && routine===0) || i===3 || i===5) {
+      const a=i===7?.24:.53+i*.27, k=beat(a,a+.42,a+.67,a+1.09);
+      q.brimTouch=k; q.nod=.15*k;
+      q.poleR=[-1,-.36,.42];
+    }
+    return q;
+  }
   SP.fieldPlay = function (st, dt, crouch) {
     const F = this.fielders; if (!F.length || !this.fieldHome) return;
     const bb = st.bb && !st.bb.foul ? st.bb : null;
@@ -77,8 +110,17 @@
     let ball = null;
     if (bb) { const u = bb.hr ? clamp(bb.u, 0, 1) : root.DingersBroadcast.partAt(bb, clamp(bb.u, 0, 1)); ball = [lerp(0, bb.to.x, u), lerp(0, bb.to.y, u)]; }
     else if (pl && pl.ballAt) ball = pl.ballAt;
-    for (let i = 0; i < (pl ? 9 : 7); i++) {
-      if (i === 7 && T < 0.25) continue; // he finishes his delivery first
+    const reset = st.mode === "result" && !bb && (!pl || T > pl.end + .45);
+    if (!reset) this.resting = false;
+    else if (!this.resting) {
+      this.resting = true;
+      this.routine = ((this.routine ?? -1) + 1) % 3;
+      if (!pl) for (const p of [this.pitcher,this.catcher]) {
+        p.fs = {at:[p.pos[0],-p.pos[2]], yaw:p.yaw, ph:0, q:p.held?.q};
+      }
+    }
+    for (let i = 0; i < (pl || reset ? 9 : 7); i++) {
+      if (i === 7 && !reset && T < 0.25) continue; // he finishes his delivery first
       const p = this.actor(i), home = this.spotOf(i);
       const st0 = p.fs || (p.fs = { at: home.slice(), ph: Math.random() * 6, face: null, yaw: i === 7 ? 0 : i === 8 ? Math.PI : null, q: i === 7 ? slide(PF[PF.length-1][1], -4.3) : i === 8 ? catcherPose(null, this.menOn()) : null });
       let goal = home, pose = null, pk = 1, speed = RUN, face = null, run1 = 0;
@@ -109,7 +151,7 @@
         goal = [lerp(home[0],pl.spot[0],.48),lerp(home[1],pl.spot[1],.48)]; speed = RUN; } // the other outfielders turn and chase
       else if (i === 8 && base === 4 && pl.out && !pl.air && T > 0.5 && !this.menOn() && pl.throws.some((t) => t.to === 1)) { // nobody on: the catcher runs down the line outside first, in case the throw gets away
         goal = [66, 38]; speed = 21; if (T > pl.end + 0.1) goal = st0.at; }
-      else if (i === 7 && base < 0 && !pl.out && T > 0.7 && pl.throws.some((t) => t.to === 3 || t.to === 4)) { // the pitcher gets behind the base the throw is going to
+      else if (pl && i === 7 && base < 0 && !pl.out && T > 0.7 && pl.throws.some((t) => t.to === 3 || t.to === 4)) { // the pitcher gets behind the base the throw is going to
         const b = pl.throws.find((t) => t.to === 3 || t.to === 4).to, f = pl.cutoff || pl.spot, B = BAG[b], L = far(B, f) || 1; goal = [B[0] + (B[0] - f[0]) / L * 30, B[1] + (B[1] - f[1]) / L * 30]; speed = 22; }
       else if (base > 0) { // covering a bag
         if (T > REACT + 0.08) { goal = base===6 ? pl.cutoff : STAND[base]; speed = pl.runs[base];
@@ -141,9 +183,19 @@
         if (t.from === i && T > t.rel - 0.34 && T < t.rel + 0.4) { to(t.to); pose = throwPose(clamp((T - t.rel + 0.28) / 0.5, 0, 1), i >= 4 && i <= 6 ? "outfield" : base === 2 && t.to === 1 ? "double" : "infield"); pk = 1; if (i === pl.who && far(st0.at, pl.spot) < 2) goal = st0.at; }
       }
       // Once the throws are complete break coverage and reset the defense.
-      if(pl?.free && T>pl.end+.45){
+      if (reset) {
         goal=i===7?[0,60.5]:home;
-        speed=14; face=null; pose=null;
+        speed=Math.min(13,4+far(goal,st0.at)*.6); pose=null; run1=0;
+        const distance=far(goal,st0.at);
+        face=distance>.4 ? [goal[0]-st0.at[0],goal[1]-st0.at[1]] :
+          i===8 ? [0,60] : [-goal[0],-goal[1]];
+        if(distance<.1 && st0.restAt==null) st0.restAt=this.time;
+      } else st0.restAt=null;
+      const elapsed=st0.restAt==null ? -1 : this.time-st0.restAt;
+      const routine=st.reducedMotion || st.outs>=3 ? -1 : this.routine;
+      if(reset && i===7 && routine===2 && elapsed>=0) {
+        const angle=(-2.39+(p.mirror?-.29:.29))*sm(elapsed/.56)*(1-sm((elapsed-3.1)/.7));
+        face=[Math.sin(angle),-Math.cos(angle)];
       }
       // move toward the goal
       const dx = goal[0] - st0.at[0], dy = goal[1] - st0.at[1], L = Math.hypot(dx, dy);
@@ -184,10 +236,12 @@
       }
       if (run1 > 0) { const c = Math.cos(st0.yaw), s = Math.sin(st0.yaw), bx = -pl.bu[0], bz = pl.bu[1], back = (bx * c - bz * s) * (p.mirror ? -1 : 1); // which shoulder the ball comes over
         q = lerpPose(q, Object.assign({}, q, { gHand: pl.liner ? [0.5, 3.3, 2] : [0.5 + 0.35 * back, 6.05, 1.2], head: clamp(back, -1, 1) * 0.75, nod: pl.liner ? 0 : -0.35, lean: q.lean * 0.7 }), run1); }
-      if(pl) fieldAction(q,pl,i,T,base,st0);
-      if (pl && st0.q && mdt<.3) {
+      if(pl && !reset) fieldAction(q,pl,i,T,base,st0);
+      const rest=reset && elapsed>=0 ? settle(this,p,i,st.reducedMotion?9:elapsed,st.reducedMotion?0:st.outs,routine) : null;
+      if (rest) q=rest;
+      if ((pl || reset) && st0.q && mdt<.3) {
         const target = q;
-        q = lerpPose(st0.q, target, 1 - Math.exp(-dt * 26));
+        q = lerpPose(st0.q, target, 1 - Math.exp(-dt * (reset ? 10 : 26)));
         if (moving && !pose) { // running feet are planted on the ground, so they follow exactly, easing out of the stance they started from
           if (!st0.stride) { st0.off = [V.sub(st0.q.footL, target.footL), V.sub(st0.q.footR, target.footR)]; st0.offK = 1; }
           st0.offK *= Math.exp(-dt * 13);
@@ -201,7 +255,17 @@
         const c = pl.throws.find((t) => t.to === base), when = c ? c.arr : pl.beat, k = sm((T - when + 0.36) / 0.2) * (1 - sm((T - when - (c && pl.throws.some((t) => t.from === i && t.rel > when) ? 0.14 : 0.42)) / 0.22));
         if (k > 0) { const f = this.forceSpot(base, pl.feed[base]).foot; q = plantFoot(p, q, f, base, k * clamp((3.6 - far(st0.at, f)) / 0.8, 0, 1)); st0.onBag = { b: base, foot: f, k }; }
       }
+      q.brimTouch=rest?.brimTouch || 0;
+      q.count=rest?.count || 0;
+      if(reset) q.kneel=0;
       p.pose(q);
+      if(i===7 && rest?.bag && this.moveRosin) {
+        const hand=p.handsW.R;
+        if(elapsed<2.56) st0.drop=hand;
+        const u=clamp((elapsed-2.56)/.52,0,1);
+        const pos=V.lerp(st0.drop||hand,[-1.6,.83,-62.2],u*u);
+        this.moveRosin(pos);
+      }
     }
   };
   // the streak behind a ball in a fielder's hands: it follows a throw, and fades away while he holds it

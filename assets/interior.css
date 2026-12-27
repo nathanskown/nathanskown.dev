@@ -1692,7 +1692,7 @@ html.modern .e-late>.e-bars{order:2}
  html.modern .rd-head .rd-hbtn{border-radius:8px;font-family:var(--sans);font-weight:600;letter-spacing:0}
 }
 @media screen and (min-width:1260px){
- html.modern body .t main :is(.own-stats,.ir-tiles):has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ html.modern body .t main .own-stats:has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
 @media screen and (max-width:900px){
  html.modern body .t main :is(.own-stats,.ir-tiles):has(>:nth-child(6):last-child),html.modern body .t main [aria-label="Profile"] .s-grid,html.modern body .t main [aria-label="Profile"] .s-grid:has(>:nth-child(8):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}

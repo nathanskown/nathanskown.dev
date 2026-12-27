@@ -1251,14 +1251,11 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-crowd { text-align: center; }
 .cr-scene.is-party { overflow: hidden; }
 .cr-confetti { position: absolute; inset: 0; pointer-events: none; }
-.cr-confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; background: var(--gold); animation: cr-fall 2.6s linear infinite; }
+.cr-confetti i { position: absolute; top: -12px; width: 5px; height: 9px; border-radius: 2px; background: var(--gold); animation: cr-fall 2.6s linear both; }
 .cr-confetti i:nth-child(3n) { background: #fff; } .cr-confetti i:nth-child(3n+1) { background: var(--tb); }
-.cr-confetti i:nth-child(1) { left: 4%; animation-delay: 0s; } .cr-confetti i:nth-child(2) { left: 10%; animation-delay: .7s; } .cr-confetti i:nth-child(3) { left: 16%; animation-delay: 1.4s; }
-.cr-confetti i:nth-child(4) { left: 22%; animation-delay: .3s; } .cr-confetti i:nth-child(5) { left: 28%; animation-delay: 1.9s; } .cr-confetti i:nth-child(6) { left: 34%; animation-delay: 1s; }
-.cr-confetti i:nth-child(7) { left: 40%; animation-delay: .2s; } .cr-confetti i:nth-child(8) { left: 46%; animation-delay: 1.6s; } .cr-confetti i:nth-child(9) { left: 52%; animation-delay: .9s; }
-.cr-confetti i:nth-child(10) { left: 58%; animation-delay: .5s; } .cr-confetti i:nth-child(11) { left: 64%; animation-delay: 2.1s; } .cr-confetti i:nth-child(12) { left: 70%; animation-delay: 1.2s; }
-.cr-confetti i:nth-child(13) { left: 76%; animation-delay: .4s; } .cr-confetti i:nth-child(14) { left: 82%; animation-delay: 1.8s; } .cr-confetti i:nth-child(15) { left: 88%; animation-delay: .8s; }
-.cr-confetti i:nth-child(16) { left: 93%; animation-delay: 1.5s; } .cr-confetti i:nth-child(17) { left: 7%; animation-delay: 2.3s; } .cr-confetti i:nth-child(18) { left: 61%; animation-delay: 2.5s; }
+.cr-confetti i:nth-child(1) { left: 4%; } .cr-confetti i:nth-child(2) { left: 13%; animation-delay: .6s; }
+.cr-confetti i:nth-child(3) { left: 24%; animation-delay: .2s; } .cr-confetti i:nth-child(4) { left: 75%; animation-delay: .5s; }
+.cr-confetti i:nth-child(5) { left: 86%; animation-delay: .1s; } .cr-confetti i:nth-child(6) { left: 95%; animation-delay: .7s; }
 @keyframes cr-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(520px) rotate(540deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cr-confetti { display: none; } }
 

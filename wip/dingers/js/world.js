@@ -47,9 +47,26 @@
   const OLD = "'Old English Text MT','Goudy Text MT','Lucida Blackletter',Georgia,'Times New Roman',serif";
   const SCRIPT = "'Snell Roundhand','Brush Script MT','Segoe Script','Lucida Handwriting',cursive";
   function chestDecal(word, fill, edge, style) {
-    const c = canvas(512, 160), x = c.getContext("2d"), w = String(word || "").slice(0, 14);
+    const c = canvas(512, 160), x = c.getContext("2d"), w = String(word || "");
     x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
-    if (style === "o") { // one big old-style letter (Detroit's home chest)
+    if (style === "affiliate") {
+      // Fit the actual ink bounds, including accents and the embroidered border.
+      const line = (text, y, width, height, stroke) => {
+        x.font = `900 120px ${DISPLAY}`;
+        const m = x.measureText(text), h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+        const sy = height / h, sx = Math.min(sy * 1.1, width / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight));
+        x.save(); x.translate(256, y); x.scale(sx, sy); x.transform(1, 0, -0.095, 1, 0, 0);
+        const left = (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, base = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+        x.lineWidth = stroke / sy; x.strokeStyle = edge; x.strokeText(text, left, base);
+        x.fillStyle = fill; x.fillText(text, left, base); x.restore();
+      };
+      const label = w.trim().toUpperCase(), split = label.lastIndexOf(" ");
+      if (!label) return c;
+      if (split > 0 && label.length >= 10 && label.length - split > 3) {
+        line(label.slice(0, split), 31, 380, 40, 5);
+        line(label.slice(split + 1), 104, 460, 84, 9);
+      } else line(label, 80, 462, label.length > 10 ? 78 : 100, 9);
+    } else if (style === "o") { // one big old-style letter (Detroit's home chest)
       x.font = `700 150px ${OLD}`; x.lineWidth = 10; x.strokeStyle = edge; x.strokeText(w, 256, 86); x.fillStyle = fill; x.fillText(w, 256, 86);
     } else if (style === "s") {
       const size = Math.min(118, 900 / Math.max(3.5, w.length));
@@ -244,7 +261,9 @@
       flap: r.mesh(flapGeo()), ear: r.mesh(earGeo()), hair: r.mesh(hairGeo()),
       neck: r.mesh(neckGeo()),
       ...(() => { const two = (g, x, y, z) => { const m = r.mesh(g); m.lo = r.mesh(coarse(g, [x, y || x, z || x])); return m; }, glove = mittGeo(); // each with its light copy (see coarse)
-        const pair = (gl) => { const shut = two(handGeo(gl), 0.24, 0.18, 0.24), open = two(handGeo(gl, true), 0.14, 0.14, 0.14); shut.open = open; open.shut = shut; return shut; };
+        const pair = (gl) => { const shut = two(handGeo(gl), 0.24, 0.18, 0.24), open = two(handGeo(gl, true), 0.14, 0.14, 0.14); const counts = gl ? [] : [1,2].map(n=>two(handGeo(false,n),.115,.115,.115));
+          for (const mesh of [shut,open,...counts]) { mesh.open=open; mesh.shut=shut; mesh.counts=counts; }
+          return shut; };
         return { hand: pair(false), handB: pair(true), shoe: two(shoeGeo(), 0.27, 0.2, 0.27), shin: two(shinGeo(), 0.09), mitt: two(glove, 0.085), mittM: two(mirrorG(glove), 0.085), cmitt: two(catcherMittGeo(), 0.12), gcuff: r.mesh(gloveCuffGeo()), maskG: two(maskGeo(), 0.05), chestG: two(chestGeo(), 0.1) }; })(), bill: r.mesh(billGeo()),
     };
   };
@@ -272,7 +291,7 @@
     this.add(r.mesh(lip), mat({ col: [0.02, 0.02, 0.022], spec: 0.25, shin: 30 }), M.ident());
     this.add(r.mesh(hp), white, M.ident());
     // A canvas rosin bag on the back slope of the mound.
-    this.add(m.sphere, white, M.trs(P(-1.6, 62.2, 0.83), 0.42, [0.26, 0.095, 0.16]), true);
+    this.rosin = this.add(m.sphere, white, M.trs(P(-1.6, 62.2, 0.83), 0.42, [0.26, 0.095, 0.16]), true);
     this.wallMat = this.wallMat || mat({ mode: 5, col: [0.05, 0.2, 0.13], p: [1, 0, 0, 0], spec: 0.1 });
     this.fenceMat = mat({ mode: 9, col: [0.02, 0.035, 0.07], spec: 0.12, p: [1, 0.75, 0, 0], p2: [0.004, 0.005, 0.01, 0] });
     // the outfield follows the day's ballpark (parks.js). setPark throws these pieces away and builds them again
@@ -1174,8 +1193,8 @@
       parts.push(tint(xform(box(1, 1, 1), M.basis([-0.012, 0.042, -0.058], [0.06, 0, 0], [0, 0.04, 0], [0, 0, 0.012])), [0.75, 0.75, 0.76]));
       for (const x of [-0.066, -0.022, 0.022, 0.066]) parts.push(tint(xform(sphere(1, 10, 8), M.basis([x, 0.165, -0.047], [0.017, 0, 0], [0, 0.043, 0], [0, 0, 0.012])), [0.72, 0.72, 0.74]));
     }
-    [[0.075, 0.0262, 1], [0.0255, 0.0272, 1.08], [-0.0245, 0.0262, 1], [-0.0705, 0.0228, 0.84]].forEach(([xc, r, L]) => {
-      if (open) { // tip: the end of the finger, falling just forward of the palm
+    [[0.075, 0.0262, 1], [0.0255, 0.0272, 1.08], [-0.0245, 0.0262, 1], [-0.0705, 0.0228, 0.84]].forEach(([xc, r, L], index) => {
+      if (open === true || index < open) { // tip: the end of the finger, falling just forward of the palm
         const tip = [xc * 1.42, 0.232 + 0.172 * L, 0.02];
         parts.push(fingerG([[xc * 0.98, 0.2, -0.008], [xc * 1.08, 0.255, -0.008], [xc * 1.24, 0.232 + 0.09 * L, 0.002], tip], r * 1.02, r * 0.76, [1, 0.975, 0.965]));
         if (!gloved) parts.push(tint(xform(sphere(1, 10, 8), M.basis([tip[0], tip[1] - 0.002, tip[2] - r * 0.68], [r * 0.52, 0, 0], [0, 0.0145, 0], [0, 0, 0.005])), [1.12, 1.06, 1.04]));
@@ -1184,7 +1203,7 @@
       parts.push(fingerG([[xc * 0.98, 0.205, -0.02], [xc, 0.247 + 0.012 * L, -0.012], [xc, 0.262 + 0.03 * L, 0.036], [xc * 0.97, 0.226 + 0.03 * L, 0.086], [xc * 0.93, 0.17, 0.077]], r * 1.06, r * 0.82, [1, 0.975, 0.965]));
       if (!gloved) parts.push(tint(xform(sphere(1, 10, 8), M.basis([xc * 0.935, 0.183, 0.077 + r * 0.72], [r * 0.52, 0, 0], [0, 0.0125, 0], [0, 0, 0.005])), [1.12, 1.06, 1.04])); // nails
     });
-    if (open) parts.push(fingerG([[0.05, 0.075, 0.014], [0.1, 0.125, 0.024], [0.138, 0.175, 0.026], [0.158, 0.226, 0.022]], 0.036, 0.0245, [1, 0.98, 0.97]));
+    if (open === true) parts.push(fingerG([[0.05, 0.075, 0.014], [0.1, 0.125, 0.024], [0.138, 0.175, 0.026], [0.158, 0.226, 0.022]], 0.036, 0.0245, [1, 0.98, 0.97]));
     else parts.push(fingerG([[0.052, 0.07, 0.022], [0.098, 0.115, 0.05], [0.1, 0.165, 0.088], [0.048, 0.192, 0.112]], 0.036, 0.0265, [1, 0.98, 0.97])); // thumb over the fingers
     const g = merge(parts), S = [1 / 0.15, 1 / 0.36, 1 / 0.15];
     for (let k = 0; k < g.p.length; k += 3) {
@@ -1540,6 +1559,10 @@
       const g = bat.grip; hL = g; hR = V.add(g, V.mul(bat.dir, 0.243)); // the lead hand at the knob, the back hand above it
       if (bat.free) hR = V.lerp(hR, Q.tHand, bat.free); // the top hand comes off the handle in an intro
     } else { hL = Q.gHand; hR = Q.tHand; }
+    if (Q.brimTouch) {
+      const bill = V.add(head,V.add(V.mul(hfwd,.59),V.mul(headUp,.21)));
+      hR=V.lerp(hR,V.add(bill,V.mul(hl2,-.18)),Q.brimTouch);
+    }
     // in chest coordinates (x across, y up the spine, z forward)
     const toC = (p) => { const r = V.sub(p, spine); return [V.dot(r, l), V.dot(r, u), V.dot(r, f)]; };
     const fromC = (x, y, z) => V.add(spine, V.add(V.mul(l, x), V.add(V.mul(u, y), V.mul(f, z))));
@@ -1677,7 +1700,7 @@ return [o, V.cross(Y, Z), Y, Z];
     }
     // arms
     for (const [s, sh, el, hd] of [["L", shL, elL, hL], ["R", shR, elR, hR]]) {
-      const dir = V.norm(V.sub(hd, el)), it = this["hand" + s], palm = s === "R" && Q.palm > .5, now = it && (it.fine || it.mesh), next = now && (palm ? now.open : now.shut);
+      const dir = V.norm(V.sub(hd, el)), it = this["hand" + s], count = s === "R" && Q.count, palm = count || (s === "R" && Q.palm > .5), now = it && (it.fine || it.mesh), next = now && (count ? now.counts?.[count-1] : palm ? now.open : now.shut);
       if (next) { it.fine = next.lo ? next : null; it.mesh = this.near === false && next.lo ? next.lo : next; }
       if (palm) { // an open hand held up, the palm to whoever it is for
         const Y = V.norm(V.add(V.mul(dir, .88), V.mul(up, .12))), Z = V.norm(V.sub([0, 0, 1], V.mul(Y, Y[2])));
@@ -2216,7 +2239,7 @@ return [o, V.cross(Y, Z), Y, Z];
     if (ab.runners && ab.runners[0] && ab.shift !== "shift") { pos[0] = [69, 60]; if (ab.shift !== "in") { pos[1] = [31, 132]; pos[2] = [-31, 132]; } } // the first baseman holds the runner on, and the middle comes in to double-play depth
     this.fieldHome = pos.map((q) => q.slice());
     this.fielders.forEach((p, i) => { const [x, f] = pos[i]; const w = P(x, f, 0); p.place(w, Math.atan2(-w[0], -w[2]), false); p.fs = null; });
-    this.play = null; this.playKey = null;
+    this.play = null; this.playKey = null; this.resting=false;
     this.placeRunners(ab.runners || [0, 0, 0]);
     const R = ab.bh === "R";
     this.batter.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); // a step off the plate keeps the sightline open
@@ -2478,12 +2501,17 @@ return [o, V.cross(Y, Z), Y, Z];
     });
   };
   // The real fans near this camera (crowd.js). Never in the batting or pitching view: what you see behind a pitch stays exactly as it was.
+  SP.moveRosin = function(pos) {
+    if(!this.rosin) return;
+    this.rosin.model=M.trs(pos,.42,[.26,.095,.16]); this.rosin.nm=null;
+    this.rosinRaised=pos[1]>.84;
+  };
   SP.seatFans = function (st, ball) {
     const C = root.DingersCrowd, name = this.shotState?.name, F = this.fans ||= { keys: ["", "", ""], tense: 0, sad: 0 };
     F.on = !!C && !!name && name !== "plate" && name !== "pitch" && !st.noFans; if (!F.on) return F;
     // Use the existing low-poly fans farther into the wide shots, within the same vertex budget.
     const wide = name === "home" || name === "celebrate";
-    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : wide ? 10 : 15, budget: this.eco ? 2e5 : 4.2e5, fine: this.eco ? 0.5 : 1, last: F.key });
+    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : wide ? 10 : 15, budget: name === "fans" ? (this.eco ? 3.2e5 : 8.4e5) : (this.eco ? 2e5 : 4.2e5), fine: this.eco ? 0.5 : 1, last: F.key });
     F.size = pick.size;
     const cut = !F.shot || F.shot !== this.shotState; F.shot = this.shotState; F.from = cut || !(F.from < 1e5) ? pick.from : Math.max(pick.from, lerp(F.from, pick.from, 0.12)); // when room runs out mid-move, sit them down gently
     if (F.key !== pick.key) { F.key = pick.key; F.lists = pick.lists; F.keys = [0, 1, 2].map((i) => pick.key + ":" + i); }
@@ -2572,10 +2600,11 @@ return [o, V.cross(Y, Z), Y, Z];
       if (ft > 6) this.boardFx = null; else if (step !== this.boardFx.last) { this.boardFx.last = step; this.drawBoard(this.boardB, ft); } }
     const ab = this.ab, act = this.perform(dt, st);
     let n = 0;
+    if(this.rosinRaised) this.moveRosin([-1.6,.83,-62.2]);
     // the pitcher
     if (this.pitcher) {
       const w = st.wind || 0, f = st.post || 0;
-      if (!this.play || !this.pitcher.fs) {
+      if (st.mode !== "result" && (!this.play || !this.pitcher.fs)) {
         let motion=deliver(w,f,ab,this.time,st.reducedMotion);
         if(act?.who==="arm" && !w && !f) motion=lerpPose({nod:0,...motion},actPose("arm",act.act,act.t),sm(act.w));
         if(this.shotState?.name==="reaction" && !st.reducedMotion){
@@ -2600,7 +2629,7 @@ return [o, V.cross(Y, Z), Y, Z];
         const wpt = P(tgt.x, -1.3, tgt.z), loc = this.catcher.local(wpt);
         glove = V.lerp([0.45, 2.6, 1.3], [loc[0], clamp(loc[1], 0.6, 4.4), 1.4], k); // out in front, meeting it
       }
-      if (!this.play) this.catcher.pose(catcherPose(glove, this.menOn(), glove ? sm((st.s - 1.02) / 0.1) : 0));
+      if (!this.play && st.mode !== "result") this.catcher.pose(catcherPose(glove, this.menOn(), glove ? sm((st.s - 1.02) / 0.1) : 0));
       // the batter
       if (ab) {
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;
@@ -2781,7 +2810,7 @@ return [o, V.cross(Y, Z), Y, Z];
           this.trail.push({ s, p: this.pitchPoint(ab, s) });
         }
         if (st.s >= 1.1 && !this.popDone && !st.hit) { this.popDone = true; this.burst(V.add(ballW, [0, -0.3, 0]), 26, { speed: 5, cols: [[0.55, 0.4, 0.28]], g: 6, drag: 2.5, life: 0.7, size: 0.7, a: 1.2 }); }
-      } else if (this.pitcher && st.wind > 0) {
+      } else if (this.pitcher && st.wind > 0 && st.mode !== "result") {
         ballW = this.pitcher.handsW.R;
       }
       if (st.s == null || st.s < 0.02) { if (st.s == null) this.trail.length = 0; this.popDone = false; if (!st.bb) { this.fwDone = false; this.landDone = false; this.bbZ = []; this.bbU = null; } }
@@ -2804,7 +2833,7 @@ return [o, V.cross(Y, Z), Y, Z];
     this.direct(dt, st);
     // paper falls once per home run, when the camera is down among the players
     const yours = st.bb?.hr && !st.bb.sad && !st.bb.calm && this.shotState?.name === "follow";
-    if (!st.reducedMotion && (st.cheer != null || yours)) { if (!this.papered) { this.papered = true; this.showCols ||= [this.teamA, this.teamB, WHITE]; this.confetti(st.victory || st.bb?.walkoff ? 420 : 240); } }
+    if (!st.reducedMotion && (st.cheer != null || yours)) { if (!this.papered) { this.papered = true; this.showCols ||= [this.teamA, this.teamB, WHITE]; this.confetti(st.victory || st.bb?.walkoff ? 96 : 36); } }
     else if (!st.bb && st.trot == null) this.papered = false;
     if (st.cheer != null && this.batter && !st.reducedMotion) {
       if(st.victory && !this.victory) {

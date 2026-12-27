@@ -16,7 +16,7 @@
     if (t.college) { const c = C.COL[t.id]; return { id: c.id, city: "", name: c.nick, a: c.a, b: c.b, pin: false, home: "#f4f2ec", hw: c.nick, rw: c.name, st: "b", cap: c.id[0], wall: "#163a28", hr: "" }; }
     if (t.mlb) return TM.byId[t.club];
     const p = TM.byId[t.club || t.parent];
-    return Object.assign({}, p, { id: t.id, city: t.city, name: t.name, hw: t.name, rw: t.city, cap: t.city[0], house: false });
+    return Object.assign({}, p, { id: t.id, city: t.city, name: t.name, hw: t.name, rw: t.city, st: "affiliate", cap: t.city[0], house: false });
   }
   const myTeam = (car) => (car.level === "COL" ? Object.assign({ college: true }, C.teamFor(car, "COL")) : car.level === "MLB" ? { mlb: true, club: car.club } : C.affiliate(car.club, car.level));
   const teamName = (t) => (t.mlb ? clubFull(t.club) : t.full);
