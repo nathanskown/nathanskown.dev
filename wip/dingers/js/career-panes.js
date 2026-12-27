@@ -51,7 +51,7 @@
     if (!car.league || car.level === "COL") return "";
     if (car.level === "MLB") { const d = myDiv(car.league); return d ? `<section class="cr-box"><h3 class="cr-h3">${esc(d.name)} <small>${car.league.day >= car.league.total ? "Final" : `Day ${car.league.day} of ${car.league.total}`}</small></h3>${divTable(d, car.league.us)}</section>` : ""; }
     const farm = W.standings(car.league)[0], big = C.parentLeague(car), bd = big && myDiv(big);
-    return `<section class="cr-box"><h3 class="cr-h3">${esc(C.LV[car.level].name)} standings <small>Day ${car.league.day} of ${car.league.total}</small></h3>${divTable(farm, car.league.us, 6)}
+    return `<section class="cr-box"><h3 class="cr-h3">${esc(C.LV[car.level].name)} standings <small>Day ${Math.min(car.league.day, car.league.total)} of ${car.league.total}</small></h3>${divTable(farm, car.league.us, 6)}
       ${bd ? `<h4 class="cr-h4">${esc(clubFull(car.club))} · ${esc(bd.name)}</h4>${divTable(bd, big.us)}<p class="cr-note">The big league club, about ${big.day} ${big.day === 1 ? "game" : "games"} into its season.</p>` : ""}</section>`;
   }
   function showcase(car) {
@@ -240,7 +240,7 @@
     if (car.level === "MLB") { const Lb = C.leadersFor(car); if (Lb) lead = `<h3 class="cr-h3">${lgOf} leaders</h3><div class="cr-cols">${[["hr", "Home runs", (x) => x.hr], ["avg", "Average", (x) => pct(x.avg)], ["rbi", "RBI", (x) => x.rbi]].map(([k, n, f]) => `<div><h4 class="cr-h4">${n}</h4><ol class="cr-lead-list">${Lb[k].slice(0, 5).map((x) => `<li class="${x.me ? "is-me" : ""}"><span>${esc(x.name)}</span><b>${f(x)}</b></li>`).join("")}</ol></div>`).join("")}</div>${!Lb.avg.slice(0, 5).some((x) => x.me) ? `<p class="cr-note">Average needs ${Lb.min} plate appearances to qualify.</p>` : ""}`; }
     const big = C.parentLeague(car), bd = big && myDiv(big);
     const parent = bd ? `<h3 class="cr-h3">${esc(clubFull(car.club))} · ${esc(bd.name)} <small>big leagues</small></h3>${divTable(bd, big.us)}` : "";
-    return `${show.map(tbl).join("")}${parent}${lead}<p class="cr-note">${car.level === "MLB" ? "Division winners and three wild cards a league make the playoffs." : `Day ${car.league.day} of ${car.league.total}.`}</p>`;
+    return `${show.map(tbl).join("")}${parent}${lead}<p class="cr-note">${car.level === "MLB" ? "Division winners and three wild cards a league make the playoffs." : `Day ${Math.min(car.league.day, car.league.total)} of ${car.league.total}.`}</p>`;
   }
 
   /* ---------- Clubhouse: the people, the shop, the bank, the sponsors ---------- */

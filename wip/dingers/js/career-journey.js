@@ -192,7 +192,7 @@
       people.coach.role="Manager · "+club.full;
       C.news(c,people.coach.name+" takes over as manager at "+club.full+".","big");
     }
-    if(day>=54&&!s.voteReport&&s.byLevel.MLB){
+    if(day>=54&&!s.voteReport&&s.byLevel.MLB?.pa>=100){
       s.voteReport=true;
       L.post(c,{who:"@VoteWatch",t:C.teamFor(c,"MLB").full+" · "+c.year+" ballot watch. "+(s.byLevel.MLB.hr||"No")+" homers and "+(s.byLevel.MLB.h||"no")+" hits through game "+day+".",kind:"analyst"});
     }
@@ -232,7 +232,7 @@
   function extras(c,g,rc,mate){
     const s=c.season;
     travel(c,g);calendar(c,g,rc);
-    c.hotRun=rc.line.h?(c.hotRun||0)+1:0;
+    if(rc.line.h||!(rc.line.pa&&rc.line.bb===rc.line.pa)) c.hotRun=rc.line.h?(c.hotRun||0)+1:0; // only walks: the streak waits
     c.bestRun=Math.max(c.hotRun,c.bestRun||0);
     if(c.publicRole==="Showman"&&rc.line.hr) scene(c,"spot"+c.year,"Curtain call",c.p.song+" comes back over the speakers.",mate+" shoves you out for one more bow.");
     if(c.publicRole==="Mentor"&&s.played>=5) scene(c,"tutor"+c.year,"Early work",mate+" brings the rookie to your cage.","You hand over your notes. The rookie starts a fresh page.");

@@ -407,7 +407,7 @@
     if (l.h && !l.k) notes.push("A hit on the board and zero strikeouts for "+name+".");
     if (l.rbi && g.gwrbi) notes.push("The margin was "+(g.us-g.them)+". "+name+" drove in "+l.rbi+".");
     if (l.bb>=2) notes.push("Patience paid off for "+name+". "+l.bb+" trips to first on balls alone.");
-    if (l.h>=2) notes.push(name+" collected "+l.h+" hits. "+(l.d+l.t+l.hr)+" went for extra bases.");
+    if (l.h>=2) notes.push(name+" collected "+l.h+" hits. "+(l.d+l.t+l.hr||"None")+" went for extra bases.");
     if (g.aceH) notes.push(name+" got to the rival ace for "+g.aceH+" hits today.");
     if (g.post) notes.push(g.label+" • "+name+(l.h ? " finished with "+l.h+" hits in "+l.ab+" at-bats." : " went hitless in "+l.ab+" at-bats."));
     const recent = car.season.games.slice(-5).filter(x=>x.lv===car.level && !!x.post===g.post);
@@ -415,7 +415,7 @@
       const total = k=>recent.reduce((s,x)=>s+x[k],0);
       notes.push(name+" has "+total("h")+" hits in "+total("ab")+" at-bats over five featured games.",
         "Five featured games for "+name+" • "+total("bb")+" walks against "+total("k")+" strikeouts.",
-        !(total("d")+total("t")+total("hr")) ? "No extra-base hits in the last five featured games for "+name+"." : "Extra bases in the last five featured games for "+name+" • "+total("d")+" doubles, "+total("t")+" triples, "+total("hr")+" homers.");
+        !(total("d")+total("t")+total("hr")) ? "No extra-base hits in the last five featured games for "+name+"." : "Extra bases in the last five featured games for "+name+" • "+[["d","doubles"],["t","triples"],["hr","homers"]].filter(([k])=>total(k)).map(([k,w])=>total(k)+" "+w).join(", ")+".");
     }
     if (!send(voices,pick(r,fans))) send(STANDS,pick(r,fans));
     if (!local || !send(local.slice(1),local[0])) {

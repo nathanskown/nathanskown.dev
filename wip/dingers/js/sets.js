@@ -1,5 +1,5 @@
 /* Dingers: the places a career happens away from the diamond. Ten small film sets (career-sets.js adds twelve more), built in code the first time a scene
-   asks for one: a bedroom, a living room on draft night, the front yard on day three, the draft stage, a night bus, the manager's office, a clubhouse,
+   asks for one: a bedroom, a living room on draft night, the front yard in the late rounds, the draft stage, a night bus, the manager's office, a clubhouse,
    the tunnel up to the field, a press room and the Hall. Pictures only: nothing here touches a pitch, a result or a save.
    While a set is up the ballpark isn't drawn at all, so these scenes cost less than the field does.
    A set is asked for with stage.shot("set", { set, cam, act, ... }) and stands around your player, who is at [0,0,0]
@@ -102,7 +102,7 @@
       S.lamps.push([[7.2, 5.6, -3.6], [1, 0.7, 0.4], 0.14, 7]);
       return { col: [1.5, 1.1, 0.68], dir: [-0.6, -0.68, 0.2], col2: [0.75, 0.95, 1.5], dir2: [0.05, -0.12, -1], sky: [0.22, 0.2, 0.2], gnd: [0.12, 0.08, 0.05] };
     },
-    yard(S, o) { // day three of the draft: no party, a lawn to finish and a phone in your pocket
+    yard(S, o) { // the late rounds of the draft: no party, a lawn to finish and a phone in your pocket
       S.sign(-40, 26, -58, 380, 66, 512, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, "#6fa6d8"); q.addColorStop(0.6, "#bcd6e6"); q.addColorStop(1, "#f3dfbd"); g.fillStyle = q; g.fillRect(0, 0, W, H);
         for (const [x, y, w] of [[90, 34, 60], [250, 22, 90], [410, 44, 70]]) for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.ellipse(x + (k - 3) * w * 0.16, y + Math.sin(k * 2.1) * 3, w * 0.2, 7 - Math.abs(k - 3), 0, 0, 7); g.fill(); } }, { glow: 0.85 });
       const rnd = ((n) => () => ((n = (n * 16807) % 2147483647) / 2147483647))(77), CUT = [0.05, 0.105, 0.022], LONG = [0.034, 0.074, 0.016];
