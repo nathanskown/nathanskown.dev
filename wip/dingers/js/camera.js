@@ -159,9 +159,12 @@
         // the audience and the covering infielder stays out of the lens.
         const b=this.batter.pos, inward=V.norm(V.sub(P(0,60.5,0),b));
         const side=V.cross(inward,[0,1,0]);
-        at=V.add(b,[0,3.18,0]);
-        eye=V.add(at,V.add(V.mul(inward,6),V.mul(side,12)));
-        fov=29;
+        // A short arcing push after the runner stops, never during the play.
+        if(s.arrived==null) s.arrived=t;
+        const arc=st.reducedMotion?0:sm(clamp((t-s.arrived)/2.4,0,1));
+        at=V.add(b,[0,3.18+.24*arc,0]);
+        eye=V.add(at,V.add(V.mul(inward,6+2*arc),V.mul(side,12-3*arc)));
+        eye[1]-=.7*arc; fov=29-2*arc;
       } else if(this.bRun?.exit>58 && st.mode==="result"){
         // Hold on the mound once the scorer enters the dugout.
         at=V.add(this.pitcher.pos,[0,3,0]);
@@ -261,7 +264,10 @@
     } else if (s.name === "replay") { // slowly at the plate from the batter's open side, then up and after the ball
       const sd = this.ab && this.ab.bh === "L" ? -1 : 1, far = aspect < 1 ? 1.15 : 1, air = st.since || 0; // air: ms since contact, as shown
       const low = V.add(P(sd * 15 * far, 5.5 * far, 3.1), V.mul([sd * -1.2, 0.3, 0.6], clamp(t / 3, 0, 1))), plate = P(sd * -0.9, 0.9, 3.3);
-      eye = low; at = plate; fov = 27;
+      // Float into the impact frame, keeping the contact point fixed.
+      const approach=st.reducedMotion?0:sm(clamp(t/.85,0,1));
+      low[1]+=.48*(1-approach);
+      eye = low; at = plate; fov = 29-2*approach;
       if (st.replayView === "high") {
         // Elevated replay looks down the barrel before the chase.
         low[1] += 4.5; low[2] += 3;

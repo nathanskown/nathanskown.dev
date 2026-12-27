@@ -864,6 +864,9 @@
       // Soft occlusion across the eye sockets and under the jaw. Keep the catchlights.
       float socket=length((abs(vL.x)-.135)*vec2(6.,0.)+vec2(0.,(vL.y-.03)*11.));
       li*=.84+.16*smoothstep(.0,1.,socket);
+      // Soft reflected warmth on the cheek planes under the stadium lamps.
+      float cheek=length((vec2(abs(vL.x),vL.y)-vec2(.17,-.11))*vec2(6.,8.));
+      li+=vec3(.048,.012,.006)*(1.-smoothstep(.15,1.,cheek))*smoothstep(.0,.22,vL.z);
       c=base*li*vec3(1.02,.961,.91);
       c+=uL1C*.05*pow(max(dot(N,H1),0.),22.)*brim+uL1C*.05*pow(max(dot(N,H1),0.),90.)*brim;
     }
@@ -877,6 +880,18 @@
       c+=vec3(.55,.71,.96)*bank*.39+uSky*.18*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
+    if(uMode==22){
+      // Traveling folds of light across the pennants. Scene time freezes with reduced motion.
+      float wave=sin(vL.x*12.-uTime*4.+vL.y*1.7);
+      c*=.94+.23*wave;
+      c+=base*.19*(1.-smoothstep(.018,.046,abs(abs(vL.y)-.42)));
+    }
+    if(uMode==23 && uEco<.5){
+      // Dirt along the bottom edge of the cleat and glints on the toe panel.
+      float rimDirt=(1.-smoothstep(-.38,.06,vL.z))*(.4+.6*vn(vL.xy*24.));
+      c=mix(c,vec3(.22,.119,.068),rimDirt*.44);
+      c+=vec3(.13,.16,.19)*smoothstep(.44,.89,vL.y)*pow(max(dot(N,H1),0.),38.);
+    }
     if(uMode==21 && uEco<.5){
       // Leather has a grainy topcoat, burnished along the pocket and binding.
       vec2 pore=vU*186.;

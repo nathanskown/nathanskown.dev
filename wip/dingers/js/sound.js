@@ -147,6 +147,22 @@
     osc.start(t0); osc.stop(t + 0.05);
   }
   const SFX = {
+    // Short, unpitched broadcast air sweep and the leather catch at the cut.
+    transition() {
+      const t=ctx.currentTime;
+      noise(.19,640,.65,.042,"bandpass",t);
+      noise(.16,1650,.85,.031,"bandpass",t+.045);
+      noise(.08,235,.75,.074,"lowpass",t+.135);
+    },
+    dirt() {
+      const t=ctx.currentTime;
+      noise(.15,1730,.8,.035,"bandpass",t);
+      noise(.085,630,1.4,.043,"bandpass",t+.04);
+    },
+    stands(scale=1) {
+      const t=ctx.currentTime;
+      for(let i=0;i<5;i++) noise(.27,780+i*118,.86,.025*scale,"bandpass",t+.055*i);
+    },
     clap(k = 1) { // thousands of hands, never quite together
       const t = ctx.currentTime; for (let i = 0; i < 7; i++) noise(0.05 + Math.random() * 0.04, 1100 + Math.random() * 1500, 0.8, 0.075 * k * size, "bandpass", t + Math.random() * 0.055);
     },

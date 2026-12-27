@@ -54,6 +54,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
         assert "Strike three" in page.inner_text("#reelLabel")
+        with page.expect_download() as result:
+            page.click("#dsDownload")
+        assert result.value.suggested_filename == "dingers-final.png"
+        assert result.value.path().read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         page.click("#reelAgain")
         assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
         page.reload()
@@ -76,7 +80,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         if page.is_visible("#coachGo"):
             page.click("#coachGo")
         page.evaluate("""()=>{const g=__dg.game;
-          Object.assign(g.gs,{outs:9,hr:1,far:410,score:1});
+          Object.assign(g.gs,{outs:9,hr:1,bestRun:1,far:410,score:1});
           g.drives=[{angle:5,feet:410,hr:true}];
         }""")
         page.click("#pitchBtn")
@@ -90,6 +94,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         }""")
         page.wait_for_selector("#spray", timeout=45000 if webgl else 3000)
         assert "410 ft" in page.inner_text("#spray")
+        with page.expect_download() as result:
+            page.click("#dsDownload")
+        assert result.value.suggested_filename == "dingers-derby.png"
+        assert result.value.path().read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         assert page.evaluate("JSON.parse(localStorage['dingers.v2']).derby.far===410")
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")

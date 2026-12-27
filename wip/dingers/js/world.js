@@ -164,6 +164,8 @@
       canyon:[.37,.12,.09], ivy:[.14,.095,.20], bay:[.205,.135,.27],
       railyard:[.27,.16,.059], lakeside:[.065,.19,.23]
     })[id] || [.14,.07,.055];
+    // Less reflected city light in the low minors. AAA approaches the major league bowl.
+    if(tier && style!=="day") this.light.horizon=V.mul(this.light.horizon,[1,.48,.61,.58,.68,.81,.93][tier]);
     if(style==="day")this.light.horizon=V.lerp(this.light.horizon,[.26,.48,.66],.42);
     this.light.fog = V.add([.026,.034,.073], V.mul(this.light.horizon,.13));
     const old = new Set(this.outfield), gl = this.r.gl, keep = new Set(Object.values(this.m));
@@ -795,7 +797,7 @@
         if (j % 2 === 0) {
           const mast = at(a,R,h+21);
           rod(solid,at(a,R,h),mast,.26,PALE);
-          const flag = this.add(this.m.cube, { col: j === 2 ? PALE : trim, spec:.08 }, M.ident());
+          const flag = this.add(this.m.cube, { mode:22, col: j === 2 ? PALE : trim, spec:.08 }, M.ident());
           this.pennants.push({flag, mast, a});
         }
         block(solid, a, R, 24, 2, 30, STEEL, h);
@@ -973,6 +975,8 @@
       parts.push(sheet(10, 6, (a, b) => on(-0.28 + a * 0.36 + b * 0.16, s * (0.86 - b * 0.42), 0.035), [1, 1, 1], SW.trim)); // side panel
       parts.push(sheet(6, 8, (a, b) => on(-0.93 + a * 0.3, s * (0.12 + b * 0.8), 0.03), [0.8, 0.8, 0.8], SW.trim)); // heel tab
     }
+    // A separate double welt hugs the toe box.
+    for (const y of [.624,.653]) parts.push(sheet(1,12,(a,b)=>on(y+a*.012,(b*2-1)*.85,.028),[.9,.9,.9],SW.trim));
     parts.push(sheet(8, 12, (a, b) => on(0.68 + a * 0.24, (b * 2 - 1) * 0.92, 0.025), [0.72, 0.72, 0.72], SW.up)); // toe cap
     parts.push(sheet(10, 6, (a, b) => on(-0.2 + a * 0.62, (b * 2 - 1) * 0.2, 0.02), [0.6, 0.6, 0.6], SW.up)); // tongue
     for (let i = 0; i < 5; i++) { const y = -0.13 + i * 0.125; for (const s of [-1, 1]) { // crossed laces
@@ -1191,6 +1195,8 @@
     if (gloved) { // a batting glove: a strap round the wrist with its tab, and padded panels over the knuckles
       parts.push(tint(xform(cyl(1, 1, 1, 18), M.basis([0, 0.018, 0.0], [0.068, 0, 0], [0, 0.056, 0], [0, 0, 0.055])), [0.42, 0.42, 0.44]));
       parts.push(tint(xform(box(1, 1, 1), M.basis([-0.012, 0.042, -0.058], [0.06, 0, 0], [0, 0.04, 0], [0, 0, 0.012])), [0.75, 0.75, 0.76]));
+      // Twin welt on the closure, fixed to the hand mesh even on released follow-throughs.
+      for (const y of [.031,.052]) parts.push(tint(xform(box(1,1,1), M.basis([-.012,y,-.065],[.052,0,0],[0,.004,0],[0,0,.003])),[.36,.37,.42]));
       for (const x of [-0.066, -0.022, 0.022, 0.066]) parts.push(tint(xform(sphere(1, 10, 8), M.basis([x, 0.165, -0.047], [0.017, 0, 0], [0, 0.043, 0], [0, 0, 0.012])), [0.72, 0.72, 0.74]));
     }
     [[0.075, 0.0262, 1], [0.0255, 0.0272, 1.08], [-0.0245, 0.0262, 1], [-0.0705, 0.0228, 0.84]].forEach(([xc, r, L], index) => {
@@ -1396,7 +1402,7 @@
     const pale = look.cleats[0] + look.cleats[1] + look.cleats[2] > 1.2, ump = this.role === "ump", shoes = [look.cleats, ump ? look.cleats : pale ? look.under : [0.62, 0.62, 0.6], ump ? look.cleats : pale ? [0.3, 0.3, 0.32] : [0.66, 0.65, 0.62], pale ? [0.8, 0.8, 0.78] : [0.3, 0.3, 0.32]], shoeKey = JSON.stringify(shoes);
     st.shoeTex = st.shoeTex || {};
     st.shoeTex[shoeKey] = st.shoeTex[shoeKey] || st.r.texture(shoeTex(shoes));
-    const cleat = mat({ tex: st.shoeTex[shoeKey], spec: 0.22, shin: 34 });
+    const cleat = mat({ mode:23, tex: st.shoeTex[shoeKey], spec: 0.22, shin: 34 });
     const lid = mat({ mode: look.helmet ? 13 : 14, col: look.lid, spec: look.helmet ? (look.lidSpec ?? 0.7) : 0.035, shin: look.helmet ? look.lidShin || 90 : 12 });
     const belt = mat({ col: [0.035, 0.035, 0.042], spec: 0.08, shin: 12, mode: 17, p2: look.pants.concat(1) });
     st.gloveTex = st.gloveTex || st.r.texture(gloveTex(), true);

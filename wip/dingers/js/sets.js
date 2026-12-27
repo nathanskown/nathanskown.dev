@@ -372,6 +372,12 @@
       const slide=Math.sin(Math.PI*k)*(s.set==="bus"?.12:.44);
       eye[0]+=slide; eye[1]-=.14*slide;
     }
+    if(!st.reducedMotion && c === views.wide && ["draft","clubhouse","office"].includes(s.set)){
+      // The draft rises from below the podium. In the office the lens settles to desk height.
+      const lift = s.set==="draft" ? -.76 : s.set==="office" ? .36 : .53;
+      eye[1]+=lift*(1-k);
+      at[1]+=lift*.22*(1-k);
+    }
     if (aspect < 0.9 && c === views.wide) { at = V.lerp(at, [0, 3.6, 0], 0.45); eye = V.lerp(eye, at, 0.2); } // on a phone, nearer to the person than the room
     if (s.act === "walk" && this.batter) { eye = V.add(eye, [0, 0, this.batter.pos[2]]); at = V.add(at, [0, 0, this.batter.pos[2]]); }
     if (s.act === "charge" && c === CAMS.dugout?.leap && !st.reducedMotion) { const go = [0, 0, -2.6 * sm((t - 2) / 1.8)]; eye = V.add(eye, go); at = V.add(at, go); } // over the rail, and the camera goes too

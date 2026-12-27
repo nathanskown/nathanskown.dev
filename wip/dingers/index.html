@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=9ac55569">
+<link rel="stylesheet" href="css/dingers.css?v=fd77cc7e">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -258,6 +258,7 @@
       <p id="stars" hidden></p>
       <section id="reel" class="dg-film" hidden aria-label="Game highlights">
         <div class="dg-film-h">Game highlights<button id="reelAgain" type="button" class="dg-film-btn">Replay</button></div>
+        <div id="dsClips" aria-label="Choose highlight" role="group"></div>
         <canvas id="reelFilm" aria-label="Pitch location and swing timing"></canvas>
         <p id="reelLabel" class="dg-film-cap"></p>
       </section>
@@ -281,6 +282,10 @@
         <button type="submit" class="dg-btn" id="lbGo">Post</button>
       </form>
       <div class="dg-posted" id="lbDone" hidden></div>
+      <section id="dsRecap" hidden aria-label="Game card">
+        <div id="dsStats"></div>
+        <button type="button" class="dg-btn" id="dsDownload">Save result card ↓</button>
+      </section>
       <div class="dg-day-btns">
         <button type="button" class="dg-cta" id="shareBtn">Share</button>
         <button type="button" class="dg-btn" id="copyBtn" hidden>Copy</button>
@@ -407,6 +412,11 @@
 <dialog class="dg-dialog" id="settingsDlg" aria-labelledby="settingsH">
   <div class="dg-dlg-top"><h2 id="settingsH" tabindex="-1">Settings</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <fieldset class="dg-display"><legend>Picture</legend>
+    <label>Pregame presentation<select id="pregame">
+      <option value="standard">Standard · Short introduction</option>
+      <option value="fast">Fast · Skip introductions</option>
+      <option value="broadcast">Broadcast · Full introductions</option>
+    </select></label>
     <label>Batting camera<select id="camera"><option value="low">Low · Plate</option><option value="mid">Raised · Broadcast</option><option value="high">High · Field</option></select></label>
     <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option></select></label>
     <label>Graphics<select id="graphics"><option value="auto">Adaptive</option><option value="eco">Battery saver</option><option value="detail">Full detail</option></select></label>
@@ -438,29 +448,29 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=9ac55569"></script>
-<script src="js/sim.js?v=9ac55569"></script>
-<script src="js/pitching.js?v=9ac55569"></script>
-<script src="js/innings.js?v=9ac55569"></script>
-<script src="js/teams.js?v=9ac55569"></script>
-<script src="js/engine.js?v=9ac55569"></script>
-<script src="js/crowd.js?v=9ac55569"></script>
-<script src="js/heads.js?v=9ac55569"></script>
-<script src="js/animation.js?v=9ac55569"></script>
-<script src="js/baserunning.js?v=9ac55569"></script>
-<script src="js/broadcast.js?v=9ac55569"></script>
-<script src="js/fielding.js?v=9ac55569"></script>
-<script src="js/camera.js?v=9ac55569"></script>
-<script src="js/world.js?v=9ac55569"></script>
-<script src="js/sets.js?v=9ac55569"></script>
-<script src="js/field.js?v=9ac55569"></script>
-<script src="js/crack.js?v=9ac55569"></script>
-<script src="js/music.js?v=9ac55569"></script>
-<script src="js/sound.js?v=9ac55569"></script>
-<script src="js/presentation.js?v=9ac55569"></script>
-<script src="js/storage.js?v=9ac55569"></script>
+<script src="js/parks.js?v=fd77cc7e"></script>
+<script src="js/sim.js?v=fd77cc7e"></script>
+<script src="js/pitching.js?v=fd77cc7e"></script>
+<script src="js/innings.js?v=fd77cc7e"></script>
+<script src="js/teams.js?v=fd77cc7e"></script>
+<script src="js/engine.js?v=fd77cc7e"></script>
+<script src="js/crowd.js?v=fd77cc7e"></script>
+<script src="js/heads.js?v=fd77cc7e"></script>
+<script src="js/animation.js?v=fd77cc7e"></script>
+<script src="js/baserunning.js?v=fd77cc7e"></script>
+<script src="js/broadcast.js?v=fd77cc7e"></script>
+<script src="js/fielding.js?v=fd77cc7e"></script>
+<script src="js/camera.js?v=fd77cc7e"></script>
+<script src="js/world.js?v=fd77cc7e"></script>
+<script src="js/sets.js?v=fd77cc7e"></script>
+<script src="js/field.js?v=fd77cc7e"></script>
+<script src="js/crack.js?v=fd77cc7e"></script>
+<script src="js/music.js?v=fd77cc7e"></script>
+<script src="js/sound.js?v=fd77cc7e"></script>
+<script src="js/presentation.js?v=fd77cc7e"></script>
+<script src="js/storage.js?v=fd77cc7e"></script>
 <script src="/assets/highlights.js?v=009e3724"></script>
-<script src="js/app.js?v=9ac55569"></script>
-<script src="js/career-load.js?v=9ac55569"></script>
+<script src="js/app.js?v=fd77cc7e"></script>
+<script src="js/career-load.js?v=fd77cc7e"></script>
 </body>
 </html>

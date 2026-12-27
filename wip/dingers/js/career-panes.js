@@ -160,12 +160,20 @@
       ${h.tips.length ? `<ul class="cr-list-plain">${h.tips.map((x) => `<li>${esc(x[0].toUpperCase() + x.slice(1))}.</li>`).join("")}</ul>` : ""}`;
   }
   // the card's picture: a batter in the club's colours, drawn in plain shapes (no logos)
-  const batter = (b) => `<svg class="cr-bc-art" viewBox="0 0 100 120" aria-hidden="true" focusable="false"><g fill="${b}"><circle cx="52" cy="22" r="11"/><path d="M40 20h24l-2-6H42z"/><path d="M38 36c4-3 22-3 26 0l4 34-8 2-2 40h-9l-2-30-3 30h-9l1-42-6-2z"/><path d="M62 40l10-8 3 4-10 9z"/></g><path d="M71 33L94 6" stroke="${b}" stroke-width="5" stroke-linecap="round"/></svg>`;
+  // Same team-colored road jersey motif as the exported milestone cards.
+  const jersey = (num,pos) => `<svg class="ds-jersey" viewBox="0 0 240 210" aria-hidden="true">
+    <path d="M96 16Q120 35 144 16L185 29L228 85L196 109L178 91V193Q120 205 62 193V91L44 109L12 85L55 29Z" fill="var(--a)" stroke="#f4f3ed" stroke-width="3"/>
+    <path d="M96 16Q120 52 144 16M18 76L50 100M222 76L190 100M63 181Q120 192 177 181" stroke="var(--b)" stroke-width="6" fill="none"/>
+    <path d="M55 30Q76 72 62 91L63 189L80 178L76 92ZM185 30Q164 72 178 91L177 189L160 178L164 92Z" fill="#0003"/>
+    <g text-anchor="middle" fill="white" stroke="#031123" stroke-width="3" paint-order="stroke" font-family="system-ui" font-weight="900">
+      <text x="120" y="67" font-size="20">${esc(pos)}</text>
+      <text x="120" y="149" font-size="73" letter-spacing="-3">${esc(num)}</text>
+    </g></svg>`;
   function card(car) {
     const t = lookOf(myTeam(car)), p = car.p, col = A.fillOf(t.a), m = car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(m);
     const flip = m.pa ? `Career${car.mlb && car.mlb.pa ? " in the majors" : ""}: ${pct(cs.avg)} AVG · ${m.hr} HR · ${m.rbi} RBI` : "Rookie card";
     return `<figure class="cr-bcard" style="--a:${col};--b:${t.b}"><div class="cr-bc-top"><span class="cr-bc-pos">${p.pos}</span><span class="cr-bc-team">${esc(t.name || "")}</span></div>
-      <div class="cr-bc-mid">${batter(t.b || "#15171c")}<span class="cr-bc-num">${esc(p.num)}</span></div>
+      <div class="cr-bc-mid">${jersey(p.num,p.pos)}<span class="dg-sr">Number ${esc(p.num)}</span></div>
       <figcaption><b>${esc(p.name)}</b>${p.nick ? `<i>"${esc(p.nick)}"</i>` : ""}<small>${flip}</small></figcaption></figure>
       <dl class="cr-bio"><div><dt>Bats / Throws</dt><dd>${p.bats === "S" ? "Switch" : p.bats} / ${p.throws}</dd></div><div><dt>Height</dt><dd>${feet(p.height)}, ${ST.BUILDS[p.build].toLowerCase()}</dd></div>
       <div><dt>Hometown</dt><dd>${esc(p.town || "Somewhere")}</dd></div><div><dt>College</dt><dd>${esc(C.COL[car.college].name)}</dd></div>
@@ -177,7 +185,7 @@
     const c = car.contract;
     const opt = car.svc < 5 && car.level !== "COL" ? ` Minor league options left: ${car.options == null ? 3 : car.options} (each one lets the club send you down without losing you).` : "";
     if (!c) return car.level === "COL" ? "" : `<h3 class="cr-h3">Pay</h3><p class="cr-note">${car.mlDeal ? "Minor league deal" : "Minor league salary"}: ${cash(C.SALARY[car.level])} a season.${car.draft && car.draft.bonus && !car.mlDeal ? ` Signing bonus: ${C.money(car.draft.bonus)}.` : ""}${opt}</p>`;
-    return `<h3 class="cr-h3">Contract</h3><dl class="cr-bio"><div><dt>Club</dt><dd>${esc(clubFull(c.club))}</dd></div><div><dt>Salary</dt><dd>${C.money(c.salary)} a year</dd></div>
+    return `<h3 class="cr-h3">Contract</h3><dl class="cr-bio ds-contract"><div><dt>Club</dt><dd>${esc(clubFull(c.club))}</dd></div><div><dt>Salary</dt><dd>${C.money(c.salary)} a year</dd></div>
       <div><dt>Years left</dt><dd>${c.left}${c.years > 1 ? ` of ${c.years}` : ""}</dd></div>${c.role ? `<div><dt>Role</dt><dd>${esc(c.role)}</dd></div>` : ""}
       ${(c.inc || []).length ? `<div><dt>Bonuses</dt><dd>${c.inc.map((x) => `${esc(x.t)}: ${C.money(x.pay)}`).join("; ")}</dd></div>` : ""}</dl>
       <p class="cr-note">${car.svc < 3 ? `Near the league minimum until arbitration, ${3 - car.svc} season${3 - car.svc === 1 ? "" : "s"} away.` : car.svc < 5 ? `Arbitration years. Free agency after ${5 - car.svc} more season${5 - car.svc === 1 ? "" : "s"}.` : "Free agency is open to you whenever a contract runs out."}${opt}</p>`;
@@ -297,7 +305,7 @@
     const dollars = n => "$" + Math.abs(n).toLocaleString("en-US");
     return `<p class="cr-big">${cash(car.cash)}</p><p class="cr-note">Game money. Your bonus, your salary after taxes, sponsors and bonuses come in; the shop goes out.</p>
       ${lastPay ? `<p class="cr-note">Last paycheck · ${esc(lastPay.y)} · ${esc(lastPay.t)} <b>${dollars(lastPay.amt)}</b></p>` : ""}
-      ${sp.length ? `<h3 class="cr-h3">Sponsors</h3><ul class="cr-list-plain">${sp.map((s) => `<li><b>${esc(s.brand)}</b>: ${C.money(s.pay)} a season, ${s.left} season${s.left === 1 ? "" : "s"} left</li>`).join("")}</ul>` : ""}
+      ${sp.length ? `<h3 class="cr-h3">Sponsors</h3><ul class="cr-list-plain ds-partners">${sp.map((s) => `<li><b>${esc(s.brand)}</b>: ${C.money(s.pay)} a season, ${s.left} season${s.left === 1 ? "" : "s"} left</li>`).join("")}</ul>` : ""}
       <h3 class="cr-h3">Recent</h3><ul class="cr-tx">${T.map((x) => `<li><span>${esc(x.t)} <small>· ${esc(x.y)}</small></span> <b class="${x.amt < 0 ? "is-out" : "is-in"}">${x.amt < 0 ? "−" : "+"}${dollars(x.amt)}</b></li>`).join("") || "<li><span>Nothing yet</span></li>"}</ul>`;
   }
 
@@ -332,7 +340,7 @@
   }
   function hall(car, ui) {
     const H = ui.hall || [];
-    return `<h3 class="cr-h3">Hall of careers <small>this device</small></h3>${H.length ? `<ul class="cr-people">${H.slice().reverse().map((h) => `<li><span><b>${esc(h.name)}${h.nick ? ` "${esc(h.nick)}"` : ""}</b> <small>${esc(h.years)} · ${h.teams.map((t) => esc(t)).join(", ")} · ${h.svc} big league season${h.svc === 1 ? "" : "s"}</small> <small>Majors: ${h.mlb.h} H, ${h.mlb.hr} HR, ${esc(h.mlb.avg)} AVG · ${h.titles} title${h.titles === 1 ? "" : "s"}, ${h.awards} awards</small></span><span class="cr-rel ${h.hof && h.hof.in ? "is-good" : ""}">${h.hof && h.hof.in ? "Hall of Famer" : h.retired ? "Retired" : "Earlier save"}</span></li>`).join("")}</ul>` : `<p class="cr-note">Finished careers land here, so a new player never erases the old one's story.</p>`}`;
+    return `<h3 class="cr-h3">Hall of careers <small>this device</small></h3>${H.length ? `<ul class="cr-people ds-hall">${H.slice().reverse().map((h) => `<li><span><b>${esc(h.name)}${h.nick ? ` "${esc(h.nick)}"` : ""}</b> <small>${esc(h.years)} · ${h.teams.map((t) => esc(t)).join(", ")} · ${h.svc} big league season${h.svc === 1 ? "" : "s"}</small> <small>Majors: ${h.mlb.h} H, ${h.mlb.hr} HR, ${esc(h.mlb.avg)} AVG · ${h.titles} title${h.titles === 1 ? "" : "s"}, ${h.awards} awards</small></span><span class="cr-rel ${h.hof && h.hof.in ? "is-good" : ""}">${h.hof && h.hof.in ? "Hall of Famer" : h.retired ? "Retired" : "Earlier save"}</span></li>`).join("")}</ul>` : `<p class="cr-note">Finished careers land here, so a new player never erases the old one's story.</p>`}`;
   }
   function settings(car, ui) {
     return `<h3 class="cr-h3">Cutscenes</h3><div class="dg-seg" role="group" aria-label="Cutscenes">${[["full", "Show them"], ["short", "Big moments only"]].map(([k, l]) => `<button type="button" data-a="pref" data-k="scenes" data-v="${k}" aria-pressed="${(ui.prefs.scenes || "full") === k}">${l}</button>`).join("")}</div>
@@ -395,7 +403,17 @@
       for (const [x,y] of [[435,290],[320,330],[170,487],[287,592],[340,543],[340,792],[740,792],[740,543],[793,592],[910,487],[760,330],[645,290]]) g.lineTo(x,y);
       g.quadraticCurveTo(540,420,435,290); g.closePath();
       g.fillStyle=ink; g.fill(); g.strokeStyle="#fff"; g.lineWidth=10; g.stroke();
-      g.fillStyle="#0006"; g.fillRect(341,405,398,356);
+      // Follow the jersey silhouette with woven stripes and a double hem.
+      g.save(); g.clip();
+      g.fillStyle="#ffffff12";
+      for(let x=160;x<920;x+=28) g.fillRect(x,280,3,520);
+      g.fillStyle=trim;
+      for (const x of [173,770]) {g.fillRect(x,505,138,13);g.fillRect(x,525,138,5);}
+      g.fillRect(339,755,403,5);g.fillRect(339,768,403,10);
+      g.restore();
+      const shade=g.createLinearGradient(340,0,740,0);
+      shade.addColorStop(0,"#02071688");shade.addColorStop(.42,"#02071628");shade.addColorStop(1,"#02071688");
+      g.fillStyle=shade;g.fillRect(341,405,398,348);
       line(s?.pos || car.p.pos,475,48,trim);
       line(player.num,705,242,"#fff",342);
       line(player.name.toUpperCase(),915,103);

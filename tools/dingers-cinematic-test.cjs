@@ -29,3 +29,16 @@ for (const [clientWidth,clientHeight] of [[320,568],[390,844],[740,360],[1366,76
   }
 }
 console.log("Cinematic poses and cameras passed");
+
+const studio = require("../wip/dingers/js/presentation.js");
+const derby = studio.roundMetrics([{feet:390,hr:true},{feet:430,hr:true,gold:true},{feet:333,hr:false}]);
+assert.deepEqual(derby,{total:820,average:410,gold:1});
+assert.equal(studio.roundMetrics([]).average,0);
+const sample=[100,120,140,0].map((pts,i)=>({pts,inp:{},ab:{pitch:{}},res:{paEnd:true,walkoff:i===3}}));
+assert.deepEqual(studio.highlights(sample),sample.slice(1));
+assert.equal(sample[0].pts,100);
+for(let i=0;i<=126;i++){
+  const pose=self.DingersMotion.actPose("bat","setGrip",i/60);
+  assert(Object.values(pose).flat().every(Number.isFinite));
+}
+console.log("Broadcast recap and grip tests passed");

@@ -260,10 +260,12 @@
     const hipY=y-.14-.1*bank, fL=footGait(ph,k,hipY,over), fR=footGait(ph+Math.PI,k,hipY,over);
     // the elbows stay bent about square: the hand comes up to the chin in front and back past the hip pocket
     const hand=(side,d)=>[side*(.88-.2*Math.max(0,d)-.06*d),3.86+.7*d+.22*d*d-.3*push,over+.52+.84*d-.1*d*d+.25*push];
+    // Wrists trail the upper arm, most noticeably as direction reverses.
+    const lag = Math.cos(ph-lead-.115*k)*lerp(.55,1,k);
     const wide=(p,x,y)=>[p[0]+x*bank,p[1]+y*bank,p[2]];
     return {pelvis:[.05*Math.sin(ph-Math.PI*st+Math.PI/2)*k+.62*bank,y,over], hipYaw:-.17*drive+.2*bank, chestYaw:.24*drive+.3*bank,
       lean:.07+.12*k+.34*push,tilt:.03*drive+.86*bank,footL:[.22-.62*bank,fL.y,fL.z],footR:[-.22-.62*bank,fR.y,fR.z],toeL:fL.toe,toeR:fR.toe,
-      fyL:.04+.3*bank,fyR:-.04+.3*bank,gHand:wide(hand(1,-drive),.5,-.75),tHand:wide(hand(-1,drive),-.5,.6),head:-.22*drive+.3*bank,nod:-.2*push,kneeOut:.12,stride:clamp(k*2,0,1),
+      fyL:.04+.3*bank,fyR:-.04+.3*bank,gHand:wide(hand(1,-lag),.5,-.75),tHand:wide(hand(-1,lag),-.5,.6),head:-.23*drive+.3*bank,nod:-.2*push+.023*k*Math.cos(2*ph),kneeOut:.12,stride:clamp(k*2,0,1),
       poleL:[.5,-.9,-1.1],poleR:[-.5,-.9,-1.1]};
   }
   // a leap at the wall: u 0 is the last stride, 1 is full stretch, glove above the padding
@@ -473,6 +475,13 @@
     hand:[-.1,3.35,1], az:-50, el:62, head:.95, nod:0, kneeOut:.3, free:0, tHand:[-.9,2.9,.42], smile:0, brow:0, squint:0 };
   const B = (o) => ({ ...STAND, ...o });
   const BAT_ACTS = {
+    // Both hands stay on the handle as the hitter checks the grip and lifts the barrel.
+    setGrip: [[0,B({head:.54,hand:[-.2,3.54,.96]})],
+      [.43,B({head:.14,nod:.46,lean:.16,hand:[.02,3.74,1.14],az:-37,el:38})],
+      [.72,B({head:.12,nod:.44,lean:.17,hand:[.02,3.66,1.13],az:-48,el:51})],
+      [1.05,B({head:.46,nod:.21,lean:.14,hand:[-.16,3.81,1.08],az:-66,el:56})],
+      [1.5,B({head:.91,squint:.3,hand:[-.46,4.06,.93],az:-116,el:60})],
+      [2.1,B({head:.95,hand:[-.51,4.26,.82],az:-146,el:49})]],
     // leans over and raps the plate twice with the end of the bat
     tap: [[0,B({head:.5})],[.42,B({pelvis:[0,2.86,-.3],lean:.52,hand:[.2,2.86,1.42],az:6,el:-44,head:.1,nod:.22,brow:.5})],
       [.6,B({pelvis:[0,2.8,-.32],lean:.58,hand:[.2,2.5,1.5],az:4,el:-64,head:.08,nod:.26,brow:.5})],

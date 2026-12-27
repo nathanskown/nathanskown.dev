@@ -1764,3 +1764,61 @@ i[data-pitch="SL"] { border-top-style: dotted; }
  #home .dg-mode {padding:9px 13px;min-height:56px}
  #home .dg-modes {margin-bottom:16px}
 }
+
+/* Clubhouse broadcast package. */
+.ds-hq {
+  border-radius:14px;overflow:hidden;background:#081526;
+  border:1px solid #a6bede40;margin:8px 0 12px;color:#f8fbff
+}
+.ds-player {
+  display:flex;gap:14px;align-items:center;padding:15px;
+  background:linear-gradient(105deg,#051529f5 13%,#07162cb8 69%,#0a182657),
+    repeating-linear-gradient(111deg,transparent 0 14px,#ffffff14 14px 16px),var(--club-main);
+  border-top:3px solid var(--club-trim)
+}
+.ds-player strong {font:italic 900 clamp(21px,6vw,32px)/1.05 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.ds-player small,.ds-hq dt,#dsStats small {display:block;color:#b9cce0;font:700 11px/1.5 var(--body);letter-spacing:.09em;text-transform:uppercase}
+.ds-number {font:italic 900 34px/1 var(--display);letter-spacing:-.05em;color:#ffda91}
+.ds-hq dl,#dsStats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:12px 0;text-align:center}
+.ds-hq dl>div+div,#dsStats div+div {border-left:1px solid #9ebfe338}
+.ds-hq dd,#dsStats b {display:block;font:800 21px/1.15 var(--display);font-variant-numeric:tabular-nums;margin:0}
+.cr-body .cr-next {border-radius:14px;background:linear-gradient(120deg,#142d49,#0b192b);border:1px solid #729dcc66;padding:15px}
+.cr-body .cr-next .dg-cta,.cr-body .dg-cta[data-a=play] {clip-path:none;border-radius:8px;background:#ffd48a;color:#101920;box-shadow:none}
+.cr-body .cr-tabs {background:#081529f7;border-top:1px solid #86add855}
+.cr-body .cr-bcard {border-radius:16px;border:1px solid #fbdda6ad;box-shadow:0 16px 26px #0004}
+.cr-bcard .cr-bc-mid {background:repeating-linear-gradient(115deg,#ffffff09 0 8px,transparent 8px 15px)}
+.cr-body .cr-bcard figcaption {background:linear-gradient(105deg,#0a1526,#142a48);color:white}
+.cr-body .ds-contract,.cr-body .ds-partners li,.cr-body .ds-hall li,.cr-body .cr-trophies li.is-got {
+  background:linear-gradient(110deg,#1d344f,#0b1728);border:1px solid #729dcc55;border-radius:10px;padding:12px;margin:6px 0
+}
+.cr-body .ds-partners li {border-inline-start:4px solid var(--club-trim,#ffda91)}
+.cr-body .ds-hall li,.cr-body .cr-trophies li.is-got {background:linear-gradient(116deg,#423522,#121a29 64%);border-color:#ffc56466}
+.cr-body .ds-hall b,.cr-body .cr-trophies .is-got b {color:#ffda91}
+#carryLive {min-width:106px;border-radius:6px;padding-bottom:10px}
+#carryLive::after {content:"";position:absolute;bottom:0;inset-inline:0;height:3px;background:linear-gradient(to right,#ffce75 var(--carry),#385477 var(--carry))}
+#carryLive.ds-long {background:#402809ea;color:#ffdf90}
+#dsRecap,#reel:not([hidden]),#spray:not([hidden]) {padding:12px;margin:12px 0;border:1px solid #8db3e244;background:#071628;border-radius:12px}
+#dsStats small {font-size:clamp(9px,2.5vw,11px);letter-spacing:.02em;overflow-wrap:anywhere}
+#dsStats b {font-size:clamp(15px,4vw,21px)}
+#dsDownload,#dsClips button {border:1px solid #98bad044;background:#152943;color:#f0f6ff;border-radius:7px;padding:8px;min-height:44px}
+#dsDownload {width:100%;font-weight:700;clip-path:none}
+#dsClips {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#dsClips button {flex:1 1 72px;font:700 12px var(--body)}
+#dsClips button[aria-pressed=true] {background:#ffda91;color:#081424}
+#spray svg {width:100%;max-height:225px}
+#spray figcaption,#reelLabel {color:#ccdaeb;font-size:14px}
+@media(prefers-reduced-motion:no-preference) {
+ .ds-player {animation:ds-enter .32s ease-out both}
+ @keyframes ds-enter {from{opacity:.3;transform:translateY(4px)}}
+}
+.cr-body .cr-bcard {width:min(255px,100%);background:#0a192b;color:white}
+.cr-body .cr-bc-top {background:#162942;color:#ffdb97;gap:8px;line-height:1.25}
+.cr-body .cr-bc-mid {background:repeating-linear-gradient(115deg,#ffffff08 0 8px,transparent 8px 15px),radial-gradient(ellipse,#384f66,#081628)}
+.ds-jersey {display:block;width:100%;height:auto;filter:drop-shadow(0 8px 8px #0005)}
+.cr-body .cr-bcard figcaption small,.cr-body .cr-bcard figcaption i {color:#d1e3f6}
+.cr-body .cr-bcard figcaption {padding:12px 8px}
+.steady .ds-player {animation:none}
+.cr-scene .cr-bug {background:linear-gradient(106deg,#07152bf5,#0a2141e0);border-bottom:2px solid #fbc975}
+.cr-scene .cr-scene-kick {color:#ffda93;letter-spacing:.11em}
+.cr-scene .cr-scene-dots i.is-on {background:#ffd58a}
+.cr-scene .cr-scene-btns .dg-cta {border-radius:8px;clip-path:none;background:#ffda93;color:#09152a}

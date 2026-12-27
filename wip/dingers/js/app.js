@@ -264,7 +264,7 @@
     box.hidden = false;
   }
   function moundShot() {
-    if (!featured() || reduceMQ.matches || !stage || phase !== "idle") return;
+    if (store.pregame === "fast" || !featured() || reduceMQ.matches || !stage || phase !== "idle") return;
     const arm = isInn() ? I.armFor(game.sc,game.gs.inn) : game.sc;
     stage.shot("mound");
     lowerThird(isInn() ? "Bottom " + ordinal(game.gs.inn) : modeName(),
@@ -282,6 +282,7 @@
     const last = (game.log || []).at(-1), late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2, on = (ab.runners || []).some(Boolean);
     if (last && last.res.kind === "HR") return ["call", "sleeve"][turn % 2]; // the bat before left the yard
     if (ab.outs === 2 && (on || late)) return ["breath", "glare"][turn % 2];
+    if ((turn+seed)%5===3) return "setGrip";
     const set = ACT_FOR[look && look.mood] || ["tap", "helmet", "barrel", "sleeve", "glare", "breath"];
     return set[(seed + turn) % set.length];
   }
@@ -308,7 +309,7 @@
     stage.shot("walkup", { v: face ? 2 : ab.bi % 2, hold: 2.1, act });
   }
   function opener(ab, next, derby) {
-    const mode = game.mode, full = !opened[mode], seed = introSeed(game.key || mode); opened[mode] = true;
+    const mode = game.mode, full = store.pregame === "broadcast" || !opened[mode], seed = introSeed(game.key || mode); opened[mode] = true;
     const arm = { cam: "arm", who: "arm", act: ["sign", "rub", "cap", ab.runners?.some(Boolean) ? "checkRunner" : "reset"][seed % 4], d: 2.2 }, bat = { cam: "bat", who: "bat", act: full ? "stroll" : actFor(ab), d: 2.1 };
     const bowl = !(stage.parkTier > 0); // small-town parks have no big bowl of seats to film from
     const PLACES = bowl ? [["aisle", 0], ["park", 0], ["crane", 0], ["park", 1], ["aisle", 1], ["dugout", 0], ["park", 2], ["crane", 1]] : [["park", 0], ["park", 2]], pick = PLACES[(seed >>> 5) % PLACES.length];
@@ -321,7 +322,12 @@
     } else if (!full && (seed & 2)) {
       beats[0] = { cam: "chalk", v: seed & 1, d: beats[0].d };
     }
+    if (store.pregame === "broadcast") {
+      beats.unshift({cam:"chalk",v:seed&1,d:1.65});
+      if (!derby) beats[beats.length-1]={...bat,act:actFor(ab)};
+    }
     stage.shot("opener", { beats });
+    SND.play("transition");
     cur.intro = { ab, next, i: -1, until: performance.now() + beats.reduce((t, b) => t + b.d * 1000, 0) + 2500 };
   }
   function introCaption() {
@@ -350,6 +356,7 @@
     const won = final && game.gs.end === "win";
     const park = game?.sc?.park && S.parks.byId[game.sc.park]?.name;
     const tag = final ? modeName() : featured() ? park || "Dingers" : "";
+    if (featured() && (final || w.classList.contains("change-side"))) SND.play("transition");
     w.classList.toggle("cinema", !!featured());
     w.classList.toggle("victory", !!won);
     if (final) {
@@ -692,13 +699,13 @@
     app.dataset.side = "derby"; setPhase("idle", !o.first); paused = null;
     $("result").hidden = true; $("pauseBox").hidden = true; $("coach").hidden = true; if (o.first) clearCall();
     cast(ab, game.key); renderDerby(); renderControls();
-    if (stage) { if (!o.first || reduceMQ.matches) stage.shot("plate"); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" }); }
+    if (stage) { if (!o.first || store.pregame === "fast" || reduceMQ.matches) stage.shot("plate"); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" }); }
     if (o.first) {
       walkupSong();
       wipe(derbyDate(game.key) ? "Today's derby" : "Derby", S.parks.byId[game.sc.park].name);
       const p = $("panel"); p.classList.remove("is-enter"); void p.offsetWidth; p.classList.add("is-enter");
       const brief = () => { if (cur && cur.ab === ab && phase === "idle") coach("Home Run Derby", `Ten outs at ${S.parks.byId[game.sc.park].name}. Anything that isn't a home run is an out; letting one go by is free. Every fifth swing is at a gold ball, worth two points. Swing on time, a touch under the ball.${b.best ? ` Your best is ${b.best} point${b.best === 1 ? "" : "s"}.` : ""}`, () => {}, "Step in"); };
-      if (stage && !reduceMQ.matches) { opener(ab, brief, true); renderControls(); } else setTimeout(brief, reduceMQ.matches ? 0 : 900);
+      if (stage && !reduceMQ.matches && store.pregame !== "fast") { opener(ab, brief, true); renderControls(); } else setTimeout(brief, reduceMQ.matches || store.pregame === "fast" ? 0 : 900);
     } else if (game.auto) autoT = setTimeout(() => { if (phase === "idle" && cur && cur.ab === ab && !document.hidden && !document.querySelector("dialog[open]")) throwPitch(); }, 450);
   }
   function renderDerby() {
@@ -760,7 +767,7 @@
     renderPost();
     $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"}${gs.hr ? ` · longest ${gs.far} ft · ${gs.bestRun} in a row` : ""}`;
     $("dLike").textContent = gs.score >= 20 ? "They're still finding baseballs in the parking lot." : gs.score >= 12 ? "That's a trophy round." : gs.score >= 6 ? "Good round. The gold balls are where it gets big." : "Warning track power tonight. Wait for the ball to reach the plate.";
-    renderSpray(game);
+    renderSpray(game); resultCard(true);
     if (game.recFar && gs.far) $("dLike").textContent += ` ${gs.far} ft is your longest yet.`;
     $("shareBtn").textContent = "Play again"; $("shareBtn").dataset.text = ""; $("shareMsg").textContent = ""; $("copyBtn").hidden = false; $("copyBtn").textContent = "Share";
     document.querySelector(".dg-day-btns").classList.remove("has-copy", "is-tut", "is-two");
@@ -871,9 +878,9 @@
     renderSit(ab); renderControls(); renderDots();
     $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : isCareer() ? game.sc.tag : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
     // a new game opens on its park, pitcher and first batter; each new batter after that gets a close look and a habit of their own
-    const opens = !!stage && !!o.first && !o.quiet && !o.half && !showc && !tut && !cur.ab.top && !reduceMQ.matches;
+    const opens = store.pregame !== "fast" && !!stage && !!o.first && !o.quiet && !o.half && !showc && !tut && !cur.ab.top && !reduceMQ.matches;
     if (stage) {
-      if (opens) stage.shot("plate");
+      if (opens || store.pregame === "fast") stage.shot("plate");
       else if (showc || reduceMQ.matches || !newBatter) stage.shot("plate");
       else if (o.half && isInn() && game.gs.inn === I.INNINGS) {
         // Final regulation half. The inning card remains immediately dismissible.
@@ -898,7 +905,7 @@
       const bug = $("sit"); bug.style.animation = "none"; void bug.offsetWidth; bug.style.animation = "";
     }
     if (newBatter && !tut && !showc && !cur.ab.top) walkupSong();
-    const delay = reduceMQ.matches || o.quiet ? 0 : 900;
+    const delay = reduceMQ.matches || o.quiet || store.pregame === "fast" ? 0 : 900;
     if (showc) $("coach").hidden = true;
     else if (o.half) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") inningCard(o.half); }, delay);
     else if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
@@ -1116,7 +1123,8 @@
     cur.canSkip=false;
     $("broadcast").hidden = true;
     cur.rep = { t0: now, uW: stage.play && stage.play.uW }; $("call").classList.remove("is-on"); $("replay").hidden = false;
-    $("replay").firstElementChild.textContent = "Replay";
+    const ev=cur.out.res.ev;
+    $("replay").firstElementChild.textContent = Number.isFinite(ev) && innerWidth>=375 ? "Replay · "+Math.round(ev)+" mph" : "Replay";
     $("replay").animate?.([{opacity:0,filter:"brightness(3)"},{opacity:1,filter:"brightness(1)"}],{duration:320});
     stage.shot("replay"); say("Replay");
   }
@@ -1403,6 +1411,7 @@
             if (step >= 0 && step < 5 && cur.sfx.step !== step && u < 1) {
               cur.sfx.step = step;
               SND.play("cleat");
+              if (!step && !cur.derby) SND.play("dirt");
             }
             if (!cur.sfx.arrived && u >= 1) {
               cur.sfx.arrived = true;
@@ -1612,7 +1621,18 @@
       badge.hidden=feet==null || scr!=="play" || stage.shotState?.name==="replay"; // no distance while the ball is still on the bat
       if (!badge.hidden) {
         const m=mainRect;
-        badge.lastElementChild.textContent=feet;
+        if (badge.dataset.feet !== String(feet) || !cur.carryShown) {
+          cur.carryShown=true;
+          if (!cur.seatsHeard && st.bb.u>=.88) {
+            cur.seatsHeard=true;
+            SND.play("stands", (stage.parkTier ? .48 : 1) * (feet>=450 ? 1.25 : .85));
+          }
+          badge.dataset.feet=feet;
+          badge.lastElementChild.textContent=feet;
+          badge.firstElementChild.textContent=feet>=450?"Deep drive":cur.ab.gold?"Gold ball":"Distance";
+          badge.style.setProperty("--carry", Math.min(100,feet/5)+"%");
+          badge.classList.toggle("ds-long",feet>=450);
+        }
         badge.style.top=(v.y-m.top+v.h*.15)+"px";
         badge.style.right=(m.right-v.x-v.w+12)+"px";
       }
@@ -1914,34 +1934,89 @@
     t.remove(); if (back) back.focus({ preventScroll: true });
     return ok;
   }
-  // Replay up to three actual at-bats, in game order. Do not simulate new pitches.
+  function resultCard(derby, batting) {
+    const gs=game.gs, park=S.parks.byId[game.sc.park].name;
+    const title=derby ? "Home Run Derby" : "Three Innings";
+    const score=derby ? gs.score+(gs.score===1?" PT":" PTS") : gs.us+" – "+gs.them;
+    const hits=presentation.roundMetrics(game.drives || []);
+    const metrics=derby ? [["Homers",gs.hr],["Longest",gs.far+" ft"],["Average",hits.average+" ft"],["Streak",gs.bestRun]]
+      : game.bat ? [["Hits",batting.hits],["Homers",batting.hr],["Runs",gs.us],["Allowed",gs.them]] : [["Hits allowed",gs.tally.h],["Walks issued",gs.tally.bb],["Strikeouts",gs.tally.k],["Pitches",gs.tn]];
+    const drives=(game.drives||[]).filter(d=>Number.isFinite(d?.angle)&&Number.isFinite(d.feet));
+    const caption=derby ? hits.total+" ft total · "+hits.gold+(hits.gold===1?" gold homer":" gold homers") : $("stars").textContent.split("\n")[0];
+    $("dsStats").innerHTML=metrics.map(([k,v])=>`<div><b>${esc(String(v))}</b><small>${k}</small></div>`).join("");
+    $("dsRecap").hidden=false;
+    $("dsDownload").onclick=()=>{
+      const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
+      const g=cv.getContext("2d"), gold="#ffd381", white="#f6f8ff";
+      const bg=g.createLinearGradient(0,0,950,1350);
+      bg.addColorStop(0,"#21486b");bg.addColorStop(.54,"#09172e");bg.addColorStop(1,"#0c111e");
+      g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+      const text=(s,x,y,size,col=white,max=915)=>{
+        g.fillStyle=col;g.font="bold "+size+"px system-ui";g.textAlign="center";g.fillText(String(s),x,y,max);
+      };
+      g.strokeStyle=gold;g.lineWidth=3;g.strokeRect(43,43,994,1264);
+      text("D I N G E R S    /    "+title.toUpperCase(),540,145,41,gold);
+      text(park,540,227,50);
+      text(score,540,435,170);
+      if(derby){
+        const plot=(a,d)=>[540+Math.sin(a*Math.PI/180)*d*.78,888-Math.cos(a*Math.PI/180)*d*.78];
+        g.beginPath();g.moveTo(540,888);
+        for(let a=-45;a<=45;a+=2)g.lineTo(...plot(a,S.parks.simWall(game.sc.park,a)));
+        g.closePath();g.fillStyle="#133e42";g.fill();g.strokeStyle="#89cdb8";g.stroke();
+        for(const d of drives){
+          const [x,y]=plot(d.angle,d.feet);
+          g.strokeStyle="#ffffff33";g.beginPath();g.moveTo(540,888);g.lineTo(x,y);g.stroke();
+          g.fillStyle=d.hr?(d.gold?gold:"#73efbe"):"#9baec6";g.beginPath();g.arc(x,y,d.hr?10:6,0,2*Math.PI);g.fill();
+        }
+      } else {
+        text(gs.end==="win"?"VICTORY":"FINAL",540,596,88,gold);
+        for(const [i,side] of ["them","us"].entries()){
+          const row=gs.line[side];
+          text((i?"HOME   ":"AWAY   ")+Array.from({length:gs.line.them.length},(_,j)=>row[j]??(i?"X":"–")).join("    "),540,720+100*i,54);
+        }
+      }
+      text(caption,540,967,43,gold);
+      metrics.forEach(([k,v],i)=>{text(v,195+230*i,1090,50,white,214);text(k,195+230*i,1142,31,"#b5d1ee",213);});
+      text("nathanskown.dev/wip/dingers",540,1250,34);
+      const link=document.createElement("a");
+      link.download=derby?"dingers-derby.png":"dingers-final.png";link.href=cv.toDataURL("image/png");link.click();
+    };
+  }
   function highlightReel(log){
-    const plays=log.filter(e=>e.res.paEnd && e.ab.pitch && e.inp)
-      .sort((a,b)=>b.pts-a.pts).slice(0,3).sort((a,b)=>log.indexOf(a)-log.indexOf(b));
+    const plays=presentation.highlights(log);
     const box=$("reel"), cv=$("reelFilm");
     box.hidden=!plays.length;
     if(!plays.length) return;
-    const run=()=>{
+    const tabs=$("dsClips");
+    tabs.replaceChildren();
+    const run=(pick=null)=>{
+      const single=pick!==null;
+
       cancelAnimationFrame(filmT);
       const start=performance.now(), duration=1900;
       let last=-1;
       const draw=now=>{
         if(app.dataset.screen!=="day" || box.hidden)return;
         const time=Math.max(0,now-start);
-        const index=Math.min(plays.length-1,Math.floor(time/duration));
+        const index=single?pick:Math.min(plays.length-1,Math.floor(time/duration));
         const {ab,inp,res}=plays[index];
         if(index!==last){
           last=index;
+          Array.from(tabs.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
           $("reelLabel").textContent=[ab.inning,res.label,res.ev && Math.round(res.ev)+" MPH",res.dist && res.dist+" FT"].filter(Boolean).join(" · ");
         }
         const u=Math.min(1,(time-index*duration)/1150);
         F.drawFilm(cv,ab,{history:[],action:inp.action,dt:inp.dt,touch:inp.touch,res,sitF:inp.action==="swing"?S.winFactor(inp,ab.pitch.t,ab):1},u);
-        if(time<duration*plays.length)filmT=requestAnimationFrame(draw);
+        if(!reduceMQ.matches && time<duration*(single?1:plays.length))filmT=requestAnimationFrame(draw);
       };
       if(reduceMQ.matches) draw(start+1150);
       else filmT=requestAnimationFrame(draw);
     };
-    $("reelAgain").onclick=run;
+    plays.forEach(({res},i)=>{
+      const b=document.createElement("button");b.type="button";b.textContent=(i+1)+" · "+res.label;
+      b.onclick=()=>run(i);tabs.append(b);
+    });
+    $("reelAgain").onclick=()=>run();
     run();
   }
   function pitchReview(log) {
@@ -1963,6 +2038,7 @@
     const go = () => {
       $("lbPost").hidden = $("lbDone").hidden = true;
       setPhase("idle"); cur = null; clearTimeout(autoT); hold(); $("aim").style.opacity = $("ring").style.opacity = 0;
+      $("dsRecap").hidden=true; $("dsDownload").onclick=null;
       $("reel").hidden=$("stars").hidden=$("spray").hidden=true;
       pitchReview(isDerby() || game.mode === "tutorial" ? [] : game.log);
       if (isDerby()) return derbyFinal();
@@ -1996,8 +2072,8 @@
       $("dStamp").hidden = !stamp; if (stamp) $("dStamp").innerHTML = `New passport stamp: <b>${esc(S.parks.byId[pk].name)}</b>`;
       if(inns){
         const gs=game.gs, best=game.log.reduce((a,e)=>e.pts>(a?.pts??-1)?e:a,null);
-        const star=best?.res?.hit ? "Batting highlight · "+best.res.label+" · "+best.res.dist+" ft" : "Pitching · "+gs.tally.k+" strikeouts";
-        $("stars").textContent=star+"\n"+gs.tn+(gs.tn===1?" pitch · ":" pitches · ")+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
+        const star=best?.res?.hit ? "Batting highlight · "+best.res.label+" · "+best.res.dist+" ft" : game.bat ? "Batting · "+sum.hits+" hits" : "Pitching · "+gs.tally.k+(gs.tally.k===1?" strikeout":" strikeouts");
+        $("stars").textContent=star+(game.bat?"":"\n"+gs.tn+(gs.tn===1?" pitch · ":" pitches · ")+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K");
       }
       $("stars").hidden=!inns;
       if (inns && game.stop) { $("dStamp").hidden = false; $("dStamp").innerHTML = game.stop >= S.parks.PARKS.length ? "<b>Road trip complete.</b> You've won in all eight parks." : `Road trip: <b>${game.stop} of ${S.parks.PARKS.length}</b> parks won`; }
@@ -2032,7 +2108,7 @@
       $("copyBtn").hidden = tut || prac; $("copyBtn").dataset.text = $("shareBtn").dataset.text; $("copyBtn").textContent = "Copy";
       document.querySelector(".dg-day-btns").classList.toggle("has-copy", !(tut || prac));
       show("day"); $("dots").innerHTML = "";
-      if(inns) highlightReel(log);
+      if(inns) { highlightReel(log); resultCard(false,sum); }
       if (inns) $("dScore").textContent = `${game.gs.us}-${game.gs.them}`; // a whole game is about the score, not the points
       else if (!tut) countTo($("dScore"), sum.pts, 1400); else $("dScore").textContent = "4/4";
       $("dScore").nextElementSibling.textContent = tut ? " lessons" : inns ? " final" : "pts";
@@ -2099,7 +2175,7 @@
   }
   // tap timing: a manual offset, or measured from 8 taps on a ball reaching a line
   function displaySettings() {
-    for (const id of ["camera", "graphics", "guide", "replayView"]) {
+    for (const id of ["camera", "graphics", "guide", "replayView", "pregame"]) {
       const el = $(id);
       el.value = store[id] || el.options[0].value;
       el.disabled = !stage && id !== "guide";
@@ -2109,7 +2185,7 @@
     document.documentElement.dataset.guide = $("guide").value;
     document.documentElement.classList.toggle("steady", !!store.steady);
   }
-  for (const id of ["camera", "graphics", "guide", "replayView", "steady"]) {
+  for (const id of ["camera", "graphics", "guide", "replayView", "pregame", "steady"]) {
     $(id).onchange = e => {
       store[id] = id === "steady" ? e.target.checked : e.target.value;
       save(); displaySettings();

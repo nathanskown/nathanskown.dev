@@ -334,8 +334,17 @@
     if (car.rank && car.level !== "MLB") c.push(`<li><small>Prospect</small><b>${car.rank <= 100 ? `No. ${car.rank}` : "unranked"}</b></li>`);
     return `<ul class="cr-chips">${c.join("")}</ul>`;
   }
-  function seasonLine() { const st = car.season.byLevel[car.level] || C.blank(), s = C.slash(st); const levels = Object.values(car.season.byLevel || {}).filter((x) => x && x.pa).length, tag = levels > 1 ? `${car.level === "MLB" ? "In the majors" : `At ${C.LV[car.level].name}`}: ` : ""; // promoted mid-season: say these are this level's numbers, not the whole season's
-    return st.pa ? `${tag}${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${st.hr} HR · ${st.rbi} RBI` : levels ? `No at-bats yet at ${C.LV[car.level].name}` : "No at-bats yet this season"; }
+  function clubhouseStrip() {
+    const stats = car.season.byLevel[car.level] || C.blank();
+    const line = C.slash(stats);
+    const items = [["AVG",stats.ab ? P.pct(line.avg) : "—"],["OPS",stats.pa ? P.pct(line.ops) : "—"],
+      ["HR",stats.hr],["RBI",stats.rbi]];
+    return `<section class="ds-hq" aria-label="Player and current level statistics">
+      <div class="ds-player"><span class="ds-number">#${esc(car.p.num)}</span>
+      <div><strong>${esc(car.p.name)}</strong><small>${esc(car.p.pos)} · Age ${car.age} · ${L.devOverall(car)} OVR</small></div></div>
+      <dl aria-label="${esc(C.LV[car.level].name)} this season">${items.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+    </section>`;
+  }
   function nextLabel() {
     const se = car.season, n = se.played + 1;
     if (car.stage === "post") { const s = W.mine(car.post, car.club); return s ? `${W.roundName(car.post, s)}, game ${s.wa + s.wb + 1}` : "October"; }
@@ -398,10 +407,10 @@
     body().style.setProperty("--club-trim", colors.b);
     ui.hall = json(LSH, []); ui.hasBackup = !sandbox && !!get(LSB); ui.sandbox = sandbox; ui.online = onlineBox();
     body().innerHTML = `${head(P.teamName(t), `${car.year} · ${lv.name}${col ? "" : ` · ${record.w}-${record.l}`}`)}
-      <div class="cr-me"><span class="cr-num">#${esc(car.p.num)}</span><span><b>${esc(car.p.name)}</b><small>${car.p.nick ? `"${esc(car.p.nick)}" · ` : ""}${C.POS_NAME[car.p.pos]} · Age ${car.age} · ${L.devOverall(car)} overall</small></span></div>
+      ${tab === "home" ? clubhouseStrip() : `<div class="cr-me"><span class="cr-num">#${esc(car.p.num)}</span><span><b>${esc(car.p.name)}</b><small>${car.p.nick ? `"${esc(car.p.nick)}" · ` : ""}${C.POS_NAME[car.p.pos]} · Age ${car.age} · ${L.devOverall(car)} overall</small></span></div>`}
       ${note ? `<p class="cr-promo" role="status">${esc(note)}</p>` : ""}
       ${Sync.clash() ? `<section class="cr-box is-gold"><p class="cr-note">There are two versions of this career. Online backup is paused until you pick one.</p><button type="button" class="dg-btn" data-a="clashOpen">Compare them</button></section>` : ""}
-      ${tab === "home" ? `<p class="cr-season">${esc(seasonLine())}</p>
+      ${tab === "home" ? `
       <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH">${post ? P.octoberArt(car, C.W ? C.W.mine(car.post, car.club) : self.DingersCareerWorld.mine(car.post, car.club)) : ""}<h3 id="crNextH">${esc(nextLabel())}</h3>
         <p class="cr-sub">${esc(opp)}${g?.session?" · "+esc(g.session):""}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "in the stands, mostly scouts and family" : "expected"}` : ""}</p>
         ${C.spotlight(car,g) && C.spotlight(car,g).replace(/\W+/g," ").toLowerCase() !== nextLabel().replace(/\W+/g," ").toLowerCase()?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}

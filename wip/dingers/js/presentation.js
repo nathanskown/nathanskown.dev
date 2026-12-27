@@ -57,7 +57,24 @@
     if (!ball || !Number.isFinite(dist) || u<.12 || u>1.12) return null;
     return Math.round(u>=1 ? dist : Math.min(dist,Math.hypot(ball[0],ball[2])));
   }
-  const api = { replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
+  // Sort by baseball significance without mutating the scorebook.
+  function highlights(log) {
+    function value(e) {
+      const r=e.res, ab=e.ab;
+      const leverage = Math.abs(ab.us-ab.them)<=1 && ab.outs===2;
+      return (r.walkoff?100:0) + (r.runs||0)*10 + (r.kind==="HR"?7:0) +
+        (ab.top && ["K","KL","DP"].includes(r.kind)?6:0) + (leverage?4:0) + (e.pts||0)/100;
+    }
+    return log.filter(e=>e.res.paEnd && e.ab.pitch && e.inp)
+      .sort((a,b)=>value(b)-value(a)).slice(0,3).sort((a,b)=>log.indexOf(a)-log.indexOf(b));
+  }
+  function roundMetrics(drives) {
+    const bombs = drives.filter(d=>d?.hr && Number.isFinite(d.feet));
+    const total=bombs.reduce((n,d)=>n+d.feet,0);
+    return { total, average:bombs.length?Math.round(total/bombs.length):0,
+      gold:bombs.filter(d=>d.gold).length };
+  }
+  const api = { highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
   if (typeof module !== "undefined") module.exports = api;
   else root.DingersPresentation = api;
 })(typeof self === "undefined" ? this : self);
