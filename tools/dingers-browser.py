@@ -23,7 +23,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("()=>DingersCareerLoad()")
         if webgl:
             assert page.evaluate("!!__dg.stage")
-        page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
+        page.wait_for_selector("#home:not([hidden]) #careerBtn")
         page.click("#careerGuideBtn")
         for i in range(5):
             assert f"{i+1} / 5" in page.text_content("#guideStep")
@@ -58,15 +58,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")
-        page.click("#playBtn")
-        page.wait_for_timeout(450)
-        if page.is_visible("#coachGo"):
-            page.click("#coachGo")
-        page.click("#pitchBtn")
-        page.reload()
-        page.evaluate("()=>DingersCareerLoad()")
-        page.click("#playBtn")
-        assert page.evaluate("__dg.game.log.length===1 && __dg.game.log[0].inp.left")
+        assert not page.locator("#playBtn,#yestBtn,#archivePlay,#cal").count()
+        page.click("#statsBtn")
+        assert "Wins" in page.inner_text("#statsGrid")
+        page.keyboard.press("Escape")
+        for width,height in [(320,568),(390,844),(740,360),(768,1024),(1366,768)]:
+            page.set_viewport_size({"width":width,"height":height})
+            assert page.evaluate("home.scrollWidth<=home.clientWidth+1")
+        assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
         page.set_viewport_size({"width":320,"height":568})
         page.route("**/api/dingers/**",lambda r:r.fulfill(json=dict(today=[],week=[],month=[],all=[])))
         page.reload()
@@ -98,7 +97,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert "played · best" in page.locator("#dkParks .is-got").first.inner_text().lower()
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")
-        page.click("#playBtn")
+        page.click("#freeBtn")
+        page.click('#training button[value="start"]')
         page.wait_for_timeout(500)
         if page.is_visible("#coachGo"):
             page.click("#coachGo")
@@ -262,6 +262,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.wait_for_function("__dg.cur?.ab?.pitch?.t==='SL' && __dg.game.gs.runners.every(Boolean)")
         assert not errors, errors
         browser.close()
-        print("Passed settings, innings, daily isolation interrupted pitch recovery, Derby records and Career recovery")
+        print("Passed settings, innings, retired challenge isolation, Derby records and Career recovery")
     finally:
         server.shutdown()

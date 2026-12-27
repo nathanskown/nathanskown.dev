@@ -109,7 +109,7 @@
     const D = L.daily(car);
     return `<section class="cr-box" aria-labelledby="crDay"><h3 class="cr-h3" id="crDay">Today's Career goals <small>${D.list.filter((g) => g.done).length} of 3</small></h3>
       <ul class="cr-goals">${D.list.map((g, i) => `<li class="${g.done ? "is-done" : ""}"><span><b>${esc(g.t)}</b> <small>${g.done ? "Done" : `${g.p} of ${g.n}`} · ${esc(g.rw.t)}</small></span>${!g.done && !D.reroll ? `<button type="button" class="dg-btn" data-a="reroll" data-v="${i}" aria-label="Swap the goal: ${esc(g.t)}">Swap</button>` : ""}</li>`).join("")}</ul>
-      <p class="cr-note">Three new goals each day. One swap a day. Miss a day and nothing's lost. These are separate from the daily challenge.</p></section>`;
+      <p class="cr-note">Three new goals each day. One swap a day. Miss a day and nothing's lost.</p></section>`;
   }
   // the Dingers Network: a newspaper front page from the last few games
   function paper(car, n) {
@@ -350,7 +350,7 @@
   // development preview tools (only on a development copy, ?careerdev on this computer): never the real save
   function devTools(ui) {
     return `<section class="cr-box cr-dev"><h3 class="cr-h3">Preview tools <small>${ui.sandbox ? "sandbox" : "off"}</small></h3>
-      <p class="cr-note">${ui.sandbox ? "You're in a sandbox copy. Nothing here touches your real career, the daily challenge or any score." : "These run on a sandbox copy of your career. Your real save is kept apart."}</p>
+      <p class="cr-note">${ui.sandbox ? "You're in a sandbox copy. Nothing here touches your real career or any score." : "These run on a sandbox copy of your career. Your real save is kept apart."}</p>
       <div class="cr-grid2">${[["AA", "Jump to Double-A"], ["MLB", "Jump to the majors"], ["post", "Jump to October"], ["winter", "Jump to the winter"], ["retire", "Jump to retirement"], ["exit", "Leave the sandbox"]].map(([k, l]) => `<button type="button" class="dg-btn" data-a="dev" data-v="${k}">${l}</button>`).join("")}</div>
       <h4 class="cr-h3">Play a crossroads</h4><div class="cr-grid2">${C.X.ROADS.map((e) => e.id).map((k) => `<button type="button" class="dg-btn" data-a="dev" data-v="cross:${k}">${k}</button>`).join("")}</div>
       <h4 class="cr-h3">Play a scene</h4><div class="cr-grid2">${["recruit", "draft", "bus", "promo", "back", "demote", "sponsor", "trade", "fa", "allstar", "call", "debut", "firstProHR", "firstMLBHR", "champ", "retire", "hof", "chapter"].map((k) => `<button type="button" class="dg-btn" data-a="dev" data-v="scene:${k}">${k}</button>`).join("")}</div></section>`;

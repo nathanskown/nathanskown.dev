@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dingers · a daily baseball game</title>
-<meta name="description" content="A daily baseball game: one late-game jam and one Home Run Derby a day, the same for everyone. Read the closer, time your swing and walk it off.">
+<title>Dingers · Career &amp; baseball games</title>
+<meta name="description" content="Build a baseball career from college to the majors, play Three Innings or swing for the fences in Home Run Derby.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://nathanskown.dev/wip/dingers/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="nathanskown.dev">
-<meta property="og:title" content="Dingers · a daily baseball game">
-<meta property="og:description" content="A new late-game jam and a new Home Run Derby every day, the same for everyone. Play free in your browser.">
+<meta property="og:title" content="Dingers · Career &amp; baseball games">
+<meta property="og:description" content="Build a baseball career from college to the majors, play Three Innings or swing for the fences in Home Run Derby.">
 <meta property="og:url" content="https://nathanskown.dev/wip/dingers/">
 <meta property="og:image" content="https://nathanskown.dev/wip/dingers/img/og.jpg?v=30">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=1f76845c">
+<link rel="stylesheet" href="css/dingers.css?v=9ac55569">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -56,11 +56,11 @@
   <!-- HOME -->
   <section class="dg-screen dg-home" id="home" aria-labelledby="homeH" hidden>
     <div class="dg-hero">
-      <p class="dg-kicker"><span class="dg-live" aria-hidden="true"></span><span id="homeToday"></span></p>
+      <div class="hub-mast"><span>Baseball</span><i></i><span>Game room</span></div>
       <h1 id="homeH" class="dg-logo"><span>DING</span><span>ERS</span></h1>
       <div class="dg-feature">
         <div class="dg-feature-top">Career mode <span id="careerSlotNo">Slot 1 / 3</span></div>
-        <h2 id="careerHero">From campus<br>to the majors.</h2>
+        <h2 id="careerHero">From campus to the majors.</h2>
         <p id="careerPitch">Build your hitter. Three games to impress the scouts.</p>
         <button type="button" class="dg-cta dg-career-btn" id="careerBtn"><span>Start a career</span></button>
         <div class="dg-feature-links">
@@ -70,23 +70,14 @@
       </div>
     </div>
     <div class="dg-card dg-menu">
-      <div class="dg-jam">
-        <p class="dg-jam-h">Today's jam</p>
-        <div class="dg-bug dg-homebug" id="homeBug" aria-hidden="true"></div>
-        <p class="dg-tag" id="homeJam">Read it. Time it. Walk it off.</p>
-        <p class="dg-park" id="homePark" hidden></p>
-        <p class="dg-diff" id="homeDiff"></p>
-        <p class="dg-rival" id="homeRival" hidden></p>
-        <button class="dg-btn" id="archivePlay" hidden></button>
-      </div>
-      <button type="button" class="dg-cta" id="playBtn">Play today's challenge</button>
-      <button type="button" class="dg-btn dg-yest" id="yestBtn">Play yesterday's challenge</button>
+      <h2 class="hub-label">Quick play</h2>
       <div class="dg-held" id="held" hidden><button type="button" class="dg-btn" id="heldInn" hidden></button><button type="button" class="dg-btn" id="heldDerby" hidden></button></div>
       <div class="dg-menu-2 dg-modes">
-        <button type="button" class="dg-btn dg-mode" id="innBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5v7M9 12h6" /></svg><span>Three innings</span></button>
-        <button type="button" class="dg-btn dg-mode" id="derbyBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9"/><path d="m13.2 7.2 3.6 3.6 3.4-3.6a2.5 2.5 0 0 0-3.5-3.5z"/><circle cx="18" cy="17.5" r="2.8"/></svg><span>Derby</span></button>
-        <button type="button" class="dg-btn dg-mode" id="freeBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" class="fill"/></svg><span>Practice</span></button>
+        <button type="button" class="dg-btn dg-mode" id="innBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.5v7M9 12h6" /></svg><span>Three innings<small>Pitch and hit</small></span></button>
+        <button type="button" class="dg-btn dg-mode" id="derbyBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9"/><path d="m13.2 7.2 3.6 3.6 3.4-3.6a2.5 2.5 0 0 0-3.5-3.5z"/><circle cx="18" cy="17.5" r="2.8"/></svg><span>Derby<small>Home run contest</small></span></button>
+        <button type="button" class="dg-btn dg-mode" id="freeBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" class="fill"/></svg><span>Practice<small>Choose your pitches</small></span></button>
       </div>
+      <h2 class="hub-label">Clubhouse</h2>
       <div class="dg-menu-3 dg-tools">
         <button type="button" class="dg-btn dg-tool" id="tutBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.6 3 2.2 5 2.2s3.5-.6 5-2.2v-4.5"/></svg><span>Tutorial</span></button>
         <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>How to play</span></button>
@@ -94,8 +85,7 @@
         <button type="button" class="dg-btn dg-tool" id="lockerBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 6.5 5.5 10 7 9.3V20h10V9.3l1.5.7L20 6.5 16 4c-.6 1.4-2.2 2.3-4 2.3S8.6 5.4 8 4z"/></svg><span>Locker</span></button>
       </div>
       <button type="button" class="dg-club" id="clubChip"><span class="dg-swatch" id="clubSw" aria-hidden="true"></span><span id="clubTxt">Pick your team</span><span class="dg-club-go" aria-hidden="true">Uniform ›</span></button>
-      <p class="dg-next" id="homeNext"></p>
-      <p class="dg-fine">Made-up game situations and pitchers, not real games or players. Club names, colors and lettering styles are used for fun; no club logos. Not affiliated with MLB or any club.</p>
+      <p class="dg-fine">Fictional players and ballparks. Unaffiliated with MLB or its clubs.</p>
     </div>
   </section>
 
@@ -118,7 +108,7 @@
         <div class="dg-teams" id="teams" role="radiogroup" aria-label="Your team"></div>
       </div>
       <div class="dg-pane" id="paneGear" role="tabpanel" aria-labelledby="tabGear" hidden>
-        <p class="dg-sub" id="lockerNote">Gear unlocks with your best streak. It's just for looks: gear never changes how you hit.</p>
+        <p class="dg-sub" id="lockerNote">Win Three Innings games to unlock gear. It's just for looks: gear never changes how you hit.</p>
         <div class="dg-lk-art" id="lockerArt" hidden></div>
         <div id="lockerList"></div>
       </div>
@@ -283,7 +273,6 @@
       <details id="breakdown" hidden>
         <summary>At-bats &amp; points</summary>
         <p class="dg-day-parts" id="dParts"></p>
-        <p class="dg-day-ref" id="dRef" hidden></p>
         <ol class="dg-day-abs" id="dAbs"></ol>
       </details>
       <form class="dg-post" id="lbPost" hidden>
@@ -299,7 +288,6 @@
         <button type="button" class="dg-btn" id="dHomeBtn">Home</button>
       </div>
       <p class="dg-share-msg" id="shareMsg" role="status"></p>
-      <p class="dg-next" id="dNext"></p>
     </div>
   </section>
 </main>
@@ -321,7 +309,7 @@
 <dialog class="dg-dialog" id="training" aria-labelledby="trainH">
   <form method="dialog" class="dg-lab">
     <div class="dg-dlg-top"><h2 id="trainH">Training center</h2><button class="dg-x" value="cancel" aria-label="Close"></button></div>
-    <p>Practice a matchup or play a random jam. Your records and streaks stay untouched.</p>
+    <p>Practice a matchup or play a random jam. Practice does not affect your records.</p>
     <label>Pitch<select id="trainPitch"><option value="">Mixed pitches</option></select></label>
     <label>Pitcher<select id="trainHand"><option value="">Either arm</option><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
     <label>Situation<select id="trainSit"><option value="">Random jam</option><option value="two">Protect with two strikes</option><option value="bases">Bases loaded · down three</option><option value="tie">Tie game · two outs</option></select></label>
@@ -333,12 +321,11 @@
 <dialog class="dg-dialog" id="howDlg" aria-labelledby="howH">
   <div class="dg-dlg-top"><h2 id="howH">How to play</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
   <ul class="dg-how-sum">
-    <li><b>One jam a day</b>, the same for everyone: win it with a walk-off or make three outs.</li>
+    <li><b>Career</b> takes your hitter from the college showcase to the majors.</li>
     <li><b>Read</b> the pitch mix and guess fastball or off-speed if you like.</li>
     <li><b>Watch the trail's color</b>, then tap the ball as it crosses the plate.</li>
     <li><b>Score</b> for hits, runs, hard contact and the win.</li>
   </ul>
-  <p>Every day there's <b>one late-game jam</b>, the same for everyone: bottom of the ninth (or later), your team behind or tied, sometimes with runners on, a closer on the mound. You bat until it's decided: <b>win it with a walk-off</b>, or make three outs.</p>
   <details class="dg-how" open><summary>Read</summary>
 <h3>1. Read the situation</h3>
   <p>Check the count, the outs, the runners and the pitch mix for this count. Behind in the count, pitchers throw more fastballs. Ahead, they try to get you to chase.</p>
@@ -351,21 +338,17 @@
   <p>Tap <b>Pitch</b>. For the first third of its flight the ball leaves a colored trail that tells you what it is:</p>
   <ul class="dg-trail-list" id="howTrails"></ul>
   <p>Tap the ball as it crosses the plate<span class="dg-keyonly"> (or press Space)</span> to swing. On a phone the big Swing button works too: it swings level, like Space. <b>Where</b> you tap matters: right on the ball is a line drive, about a fingertip under it lifts it into the air (or pick <b>Lift</b> and just tap the ball), and the same distance over it hits a grounder. After each hit the launch angle shows how high it went (10° to 30° is the sweet spot). Space swings level through the middle of the zone. Early pulls the ball; late pushes it the other way. To take a pitch, just don't swing.</p>
-  <p>The white box marks the strike zone. In the tutorial, in Practice and with Rookie timing on, the edge lights up coral when a pitch is going to miss, with HIGH, LOW, INSIDE or OUTSIDE beside it. In the daily challenge you read it yourself.</p>
+  <p>The white box marks the strike zone. In the tutorial, in Practice and with Rookie timing on, the edge lights up coral when a pitch is going to miss, with HIGH, LOW, INSIDE or OUTSIDE beside it.</p>
   </details>
   <details class="dg-how"><summary>Scoring</summary>
   <p>A hit is worth 60 (single) to 160 (home run), plus 40 for every run that scores and a bonus for hitting it hard. A walk is 40 and a two-strike foul 5; taking a ball scores nothing by itself. Winning the game adds 250; tying it when you started behind adds 100. If the game started tied and it's still tied after three outs, that's a loss. A walk-off ends the game the moment the winning run scores, so only a home run counts every runner. From Dec 18 a walk-off hit also counts only as many bases as the winning run needed: with that run on third, a ball off the wall is a single. From Dec 17 each day is also played in a different made-up ballpark, with its own distances and wall heights, the same for everyone. Also from Dec 17, reading the pitch right adds 10 to 50, more for a surprise pitch (Read it), and the swing the situation asks for adds 15 (Smart swing).</p>
-  <p>Practice, Three innings and Career play by the newest rules, and so does the daily from Jan 1, 2027: runners can go from first to third on a single to the right side, a firm grounder may get only the lead runner at second, the defense throws home when that run matters, and you see the ball slightly better from an opposite-handed pitcher.</p>
-  <p>Every jam is checked by simulation: the home screen says how often a good hitter wins it (<b>Tough</b> under 40%, <b>Easy</b> over 65%; before Dec 17 the lines were 45% and 75%), and your final screen shows what good hitters average that day, so you can tell a tough day from a bad one.</p>
+  <p>Runners can go from first to third on a single to the right side, a firm grounder may get only the lead runner at second, the defense throws home when that run matters, and you see the ball slightly better from an opposite-handed pitcher.</p>
   </details>
-  <details class="dg-how"><summary>Ranks</summary>
-  <p><b>Legend</b> (rare): win it with a walk-off double, triple or home run with two strikes, or a walk-off home run from two or more runs down. <b>Hero</b>: win it any other way. <b>Clutch</b>: you started behind and tied it. <b>Grinder</b>: no win, but 150 points or more. <b>Benched</b>: the closer won.</p>
-  <p>In Records, a tie counts as half a win in Win %. Share and Copy give your play streak and the day's result, ready to paste to a friend.</p>
-  <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games use the same rules and scoring but aren't saved and don't count toward Stats or streaks.</p>
-  <p><b>Three innings</b> is a short whole game: you pitch the top of each inning and bat in the bottom. Extra innings start with a runner on second, and the other team's half ends if they score seven. Pick <b>Bat only</b> and their half is played for you. The <b>road trip</b> is a win in all eight parks, in any order. If you leave, you can pick the game up again from the home screen. Your record is kept on this device and doesn't count toward the daily stats or streaks.</p>
+  <details class="dg-how"><summary>Game modes</summary>
+  <p><b>Practice: random jam</b> deals a random late-game jam and closer, as many as you like. Each practice game is played in a random one of the eight ballparks. Practice games are unlimited and do not affect your records.</p>
+  <p><b>Three innings</b> is a short whole game: you pitch the top of each inning and bat in the bottom. Extra innings start with a runner on second, and the other team's half ends if they score seven. Pick <b>Bat only</b> and their half is played for you. The <b>road trip</b> is a win in all eight parks, in any order. If you leave, you can pick the game up again from the home screen. Your record is kept on this device.</p>
   <p><b>Pitching.</b> Pick a pitch, tap a spot, then tap <b>Pitch</b>. Tap again as the ring closes on your target: early sails high, late drops low. Every hitter has a weakness, and the panel tells you what it is. Change speeds, and don't keep throwing the same pitch to the same spot: the whole lineup is watching. Throw nothing but corners and they start leaning out over the plate. The corners are harder to hit exactly, and after about 30 pitches your arm starts to tire.</p>
   <p><b>Derby</b> is ten outs of batting practice. Anything that isn't a home run is an out, but letting a pitch go by is free. Every fifth swing is at a <b>gold ball</b> worth two. <b>Today's derby</b> is the same park and pitches for everyone, with a leaderboard: your best round of the day counts. Or pick any park for a round of your own; each keeps its own best on this device.</p>
-  <p>Missed midnight? Finish yesterday's challenge the next day and your play streak keeps going (the win streak counts only games played on the day). If your swings keep coming out late, Records has a <b>Tap timing</b> setting that measures your device's delay.</p>
   </details>
   <p class="dg-fine">Made-up situations and pitchers, not real games or players.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Play ball</button></form>
@@ -412,20 +395,10 @@
 
 <dialog class="dg-dialog" id="statsDlg" aria-labelledby="statsH">
   <div class="dg-dlg-top"><h2 id="statsH" tabindex="-1">Records</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
-  <div class="dg-empty" id="statsEmpty" hidden><b>No numbers yet</b><p>Finish a daily challenge and your walk-offs, homers and streaks show up here.</p><button type="button" class="dg-cta" id="statsPlay">Play today</button></div>
   <div class="dg-stats" id="statsGrid"></div>
-  <p class="dg-fine dg-winnote" id="winNote">Win %: a tie counts as half a win.</p>
-  <div class="dg-cal-head">
-    <button type="button" class="dg-btn dg-btn-sm" id="calPrev" aria-label="Previous month">‹</button>
-    <h3 id="calH"></h3>
-    <button type="button" class="dg-btn dg-btn-sm" id="calNext" aria-label="Next month">›</button>
-  </div>
-  <table class="dg-cal" id="cal" aria-labelledby="calH"><thead><tr><th scope="col" abbr="Sunday">S</th><th scope="col" abbr="Monday">M</th><th scope="col" abbr="Tuesday">T</th><th scope="col" abbr="Wednesday">W</th><th scope="col" abbr="Thursday">T</th><th scope="col" abbr="Friday">F</th><th scope="col" abbr="Saturday">S</th></tr></thead><tbody></tbody></table>
-  <p class="dg-cal-key"><span class="k-hr">Walk-off</span> <span class="k-2b">Tied it</span> <span class="k-1b">Fell short</span> <span class="k-late">Played late</span> <span class="k-today">Today</span> <span class="k-miss">Not played</span></p>
-  <p class="dg-fine dg-cal-note">Tap any day to play it or see how it went. Old days count as played late and don't add to your streak.</p>
   <section class="dg-pass" aria-labelledby="passH">
     <h3 id="passH">Ballpark passport <span id="passN"></span></h3>
-    <p>Walk it off in a park's daily challenge to earn its stamp. Some parks give up far more points than others, so each one keeps its own best score.</p>
+    <p>Win at each park in Three Innings to earn a stamp. Your previous stamps stay in the book.</p>
     <ul id="passport"></ul>
   </section>
   <section class="dg-pass"><h3>Derby records</h3><p id="history"></p><p id="ranks"></p></section>
@@ -458,36 +431,36 @@
   <p>Dingers is an independent fan project. It isn't affiliated with or endorsed by Major League Baseball or any club. Pitchers, players and situations are made up.</p>
   </details>
   <a class="dg-btn dg-exit" href="/music/">Back to Games</a>
-  <p class="dg-fine">Daily, Derby and three-inning games are saved as you play. A practice game isn’t.</p>
+  <p class="dg-fine">Derby and three-inning games are saved as you play. A practice game isn’t.</p>
   <p class="dg-fine">Settings are saved on this device only.</p>
   <form method="dialog"><button class="dg-cta" type="submit">Close</button></form>
 </dialog>
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=1f76845c"></script>
-<script src="js/sim.js?v=1f76845c"></script>
-<script src="js/pitching.js?v=1f76845c"></script>
-<script src="js/innings.js?v=1f76845c"></script>
-<script src="js/teams.js?v=1f76845c"></script>
-<script src="js/engine.js?v=1f76845c"></script>
-<script src="js/crowd.js?v=1f76845c"></script>
-<script src="js/heads.js?v=1f76845c"></script>
-<script src="js/animation.js?v=1f76845c"></script>
-<script src="js/baserunning.js?v=1f76845c"></script>
-<script src="js/broadcast.js?v=1f76845c"></script>
-<script src="js/fielding.js?v=1f76845c"></script>
-<script src="js/camera.js?v=1f76845c"></script>
-<script src="js/world.js?v=1f76845c"></script>
-<script src="js/sets.js?v=1f76845c"></script>
-<script src="js/field.js?v=1f76845c"></script>
-<script src="js/crack.js?v=1f76845c"></script>
-<script src="js/music.js?v=1f76845c"></script>
-<script src="js/sound.js?v=1f76845c"></script>
-<script src="js/presentation.js?v=1f76845c"></script>
-<script src="js/storage.js?v=1f76845c"></script>
+<script src="js/parks.js?v=9ac55569"></script>
+<script src="js/sim.js?v=9ac55569"></script>
+<script src="js/pitching.js?v=9ac55569"></script>
+<script src="js/innings.js?v=9ac55569"></script>
+<script src="js/teams.js?v=9ac55569"></script>
+<script src="js/engine.js?v=9ac55569"></script>
+<script src="js/crowd.js?v=9ac55569"></script>
+<script src="js/heads.js?v=9ac55569"></script>
+<script src="js/animation.js?v=9ac55569"></script>
+<script src="js/baserunning.js?v=9ac55569"></script>
+<script src="js/broadcast.js?v=9ac55569"></script>
+<script src="js/fielding.js?v=9ac55569"></script>
+<script src="js/camera.js?v=9ac55569"></script>
+<script src="js/world.js?v=9ac55569"></script>
+<script src="js/sets.js?v=9ac55569"></script>
+<script src="js/field.js?v=9ac55569"></script>
+<script src="js/crack.js?v=9ac55569"></script>
+<script src="js/music.js?v=9ac55569"></script>
+<script src="js/sound.js?v=9ac55569"></script>
+<script src="js/presentation.js?v=9ac55569"></script>
+<script src="js/storage.js?v=9ac55569"></script>
 <script src="/assets/highlights.js?v=009e3724"></script>
-<script src="js/app.js?v=1f76845c"></script>
-<script src="js/career-load.js?v=1f76845c"></script>
+<script src="js/app.js?v=9ac55569"></script>
+<script src="js/career-load.js?v=9ac55569"></script>
 </body>
 </html>

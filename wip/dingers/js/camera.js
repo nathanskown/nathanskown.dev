@@ -99,7 +99,13 @@
     } else if (s.name === "opener") { // a game's intro: the park, the pitcher, the batter, each its own cut
       const { i, t: u0 } = this.beat(), b = s.beats[i], u = clamp(u0 / b.d, 0, 1), g = lerp(u, sm(u), 0.5);
       if (STAND[b.cam]) ({ eye, at, fov } = STAND[b.cam](u, u0, b.v || 0, st.reducedMotion));
-      else if (b.cam === "park") {
+      else if (b.cam === "chalk") {
+        // A low tracking lens just outside the foul line rises to reveal the diamond.
+        const side = b.v ? -1 : 1, k = st.reducedMotion ? .6 : g;
+        eye = P(side * lerp(47, 26, k), lerp(35, 16, k), lerp(1.2, 6.8, k));
+        at = P(side * lerp(10, 0, k), lerp(7, 47, k), lerp(2, 4, k));
+        fov = lerp(53, 42, k);
+      } else if (b.cam === "park") {
         const M = [ // over the infield toward the scoreboard; in over the outfield to the grandstand; low along the grass
           [P(58, -4, 40), P(26, 22, 25), P(-60, 330, 44), P(6, 390, 34), 50],
           [P(-70, 262, 62), P(-34, 214, 40), P(20, 0, 16), P(0, -20, 20), 48],
@@ -139,11 +145,14 @@
         s.card=(s.card||0)+dt; if(s.card>1.5 && s.then) this.shot("orbit",s.then);
       }
       const [x,y]=BASES[s.base];
-      at=P(x,y,2.6); eye=P(x+(x>0?17:-17),y-19,7); fov=26;
+      // Settle at shoulder height for the call, with the bag still in frame.
+      const push = st.reducedMotion ? 0 : sm(clamp(t / 2.25, 0, 1));
+      at=P(x,y,2.6); eye=P(x+(x>0?1:-1)*(17-3*push),y-19-push,7-2.6*push); fov=26+push;
     } else if (s.name === "relay") {
       const mound=P(0,60.5,4);
       at=V.lerp(st.ballW || mound,mound,.18);
-      eye=V.add(at,[19,4,16]); fov=26;
+      const pan = st.reducedMotion ? 0 : sm(clamp(t / 1.6, 0, 1));
+      eye=V.add(at,[19+3*pan,4+2*pan,16-5*pan]); fov=26+3*pan;
     } else if (s.name === "follow" && this.batter) {
       if(s.base && st.mode==="result" && this.bRun?.d>=90*s.base){
         // Look across the bag from the infield flank so the runner faces

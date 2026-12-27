@@ -22,7 +22,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.goto(f"http://127.0.0.1:{server.server_port}/?{'' if webgl else 'flat&'}debug&step=1")
         if webgl:
             assert page.evaluate("!!__dg.stage")
-        page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
+        page.wait_for_selector("#home:not([hidden]) #careerBtn")
         page.evaluate("()=>DingersCareerLoad()") # Career is fetched on demand
         page.evaluate("""()=>{const C=DingersCareer,c=C.newCareer({seed:'auditdec0',style:'power',personality:'quiet'},Date.UTC(2026,11,17));C.autopilot(c,x=>x.level==='MLB'&&C.next(x).k==='schedule'&&x.season.played>=24); localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
         page.reload()

@@ -510,6 +510,18 @@
   const ARM_STAND = { pelvis:[0,3.15,0], hipYaw:0, chestYaw:0, lean:.08, tilt:0, footL:[.45,0,-.1], footR:[-.45,0,0], fyL:0, fyR:0, gHand:[.34,4.02,1.15], tHand:[-.05,4.15,.8], head:0, nod:0, kneeOut:.3, smile:0, brow:0, squint:0 };
   const A = (o) => ({ ...ARM_STAND, ...o });
   const ARM_ACTS = {
+    // Eyes lead the shoulders on a pickoff look. Keep the feet planted.
+    checkRunner: [[0,A({lean:.16})],
+      [.38,A({head:.52,chestYaw:.08,lean:.18,squint:.32})],
+      [.76,A({head:.83,chestYaw:.22,hipYaw:.06,lean:.18,squint:.45})],
+      [1.1,A({head:.68,chestYaw:.2,lean:.16})],
+      [1.48,A({head:.06,chestYaw:.07,lean:.13})],
+      [1.8,A({nod:.14,brow:.75})],[2.2,A({})]],
+    // Exhale, drop the glove and gather the hands again at the letters.
+    reset: [[0,A({})],
+      [.55,A({pelvis:[.09,3.09,0],gHand:[.63,3.26,.96],tHand:[-.66,3.06,.6],lean:.19,nod:.3})],
+      [1,A({pelvis:[.07,3.1,0],gHand:[.5,3.46,1.1],tHand:[-.38,3.34,.82],lean:.16,nod:.19})],
+      [1.6,A({gHand:[.18,4.2,1],tHand:[-.12,4.12,.82],squint:.36})],[2.2,A({})]],
     // bends in for the sign, ball hidden behind the back, and nods
     sign: [[0,A({lean:.3,gHand:[.72,3.5,.92],tHand:[-.72,3.3,-.3]})],[.5,A({pelvis:[0,2.96,-.2],lean:.66,gHand:[.74,3.02,1.08],tHand:[-.5,3.12,-.72],nod:-.3,brow:.8,squint:.35})],
       [1.05,A({pelvis:[0,2.95,-.2],lean:.67,gHand:[.74,3.02,1.08],tHand:[-.5,3.1,-.72],nod:-.3,brow:1.1,squint:.5,smile:-.6})],

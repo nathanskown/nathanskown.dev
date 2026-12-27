@@ -31,7 +31,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.on("console",lambda m:print(m.text[:500],flush=True) if "ERROR:" in m.text else None)
         page.goto(f"http://127.0.0.1:{server.server_port}/?debug&step=1")
         assert page.evaluate("!!__dg.stage")
-        page.wait_for_function("document.getElementById('homeDiff').textContent.includes('%')")
+        page.wait_for_selector("#home:not([hidden]) #careerBtn")
         out=args.out
         out.mkdir(parents=True,exist_ok=True)
         def snap(name):
@@ -39,7 +39,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             print(name,errors,flush=True)
         page.evaluate("__dg.stage.r.post.fade=0;__dg.frame(1000)")
         snap("menu")
-        page.click("#playBtn")
+        page.click("#freeBtn")
+        page.click('#training button[value="start"]')
         page.wait_for_timeout(900)
         if page.is_visible("#coachGo"):page.click("#coachGo")
         page.evaluate("__dg.frame(2000);__dg.stage.shot('plate');__dg.frame(3100)")
