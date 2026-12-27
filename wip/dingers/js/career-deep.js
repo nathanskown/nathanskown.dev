@@ -123,7 +123,7 @@
   /* ---------- after a game ---------- */
   function afterGame(c, g, rc, H) {
     const out = {}; if (c.level === "COL") return out; const line = rc.line, say = (t, d) => VO.say(c, t, d, L.post);
-    out.ties = TI.afterGame(c, g, rc, H); for (const x of out.ties) tell(c, "RIVALRY_EVENT", `${x.f.id}-${x.k}-${c.n}`, { opponent: { name: x.f.name, club: x.f.club }, significance: x.k === "start" ? "A rivalry begins" : x.k === "won" ? "You got him" : "He got you", stats: { ab: x.f.ab, h: x.f.h, hr: x.f.hr, k: x.f.k }, intensity: x.k === "start" ? 2 : 1, data: { why: x.why || null } });
+    out.ties = TI.afterGame(c, g, rc, H); for (const x of out.ties) tell(c, "RIVALRY_EVENT", `${x.f.id}-${x.k}-${c.n}`, { opponent: x.f.club, significance: x.k === "start" ? "A rivalry begins" : x.k === "won" ? "You got him" : "He got you", stats: { ab: x.f.ab, h: x.f.h, hr: x.f.hr, k: x.f.k }, intensity: x.k === "start" ? 2 : 1, data: { pitcher: x.f.name, why: x.why || null } });
     out.ask = manager(c, line, rc.post, H);
     // one thing gets talked about: the biggest
     const hr0 = g.pas.find((p) => p.kind === "HR"), arm = g.arms[hr0 && hr0.arm != null ? hr0.arm : 0], mark = (g.miles || []).find((t) => /big league (hits|home runs|RBI)$/.test(t)), riv = out.ties[0];

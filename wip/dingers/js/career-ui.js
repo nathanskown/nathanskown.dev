@@ -28,7 +28,7 @@
   function decode(raw) {
     try {
       const c = JSON.parse(raw);
-      if (![1,2,3,C.VERSION].includes(c.v) || !c.season?.stats || !Array.isArray(c.season.games) ||
+      if (!C.READS.includes(c.v) || !c.season?.stats || !Array.isArray(c.season.games) ||
           !C.LV[c.level] || typeof c.p?.name !== "string" || !c.r ||
           (c.game && (!Array.isArray(c.game.pas) || !c.game.arms?.length)) ||
           (c.live && (!c.game || !c.live.sc || !c.live.gs || !Array.isArray(c.live.log)))) return null;

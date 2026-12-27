@@ -20,7 +20,7 @@
   const DEEP = need("DingersCareerDeep", "./career-deep.js"), ARC = need("DingersCareerArcs", "./career-arcs.js"), TALE = need("DingersCareerTales", "./career-tales.js"), TIES = need("DingersCareerTies", "./career-ties.js"), DEAL = need("DingersCareerDeals", "./career-deals.js"); // stories, people, sponsors, milestones and goals
   const Y = need("DingersCareerPlays", "./career-plays.js"); // live plays on the bases and in the field, round numbers, the season film
   const J=need("DingersJourney","./career-journey.js"), PIT=need("DingersPitching","./pitching.js");
-  const VERSION = 5;
+  const VERSION = 5, READS = Array.from({ length: VERSION }, (_, i) => i + 1); // every version ever saved can still be opened: never shorten this
   const FAR = 99; // a lead sim.js can never reach: an at-bat that can't end the game (see innings.js)
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rnd = (seed) => S.rng("dingers-career|" + seed);
@@ -1938,7 +1938,7 @@
   function exportCode(car) { const s = JSON.stringify(car); let b = ""; const u = new TextEncoder().encode(s); for (let i = 0; i < u.length; i++) b += String.fromCharCode(u[i]); return "DGC1." + btoa(b); }
   function importCode(code) {
     const m = /^DGC1\.([A-Za-z0-9+/=\s]+)$/.exec(String(code || "").trim()); if (!m) return null;
-    try { const b = atob(m[1].replace(/\s+/g, "")), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const c = JSON.parse(new TextDecoder().decode(u)); return c && [1,2,3,4,VERSION].includes(c.v) && c.p && c.r && c.season ? c : null; } catch (e) { return null; }
+    try { const b = atob(m[1].replace(/\s+/g, "")), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const c = JSON.parse(new TextDecoder().decode(u)); return c && READS.includes(c.v) && c.p && c.r && c.season ? c : null; } catch (e) { return null; }
   }
   // the short version of a finished career, kept after it's gone (the Hall of careers on this device)
   function summary(car) {
@@ -1980,7 +1980,7 @@
     return null;
   }
 
-  const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
+  const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, READS, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
