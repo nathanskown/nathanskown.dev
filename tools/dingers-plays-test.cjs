@@ -36,3 +36,21 @@ assert(up > games * .1 && up < games * .9, up + " of " + games);
   words(Y.film(m)); assert(Y.film(m).length <= 6); }
 { const c = copy(top.CF); c.pending = []; c.scenes = []; c.offers = null; const g = C.startGame(c), d = Y.duel(c, { ace: true }, g); if (d) words(d); assert.equal(Y.duel(c, { ace: true }, g), null); }
 console.log(`Live plays: ${tries} tries (${Math.round(wins / tries * 100)}% made), ${up} in ${games} games, milestones, rival and film: all good`);
+
+// Same player, different reads. Reloading an offer preserves its odds and explanation.
+for (const k of ["steal2", "cs"]) {
+  const c = make("second-" + k, "C"), chances = new Set();
+  let last;
+  for (let i = 0; i < 500; i++) {
+    const g = {key:"read-" + i, i:1, pas:[{kind:k === "cs" ? "K" : "1B", inn:1, line:{}}]};
+    const pl = Y.maybe(c, g, {runners:[]});
+    if (pl?.k !== k) continue;
+    assert(pl.read && pl.p >= 25 && pl.p <= 90);
+    if (last != null) assert(Math.abs(pl.p-last) >= 5);
+    assert.deepEqual(Y.view(c, pl), Y.view(copy(c), copy(pl)));
+    assert(Y.view(c, pl).choices[0][2].includes(pl.p + "%"));
+    chances.add(pl.p); last = pl.p;
+  }
+  assert(chances.size >= 5);
+  console.log(k, chances.size, "different chances", Math.min(...chances), Math.max(...chances));
+}

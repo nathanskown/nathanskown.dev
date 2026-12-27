@@ -588,6 +588,19 @@
     "Helmet tap":["One tap on the helmet as you cross home.", "The on-deck hitter taps back.", "You tap the brim twice on the way in.", "The whole bench taps along.", "A small tap and a nod toward the stands."],
     "Dugout dance":["The dugout gets the footwork right for once.", "The bench makes room for the dance.", "The manager tries the first two steps.", "Somebody adds a spin to the routine.", "The back row is a beat behind you."]
   })[c]?.[i] || "";
+  function focusDetail(k, note) {
+    if (k === "rest") {
+      const games = Math.min(car.injury?.games || 0, car.perks["tr-recovery"] ? 3 : 2);
+      const gain = Math.round((Math.min(1,car.form+.15)-car.form)*100);
+      return [games && ("Cut recovery by " + games + (games===1 ? " game" : " games")), gain && ("Form " + car.form.toFixed(2) + " → " + Math.min(1,car.form+.15).toFixed(2))].filter(Boolean).join(" · ") || "Full form. No recovery needed.";
+    }
+    // Use the same training math without touching the saved player.
+    const preview = {...car, r:{...car.r}, dx:{...car.dx}};
+    C.train(preview,k);
+    const read = c => k === "lead" ? L.dev(c,k) : c.r[k];
+    const reason = k === "spd" ? "Better steal odds and more triples" : note;
+    return read(car).toFixed(2) + " → " + read(preview).toFixed(2) + " · " + reason;
+  }
   function renderRecap() {
     const g = car.last, Ln = g.line, bt = g.between, bl = bt && bt.line.g ? bt.line : null, ser = g.series;
     const hl = car.news.find((n) => n.n === car.n && n.by), pr = g.promo;
@@ -608,8 +621,8 @@
       ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
       ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
       ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
-      ${g.drill?para(g.drill):""}${g.drill || C.next(car).k !== "schedule" ? `<button type="button" class="dg-cta" data-a="go">Continue</button>` : `<h3 class="cr-h3">Before the next game: pick a focus</h3>
-      <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => C.maxed(car, k) ? `<button type="button" class="cr-opt" disabled aria-disabled="true"><b>${n} · Maxed</b><small>At your ceiling of ${Math.round(car.cap[k])}. Training it adds nothing.</small></button>` : `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${note}</small></button>`).join("")}</div>`}`;
+      ${g.drill?para(g.drill):""}${g.drill || C.next(car).k !== "schedule" ? `<button type="button" class="dg-cta" data-a="go">Continue</button>` : `<h3 class="cr-h3">Choose one training session</h3><p class="cr-note">Apply the change now. Skill gains carry forward. Batting ratings affect simulated at-bats. You still control every swing you play.</p>
+      <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => C.maxed(car, k) ? `<button type="button" class="cr-opt" disabled aria-disabled="true"><b>${n} · Maxed</b><small>At your ceiling of ${Math.round(car.cap[k])}. Training it adds nothing.</small></button>` : `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${esc(focusDetail(k,note))}</small></button>`).join("")}</div>`}`;
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
   }
   // sim featured games until something worth stopping for: a choice, an offer, a move, the end of the season
@@ -1168,12 +1181,11 @@
     }
     if (a === "train") {
       if (C.maxed(car, v)) return render();
-      const value = () => v==="spd" ? car.r.spd : L.dev(car,v==="eye" ? "dis" : v);
-      const before = value(), raw = car.r[v];
+      const value = () => v==="lead" ? L.dev(car,v) : car.r[v];
+      const before = value(), recovery = v==="rest" ? focusDetail(v) : "";
       C.train(car, v);
       const nm = C.TRAIN.find(x=>x[0]===v)?.[1];
-      // the scouts' number stops at 80; when it's there, show what the work did to the simulated rating
-      note = v==="rest" ? "Rest day · Recovery work complete" : before >= 80 && value() >= 80 && raw != null ? `${nm} training · 80 on the scouts' scale (the top) · simulated ${nm.toLowerCase()} ${raw.toFixed(1)} → ${car.r[v].toFixed(1)}${C.maxed(car, v) ? " · ceiling reached" : ""}` : `${nm} training · ${before.toFixed(1)} → ${value().toFixed(1)}${C.maxed(car, v) ? " · ceiling reached" : ""}`;
+      note = v==="rest" ? "Rest day · " + recovery : nm + " training · " + before.toFixed(2) + " → " + value().toFixed(2) + (C.maxed(car,v) ? " · ceiling reached" : "");
       view = null; save(); return render();
     }
     if (a === "go") { view = null; return render(); }

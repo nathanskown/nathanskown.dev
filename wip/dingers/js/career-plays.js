@@ -12,7 +12,7 @@
     steal2: { side: "run", base: .6, by: "spd", kick: "On first", title: "The bag is right there",
       text: (c, d) => `Nobody's on ahead of you. ${d.arm} has a slow leg kick and hasn't looked over once.`,
       go: ["Take off", "Steal second"], hold: ["Stay put", "Let the hitter hit"],
-      won: ["Safe!", "You beat the throw by half a step. The shortstop slaps the tag down anyway."], lost: ["Out at second", "A perfect throw, right on the bag. You jog back and nobody says a word."], held: ["You stay close", "The hitter works the count. The inning ends with you still on first."] },
+      won: ["Safe!", "You beat the throw by half a step. The shortstop slaps the tag down anyway."], lost: ["Out at second", "The tag beats your slide. You jog back and nobody says a word."], held: ["You stay close", "The hitter works the count. The inning ends with you still on first."] },
     third: { side: "run", base: .62, by: "spd", kick: "Rounding second", title: "The coach is waving his arms",
       text: () => `A teammate singles to right. You're almost at second, and the right fielder is still going after the ball.`,
       go: ["Go for third", "First to third on a single"], hold: ["Hold at second", "Take the sure base"],
@@ -44,7 +44,7 @@
     cs: { side: "field", at: ["C"], base: .48, by: "fld", kick: "He's going", title: "The runner breaks",
       text: () => `You see him out of the corner of your mask. The pitch is on its way and he has a good jump.`,
       go: ["Come up throwing", "Down to second"], hold: ["Hold the ball", "No chance of throwing it away"],
-      won: ["Got him", "From your glove to the bag in under two seconds. He's still lying there looking at the umpire."], lost: ["Safe", "A good throw, a better jump."], held: ["You hold it", "He takes second. The next hitter strikes out."] },
+      won: ["Got him", "From your glove to the bag in under two seconds. He's still lying there looking at the umpire."], lost: ["Safe", "The tag comes down a fraction late."], held: ["You hold it", "He takes second. The next hitter strikes out."] },
   };
   const rating = (car, by) => clamp(Number(car.r && car.r[by]) || 45, 20, 90);
   // the chance shown and used: about seven points either way for every ten of the rating
@@ -61,11 +61,29 @@
     if (on && !pa.line.r && !pa.line.sb && !(sc.runners || []).some(Boolean) && r() < .7) k = r() < .62 ? "steal2" : "third";
     else if (!on && g.i < H.PAS && r() < .26) { const mine = Object.keys(PLAYS).filter((q) => PLAYS[q].at && PLAYS[q].at.includes(car.p.pos)); if (mine.length) k = mine[Math.floor(r() * mine.length)]; }
     if (!k) return null;
-    return (g.play = { k, i: g.pas.length - 1, inn: pa.inn, arm: sc.pitcher || "The pitcher", p: Math.round(odds(car, k) * 100) });
+    const pl = g.play = { k, i: g.pas.length - 1, inn: pa.inn, arm: sc.pitcher || "The pitcher", p: Math.round(odds(car, k) * 100) };
+    // Separate from the result roll. Save the scouting read with the play so reloads keep it.
+    if (k === "steal2" || k === "cs") {
+      const steal = k === "steal2", roll = H.rnd(g.key + "|read|" + g.i + "|" + k);
+      const first = steal ? ["Quick slide step", "Short delivery", "Normal delivery", "Long delivery", "Slow leg kick"]
+                          : ["Huge jump", "Good jump", "Average jump", "Late break", "Runner hesitates"];
+      const second = steal ? ["strong arm", "average arm", "slow transfer"] : ["pitch in the dirt", "pitch on the corner", "chest-high pitch"];
+      const last = B.lastRead?.[k];
+      const reads = first.flatMap((a,i) => second.map((b,j) => ({
+        read: a + ", " + b + ".", chance: clamp(pl.p + (i-2)*8 + (j-1)*5, 25, 90)
+      }))).filter(x => last == null || Math.abs(x.chance-last) >= 5);
+      const choice = reads[Math.floor(roll()*reads.length)];
+      pl.read = choice.read; pl.p = choice.chance;
+      (B.lastRead ||= {})[k] = pl.p;
+    }
+    return pl;
   }
-  function view(car, pl) { const p = PLAYS[pl.k], d = { arm: pl.arm };
-    return { kick: p.kick, title: p.title, text: p.text(car, d), side: p.side,
-      choices: [["go", p.go[0], `${p.go[1]} · about ${pl.p}% from your ${p.by === "spd" ? "speed" : "fielding"}`], ["hold", p.hold[0], p.hold[1]]] }; }
+  function view(car, pl) {
+    const p = PLAYS[pl.k], skill = p.by === "spd" ? "Speed" : "Fielding";
+    const text = pl.read ? (pl.k === "steal2" ? "On first. " : "Runner going. ") + pl.read : p.text(car, {arm:pl.arm});
+    return { kick: p.kick, title: p.title, text, side: p.side,
+      choices: [["go", p.go[0], p.go[1] + " · " + pl.p + "% success · " + skill + " " + Math.round(rating(car,p.by))], ["hold", p.hold[0], p.hold[1]]] };
+  }
   function end(pl) { const p = PLAYS[pl.k], o = pl.pick === "hold" ? p.held : pl.won ? p.won : p.lost; return { big: o[0], text: o[1] }; }
   // the answer. Same dice every time, so leaving and coming back never gets a second try
   function decide(car, g, pick) {
