@@ -1822,3 +1822,14 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-scene .cr-scene-kick {color:#ffda93;letter-spacing:.11em}
 .cr-scene .cr-scene-dots i.is-on {background:#ffd58a}
 .cr-scene .cr-scene-btns .dg-cta {border-radius:8px;clip-path:none;background:#ffda93;color:#09152a}
+
+/* the scorebook's plain lists and the booth's one line (scorebook.js, booth.js): simple on purpose, for a later redesign */
+.dg-booth { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(30% + 118px); margin: 0 auto; max-width: 34ch; padding: 6px 12px; border-radius: 3px; background: rgba(8, 12, 26, .85); color: #fff; font: 600 var(--fs-sm)/1.35 system-ui; text-align: center; pointer-events: none; opacity: 0; }
+.dg-booth.is-on { opacity: 1; } .dg-booth:empty { display: none; }
+.dg-more { text-align: left; } .dg-more[hidden] { display: none; }
+.dg-more details { border-top: 1px solid var(--edge); } .dg-more summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 700; } .dg-more summary small { color: var(--dim); font-size: var(--fs-sm); font-weight: 500; }
+.dg-more details p { margin: 0 0 8px; line-height: 1.45; } .dg-more h4 { margin: 10px 0 4px; font-size: var(--fs); }
+.dg-news { margin: 8px 0; padding: 0; list-style: none; } .dg-news li { padding: 4px 0; color: #ffda84; font-weight: 700; }
+.dg-feats { margin: 0 0 10px; padding: 0; list-style: none; } .dg-feats li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .08); color: var(--dim); } .dg-feats .is-done { color: var(--ink); } .dg-feats .is-done b::before { content: "\2713  "; color: #4ade80; }
+.dg-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; margin: 0 0 8px; } .dg-nums div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .08); } .dg-nums dt { color: var(--dim); } .dg-nums dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) { .dg-nums { grid-template-columns: 1fr; } }

@@ -61,7 +61,11 @@
   GEAR.helmet.splice(2, 0, { id: "satin", name: "Satin", color: "#3c4a72", ach: "stamps3" });
   GEAR.gloves.splice(2, 0, { id: "navy", name: "Navy", color: "#1d2d5c", rgb: [0.1, 0.15, 0.32], ach: "hr10" });
   GEAR.cleats.splice(2, 0, { id: "gray", name: "Road gray", color: "#9a9ea6", rgb: [0.6, 0.61, 0.64], ach: "derby20" }, { id: "gold", name: "Gold", color: "#e2b23a", rgb: [0.95, 0.68, 0.2], ach: "parks8" });
+  GEAR.bat.splice(4, 0, { id: "road", name: "Road trip maple", color: "#7a3b22", rgb: [0.42, 0.16, 0.08], spec: 1.2, ach: "chal8" });
+  GEAR.gloves.splice(3, 0, { id: "clay", name: "Clay", color: "#a8502e", rgb: [0.56, 0.2, 0.1], ach: "feats8" });
   const ACH = {
+    chal8: { what: "Finish 8 ballpark challenges", ok: () => Object.keys((store.book || {}).chal || {}).length >= 8 },
+    feats8: { what: "Finish 8 Derby feats", ok: () => Object.keys((store.dbook || {}).done || {}).length >= 8 },
     walkoff: { what: "Win a Three Innings game", ok: s => s.wins >= 1 || innRec().w > 0 },
     moon: { what: "Hit one 450 feet", ok: () => ((store.derby || {}).far || 0) >= 450 || farDaily() >= 450 },
     stamps3: { what: "Stamp 3 parks", ok: () => Object.keys(stamps()).length >= 3 },
@@ -218,6 +222,9 @@
   let paused = null;  // { at, why: 'hidden'|'coach' }
   let filmT = null, autoT = null, lastOut = null, clock = 0;
 
+  // what a finished game adds up to, the words for it, and the announcements other code can listen to. None of them can change a pitch
+  const SB = self.DingersScorebook, BOOTH = self.DingersBooth, CLUBS = self.DingersClubhouse, MO = self.DingersMoments;
+  const said = []; // the booth's last lines, so it doesn't repeat itself
   const I = self.DingersInnings; // Three Innings wraps the daily game's at-bat rules in a whole game (see innings.js)
   const PIT = self.DingersPitching; // the pitching half of Three Innings, and the Home Run Derby
   const isInn = () => !!game && game.mode === "innings";
@@ -542,8 +549,49 @@
     r[won ? "w" : "l"]++; r.parks = Object.assign({}, r.parks, { [pk]: [at[0] + (won ? 1 : 0), at[1] + (won ? 0 : 1)] });
     if (won && !r.trip.includes(pk)) { r.trip = r.trip.concat(pk); game.stop = r.trip.length; if (r.trip.length >= S.parks.PARKS.length) { r.trip = []; r.trips++; } }
     r.highs={...r.highs,[pk]:Math.max(r.highs?.[pk]||0,game.gs.us)};
-    store.inn = r; save();
+    store.inn = r;
+    try { // the scorebook: its own records beside the win-loss one, counted at the same moment and only once
+      const o = SB.enter(store.book, report(), today()); store.book = o.book; if (o.fresh && !store.book.since) store.book.since = today(); game.bookNews = o.news;
+    } catch (e) { game.bookNews = []; }
+    save();
+    MO.emitAll([MO.make("GAME_END", Object.assign(moBase("end"), { significance: game.report?.recap.short || "", intensity: won ? 2 : 1, data: { won, us: game.gs.us, them: game.gs.them, potg: game.report?.potg || null, highlights: game.report?.plays || [] } })),
+      ...(game.bookNews || []).filter((x) => x.k === "best").map((x) => MO.make("PERSONAL_RECORD", Object.assign(moBase("best-" + x.id), { significance: x.t })))]);
   }
+  const oppNow = () => TM.opponent(myTeam().id, game.key);
+  const report = () => (game.report && game.report.key === game.key ? game.report : (game.report = SB.report(game, myTeam(), oppNow())));
+  const scouted = () => CLUBS.scout(oppNow().id, game.sc, store.book && store.book.opp && store.book.opp[oppNow().id]);
+  // who, where and which game: the part every announcement shares
+  const moBase = (seq) => ({ mode: isDerby() ? "derby" : isCareer() ? "career" : game.mode, key: game.key, seq, team: myTeam().id, opponent: isDerby() ? null : isInn() ? oppNow().id : oppTeam && oppTeam.id, stadium: game.sc.park || null, player: { name: jerseyName() || null, number: jerseyNum() }, replay: { key: game.key, log: game.log.length - 1 } });
+  // the names on this pitch in Three Innings: your hitter and their arm, or their hitter and yours
+  function namesOf(ab) {
+    const me = myTeam(), opp = oppNow();
+    if (ab.top) return { who: CLUBS.lineup(opp.id, game.sc.arm.hitters)[ab.bi % 9].name, arm: CLUBS.ourArm(me.id, game.sc.arm).name };
+    const a = I.armFor(game.sc, game.gs.inn), n = CLUBS.ours(me.id, game.sc.lineup)[ab.bi % 9];
+    return { who: n.name, arm: CLUBS.roster(opp.id).arm(a.kind, a.ph).name };
+  }
+  // after the rules have answered: tell whoever is listening, and find the booth something to say. before: the state before the pitch
+  function announce(before) {
+    if (!isInn() && !isDerby()) return;
+    try {
+      const { ab, out } = cur, gs = out.gs, n = isInn() ? namesOf(ab) : null, list = [];
+      if (isInn()) {
+        const text = BOOTH.call(ab, out.res, { mine: !ab.top, who: n.who, arm: n.arm, us: myTeam().name, them: oppNow().name, before: [ab.us, ab.them], after: [gs.us, gs.them], key: game.key }, said);
+        cur.booth = text; const lev = MO.leverage({ us: ab.us, them: ab.them, inn: gs.inn, last: I.INNINGS, runners: ab.runners, outs: ab.outs });
+        list.push(...MO.ofPitch(Object.assign(moBase((ab.top ? "t" : "b") + (ab.top ? before.tn : before.n)), { player: { name: n.who, against: n.arm, side: ab.top ? "them" : "us" } }), ab, out.res, gs, !ab.top).map((e) => Object.assign(e, { text })));
+        if (lev >= 0.7 && ab.b + ab.s === 0) list.unshift(MO.make("HIGH_LEVERAGE", Object.assign(moBase("lev" + ab.inning + ab.bi + "-" + ab.pa), { data: { leverage: lev }, significance: "Late and close" })));
+        if (gs.half === "mid" || gs.half === "done") list.push(MO.make("INNING_END", Object.assign(moBase("end" + ab.inning), { data: { inning: ab.inning, us: gs.us, them: gs.them } })));
+      } else {
+        const ever = Math.max(derbyBest().far, before.far); cur.booth = BOOTH.derby(ab, out.res, before, gs, ever, game.key, said);
+        list.push(...MO.ofPitch(Object.assign(moBase("s" + before.n), { text: cur.booth }), ab, Object.assign({}, out.res, { runs: 0 }), gs, true));
+        const mk = (type, x) => list.push(MO.make(type, Object.assign(moBase("s" + before.n), { text: cur.booth }, x)));
+        if (out.res.hit) { if (gs.run >= 3) mk("DERBY_STREAK", { significance: `${gs.run} in a row`, intensity: gs.run >= 8 ? 3 : gs.run >= 5 ? 2 : 1, data: { run: gs.run } }); if (gs.far > before.far && gs.hr > 1) mk("DERBY_LONGEST", { significance: `${gs.far} ft`, data: { dist: gs.far, before: before.far } }); if (derbyBest().far && gs.far > derbyBest().far && before.far <= derbyBest().far) mk("DERBY_RECORD", { significance: `${gs.far} ft, your longest ever`, data: { what: "far", value: gs.far } }); }
+        const f = SB.flight(game, game.log[game.log.length - 1], game.log.length - 1); if (f) for (const e of list) e.stats = f;
+      }
+      MO.emitAll(list);
+    } catch (e) { cur.booth = ""; } // words and announcements can never hold up a game
+  }
+  // a short explanation, once, for someone new to this mode
+  function tipOnce(id, played) { const t = BOOTH.show(id, store.tips, played); if (!t) return ""; store.tips = (store.tips || []).concat(id); save(); return ` ${t.text}`; }
   function renderInnDlg() {
     const r = innRec(), next = nextStop(), n = S.parks.PARKS.length;
     $("innRec").innerHTML = `${store.batOnly ? "Their half is played for you. You bat in the bottom of each inning." : "You pitch the top of each inning and bat in the bottom."}${r.w + r.l ? ` Your record: <b>${r.w}-${r.l}</b>.` : ""}`;
@@ -554,7 +602,24 @@
     $("tripN").textContent = `${r.trip.length} of ${n}`;
     $("tripMsg").textContent = `Win a game in all eight ballparks, in any order.${r.trips ? ` Trips finished: ${r.trips}.` : ""}`;
     $("innParks").innerHTML = parkTiles((p) => { const c = r.parks[p.id], got = r.trip.includes(p.id); return { got, line: c ? `${c[0]}-${c[1]}`+(r.highs?.[p.id]!=null?" · Best "+r.highs[p.id]:"") : `${Math.round(S.parks.wall(p.id, 0))} ft to center`, sr: got ? "won on this trip" : "" }; });
+    renderBook();
     for (const b of [$("batBoth"), $("batOnly")]) b.setAttribute("aria-pressed", String((b.id === "batOnly") === !!store.batOnly));
+  }
+  // the scorebook, in the Three Innings and Derby menus: plain tables and lists, closed until you open them
+  const cells = (rows) => `<dl class="dg-nums">${rows.filter(Boolean).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  const feats = (all, done) => `<ul class="dg-feats">${all.map((f) => `<li class="${done[f.id] ? "is-done" : ""}"><b>${esc(f.t)}</b> <span>${esc(f.how ? f.how[0].toUpperCase() + f.how.slice(1) : S.parks.byId[f.park].name)}${done[f.id] ? `<span class="dg-sr"> (done)</span>` : ""}</span></li>`).join("")}</ul>`;
+  function renderBook() {
+    const b = SB.openBook(store.book), r = SB.rates(b), el = $("innBook"), D = Object.keys(b.done).length, C = Object.keys(b.chal).length;
+    const clubs = Object.entries(b.opp).sort((x, y) => y[1].w + y[1].l - x[1].w - x[1].l).slice(0, 8);
+    el.innerHTML = `${r.g ? `<details><summary>Your numbers <small>${r.g} game${r.g === 1 ? "" : "s"}${b.since ? ` since ${esc(b.since)}` : ""}</small></summary>${cells([["Record", `${r.w}-${r.l}`], ["Win rate", SB.f3(r.pct)], ["Runs", `${r.rf} for, ${r.ra} against`], ["Average", SB.f3(r.avg)], ["On base", SB.f3(r.obp)], ["Slugging", SB.f3(r.slg)], ["Homers", r.hr], ["Walks", r.bb], ["Struck out", r.k], ["Walk-offs", r.wo], ["Comebacks", r.cb], ["Extra innings", `${r.xiw} of ${r.xi} won`], r.ip ? ["Your strikeouts", r.pk] : null, r.ip ? ["Runs per nine", r.era.toFixed(2)] : null, r.ip ? ["Shutouts", r.so] : null, ["Best win streak", r.best.streak], ["Biggest win", r.best.win], ["Biggest comeback", r.best.comeback], ["Longest homer", r.best.far ? `${r.best.far} ft` : "–"]])}<p class="dg-sub">Pitching numbers count only the games you pitched.</p></details>` : ""}
+      ${clubs.length ? `<details><summary>Clubs you've met <small>${Object.keys(b.opp).length}</small></summary><ul class="dg-feats">${clubs.map(([id, o]) => `<li><b>${esc(teamName(TM.byId[id] || { name: id, city: "" }))}</b> <span>${o.w}-${o.l}${o.last ? `, last ${o.last.won ? "won" : "lost"} ${o.last.us}-${o.last.them}` : ""}</span></li>`).join("")}</ul></details>` : ""}
+      <details><summary>Ballpark challenges <small>${C} of ${SB.CHALLENGES.length}</small></summary><p class="dg-sub">${esc(BOOTH.TIPS.challenges[1])}</p>${feats(SB.CHALLENGES.map((c) => ({ id: c.id, t: c.t, park: c.park })), b.chal)}</details>
+      <details><summary>Feats <small>${D} of ${SB.FEATS.length}</small></summary>${feats(SB.FEATS, b.done)}</details>`;
+  }
+  function renderDerbyBook() {
+    const b = SB.openDerby(store.dbook), D = Object.keys(b.done).length, row = (m, t) => (b[m].rounds ? `<h4>${t}</h4>${cells([["Rounds", b[m].rounds], ["Best", b[m].best], ["Homers", b[m].hr], ["Longest", b[m].far ? `${b[m].far} ft` : "–"], ["Average", b[m].hr ? `${Math.round(b[m].feet / b[m].hr)} ft` : "–"], ["In a row", b[m].run], ["Gold balls", b[m].golds]])}` : "");
+    $("dkBook").innerHTML = `${SB.MODES.some((m) => b[m].rounds) ? `<details><summary>Your Derby numbers</summary>${row("daily", "Daily derby")}${row("casual", "Rounds of your own")}${b.prs.length ? `<h4>Records as you set them</h4><ul class="dg-feats">${b.prs.slice(-8).reverse().map((p) => `<li><b>${p.k === "far" ? `${p.v} ft` : p.k === "run" ? `${p.v} in a row` : `${p.v} point${p.v === 1 ? "" : "s"}`}</b> <span>${esc(S.parks.byId[p.park]?.name || "")}, ${esc(p.d)}</span></li>`).join("")}</ul>` : ""}</details>` : ""}
+      <details><summary>Feats <small>${D} of ${SB.DERBY_FEATS.length}</small></summary>${feats(SB.DERBY_FEATS, b.done)}</details>`;
   }
   // the eight parks as buttons, each with its own outline
   const parkTiles = (f) => S.parks.PARKS.map((p) => { const o = f(p); return `<li><button type="button" data-park="${p.id}" class="${o.got ? "is-got" : ""}">${parkShape(p.id)}<b>${esc(p.name)}</b><span>${esc(o.line)}</span>${o.sr ? `<span class="dg-sr">, ${esc(o.sr)}</span>` : ""}</button></li>`; }).join("");
@@ -574,20 +639,24 @@
     setNo("Three innings", S.parks.byId[pk].name);
     $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
     if (field) { field.setDay("3 INNINGS"); field.jersey = String(jerseyNum()); }
+    const S0 = scouted();
+    MO.emitAll([MO.make("GAME_START", Object.assign(moBase("start"), { data: { scout: S0 } })), MO.make("PITCHER_INTRO", Object.assign(moBase("arm1"), { player: S0.starter, data: { arm: sc.starter } }))]);
     show("play"); theirHalf({ first: true });
   }
   // their half is over: you're up
   function ourTurn() {
     const gs = game.gs, half = { runs: gs.line.them[gs.inn - 1], hits: gs.tally.h - (game.h0 || 0), mercy: !!gs.mercy };
     game.gs = I.startOurs(gs);
+    MO.emit(MO.make("INNING_START", Object.assign(moBase("startB" + gs.inn), { data: { inning: "B" + gs.inn, us: gs.us, them: gs.them } })));
     setupPitch({ first: gs.inn === 1, half });
   }
   function inningCard(top) {
     const gs = game.gs, a = I.armFor(game.sc, gs.inn), n = gs.inn, behind = gs.them - gs.us;
     const did = top.mercy ? `They score ${top.runs}. Seven runs is the limit, so their half ends there.` : top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "No runs, no hits. Nice inning.";
-    const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
-    const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
-    coach(`Bottom ${ordinal(n)}`, did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
+    const T = scouted(), booth = n === 1 ? (game.bat ? BOOTH.pregame(T, myTeam(), oppNow(), game.key, said) : "") : BOOTH.between(gs, I.INNINGS, myTeam(), oppNow(), said, game.key);
+    const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: ${(n === 1 ? T.starter : T.closer).name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
+    const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." + tipOnce("clubs", innRec().w + innRec().l) : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
+    coach(`Bottom ${ordinal(n)}`, (booth ? booth + " " : "") + did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
     lineScore($("coachLine"), gs);
   }
   function lineScore(el, gs) {
@@ -754,7 +823,19 @@
     game.priorMarker = at.marker;
     store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
     if (date === today()) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
-    store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) }; save();
+    store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) };
+    try { // the Derby's own book. A round that was put down has its swings worked out again from its tape
+      const whole = game.log.filter((e) => e.inp.action === "swing").length >= gs.hr + gs.outs ? game : Object.assign({}, game, { log: SB.derbyLog(game.key, tapeNow()).log });
+      game.report = SB.roundReport(whole, date ? "daily" : "casual"); const o = SB.enterRound(store.dbook, game.report, date || today(), was); store.dbook = o.book; game.bookNews = o.news;
+    } catch (e) { game.report = null; game.bookNews = []; }
+    save();
+    MO.emitAll([MO.make("GAME_END", Object.assign(moBase("end"), { significance: game.report?.recap.short || "", data: game.report ? Object.assign({}, game.report, { balls: game.report.balls.slice(0, 80) }) : null })), ...(game.rec && was.best ? [MO.make("DERBY_RECORD", Object.assign(moBase("best"), { significance: `${gs.score}, a new best round`, data: { what: "score", value: gs.score, was: was.best } }))] : [])]);
+  }
+  // the final card's extra lines: what this game did for the first time, and the story of it. Plain text in the card's own styles
+  function recapMore(R, news) {
+    const el = $("more"); el.hidden = !R; if (!R) return;
+    const items = (news || []).filter((x) => x.k !== "record").slice(0, 5);
+    el.innerHTML = `${items.length ? `<ul class="dg-news">${items.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul>` : ""}<details><summary>${isDerby() ? "How the round went" : "The full story"}</summary>${R.recap.full.map((t) => `<p>${esc(t)}</p>`).join("")}${R.recap.tip ? `<p>${esc(R.recap.tip)}</p>` : ""}</details>`;
   }
   function derbyFinal() {
     const gs = game.gs, pk = game.sc.park, date = derbyDate(game.key);
@@ -767,7 +848,7 @@
     renderPost();
     $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"}${gs.hr ? ` · longest ${gs.far} ft · ${gs.bestRun} in a row` : ""}`;
     $("dLike").textContent = gs.score >= 20 ? "They're still finding baseballs in the parking lot." : gs.score >= 12 ? "That's a trophy round." : gs.score >= 6 ? "Good round. The gold balls are where it gets big." : "Warning track power tonight. Wait for the ball to reach the plate.";
-    renderSpray(game); resultCard(true);
+    renderSpray(game); recapMore(game.report, game.bookNews); resultCard(true);
     if (game.recFar && gs.far) $("dLike").textContent += ` ${gs.far} ft is your longest yet.`;
     $("shareBtn").textContent = "Play again"; $("shareBtn").dataset.text = ""; $("shareMsg").textContent = ""; $("copyBtn").hidden = false; $("copyBtn").textContent = "Share";
     document.querySelector(".dg-day-btns").classList.remove("has-copy", "is-tut", "is-two");
@@ -787,6 +868,7 @@
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
     $("dkPark").textContent = pk.name; $("dkMine").textContent = d ? `Your best today: ${pts(d.best)}` : "You haven't played today's yet.";
     $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Played · Best ${best[p.id].best}` : `${Math.round(S.parks.wall(p.id, 0))} ft to center` }));
+    renderDerbyBook();
     if (!$("derbyDlg").open) $("derbyDlg").showModal();
     $("derbyH").focus({ preventScroll: true }); $("derbyDlg").scrollTop = 0; loadBoard();
   }
@@ -833,6 +915,11 @@
     if (!r.ok) { $("shareMsg").textContent = POST_ERR[r.error] || "Couldn't post it. Check your connection and try again."; return; }
     store.lbName = r.name || name; recordRank(derbyDate(g.key),r); save(); g.posted = true; $("shareMsg").textContent = ""; renderPost(r); SND.play("click");
     say(r.rank ? `Posted. You're ${ordinal(r.rank)} today.` : "Posted.");
+  }
+  async function shareInnings() {
+    const text = BOOTH.inningsCard(report(), myTeam(), oppNow()).caption;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    $("shareMsg").textContent = (await copy(text)) ? "Copied. Paste it anywhere." : text;
   }
   async function shareDerby() {
     const gs = game.gs, url = derbyUrl(gs.score), text = `${derbyDate(game.key) ? "Dingers Daily Derby" : "Dingers Home Run Derby"}: ${pts(gs.score)} at ${S.parks.byId[game.sc.park].name}\n${gs.hr} homer${gs.hr === 1 ? "" : "s"}, longest ${gs.far || 0} ft. Beat it:`;
@@ -1082,14 +1169,13 @@
     return { res, pts: 160 + runs * 40 + (walkoff ? 250 : 0), gs: ns };
   }
   function resolve() {
-    const out = game.mode === "showcase" ? showcaseOut() : rules().play(game.sc, game.gs, cur.ab, cur.input);
+    const before = game.gs, out = game.mode === "showcase" ? showcaseOut() : rules().play(game.sc, game.gs, cur.ab, cur.input);
     cur.out = out;
     if (isDerby() && out.res.dist>0) {
       (game.drives ||= []).push({angle:out.res.spray*(cur.ab.bh==="L"?-1:1),feet:out.res.dist,hr:!!out.res.hit,gold:!!cur.ab.gold});
     }
-
     if (game.mode === "practice" || game.mode === "innings" || game.mode === "derby" || game.mode === "showcase" || isCareer()) { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; if (isCareer()) self.DingersCareerUI.pitched(game); }
-    renderControls();
+    announce(before); renderControls();
   }
   // where on the strike zone a tap landed, relative to where the ball will cross the plate
   function aimOf(e) {
@@ -1290,13 +1376,13 @@
     setTimeout(() => { if (cur === pitch && !document.hidden && !paused) SND.play(name); }, delay);
   }
   // the call fades out after 2 s; its words go too, so "Strike three" isn't left in the page for the next batter
-  function clearCall() { const el = $("call"); el.classList.remove("is-on"); $("callTxt").textContent = ""; $("callSub").textContent = ""; }
+  function clearCall() { const el = $("call"); el.classList.remove("is-on"); $("callTxt").textContent = ""; $("callSub").textContent = ""; $("booth").classList.remove("is-on"); $("booth").textContent = ""; }
   $("call").addEventListener("animationend", (e) => { if (e.target === $("call")) clearCall(); });
   function showCall(c, delay) {
     const el = $("call"), pitch = cur;
     setTimeout(() => {
       if (cur !== pitch || app.dataset.screen !== "play") return;
-      $("callTxt").textContent = c.text; $("callSub").textContent = c.sub || "";
+      $("callTxt").textContent = c.text; $("callSub").textContent = c.sub || ""; $("booth").textContent = cur?.booth || ""; $("booth").classList.toggle("is-on", !!cur?.booth);
       el.style.setProperty("--cc", c.color);
       el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
     }, delay || 0);
@@ -2071,9 +2157,8 @@
       const pk = inns && game.sc.park, stamp = pk && sum.end === "win" && innRec().parks[pk]?.[0] === 1 && stamps()[pk] === true;
       $("dStamp").hidden = !stamp; if (stamp) $("dStamp").innerHTML = `New passport stamp: <b>${esc(S.parks.byId[pk].name)}</b>`;
       if(inns){
-        const gs=game.gs, best=game.log.reduce((a,e)=>e.pts>(a?.pts??-1)?e:a,null);
-        const star=best?.res?.hit ? "Batting highlight · "+best.res.label+" · "+best.res.dist+" ft" : game.bat ? "Batting · "+sum.hits+" hits" : "Pitching · "+gs.tally.k+(gs.tally.k===1?" strikeout":" strikeouts");
-        $("stars").textContent=star+(game.bat?"":"\n"+gs.tn+(gs.tn===1?" pitch · ":" pitches · ")+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K");
+        const gs=game.gs, G=report().potg;
+        $("stars").textContent=(G ? "Player of the Game · "+G.name+"\n"+G.line+". "+G.why : "")+"\n"+gs.tn+(gs.tn===1?" pitch · ":" pitches · ")+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
       $("stars").hidden=!inns;
       if (inns && game.stop) { $("dStamp").hidden = false; $("dStamp").innerHTML = game.stop >= S.parks.PARKS.length ? "<b>Road trip complete.</b> You've won in all eight parks." : `Road trip: <b>${game.stop} of ${S.parks.PARKS.length}</b> parks won`; }
@@ -2084,7 +2169,8 @@
 
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
       if (inns) { const y = game.gs.tally; $("dLine").textContent = `At bat: ${sum.hits} hit${sum.hits === 1 ? "" : "s"}, ${sum.hr} homer${sum.hr === 1 ? "" : "s"}`; if (!game.bat) $("dLine").textContent += ` · Pitching: ${y.k} strikeout${y.k === 1 ? "" : "s"}, ${y.h} hit${y.h === 1 ? "" : "s"}, ${y.bb} walk${y.bb === 1 ? "" : "s"}`; }
-      $("dLike").textContent = tut ? "Trail colors, timing and aim: that's the whole game. Try a practice at-bat." : inns ? (sum.end === "win" ? "That one goes in the win column. Nice game." : "Not this time. Run it back.") : like(sum);
+      $("dLike").textContent = tut ? "Trail colors, timing and aim: that's the whole game. Try a practice at-bat." : inns ? report().recap.short : like(sum);
+      $("more").hidden = true; if (inns) recapMore(report(), game.bookNews);
       $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut || inns;
       $("breakdown").open = false;
       $("recapCoach").hidden = $("breakdown").hidden = tut;
@@ -2298,6 +2384,7 @@
   });
   $("copyBtn").addEventListener("click", async () => {
     if (isDerby()) return shareDerby();
+    if (isInn()) return shareInnings();
     const b = $("copyBtn"), text = b.dataset.text, msg = $("shareMsg");
     if (await copy(text)) { b.textContent = "Copied"; msg.textContent = "Streak and result copied. Paste it anywhere."; }
     else msg.textContent = text; // can't copy here: show it, so it can be copied by hand

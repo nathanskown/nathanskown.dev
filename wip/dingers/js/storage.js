@@ -15,6 +15,10 @@
   for(const key of ["days","gear","held","heldGone","derbyParks"]) if(!object(store[key]))store[key]={};
   for(const key of ["rounds","ranks"])store[key]=Array.isArray(store[key])?store[key].filter(object):[];
   for(const key of ["derby","derbyDay"]) if(store[key]!=null && !object(store[key]))delete store[key];
+  // the scorebook's two books (scorebook.js): made safe to read, never thrown away for one bad field
+  const BOOK = root.DingersScorebook;
+  if(BOOK){ if(store.book!=null)store.book=BOOK.openBook(store.book); if(store.dbook!=null)store.dbook=BOOK.openDerby(store.dbook); }
+  store.tips=Array.isArray(store.tips) ? store.tips.filter(x=>typeof x==="string").slice(0,40) : [];
   // one damaged setting must not stop the game from opening
   if(store.team!=null && typeof store.team!=="string")store.team=null;
   if(typeof store.jname!=="string")store.jname="";
@@ -49,6 +53,11 @@
       for(const [id,v] of Object.entries(other.inn.highs||{}))highs[id]=Math.max(highs[id]||0,v);
       store.inn=Object.assign({},late,{highs});
     }
+    if(BOOK){
+      if(object(other.book))store.book=BOOK.mergeBook(store.book,other.book);
+      if(object(other.dbook))store.dbook=BOOK.mergeDerby(store.dbook,other.dbook);
+    }
+    if(Array.isArray(other.tips))store.tips=[...new Set([...(store.tips||[]),...other.tips.filter(x=>typeof x==="string")])].slice(0,40);
     // A half-finished game: the later copy wins. A finished or replaced one leaves a note of when it ended, so an older copy in
     // another tab can't bring it back (and count it twice).
     if(object(other.heldGone)) for(const [m,g] of Object.entries(other.heldGone))
