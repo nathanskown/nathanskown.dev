@@ -235,6 +235,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("""() => {
           const c=DingersCareerUI.car;
           DingersCareer.autopilot(c,x=>x.stage==="retired",{retireAt:35});
+          for(const e of c.pending.slice()) DingersCareer.resolve(c,e.id,e.choices[0][0]); // the job after baseball
           c.scenes=[];
           localStorage.setItem("dingers.career.v1",JSON.stringify(c));
         }""")

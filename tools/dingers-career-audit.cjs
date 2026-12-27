@@ -21,7 +21,7 @@ for(const [i,pos] of ["C","2B","LF","CF","1B","SS"].entries()){
       // Autopilot resolves the first story choice.
       nx.ev.choices.unshift(...nx.ev.choices.splice(j,1));
     }
-    if(nx.k==="offers" && nx.kind==="spons") sponsors.push(nx.list[0].id);
+    if(nx.k==="offers" && nx.kind==="spons" && !nx.list[0].renew) sponsors.push(nx.list[0].id);
     if(nx.k==="seasonEnd" && car.level==="MLB"){
       years++;
       assert.equal(car.league.day,162,seed+" "+car.year);
@@ -55,4 +55,4 @@ console.log({common,observed,overlap:common/observed,years,recalls,max,starts:st
 // a personality answer on some stories, not on every one
 assert(personaN>0 && personaN<storyN*0.6);
 assert(common/observed<.4 && starts.size===6);
-assert.equal(L.BRANDS.length,25);
+assert.equal(L.BRANDS.length,37); // 25, and the dozen in career-deals.js
