@@ -37,7 +37,7 @@
   // Bank: sponsors and what you owe them
   function sponsors(car) {
     const X = DE.look(car), old = Object.entries(car.sponsorBlockedUntil || {}).filter(([, y]) => y >= car.year); if (!X.length && !old.length && !car.sig) return "";
-    return `<h3 class="cr-h3">Sponsors</h3>${X.length ? `<ul class="cr-parts">${X.map((x) => li(`${esc(x.brand)}`, `${esc(x.category)} · ${C.money(x.pay)} a season · ${x.left === "life" ? "for life" : `${s(x.left, "season")} left`}${x.kept ? ` · ${s(x.kept, "promise")} kept` : ""}${x.duty ? `<br>You promised: ${esc(x.duty.t.charAt(0).toLowerCase() + x.duty.t.slice(1))} · ${x.duty.ok ? "on track" : `${num(x.duty.v)} of ${num(x.duty.n)}`}` : ""}`, null)).join("")}</ul>` : ""}
+    return `<h3 class="cr-h3">Sponsors</h3>${X.length ? `<ul class="cr-parts ds-partners">${X.map((x) => li(`${esc(x.brand)}`, `${esc(x.category)} · ${C.money(x.pay)} a season · ${x.left === "life" ? "for life" : `${s(x.left, "season")} left`}${x.kept ? ` · ${s(x.kept, "promise")} kept` : ""}${x.duty ? `<br>You promised: ${esc(x.duty.t.charAt(0).toLowerCase() + x.duty.t.slice(1))} · ${x.duty.ok ? "on track" : `${num(x.duty.v)} of ${num(x.duty.n)}`}` : ""}`, null)).join("")}</ul>` : ""}
       ${car.sig ? note(`Your own model: the ${car.sig.name}, since ${car.sig.y}.${car.sig.pay ? " Royalties arrive each spring." : " Sold at cost to kids."}`) : ""}${old.length ? note(`Not calling for a while: ${old.map(([id, y]) => `${(L.BRANDS.find((b) => b.id === id) || { name: id }).name} (until ${y + 1})`).join(", ")}.`) : ""}${note("One brand for each kind of product. Keep a season's promise for a 10% bonus and a better renewal. Miss two in a row and the deal ends.")}`;
   }
   // Stats, league: the stars, who won what, and the record book
