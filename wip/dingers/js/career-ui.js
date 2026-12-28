@@ -1040,8 +1040,8 @@
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
     // no 3D ballpark behind the cutscene (flat mode, or no WebGL): a drawn scene fills the empty screen instead
-    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind = scene.art || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]);
-      if (big) big.insertAdjacentHTML("beforebegin", ART.scene({ kind, id: scene.id + "|" + scene.i, title: c[2], a: c2.a, b: c2.b, short: c2.short, seed: car.seed, size: parkSize(), light: ["retire", "hof"].includes(scene.id) ? "dusk" : undefined }).replace('class="cr-art"', 'class="cr-art is-pan"').replace(/^/, '<div class="cr-pan">').replace(/$/, "</div>")); }
+    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind0 = scene.art || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]), kind = car.level === "R" && kind0 === "city" ? "ballpark" : kind0;
+      if (big) big.insertAdjacentHTML("beforebegin", ART.scene({ kind, id: scene.id + "|" + scene.i, title: c[2], a: c2.a, b: c2.b, short: c2.short, seed: car.seed, size: parkSize(), light: ["retire", "hof"].includes(scene.id) ? "dusk" : car.level === "R" ? "day" : undefined }).replace('class="cr-art"', 'class="cr-art is-pan"').replace(/^/, '<div class="cr-pan">').replace(/$/, "</div>")); }
     const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
   }
   const SCENE_ART = { recruit: "college", draft: "draft", bus: "bus", promo: "ballpark", call: "phone", debut: "ballpark", firstProHR: "ballpark", firstMLBHR: "ballpark", champ: "fans", retire: "ballpark", hof: "press", chapter: "city" };
