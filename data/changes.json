@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-28T02:55:08+00:00",
+ "updated": "2026-12-28T03:41:33+00:00",
  "items": [
+  {
+   "at": "2026-12-28T03:41:10+00:00",
+   "msg": "Fit Career tabs on compact screens and match votes to displayed ratings"
+  },
+  {
+   "at": "2026-12-28T03:40:26+00:00",
+   "msg": "Reserve compact Career action space and check taps after viewport layout"
+  },
+  {
+   "at": "2026-12-28T03:40:26+00:00",
+   "msg": "Polish Dingers broadcast, player movement and mobile UI and make captaincy earned"
+  },
   {
    "at": "2026-12-28T01:58:21+00:00",
    "msg": "Dingers: complex-league story scenes are daytime ballparks too"
@@ -68,18 +80,6 @@
   {
    "at": "2026-12-27T08:17:23+00:00",
    "msg": "Markets city: draw the window lights on very short building sections"
-  },
-  {
-   "at": "2026-12-27T08:11:48+00:00",
-   "msg": "Dingers: the skip link leaves at once instead of covering the next control"
-  },
-  {
-   "at": "2026-12-27T08:11:48+00:00",
-   "msg": "Dingers: truer baseball rules from Jan 1 2027, tougher careers, cleaner shading; landing pages hold their place"
-  },
-  {
-   "at": "2026-12-27T07:51:25+00:00",
-   "msg": "Dingers: fielders settle between plays, clearer crowd, one walk-up song a game"
   }
  ]
 }
