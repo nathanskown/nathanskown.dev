@@ -424,6 +424,13 @@
       q.head-=lift*(stretch?.28:style);
       q.lean+=lift*(stretch?.12:.035);
     }
+    // Sit into the drive leg, then lead with the belt before the shoulders unwind.
+    if(!f && w>.36 && w<.93){
+      const drive=sm((w-.36)/.24)*(1-sm((w-.6)/.33))*(stretch?.64:1);
+      q.pelvis=V.add(q.pelvis,[0,-.085*drive,.105*drive]);
+      q.hipYaw+=.105*drive;
+      q.tilt-=.035*drive;
+    }
     if(!f && !steady && w<.15){
       // Exhale into the set, then blend to the authored delivery well before release.
       const a=1-sm(w/.15), breath=a*Math.sin(time*2.25), rock=a*Math.sin(time*1.34);
@@ -445,11 +452,26 @@
       const loft=st.bb?.ground ? -.68 : st.bb?.hr ? .48 : st.hit ? .07 : -.33;
       q.hand=[q.hand[0],q.hand[1]+finish*loft,q.hand[2]];
       q.el+=loft*finish*19; q.lean-=loft*finish*.18;
-      q.nod=-finish*loft*.47;
+      // Keep eyes down through impact. Let the barrel trail the hands briefly
+      // on contact, then recover before the finish, including in slow motion.
+      q.nod=lerp(q.nod||0,-loft*.47,finish);
+      if(st.hit && !st.reducedMotion){
+        const recoil=sm((st.swing-CONTACT)/.044)*(1-sm((st.swing-CONTACT-.044)/.105));
+        q.az-=recoil*(st.bb?.ground?1.3:2.4);
+      }
     }
   }
 
   function fieldAction(q,pl,i,time,base,state){
+    // Read the ball off the bat before breaking. Fade before glove contact.
+    if(i<7 && time<.46){
+      const read=sm((time-.035-.012*(i%3))/.13)*(1-sm((time-.18)/.28))
+        *(i===pl.who?sm((pl.grab-time)/.18):1);
+      q.pelvis=V.add(q.pelvis,[0,-.11*read,0]);
+      q.lean+=.075*read;
+      q.nod=(q.nod||0)+(pl.air?-.16:.075)*read;
+      q.gHand=V.add(q.gHand,[0,-.11*read,.14*read]);
+    }
     if(pl.hr)return;
     const until=pl.grab-time;
     if(i===pl.who && until>0 && until<.68){

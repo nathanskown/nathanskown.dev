@@ -25,7 +25,9 @@
     bool here=extra||h<=occ, home=iS.x<100.;
     if(k<= (extra?.01:.12+.68*h21(c+91.))||(part>0&&!here)||(part==0&&extra)){ gl_Position=vec4(2.,2.,2.,1.); vW=iP; vN=f; vC=vec3(0.); return; }
     float ex=mate&&!home?0.:uExcite, wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65)*(1.-uSad);
-    float keen=smoothstep(h2*.55,h2*.55+.25,ex), tense=uTense*step(h2,.72)*(1.-uSad);
+    // Nearby seats react together, with individual variation inside each group.
+    float threshold=.34*h2+.21*pocket;
+    float keen=smoothstep(threshold,threshold+.25,ex), tense=uTense*step(h2,.72)*(1.-uSad);
     float near=uReach.y>-900.?smoothstep(15.,5.,length(iP-uReach)):0.;
     float stand=extra?1.:clamp(max(max(keen,wv),max(tense*smoothstep(h5*.6,h5*.6+.4,uTense),near)),0.,1.); stand=stand*stand*(3.-2.*stand);
     float hop=vendor?0.:keen*step(.35,h6)*abs(sin(uTime*(5.2+h3*1.6)+h*20.))*.34*smoothstep(.45,1.,ex);
@@ -55,7 +57,7 @@
       float nod=clamp(to.y/max(length(l),1.),-.5,.8)*.6-uSad*.35*step(h3,.6), cy=cos(yaw), sy=sin(yaw), pv=mix(3.05,4.22,stand); vec3 q=p-vec3(0.,pv,-.16);
       float cn=cos(nod), sn=sin(nod); q=vec3(q.x,q.y*cn+q.z*sn,-q.y*sn+q.z*cn); vec3 m=vec3(n.x,n.y*cn+n.z*sn,-n.y*sn+n.z*cn);
       q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy); n=vec3(m.x*cy+m.z*sy,m.y,-m.x*sy+m.z*cy); p=q+vec3(0.,pv,-.16); }
-    if(part>0){ float lean=(part==4?0.:1.)*(sway+(1.-stand)*(h5-.45)*.2); p.z+=lean*(p.y-1.2)*.35; p.x+=(part==4?0.:1.)*sway*(p.y-1.2)*.4; p.y+=hop; p*=kid;
+    if(part>0){ float lean=(part==4?0.:1.)*(sway+.24*tense*(1.-stand)*(extra?0.:1.)+(1.-stand)*(h5-.45)*.2); p.z+=lean*(p.y-1.2)*.35; p.x+=(part==4?0.:1.)*sway*(p.y-1.2)*.4; p.y+=hop; p*=kid;
       if(vendor&&part==4){ p.z+=sin(uTime*5.+(p.x>0.?0.:3.1416))*.4*(1.6-p.y)*step(p.y,1.6); } }
     // colours
     vec3 col=vec3(.03);

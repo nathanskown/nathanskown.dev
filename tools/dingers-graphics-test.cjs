@@ -78,3 +78,21 @@ assert(cards > 25);
   for (const [, x] of X.matchAll(/extra: "(\w+)"/g)) assert(EXTRAS[x], x);
   assert(n > 45, "crossroads pictures: " + n); cards += n; }
 console.log(`Graphics: ${Math.round(verts / 1000)}k points sound, ${shots} set-ups in ${Object.keys(SETS).length} places, ${cards} story cards placed`);
+
+// The barrel response starts strictly after impact. Keep the authored eye line
+// at contact and leave misses and reduced-motion swings on their original arc.
+{
+  const motion = self.DingersMotion;
+  for (const height of [1.6, 2.5, 3.4]) {
+    const pose = (swing, hit, reducedMotion) => {
+      const q = motion.batterPose(1, swing, height);
+      motion.styleSwing(q, {}, { swing, hit, reducedMotion }, 1);
+      return q;
+    };
+    const at = motion.CONTACT, after = at + .044;
+    assert.deepEqual(pose(at, true, false), motion.batterPose(1, at, height));
+    assert.equal(pose(after, false, false).az, pose(after, true, true).az);
+    assert.ok(pose(after, true, false).az < pose(after, false, false).az);
+    assert.equal(pose(.6, true, false).az, pose(.6, false, false).az);
+  }
+}

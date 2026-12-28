@@ -1817,10 +1817,10 @@ return [o, V.cross(Y, Z), Y, Z];
       const pts = sleeves[k] = [W(V.add(V.add(sh, V.mul(J.l, -0.3 * side)), V.mul(J.u, -0.06))), W(V.add(sh, V.mul(J.u, -0.04))), W(el), W(wrist)], path = bentPath(pts, 0.6);
       const mid = V.lerp(pts[1], pts[3], 0.5), ef = V.sub(pts[2], mid), ref = V.len(ef) > 0.05 ? V.norm(ef) : V.mul(u, -1);
       Ar.sweep(k, path, () => ref, (t) => {
-        const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - (this.look.bareArms ? 0.077 : 0.06) * sstep(0.75, 0.97, t) - 0.02 * sstep(0.985, 1, t); // a long sleeve ends in a cuff over the wrist
+        const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - (this.look.bareArms ? 0.043 : 0.032) * sstep(0.72, 0.94, t) + 0.007 * bump(t, 0.96, 0.025); // a long sleeve ends in a cuff over the wrist
         const elbow = 0.016 * bump(t, 0.565, 0.052);
         const q = lerp(0.045, r + elbow, sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
-        return [q, q * 0.92, 0.02 * bump(t, 0.3, 0.08) + elbow * 0.55, 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
+        return [q, q * (0.92 - 0.09 * sstep(0.77, 0.96, t)), 0.02 * bump(t, 0.3, 0.08) + elbow * 0.55, 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
       }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.08 * ab(a, 0, 0.5) * bump(t, 0.575, 0.035)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
         + 0.05 * bump(t, 0.955, 0.012) * (this.look.bareArms ? 0 : 1) + 0.018 * Math.sin(a * 3 + t * 60) * bump(t, 0.53, 0.045) + 0.006 * Math.sin(a * 5 - t * 90) * bump(t, 0.8, 0.08),
