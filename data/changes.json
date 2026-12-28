@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-28T00:57:05+00:00",
+ "updated": "2026-12-28T01:06:29+00:00",
  "items": [
+  {
+   "at": "2026-12-28T01:06:07+00:00",
+   "msg": "Dingers Career: newspaper lead skips story-card lines"
+  },
   {
    "at": "2026-12-28T00:29:03+00:00",
    "msg": "Dingers Career: show STL/BOS for games already in progress too"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-26T18:47:43+00:00",
    "msg": "Dingers: corner cameras, cleaner catches, open-hand waves, story logic"
-  },
-  {
-   "at": "2026-12-26T16:07:37+00:00",
-   "msg": "Dingers: slow-motion replays stay on by default, and a homer with one goes hit, seats, replay"
   }
  ]
 }
