@@ -1859,7 +1859,8 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   .ds-player {padding:7px 10px;gap:8px}
   .ds-player strong {font-size:18px}
   .ds-hq dl {padding:5px 0}
-  .cr-next {padding:7px;gap:4px}
+  .cr-body:has(.ds-hq) {gap:6px}
+  .cr-body .cr-next {padding:8px 10px;gap:4px}
 }
 .cr-body {scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #teamPitching {font-variant-numeric:tabular-nums;text-align:center;margin:6px 0 12px}

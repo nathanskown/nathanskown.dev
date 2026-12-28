@@ -141,6 +141,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert page.locator(".cr-feed li").count() >= 2
         # A long college name must leave the primary button above the fixed tabs.
         page.set_viewport_size({"width":320,"height":568})
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))")
         assert page.evaluate("""() => {
           const h=crBody.querySelector('.cr-head h2'), title=h.textContent;
           h.textContent='Red Mesa State Roadrunners';
