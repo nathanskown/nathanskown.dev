@@ -226,7 +226,16 @@
     });
     // a fresh headline if there is one; otherwise the one used longest ago, never the same one twice running
     const c = ok.find((x) => !seen.includes(x.id)) || ok.slice().sort((a, b) => seen.indexOf(b.id) - seen.indexOf(a.id))[0];
-    if (!c) return null;
+    if (!c) {
+      // nothing special to say: a plain notebook line still covers tonight, so the front page never leads with an older game
+      const l = g.line, name = nm(car), won = g.won ? "Win" : "Loss";
+      const plain = [`${g.opp} Notebook: ${name} Goes ${l.h} for ${l.ab} in a ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)} ${won}`,
+        `${name} ${l.h ? `Collects ${l.h === 1 ? "a Hit" : l.h + " Hits"}` : `Held to ${l.h} for ${l.ab}`} as ${tn(car)} ${g.won ? "Beat" : "Fall to"} ${g.opp}`,
+        `Box Score Notes: ${name}, ${l.h} for ${l.ab}${l.rbi ? `, ${l.rbi} RBI` : ""}${l.bb ? `, ${l.bb} BB` : ""} Against ${g.opp}`].map((t) => K.tidy(t));
+      const lately = new Set(car.news.slice(0, 30).map((n) => n.t)), t = plain[car.n % plain.length], pickT = lately.has(t) ? plain.find((x) => !lately.has(x)) : t;
+      if (!pickT) return null;
+      K.news(car, pickT, "", "priya"); return pickT;
+    }
     seen.unshift(c.id); if (seen.length > 10) seen.length = 10;
     const prev = history[c.id], uses = (prev?.uses || 0) + 1;
     history[c.id] = { n: car.n, year: car.year, count: prev?.year === car.year ? prev.count + 1 : 1, uses };
