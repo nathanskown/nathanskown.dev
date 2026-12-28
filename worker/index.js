@@ -83,6 +83,12 @@ function finish(resp, url) {
       : versioned && /\.(?:css|js)$/i.test(url.pathname) ? "public, max-age=600" : cacheRule(url.pathname);
     if (rule) h.set("cache-control", rule);
   }
+  if (resp.ok && /^\/api\/(live|quote|espn|ticker|earnings-cal)(\/|$)/.test(url.pathname)) {
+    // Retain the endpoint's edge cache but require browsers to revalidate live responses.
+    h.set("cache-control", "private, no-store");
+  }
+  if (resp.ok && url.pathname.startsWith("/data/")) h.set("cache-control","public, no-cache");
+  if (resp.ok && /\.(?:woff2|ttf)$/.test(url.pathname)) h.set("cache-control","public, max-age=31536000");
   const out = new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
   return nonce && resp.body ? withNonce(out, nonce) : out;
 }

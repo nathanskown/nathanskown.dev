@@ -212,14 +212,6 @@
     try { await navigator.clipboard.writeText(text); msgEl.textContent = "Copied."; }
     catch (e) { msgEl.textContent = "Couldn't reach the clipboard. Select the text above and copy it."; }
   };
-  MX.initDevToggle = function () {
-    const t = MX.$("devToggle");
-    if (!t) return;
-    t.onchange = () => {
-      document.body.classList.toggle("dev", t.checked);   // shows layout notes only; answers are never revealed
-    };
-  };
-
   /* ---------- terminal chrome: title bar and section keys ---------- */
   MX.chrome = function (id, page) {
     const el = MX.$(id);

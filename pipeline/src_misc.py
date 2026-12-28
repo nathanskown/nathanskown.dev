@@ -5,7 +5,7 @@ import io
 import os
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 
 from .net import get, num
@@ -122,7 +122,7 @@ def fred_release_calendar(days_ahead=21):
         raise RuntimeError("FRED_API_KEY not set: release calendar needs a key")
     today = datetime.now(timezone.utc).date()
     j = get("https://api.stlouisfed.org/fred/releases/dates",
-            params={"api_key": FRED_KEY, "file_type": "json", "realtime_start": today.isoformat(),
+            params={"api_key": FRED_KEY, "file_type": "json", "realtime_start": today.isoformat(), "realtime_end": (today + timedelta(days=days_ahead)).isoformat(),
                     "include_release_dates_with_no_data": "true", "limit": 1000, "sort_order": "asc"})
     out = []
     for d in j.get("release_dates", []):

@@ -116,7 +116,27 @@ def stamp_sitemap():
     return 0
 
 
+def check_handlers():
+    from html.parser import HTMLParser
+    class Check(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            for attr, _ in attrs:
+                if re.fullmatch(r"on[a-z]+", attr):
+                    raise ValueError(f"{page}: inline {attr} blocked by CSP")
+    for folder in ("career","about","finance","sports","music","status","editions","under-the-hood"):
+        for page in (ROOT/folder).rglob("index.html"):
+            Check().feed(page.read_text())
+
+
 def main():
+    check_handlers()
+    nav = ROOT / "assets/navigation.css"
+    font = digest("assets/fonts/nskn-icons.ttf")
+    if font:
+        css = nav.read_text()
+        updated = re.sub(r'nskn-icons\.ttf(?:\?v=[0-9a-f]+)?', 'nskn-icons.ttf?v=' + font, css)
+        if css != updated:
+            nav.write_text(updated)
     changed = sum(stamp_game(f, m) for f, m in GAMES.items())
     # appearance.js loads search.js itself, so it carries that file's stamp. Done before the pages: it changes its own hash.
     loader = ROOT / "assets/appearance.js"
@@ -128,7 +148,18 @@ def main():
         if SKIP & set(p.relative_to(ROOT).parts):
             continue
         t = p.read_text()
-        n = stamp_text(t)
+        section = p.relative_to(ROOT).parts[0]
+        group = {"sports":"scores", "finance":"markets", "music":"games", "wip":"games"}.get(section)
+        styles = ["interior"]
+        if group:
+            styles.append("interior-" + group)
+        styles.append("interior-layout")
+        if section in ("about", "career"):
+            styles.append("interior-profile")
+        styles.append("interior-responsive")
+        links = "\n".join(f'<link rel="stylesheet" href="/assets/{style}.css">' for style in styles)
+        updated = re.sub(r'(?:<link rel="stylesheet" href="/assets/interior(?:-[a-z]+)?\.css(?:\?v=[a-f0-9]+)?">\n?)+', links + "\n", t)
+        n = stamp_text(updated)
         if n != t:
             p.write_text(n)
             changed += 1

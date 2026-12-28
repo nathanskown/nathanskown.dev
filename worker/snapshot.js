@@ -21,7 +21,7 @@ const etStamp = (ms) => new Date(ms).toLocaleDateString("en-US", { timeZone: TZ,
 const etMins = (ms) => { const [h, m] = new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).split(":"); return +h * 60 + +m; };
 
 // Unfinished projects are named only under /wip/, so the change history skips them (same list in under-the-hood/index.html).
-const WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke/i;
+const WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke|clubhouse|career mode|batting|at-bats?|pitcher|dugout|walk-up|cutscene/i;
 // Pages that get a snapshot. Their HTML is fetched whole (no 304), and the rewritten copy drops the file's ETag.
 export function wantsSnapshot(url) {
   return url.pathname === "/" || url.pathname === "/under-the-hood/" || /^\/(?:finance|sports)\/(?:.*\/)?$/.test(url.pathname);
@@ -267,6 +267,74 @@ function sectionPage(resp, url, env, ctx) {
   return rw.on(".dc-snap", fill(async (el) => {
     let key = el.getAttribute("data-snap") || "";
     if (tq && key === "sports" && await meta) key = "team:" + tq[0] + ":" + tq[1];
+    const path=url.pathname;
+    const list = rows => "<ul>"+rows.filter(Boolean).slice(0,8).map(r=>"<li>"+esc(r)+"</li>").join("")+"</ul>";
+    const table = (caption, headers, rows) => rows.length ?
+      "<table><caption>" + esc(caption) + "</caption><thead><tr>" +
+      headers.map(h => '<th scope="col">' + esc(h) + "</th>").join("") +
+      "</tr></thead><tbody>" + rows.slice(0,10).map(row =>
+        "<tr>" + row.map(v => "<td>" + esc(v) + "</td>").join("") + "</tr>").join("") + "</tbody></table>" : "";
+    if (sq) {
+      const [page,sym] = sq;
+      const facts = await data(env,origin,"/data/finance/"+(page==="quote"?"quotes":"ownership")+"/"+encodeURIComponent(sym)+".json");
+      if (page==="quote") return list((facts?.fin||[]).slice(-4).map(q=>q.end+" · "+(q.form||"SEC filing")+(q.eps==null?"":" · EPS $"+q.eps)));
+      const t=facts?.tiles;
+      return t?list([facts.period+" · "+sym,t.holders!=null?num(t.holders,0)+" reporting holders":"",t.inst!=null?t.inst+"% institutional ownership":""]):"";
+    }
+    if (key==="finance" && !["/finance/","/finance/overview/"].includes(path)) {
+      const page=path==="/finance/index-calendar/"?"calendar":path.split("/")[2];
+      const month = url.searchParams.get("m") || "";
+      const source={notes:/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) ? "notes/"+month : "notes/latest",macro:"macro",digest:"digest",headlines:"headlines",earnings:"earnings",calendar:"index_changes",screener:"members",quote:"quotes/index",ir:"quotes/index",ownership:"ownership/index"}[page];
+      if(!source)return "";
+      const d=await data(env,origin,"/data/finance/"+source+".json");
+      if (!d) return "";
+      if (page === "notes") {
+        const clean = text => esc(String(text || "")
+          .replace("valued at today's price", "valued at Oct 28, 2026 closing prices")
+          .replace("index funds alone hold", "index-heavy managers hold")
+          .replace("463 S&P 500 companies have reported Q3 2026 so far (466 of 503); 82%", "466 of 503 S&P 500 companies have reported Q3 2026. Of the 463 with an estimate, 82%"));
+        const correction = ["2026-10","2026-11"].includes(d.month) ? "<p>" + esc("Correction · Dec 28, 2026. October estimated 27.6% using Vanguard, BlackRock, State Street and Geode. The Nov 30 build added matches for Charles Schwab Investment Management, Legal & General and SSGA. November estimated 29.2% using that broader definition. Both use June 30 filings. These estimates count all holdings of matched managers, including actively managed funds. The difference does not measure buying.") + "</p>" : "";
+        return "<h2>" + clean(d.label) + "</h2><p>" + clean(d.lead) + "</p>" + correction +
+          d.sections.map(s => "<h3>" + clean(s.h) + "</h3>" + s.items.map(t => "<p>" + clean(t) + "</p>").join("")).join("");
+      }
+      if (page === "ownership") return table("Institutional ownership",["Company","Held"],d.tickers.filter(t=>t.inst!=null).sort((a,b)=>b.inst-a.inst).map(t=>[t.name,t.inst+"%"]));
+      if (page === "macro") return table("Latest releases",["Indicator","Reading","Period"],d.tiles.map(t=>[t.label,t.value,t.period]));
+      if(page==="digest")return list([d.date,...d.top.map(t=>t.lead+" "+t.rest)]);
+      if(page==="headlines")return list(d.items.map(t=>t.title));
+      if(page==="earnings")return table("Upcoming earnings",["Date","Company"],d.upcoming.map(t=>[t.date,t.name]));
+      if(page==="calendar")return list((d.changes||[]).map(c=>c.date+" · "+c.sym+" · "+c.change));
+      const symbols=d.sp500 || d.tickers.map(t=>t.sym);
+      return "<h2>Explore companies</h2>"+symbols.slice(0,8).map(t=>'<a href="/finance/'+(page==="screener"?"quote":page)+'/?sym='+encodeURIComponent(t)+'">'+esc(t)+'</a>').join(" · ");
+    }
+    if(key==="sports" && !["/sports/","/sports/scores/"].includes(path)) {
+      const league = url.searchParams.get("lg") || "nfl";
+      const lg = Object.hasOwn(LEAGUES, league) ? league : "nfl";
+      if (path === "/sports/model-history/") {
+        const history = await data(env,origin,"/data/sports/model/evolution.json");
+        const h = history.leagues[lg];
+        if (!h) return "";
+        const extra = {nfl:"Play efficiency and quarterback", nhl:"Expected goals", mlb:"Starting pitchers"}[lg] || "League adjustments";
+        return "<h2>" + esc(h.label) + "</h2>" + h.ladder.map(step =>
+          "<h3>" + esc(step.id === "extra" ? extra : step.label) + "</h3><p>" +
+          esc(step.id === "extra" ? "" : step.note) + " Brier score " + esc(step.pooled?.brier) + "</p>").join("");
+      }
+      if (path === "/sports/teams/" || path === "/sports/odds/") {
+        const [teams,model] = await Promise.all([data(env,origin,"/data/sports/teams.json"),
+          data(env,origin,"/data/sports/model/"+lg+".json").catch(() => ({}))]);
+        const roster = teams.leagues[lg] || [];
+        if (path === "/sports/teams/") return table(lg.toUpperCase()+" teams",["Team","Rating"],
+          roster.map(t=>[t.name,model.teams?.[t.id]?.rating ?? "—"]).sort((a,b)=>Number(b[1])-Number(a[1])));
+        return table(lg.toUpperCase()+" playoff chances",["Team","Playoffs"],roster
+          .filter(t=>model.odds?.[t.id]?.playoff != null)
+          .sort((a,b)=>model.odds[b.id].playoff-model.odds[a.id].playoff)
+          .map(t=>[t.name,(100*model.odds[t.id].playoff).toFixed(1)+"%"]));
+      }
+      if(path==="/sports/track-record/"){
+        const d=await data(env,origin,"/data/sports/track/summary.json");
+        return list(Object.entries(d?.leagues||{}).filter(([,v])=>v.stats?.n).map(([lg,v])=>lg.toUpperCase()+" · "+v.stats.n+" graded forecasts"));
+      }
+      return "";
+    }
     if (key === "finance") return marketHtml(await market(env, origin, ctx));
     if (key === "sports") return sportsHtml(origin, ctx, null);
     const m = /^team:([a-z]+):(\w+)$/.exec(key);

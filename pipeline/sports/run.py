@@ -102,7 +102,21 @@ def main():
         if moved:  # older lab entries move out of the public file once
             old = read(LAB_STATUS, {}) or {}
             write(LAB_STATUS, {**moved, **old, "updated": old.get("updated") or now_iso()})
+        # Older job entries survive a partial refresh. Restrict all board results
+        # to operational counts, leaving comparisons in the private board.
+        public_status(status)
     write(fname, redact_obj(status))
+
+
+def public_status(status):
+    for job in status.values():
+        if isinstance(job, dict):
+            board = job.get("sources", {}).get("board", {})
+            result = board.get("result")
+            if isinstance(result, dict):
+                board["result"] = {k:v for k,v in result.items()
+                                   if k in ("week", "props", "totals") and isinstance(v, (int, float, str))}
+    return status
 
 
 if __name__ == "__main__":

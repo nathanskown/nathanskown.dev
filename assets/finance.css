@@ -459,3 +459,7 @@ body.has-tape{padding-bottom:34px}
 .wk-bar{flex:none;width:100%;max-width:28px;background:#6b4e22}
 .wk.is-now .wk-bar{background:#ffe9c7}
 .t .wk.is-now .wk-d{color:#ffe9c7!important;font-weight:700}
+
+@media screen{.t .ir-tl{white-space:nowrap;font-size:12px;line-height:1.5}
+.t .t-ph .dim2,.t .t-ph .dim,.t .mute{color:var(--dim)}
+.t svg[aria-label^="Treasury yield"] :is(line,path){vector-effect:non-scaling-stroke}}

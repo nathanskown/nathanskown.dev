@@ -1,5 +1,5 @@
 /* Shared header, section bar and footer. Every Light and Dark page, the homepage included, uses these. */
-@font-face{font-family:'NSKN Icons';src:url(fonts/nskn-icons.ttf) format('truetype');font-weight:100 900;font-display:swap;unicode-range:U+2190-2193,U+2197,U+2399,U+2699,U+2715}
+@font-face{font-family:'NSKN Icons';src:url(fonts/nskn-icons.ttf?v=61df4de5) format('truetype');font-weight:100 900;font-display:swap;unicode-range:U+2190-2193,U+2197,U+2399,U+2699,U+2715}
 /* Stand-ins shown until DM Sans and IBM Plex Mono arrive, stretched to the same width and line height so nothing moves
    when they do. The numbers are measured from the fonts themselves: width of a sample sentence, ascent and descent. */
 @font-face{font-family:'DM Sans Fallback';src:local('Arial'),local('ArialMT'),local('Liberation Sans');font-weight:100 500;size-adjust:102.69%;ascent-override:96.4%;descent-override:30.19%;line-gap-override:0%}

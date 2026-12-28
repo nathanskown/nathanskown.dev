@@ -1,0 +1,133 @@
+@media screen{
+/* Markets dashboard */
+html.modern .dash-main{gap:32px 0!important}
+html.modern .dash-main .lead{order:0;flex:1 1 100%;display:grid;grid-template-columns:64% 36%;align-items:end;margin-bottom:0}
+html.modern .lead .note{margin:12px 0 0;color:var(--sub)}
+html.modern .dash-main .lead .meta{padding-left:24px}
+html.modern .lead .meta span{display:block}
+html.modern .dash-main:not(.journal){gap:32px!important}
+html.modern body .t .journal section[aria-label="Selected index chart"]{flex:0 0 64%!important;padding-right:40px!important;box-sizing:border-box;border-top:1px solid var(--edge)!important}
+html.modern body .t .journal section[aria-label="Indices and assets"]{flex:0 0 36%!important;box-sizing:border-box;padding-left:24px!important;border-left:1px solid var(--edge)!important}
+html.modern body .t .journal section[aria-label="Indices and assets"] :is(.t-ph){display:none}
+html.modern body .t .journal [aria-label="Selected index chart"]{order:1!important}
+html.modern body .t .journal [aria-label="Indices and assets"]{order:2!important}
+html.modern body .t .journal [aria-label="Indices and assets"] .t-pb{display:grid!important;grid-template-columns:1fr!important;gap:0!important}
+html.modern body .t .journal .tl{display:grid;grid-template-rows:auto auto;align-items:center;column-gap:8px;text-align:left}
+html.modern body .t .journal .tl>span:first-child{display:contents!important}
+html.modern body .t .journal .tl>span:first-child span:first-child{color:var(--ink)!important}
+html.modern body .t .journal .tl>span:first-child span+span{grid-area:2/3;text-align:right}
+html.modern body .t .journal .tl .big{grid-area:1/3;text-align:right}
+html.modern body .t .journal .tl>span:nth-child(3){grid-area:2/1;color:var(--sub)!important;font-size:var(--fs-sm)!important}
+html.modern body .t .journal .tl svg{grid-area:1/2/3;min-width:0;width:100%}
+html.modern body .t .journal section:is([aria-label="Indices and assets"],[aria-label="Selected index chart"]) .t-pb{padding:0!important}
+html.modern .plot-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:12px;min-height:0}
+html.modern .plot-head h2{font:630 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.04em;margin:0}
+html.modern .plot-head nav{display:flex;gap:20px;font-size:var(--fs-sm)}
+html.modern .plot-head nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub)}
+html.modern .plot-head nav a:hover{color:var(--accent)}
+html.modern body .t section[aria-label="Selected index chart"] .big{font:630 var(--fs-h1)/var(--lh-num) var(--sans)!important;letter-spacing:-.045em}
+html.modern body .t section[aria-label="Selected index chart"] .big+span{font-weight:600;font-size:16px!important}
+html.modern .plot-note{font-size:var(--fs-sm);color:var(--sub);margin:0 0 16px}
+html.modern body .t .journal section[aria-label="Selected index chart"] :is(svg,svg+div[aria-hidden=x],.t-pb>div>div[aria-hidden=true]){height:clamp(148px,19vw,280px)!important}
+html.modern .breadth{border-top:1px solid var(--edge);margin-top:24px;padding:20px 0}
+html.modern .breadth p{margin:4px 0 12px;font-size:var(--fs-sm);color:var(--sub)}
+html.modern body .t .breadth .breadth-bar{display:flex;gap:3px;height:8px!important;min-height:0!important;max-height:8px}
+html.modern .breadth-bar i{background:var(--positive);min-width:3px}
+html.modern .breadth-bar i+i{background:var(--negative)}
+html.modern .breadth-bar i:last-child{background:var(--sub)}
+html.modern .breadth-key{display:flex;justify-content:space-between;font-size:var(--fs-sm);font-weight:600;margin-top:8px}
+html.modern .breadth-key span:first-child{color:var(--positive)}
+html.modern .breadth-key span:nth-child(2){color:var(--negative)}
+html.modern .breadth-key span:last-child{color:var(--sub);font-weight:400}
+html.modern body .t .journal .tl{grid-template-columns:minmax(0,38fr) minmax(0,26fr) minmax(0,36fr);min-height:68px;padding:8px 0;border:0;border-bottom:1px solid var(--edge)!important;box-shadow:none!important;border-radius:0!important;transition:background-color .16s}
+html.modern body .t .journal .tl:hover{background:var(--wash)!important}
+html.modern body .t .journal .tl.is-on{background:none!important;border-bottom:1px solid var(--accent)!important;box-shadow:inset 0 -1px var(--accent)!important}
+html.modern body .t .journal .tl:before,html.modern body .t .journal .tl:after{display:none}
+html.modern body .t .journal .tl>span:first-child span:first-child{font:600 16px/var(--lh-snug) var(--sans)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.modern body .t .journal .tl>span:first-child span+span{font-weight:600;font-size:var(--fs-sm)!important}
+html.modern body .t .journal .tl .big{font:600 var(--fs-lg)/var(--lh-snug) var(--sans)!important;letter-spacing:-.01em;margin:0!important}
+html.modern body .t .journal .tl svg{margin:0!important;height:34px!important}
+html.modern .dash-tools{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:16px;border-block:1px solid var(--edge);font-size:var(--fs-sm);color:var(--sub);padding:4px 0}
+html.modern .dash-main.journal .dash-tools{margin-top:-32px}
+html.modern body .t .journal .dash-row>.t-panel:not([aria-label="Selected index chart"]),html.modern body .t .journal>.t-panel:not([aria-label="Indices and assets"],[id=customize]){margin-right:32px}
+
+/* Company page */
+html.modern .q-main .lead{padding:36px 0 24px}
+html.modern body .t .q-grid{gap:40px 48px!important}
+html.modern body .t .q-col{flex:1 1 0!important;gap:32px!important}
+html.modern body .t .q-side{flex:0 0 32%!important;gap:28px!important;border-left:1px solid var(--edge);padding-left:32px;box-sizing:border-box}
+html.modern .q-price{border-top:1px solid var(--edge);padding-top:20px;margin-bottom:-20px}
+html.modern .q-price>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+html.modern .q-price strong{font:630 var(--fs-h1)/var(--lh-tight) var(--sans);letter-spacing:-.045em}
+html.modern .q-price b{font-size:16px;font-weight:600}
+html.modern body .t .q-main section[aria-label="Price chart"]{border:0!important;display:flex;flex-direction:column}
+html.modern body .t .q-main section[aria-label="Price chart"]>div:first-child{order:2;padding:12px 0 0!important;margin:0!important;border-top:1px solid var(--edge)!important;flex-wrap:nowrap;align-items:center}
+html.modern body .t .q-main section[aria-label="Price chart"] h2{font:600 16px/var(--lh-snug) var(--sans)!important;letter-spacing:0;display:flex;flex-direction:column}
+html.modern body .t .q-main section[aria-label="Price chart"] h2 span{font-size:var(--fs-sm)!important}
+html.modern body .t .q-main [aria-label="Chart range"]{border:0!important;background:none!important;padding:0!important;gap:0!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+html.modern body .t .q-main [aria-label="Chart range"] button{background:none!important;color:var(--sub)!important;min-width:44px!important;height:44px!important;border-radius:8px!important;flex:none;font:600 var(--fs-sm)/var(--lh-body) var(--sans)!important}
+html.modern body .t .q-main [aria-label="Chart range"] button:hover{color:var(--ink)!important}
+html.modern body .t .q-main [aria-label="Chart range"] button[aria-pressed=true]{color:var(--accent)!important;box-shadow:inset 0 -2px var(--accent);border-radius:0!important}
+html.modern body .t .q-main section[aria-label="Price chart"] :is(svg,div[aria-hidden=true]){height:clamp(200px,24vw,320px)!important}
+html.modern .q-range{height:4px;background:var(--edge);border-radius:4px;margin:24px 0 12px;position:relative}
+html.modern .q-range i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent)}
+html.modern .q-range-l{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--sub)}
+html.modern body .t .q-side :is(h2){margin:0}
+html.modern .q-actions{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+html.modern .q-actions a:not(.solid){display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 var(--fs-sm)/var(--lh-body) var(--sans);color:var(--ink)}
+html.modern .q-picker{border-block:1px solid var(--edge)}
+html.modern .q-picker summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font:600 var(--fs-sm)/var(--lh-body) var(--sans);list-style:none}
+html.modern .q-picker summary::-webkit-details-marker{display:none}
+html.modern .q-picker summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin-right:4px}
+html.modern .q-picker[open] summary:after{transform:rotate(225deg)}
+html.modern .q-picker nav{display:flex;flex-wrap:wrap;gap:0 16px;padding-bottom:12px}
+html.modern .q-picker b{flex:1 0 100%;font-weight:400;font-size:var(--fs-sm);color:var(--sub)}
+html.modern .q-picker a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:var(--fs-sm);font-weight:600;color:var(--ink)}
+html.modern .q-about p{margin:12px 0 0;max-width:68ch;color:var(--ink);line-height:var(--lh-body)}
+html.modern .q-about p:is(.q-kind,.meta){color:var(--sub)}
+html.modern .q-about a{text-decoration:underline;text-underline-offset:3px}
+html.modern body .t .q-main [aria-label="Key statistics"]>div{gap:0 24px!important}
+html.modern body .t .q-side>section:not(.q-52,.q-actions){background:none!important;border:0!important;border-top:1px solid var(--edge)!important;padding:16px 0 0!important}
+
+@media(max-width:960px){
+ html.modern .dash-main .lead{grid-template-columns:1fr;gap:12px}
+ html.modern .dash-main .lead .meta{padding:0}
+ html.modern body .t .journal section[aria-label="Selected index chart"]{flex-basis:100%!important;padding-right:0!important}
+ html.modern body .t .journal section[aria-label="Indices and assets"]{flex-basis:100%!important;padding-left:0!important;border:0!important;margin-top:-32px}
+ html.modern body .t .journal .t-panel{margin-right:0!important;flex-basis:100%!important}
+ html.modern body .t .q-grid{flex-direction:column;align-items:stretch!important;gap:28px!important}
+ html.modern body .t :is(.q-col,.q-side){display:contents!important}
+ html.modern .q-price{order:1;margin-bottom:-16px}
+ html.modern .q-main section[aria-label="Price chart"]{order:2}
+ html.modern .q-52{order:3}
+ html.modern .q-main [aria-label="Key statistics"]{order:4}
+ html.modern .q-actions{order:5}
+ html.modern .q-about{order:6}
+ html.modern .q-main [aria-label="Next earnings"]{order:7}
+ html.modern .q-side>section:not(.q-52,.q-actions,[aria-label="Next earnings"]),html.modern .q-col>.t-card:not([aria-label="Price chart"]){order:8}
+ html.modern .q-picker{order:9}
+}
+@media(max-width:760px){
+ html.modern{--h1:var(--fs-h1);--h2:26px;--fs-sm:14px;--fs:15px;--fs-md:16px;--fs-lg:17px;--ls:.55}
+ html.modern .kicker{margin-bottom:10px}
+ html.modern .lead{padding:20px 0 20px}
+ html.modern body .t main{padding-top:0!important}
+ html.modern body .t:not(:has(.lead)) main{padding-top:12px!important}
+ html.modern .dash-main .lead{gap:8px;margin-bottom:-32px;padding:20px 0 12px}
+ html.modern .plot-head nav a:nth-child(2){display:none}
+ html.modern .plot-head{padding-top:4px}
+ html.modern .plot-head h2{font-size:var(--fs-h3)}
+ html.modern .plot-note{margin-bottom:8px}
+ html.modern body .t .journal section[aria-label="Selected index chart"] :is(svg,svg+div[aria-hidden=x],.t-pb>div>div[aria-hidden=true]){height:160px!important}
+ html.modern body .t main div[aria-hidden=true]:has(>span+span+span){width:auto!important;font-size:12px!important;padding-left:0}
+ html.modern body .t .journal section[aria-label="Selected index chart"] svg+div span:nth-child(even){display:none}
+ html.modern .q-main .lead{padding:20px 0 16px}
+ html.modern .q-price{padding-top:12px}
+ html.modern body .t .q-main section[aria-label="Price chart"]>div:first-child{flex-wrap:wrap}
+ html.modern body .t .q-main section[aria-label="Price chart"] h2{flex-direction:row;gap:8px;width:100%;order:2;margin-top:8px}
+ html.modern body .t .q-main [aria-label="Chart range"]{width:100%;justify-content:space-between;mask-image:none}
+ html.modern body .t .q-main section[aria-label="Price chart"] :is(svg,div[aria-hidden=true]){height:196px!important}
+}
+}
+@media screen{
+}

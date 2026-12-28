@@ -18,7 +18,6 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#020402">
-<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
 <style>
@@ -71,13 +70,15 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=984c7270">
-<script src="/assets/appearance.js?v=f2c0dd01"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=3e58aa35">
+<link rel="stylesheet" href="/assets/interior.css?v=4c66098b">
+<link rel="stylesheet" href="/assets/interior-layout.css?v=e5fdd0b4">
+<link rel="stylesheet" href="/assets/interior-responsive.css?v=cb8f6e21">
+<script src="/assets/appearance.js?v=a74442b3"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=73c87ff1">
 </head>
 <body>
 <script src="/assets/interior.js?v=4d7dbefa"></script>
-<script src="/assets/page-art.js?v=3e0f28c4"></script>
+<script src="/assets/page-art.js?v=2ee02fd3"></script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="bar" role="region" aria-label="System clock"><a href="/">1-NSKN</a><span>System status</span><span style="flex:1"></span><span id="now"></span></div>
 <main id="main">
@@ -225,7 +226,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       $('pageMap').querySelectorAll('a').forEach(function (a) { var lit = on.indexOf(a.dataset.page) >= 0; a.classList.toggle('lit', lit); if (lit) a.setAttribute('aria-label', a.dataset.page + ', uses this feed'); else a.removeAttribute('aria-label'); });
       $('reachTitle').textContent = f.name + ': ' + (f.late ? 'running late' : f.failed ? 'partly failed' : 'on time');
       $('reachText').textContent = 'The last good data was saved ' + when(f.at) + ', ' + age(f.at) + ' ago. '
-        + (f.late ? 'These ' + on.length + ' pages show it with its real date until the feed catches up.' : f.failed ? 'Some of its sources failed, so parts of these ' + on.length + ' pages may be older than that.' : 'It supplies ' + (on.length === 1 ? 'this page.' : 'these ' + on.length + ' pages.'));
+        + (f.late ? 'These ' + on.length + ' pages show it with its real date until the feed catches up.' : f.failed ? 'Some of its sources failed, so parts of ' + (on.length===1?'this page':'these '+on.length+' pages') + ' may be older than that.' : 'It supplies ' + (on.length === 1 ? 'this page.' : 'these ' + on.length + ' pages.'));
     }
     $('feedBtns').onclick = function (e) { var b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
     $('reach').hidden = false;
@@ -276,7 +277,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
           problems.length ? esc(problems.join(' ')) : '<span class="dim">none</span>']));
       });
     });
-    // betting-odds feed: a key out of credits freezes the stored lines, which only feed the track record's market comparison
+    // betting-odds feed: a key out of credits freezes the stored lines, which only feed the internal forecast comparison
     var od = ((rs[1].j || {}).daily || {}).sources; od = od && od.odds;
     if (od && od.ok === false && od.quota) {
       kinds.push('bad');
@@ -318,6 +319,8 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   // 2b) publishing gate: it runs after every data refresh, so it should never be more than a day old
   var HB = 26 * 3600000;
   var area = function (f) {
+    var ticker = /(?:^|\/)(quotes|ownership)\/([A-Z0-9.-]+)\.json$/.exec(f);
+    if(ticker) return ticker[2] + (ticker[1]==='quotes'?' quote':' ownership');
     var m = String(f || '').match(/^(finance|sports|music)\b/);
     var lg = String(f || '').match(/\b(nfl|nba|nhl|mlb|ncaaf|ncaab|ncaah)\b/);
     return (m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : 'Site') + (lg ? ' · ' + lg[1].toUpperCase() : '') + ' data file';
@@ -377,6 +380,10 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     checks.push(['No implausible new 13F stakes (AAPL)', !huge.length, huge.length ? huge.length + ' holder' + (huge.length === 1 ? '' : 's') + ' to review' : 'ok']);
     // a company that reported after the last refresh is still in the file; the pages already show it as "results pending"
     var mkt = lastDue(FIN_MARKET), mktDay = nyIso(mkt), wk = [0, 6].indexOf(new Date(mkt).getUTCDay()) >= 0;
+    var closures = new Set(["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"]);
+    function closed(d){return [0,6].includes(new Date(d+"T12:00:00Z").getUTCDay()) || closures.has(d);}
+    wk=closed(mktDay);
+    while(closed(mktDay)) mktDay=new Date(Date.parse(mktDay+"T12:00:00Z")-86400000).toISOString().slice(0,10);
     var eDue = lastDue(FIN_MARKET.concat(FIN_DAILY)), eDay = nyIso(eDue), eMin = nyMins(eDue);
     var stale = (E.upcoming || []).filter(function (x) { return x.date < eDay || (x.date === eDay && eMin >= (String(x.when || '').toUpperCase() === 'BMO' ? 570 : 1050)); });
     checks.push(['Earnings calendar had no past dates under "upcoming" at the last refresh', !stale.length, stale.length + ' stale rows']);
@@ -395,11 +402,11 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
       ru.length ? 'bad' : '']);
     var hl = (HL.items || [])[0], hAge = hl ? (Date.now() - new Date(hl.published).getTime()) / 3600000 : 999;
     var hLag = hl ? (mkt - new Date(hl.published).getTime()) / 3600000 : 999;
-    checks.push(['Newest headline was under 6 hours old at the last refresh (weekdays)', !!hl && (wk || hLag < 6), hl ? hAge.toFixed(1) + ' hours old now; last refresh due ' + when(mkt) : 'no headlines']);
-    checks.push(['Digest is from the latest market day it was due (New York date)', !DG.date || DG.date >= mktDay || wk, 'digest date ' + (DG.date || 'missing') + '; expected ' + mktDay + ' or later']);
+    checks.push(['Newest headline was under 6 hours old at the last refresh (weekdays)', wk ? null : !!hl && hLag < 6, wk ? 'No check on weekends or market holidays' : hl ? hLag.toFixed(1) + ' hours old at refresh; last refresh due ' + when(mkt) : 'no headlines']);
+    checks.push(['Digest is from the latest market day it was due (New York date)', !!DG.date && DG.date >= mktDay, 'digest date ' + (DG.date || 'missing') + '; expected ' + mktDay + ' or later']);
     checks.push(['Digest has an auto-written story', !!((DG.auto || {}).story), (DG.auto || {}).story ? 'ok' : 'missing']);
     var kinds = [];
-    $('checks').innerHTML = checks.map(function (c) { var k = c[1] ? 'ok' : (c[3] === 'bad' ? 'bad' : 'warn'); kinds.push(k); return row([esc(c[0]), pill(k, c[1] ? 'PASS' : (k === 'bad' ? 'FAILING' : 'CHECK')), esc(c[2])]); }).join('');
+    $('checks').innerHTML = checks.map(function (c) { if(c[1]===null)return row([esc(c[0]),'Skipped',esc(c[2])]); var k = c[1] ? 'ok' : (c[3] === 'bad' ? 'bad' : 'warn'); kinds.push(k); return row([esc(c[0]), pill(k, c[1] ? 'PASS' : (k === 'bad' ? 'FAILING' : 'CHECK')), esc(c[2])]); }).join('');
     done('checks', kinds);
   });
 })();

@@ -1,8 +1,8 @@
 html.modern .path-hero{--finance:#097858;--research:#bd5627;--relations:#593ac3}
 html.modern[data-home=dark] .path-hero{--finance:#85e4bb;--research:#ffac78;--relations:#b4a2ff}
-.path-hero .c0{--tone:var(--finance)}
-.path-hero .c1{--tone:var(--research)}
-.path-hero .c2{--tone:var(--relations)}
+.path-hero .c0{--tone:var(--co,var(--finance))}
+.path-hero .c1{--tone:var(--iv,var(--research))}
+.path-hero .c2{--tone:var(--br,var(--relations))}
 .path-hero .strand{fill:none;stroke:var(--tone);stroke-width:1.45;opacity:.19}
 .path-hero .strand.related{opacity:.62}
 .path-hero .strand.current{opacity:1}

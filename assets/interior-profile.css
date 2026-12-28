@@ -1,0 +1,165 @@
+@media screen{
+/* Career */
+html.modern[data-section=career] #h-top span{display:block;white-space:nowrap;text-shadow:none;font:inherit;letter-spacing:inherit;color:var(--ink)!important}
+html.modern[data-section=career] #h-top{font-size:var(--fs-hero)!important;max-width:none}
+html.modern[data-section=career] #h-top .br{font:italic 450 1em/1.1 'Source Serif 4',Georgia,serif!important;letter-spacing:-.035em!important;color:var(--accent)!important}
+html.modern[data-section=career] #h-top .br:after{content:'.'}
+html.modern[data-section=career] #h-top em{display:none}
+html.modern .hero .seats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px;grid-row:4}
+html.modern .hero button.seat{min-height:44px;padding:0 20px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--sub);font:600 var(--fs-sm)/var(--lh-snug) var(--sans);letter-spacing:0;text-transform:none;cursor:pointer;gap:10px;transition:color .16s,border-color .16s,background-color .16s}
+html.modern .hero button.seat:hover{border-color:var(--ink);color:var(--ink)}
+html.modern .hero button.seat[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);outline:0}
+html.modern .hero button.seat i{box-shadow:none;width:9px;height:9px}
+html.modern .hero .illustration g{transition:translate .4s var(--ease),opacity .4s var(--ease)}
+html.modern .hero .illustration g.dim-ring{opacity:.38}
+html.modern[data-home=dark] .hero .illustration g.dim-ring{opacity:.7}
+html.modern[data-home=dark] .hero .illustration g.chosen{stroke-width:2.2}
+html.modern .hero .illustration g.chosen{translate:var(--shift);stroke-width:1.5}
+html.modern .roles{grid-column:1/-1!important;grid-row:5;display:grid;background:var(--sheet);border:1px solid var(--edge);border-radius:16px}
+html.modern .roles article{grid-area:1/1;align-content:start;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px 48px;padding:32px;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
+html.modern .roles article.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+html.modern .roles .kicker{margin:0 0 10px;font-size:13px}
+html.modern .roles .kicker:before{display:none}
+html.modern .roles h2{font:630 var(--h2)/var(--lh-tight) var(--sans);letter-spacing:-.04em;text-transform:none;color:var(--ink);margin:0;display:block}
+html.modern .roles .role-line{margin:12px 0 0;font-weight:600;line-height:var(--lh-body)}
+html.modern .roles ul{margin:0;padding:0;list-style:none}
+html.modern .roles li{padding:0 0 12px;line-height:var(--lh-body);color:var(--sub)}
+html.modern .roles .link{font-size:var(--fs-sm);text-decoration:none}
+html.modern[data-section=career] nav.bar{position:sticky;top:0;z-index:40;box-sizing:border-box;width:var(--measure);margin:0 auto 40px;padding:0;gap:0 28px;background:var(--paper);color:var(--ink);border-block:1px solid var(--edge);font:600 var(--fs-sm)/var(--lh-body) var(--sans)}
+html.modern nav.bar .sp{order:8}
+html.modern[data-section=about] #me{display:none}
+html.modern nav.bar a{color:var(--sub);min-height:48px}
+html.modern nav.bar a:hover{color:var(--accent);text-decoration:none}
+html.modern nav.bar .prog{background:var(--accent);box-shadow:none;bottom:-1px}
+html.modern nav.bar .lchip{order:9;background:none;color:var(--sub);border-radius:0;font:600 var(--fs-sm)/var(--lh-snug) var(--sans);letter-spacing:0;padding:0 14px;text-transform:none}
+html.modern .lenses{gap:8px}
+html.modern .lb{border:1px solid var(--edge);border-radius:8px;background:none;color:var(--ink);font:600 15px/var(--lh-snug) var(--sans);letter-spacing:0;padding:12px 16px}
+html.modern .lb small{font-size:var(--fs-sm);font-weight:400;color:var(--sub);letter-spacing:0}
+html.modern .lb:hover{border-color:var(--ink);color:var(--ink)}
+html.modern .lb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+html.modern .lb[aria-pressed=true] small{color:inherit}
+html.modern .lp{background:none;border:0;box-shadow:none;border-top:2px solid var(--accent);margin-top:24px}
+html.modern .lp-h{border:0;padding:16px 0}
+html.modern .lp-h .vt{font:630 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.035em;color:var(--ink)}
+html.modern .lp-g :is(dt,dd){border-bottom:1px solid var(--edge);padding:12px 24px 12px 0;font:400 16px/var(--lh-body) var(--sans)!important;letter-spacing:0;color:var(--ink)}
+html.modern .lp-g dt{font-weight:600!important}
+html.modern .lp-g dd .w{color:var(--sub);font-size:var(--fs-sm)}
+html.modern .lp-f{padding:12px 0 0;font-size:16px;color:var(--sub)}
+html.modern .lp-f b{color:var(--ink)}
+html.modern body.lensed :is(.stop li[data-l],.case,.big):not(.lit){opacity:1;color:var(--sub)}
+html.modern body.lensed .stop li.lit{background:var(--wash);box-shadow:0 0 0 8px var(--wash);border-radius:2px;margin-bottom:12px;padding-bottom:0}
+html.modern body.lensed .case.lit{box-shadow:none;border-color:var(--accent)}
+html.modern .path{display:block}
+html.modern .scope{display:none}
+html.modern .stop{min-height:0;display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr);gap:0 40px;padding:28px 0 32px;border:0;border-top:1px solid var(--edge);scroll-margin-top:60px}
+html.modern .stop:before{display:none}
+html.modern .stop>*{grid-column:2}
+html.modern .stop>:is(.yr,.st){grid-column:1}
+html.modern .stop .yr{grid-row:1;font:400 15px/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace!important;color:var(--accent);text-shadow:none;letter-spacing:0}
+html.modern .stop>.st{grid-row:2;background:none!important;box-shadow:none!important;color:var(--sub)!important;padding:0;margin:0;font:400 var(--fs-sm)/var(--lh-body) var(--sans);letter-spacing:0;text-transform:none}
+html.modern .stop .org{grid-row:1;font:630 var(--h2)/var(--lh-tight) var(--sans);letter-spacing:-.04em;color:var(--ink);margin:0 0 8px}
+html.modern .stop>.role{grid-row:2}
+html.modern .role{font:400 16px/var(--lh-body) var(--sans)!important;color:var(--sub)}
+html.modern .role b{color:var(--ink);font-weight:600}
+html.modern .pre{font-size:16px;margin:-4px 0 16px}
+html.modern .pre b{color:var(--ink);font-weight:600}
+html.modern .stop ul{max-width:none}
+html.modern .stop li{font-size:16px;line-height:var(--lh-body);padding:0 0 12px}
+html.modern .stop li:before{display:none}
+html.modern .stop li b{color:var(--ink)}
+html.modern .sub{border:0;padding:0;margin:0 0 16px}
+html.modern .sub h4{font:600 var(--fs-lg)/var(--lh-body) var(--sans);letter-spacing:-.02em;color:var(--ink)}
+html.modern .sub .role{margin-bottom:8px}
+html.modern .big{border:0;background:none;padding:0;max-width:none;align-items:baseline}
+html.modern .big .v{font:630 var(--fs-num)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em;color:var(--ink);text-shadow:none}
+html.modern .big .d{font:400 16px/var(--lh-body) var(--sans)}
+html.modern .adds{gap:4px 14px;font:500 var(--fs-sm)/var(--lh-body) var(--sans)!important;letter-spacing:0;margin-top:4px}
+html.modern .adds span{border:0;padding:0;color:var(--ink)}
+html.modern .adds .k{font-size:0}
+html.modern .adds .k:before{content:'Skills';font-size:var(--fs-sm);color:var(--sub)}
+html.modern .used{font:400 var(--fs-sm)/var(--lh-body) var(--sans)!important;color:var(--sub)}
+html.modern .ladder{height:auto;display:flex;flex-wrap:wrap;gap:0 28px;margin:0 0 20px;max-width:none}
+html.modern .rung{display:block;height:auto;padding-right:28px}
+html.modern .rung .b{display:none}
+html.modern .rung .t{position:static;background:none;color:var(--ink)!important;text-align:left;font:600 16px/var(--lh-body) var(--sans)}
+html.modern .rung .t small{font-size:var(--fs-sm);font-weight:400;color:var(--sub)}
+html.modern .rung+.rung{border-left:1px solid var(--edge);padding-left:28px}
+html.modern .quote{border-left:2px solid var(--accent);background:none;border-radius:0;padding:4px 0 4px 20px;max-width:64ch;font:400 var(--fs-lg)/var(--lh-body) var(--sans);color:var(--ink)}
+html.modern .quote cite{font-size:var(--fs-sm);color:var(--sub)}
+html.modern .full{display:block}
+html.modern .full .mx{padding:0;border:0;max-width:none;margin:0;width:100%}
+html.modern .full .mx :is(th,td){font-size:15px;border-bottom:1px solid var(--edge);padding:10px 0;color:var(--ink)}
+html.modern .full .mx th{font-size:var(--fs-sm);font-weight:500;letter-spacing:0;color:var(--sub);text-transform:capitalize}
+html.modern .full .mx tr.got td.cap{color:var(--ink)}
+html.modern .full .mx tr.got td.cap:before{display:none}
+html.modern .full .cell{width:12px;height:12px;border-radius:50%;border:1.7px solid var(--accent)!important;background:none!important;box-shadow:none!important;outline:0!important;transform:none}
+html.modern .full .cell.l2{background:var(--accent)!important}
+html.modern .mx-n{font-size:var(--fs-sm);color:var(--sub);margin-top:12px}
+html.modern .cases{display:block}
+html.modern .case{border:0!important;background:none!important;padding:0}
+html.modern .case .ck{display:none}
+html.modern .case h3{font:600 var(--fs-h3)/var(--lh-snug) var(--sans);letter-spacing:-.025em;color:var(--ink);margin:0 0 8px}
+html.modern .case p{font-size:16px;color:var(--sub);max-width:70ch}
+html.modern .case p b{color:var(--ink)}
+html.modern .bring{gap:0 40px}
+html.modern :is(.bc,.ec,.trust li,.col){background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0;padding:16px 0}
+html.modern .bc .no{font:400 13px/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;color:var(--accent)}
+html.modern :is(.bc h3,.ec h3){font:600 var(--fs-h3)/var(--lh-snug) var(--sans);letter-spacing:-.025em;color:var(--ink)!important}
+html.modern :is(.bc p,.ec p){font-size:16px;color:var(--sub)}
+html.modern .proof{border:0;padding:0;font:400 var(--fs-sm)/var(--lh-body) var(--sans)}
+html.modern .proof i{box-shadow:none}
+html.modern .fb{border:1px solid var(--edge);border-radius:999px;background:none;color:var(--sub);font:600 var(--fs-sm)/var(--lh-snug) var(--sans);letter-spacing:0;text-transform:none;padding:0 16px}
+html.modern .fb:hover{color:var(--ink);border-color:var(--ink)}
+html.modern .fb[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+html.modern .tool{border:0;border-bottom:1px solid var(--edge);border-radius:0;background:none;color:var(--ink);font:400 16px/var(--lh-body) var(--sans);padding:8px 0;margin-right:20px}
+html.modern .tool .w i{border-radius:2px}
+html.modern .tools.f .tool{opacity:1;color:var(--sub);transform:none}
+html.modern .tools.f .tool.hit{color:var(--ink);font-weight:600;border-color:var(--accent)}
+html.modern .ec .t{font:400 13px/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;color:var(--accent)}
+html.modern .me{background:none;border:0;padding:0}
+html.modern .me p{font-size:var(--fs-lg);color:var(--sub)}
+html.modern .btn{border:1px solid var(--edge);border-radius:999px;font:600 16px/var(--lh-snug) var(--sans);padding:0 22px;min-height:48px;color:var(--ink)}
+html.modern .btn:hover{border-color:var(--ink);background:none}
+html.modern .btn.p{background:var(--accent);border-color:var(--accent);color:var(--paper)!important}
+html.modern .btn.p:hover{background:var(--ink);border-color:var(--ink)}
+
+/* About */
+html.modern[data-section=about] #h-top{max-width:12ch}
+html.modern .why{display:block}
+html.modern .why .lab{display:none!important}
+html.modern #h-why{position:absolute!important;width:1px;height:1px;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.modern .why>div{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 24px}
+html.modern .why :is(h3,p){border-top:1px solid var(--edge);margin:0;padding:28px 0}
+html.modern .why h3{font:630 var(--fs-h2)/var(--lh-tight) var(--sans);letter-spacing:-.035em;color:var(--ink)!important;display:flex;align-items:baseline}
+html.modern .why h3 span{font:400 13px/var(--lh-num) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;color:var(--accent);width:35%;min-width:56px;letter-spacing:0}
+html.modern .why p{font-size:16px;line-height:var(--lh-body);color:var(--sub);max-width:none}
+html.modern .why p:first-of-type::first-letter{all:unset}
+html.modern :is(.hub,.wires){display:none}
+html.modern .map .cards{gap:16px}
+html.modern .map .card{border:0;border-radius:16px;padding:24px;background:color-mix(in srgb,var(--c) 11%,var(--paper));color:var(--ink);box-shadow:none;transition:background-color .16s}
+html.modern .map .card:hover{background:color-mix(in srgb,var(--c) 18%,var(--paper));box-shadow:none}
+html.modern .map .card .t{font:630 var(--fs-h2)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em;color:var(--ink);text-transform:capitalize;text-shadow:none}
+html.modern .map .card .t{text-transform:lowercase}
+html.modern .map .card .t::first-letter{text-transform:uppercase}
+html.modern .map .card .w{font-size:16px}
+html.modern .map .card .l{border:0;padding:0;font-size:var(--fs-sm);color:var(--c)}
+html.modern .map .card .go{color:var(--c);font-size:var(--fs-h3)}
+html.modern[data-section=about] .n:is(:has([data-k=teams]),:has([data-k=picks]),:has([data-k=days])){display:none}
+html.modern .split{gap:0 48px}
+html.modern .col h3{font:600 var(--fs-h3)/var(--lh-snug) var(--sans);letter-spacing:-.025em;color:var(--ink)!important;text-shadow:none}
+html.modern .col li{font-size:16px;padding:0 0 14px;color:var(--sub)}
+html.modern .col li:before{display:none}
+html.modern .col li b{color:var(--ink)}
+html.modern .split-foot{border:0;border-left:2px solid var(--accent);padding:4px 0 4px 20px;font:600 var(--fs-h3)/var(--lh-body) var(--sans);letter-spacing:-.02em;color:var(--ink)}
+html.modern .split-foot span{font:400 16px/var(--lh-body) var(--sans);letter-spacing:0;color:var(--sub);max-width:70ch}
+html.modern .trust{gap:0 48px}
+html.modern .trust b{font-size:var(--fs-lg);letter-spacing:-.02em}
+html.modern .trust span{font-size:16px;color:var(--sub)}
+html.modern .tl:after{background:var(--accent);box-shadow:none}
+html.modern .tl li.on:before{box-shadow:none;background:var(--accent);border-color:var(--accent)}
+html.modern .tl .d{font:400 13px/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;color:var(--accent);letter-spacing:0}
+html.modern .tl h3{color:var(--ink)!important;letter-spacing:-.02em}
+html.modern .tl p{color:var(--sub)}
+html.modern .tl img{border-radius:8px}
+
+}

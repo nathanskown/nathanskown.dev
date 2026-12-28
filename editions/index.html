@@ -19,7 +19,6 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#020402">
-<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
 <style>
@@ -83,9 +82,11 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=984c7270">
-<script src="/assets/appearance.js?v=f2c0dd01"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=3e58aa35">
+<link rel="stylesheet" href="/assets/interior.css?v=4c66098b">
+<link rel="stylesheet" href="/assets/interior-layout.css?v=e5fdd0b4">
+<link rel="stylesheet" href="/assets/interior-responsive.css?v=cb8f6e21">
+<script src="/assets/appearance.js?v=a74442b3"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=73c87ff1">
 </head>
 <body>
 <script src="/assets/interior.js?v=4d7dbefa"></script>
@@ -101,7 +102,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <input type="range" id="when" min="0" max="300" value="150" aria-label="Edition">
 <ol id="marks"><li>Oct 14, 2026</li><li>Oct 15</li><li>Oct 21</li><li>Dec 23</li></ol>
 </section>
-<article class="ed" aria-labelledby="e4"><div class="ed-h"><span class="no">4</span><h2 id="e4">The portfolio</h2></div><div class="pb"><p>Nathan’s career and projects share a new <a href="/">homepage</a>. Light and Dark carry through to Markets, Sports and Games. Select Classic Terminal under Appearance to return to the original view.</p></div></article>
+<article class="ed" aria-labelledby="e4"><div class="ed-h"><span class="no">4</span><h2 id="e4">The portfolio</h2><span class="dt">Dec 23, 2026</span></div><div class="pb"><p>Nathan’s career and projects share a new <a href="/">homepage</a>. Light and Dark carry through to Markets, Sports and Games. Select Classic Terminal under Appearance to return to the original view.</p></div></article>
 <section aria-labelledby="h-cmp"><h2 id="h-cmp">Side by side</h2><div class="pb"><div class="tabs" role="group" aria-label="Page to compare"><button type="button" data-p="home" aria-pressed="true">Home</button><button type="button" data-p="markets" aria-pressed="false">Markets</button><button type="button" data-p="quote" aria-pressed="false">Quote page</button><button type="button" data-p="sports" aria-pressed="false">Sports</button><button type="button" data-p="music" aria-pressed="false">Music</button></div><div class="ba modern-only" id="ba"><div class="ba-pick"><label>Left <select id="baL"><option value="1">Edition 1, Oct 14</option><option value="2">Edition 2, Oct 15</option><option value="3">Edition 3, Oct 21</option></select></label><label>Right <select id="baR"><option value="1">Edition 1, Oct 14</option><option value="2">Edition 2, Oct 15</option><option value="3" selected>Edition 3, Oct 21</option></select></label></div>
 <div class="ba-box" id="baBox"><img id="baImR" width="1200" height="750" alt=""><img id="baImL" width="1200" height="750" alt=""><i aria-hidden="true"></i><input type="range" id="baAt" min="0" max="100" value="50" aria-label="Move the divider between the two editions"></div>
 <p class="note" id="baSay">Drag the divider, or use the arrow keys.</p></div><div class="cmp classic-only"><figure class="shot"><img data-v="v1" src="/assets/editions/v1-home.webp" srcset="/assets/editions/v1-home-720.webp 720w, /assets/editions/v1-home.webp 1200w" sizes="(min-width:1000px) 345px, 92vw" alt="Edition 1, home page" width="1200" height="750" fetchpriority="high"><figcaption>Edition 1 · Oct 14, 2026</figcaption></figure><figure class="shot"><img data-v="v2" src="/assets/editions/v2-home.webp" srcset="/assets/editions/v2-home-720.webp 720w, /assets/editions/v2-home.webp 1200w" sizes="(min-width:1000px) 345px, 92vw" alt="Edition 2, home page" width="1200" height="750"><figcaption>Edition 2 · Oct 15, 2026</figcaption></figure><figure class="shot"><img data-v="v3" src="/assets/editions/v3-home.webp" srcset="/assets/editions/v3-home-720.webp 720w, /assets/editions/v3-home.webp 1200w" sizes="(min-width:1000px) 345px, 92vw" alt="Edition 3, home page" width="1200" height="750"><figcaption>Edition 3 · Oct 21, 2026</figcaption></figure></div></div></section>
@@ -119,13 +120,13 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     var g = function (id) { return document.getElementById(id); };
     var put = function (im, v) { var f = '/assets/editions/v' + v + '-' + page; im.sizes = '(min-width:1000px) 1100px, 92vw'; im.srcset = f + '-720.webp 720w, ' + f + '.webp 1200w'; im.src = f + '.webp'; im.alt = 'Edition ' + v + ', ' + names[page]; };
     var move = function () { var v = g('baAt').value; g('baBox').style.setProperty('--at', v + '%'); g('baAt').setAttribute('aria-valuetext', v + '% edition ' + g('baL').value + ', ' + (100 - v) + '% edition ' + g('baR').value); };
-    var draw = ba.draw = function () { put(g('baImL'), g('baL').value); put(g('baImR'), g('baR').value); move(); };
+    var draw = ba.draw = function () { g('baSay').textContent='Drag the divider, or use the arrow keys.'; put(g('baImL'), g('baL').value); put(g('baImR'), g('baR').value); move(); };
     g('baL').onchange = g('baR').onchange = draw;
     g('baAt').oninput = move;
     [g('baImL'), g('baImR')].forEach(function (im) { im.onerror = function () { g('baSay').textContent = 'One of these pictures didn’t load. Refresh the page to try again.'; }; });
     draw();
   }
-  document.querySelectorAll('.tabs button').forEach(function (b) {
+  document.querySelectorAll('.tabs button[data-p]').forEach(function (b) {
     b.addEventListener('click', function () {
       var p = b.getAttribute('data-p'), e = b.getAttribute('data-e');
       b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });

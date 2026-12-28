@@ -13,7 +13,7 @@
   }));
   const asked = new Map();
   const companies = q => {
-    if (!asked.has(q)) asked.set(q, fetch('/api/ticker?q=' + encodeURIComponent(q)).then(r => {if (!r.ok) throw 0; return r.json();}).then(j => j.matches || []).catch(() => {asked.delete(q); return null;}));
+    if (!asked.has(q)) asked.set(q, fetch('/api/ticker?q=' + encodeURIComponent(q), {cache:'no-cache'}).then(r => {if (!r.ok) throw 0; return r.json();}).then(j => j.matches || []).catch(() => {asked.delete(q); return null;}));
     return asked.get(q);
   };
   document.querySelectorAll('form.tkbox').forEach((form, k) => {

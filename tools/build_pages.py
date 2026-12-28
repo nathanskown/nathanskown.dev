@@ -227,12 +227,24 @@ def build_page(path, cfg, props, title, section="", route=""):
     # of the latest data. The Worker (worker/snapshot.js) fills the data-snap slot as the page is served. With JavaScript
     # on, the class set in <head> moves this block off screen before it paints, and the runtime replaces it on mount.
     snap = props.get("lg") and props.get("id") and f"team:{props['lg']}:{props['id']}" or section
+    # Static readers get the relevant section of each tool rather than a generic market or score feed.
+    headings = []
+    for match in re.findall(r'<h[23][^>]*>(.*?)</h[23]>', body, re.S):
+        label = html.unescape(re.sub(r"<[^>]+>", "", match)).strip()
+        if label and "{{" not in label and label not in headings:
+            headings.append(label)
+    intro = "<ul>" + "".join("<li>"+html.escape(x)+"</li>" for x in headings[:8]) + "</ul>" if headings and path.name != "Tool.dc.html" else ""
+    if route == "methodology":
+        block = body[body.find("A backtest replays"):]
+        intro = "".join("<p>"+html.escape(html.unescape(re.sub(r"<[^>]+>", "", line)))+"</p>" for line in re.findall(r'<p>(.*?)</p>',block) if "{{" not in line)
     pre = (f'<div id="app"><div class="t dc-pre">'
            f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p>'
            f'<p class="dc-nav"><a href="/">Home</a> <a href="/finance/">Markets</a> <a href="/sports/">Sports</a> <a href="/music/">Games</a> <a href="/about/">About</a> <a href="/career/">Career</a> <a href="/under-the-hood/">Under the hood</a></p>'
-           f'<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
-           f'<noscript><p class="dim">Turn on JavaScript for live, interactive numbers. This is the latest snapshot.</p></noscript></div></div>')
+           f'{intro}<div class="dc-snap" data-snap="{html.escape(snap)}"></div>'
+           f'<noscript><p class="dim">Turn on JavaScript for live data and interactive controls.</p></noscript></div></div>')
     head_js = '<link rel="stylesheet" href="/assets/team-identity.css">' if section == "sports" and route.split("/")[0] == "team" else ""
+    if (section, route) == ("finance","screener"):
+        head_js += '<link rel="preload" href="/data/finance/screener-preview.json" as="fetch" crossorigin>'
     if (section, route) in {("finance", "overview"), ("finance", "quote"), ("finance", "ir"), ("sports", "scores"), ("sports", "track-record")}:
         head_js += '<link rel="stylesheet" href="/assets/page-states.css">'
     hook = "if (document.documentElement.classList.contains('modern') && window.enhancePage) enhancePage(Component);" if extra else ""
@@ -256,6 +268,7 @@ def build_page(path, cfg, props, title, section="", route=""):
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(url)}">
 <meta property="og:image" content="{SITE}{og}">
+<meta property="og:image:alt" content="{html.escape(full)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -263,7 +276,7 @@ def build_page(path, cfg, props, title, section="", route=""):
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="{cfg["theme"]}">
-<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <script type="application/ld+json">{ld}</script>
@@ -282,6 +295,17 @@ def build_page(path, cfg, props, title, section="", route=""):
 {scripts}{mount}</body>
 </html>
 """
+
+
+def entity_sitemap():
+    from urllib.parse import quote
+    teams = json.loads((ROOT/"data/sports/teams.json").read_text())["leagues"]
+    members = json.loads((ROOT/"data/finance/members.json").read_text())["sp500"]
+    urls = {f"/sports/team/?lg={quote(lg)}&id={quote(str(t['id']))}" for lg, entries in teams.items() for t in entries if t.get("id")}
+    urls.update("/finance/quote/?sym="+quote(s) for s in members)
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines.extend(f"  <url><loc>{html.escape(SITE+u)}</loc></url>" for u in sorted(urls))
+    (ROOT/"entities.xml").write_text("\n".join(lines+["</urlset>",""]))
 
 
 def team_sitemap():
@@ -304,6 +328,7 @@ def main():
             out.write_text(build_page(ROOT / "src" / name / src_name, cfg, props, title, name, route))
             print("built", out.relative_to(ROOT))
     team_sitemap()
+    entity_sitemap()
 
 
 if __name__ == "__main__":

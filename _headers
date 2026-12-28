@@ -28,8 +28,10 @@
 /music/assets/*.js
   Cache-Control: public, max-age=600
 
+/assets/fonts/*.ttf
+  Cache-Control: public, max-age=31536000
 /assets/fonts/*.woff2
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000
 
 /assets/*.png
   Cache-Control: public, max-age=604800
@@ -44,4 +46,4 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
 
 /data/*
-  Cache-Control: public, max-age=300
+  Cache-Control: public, no-cache

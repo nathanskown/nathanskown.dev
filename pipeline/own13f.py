@@ -613,7 +613,7 @@ def build(max_sets=9, force=False):
     ciks = {s: tick[s][0] for s in best if s in tick}
     held_by_sym = {s: held.get(best[s], 0) for s in best}
     units = share_counts.units_for(ciks, first=sorted(ciks, key=lambda s: -held_by_sym[s]))
-    none = {"points": [], "splits": [], "today": date.today().isoformat(), "why": "No SEC share count: a fund, ETF or foreign issuer."}
+    none = {"points": [], "splits": [], "today": date.today().isoformat(), "why": "No verified SEC share count is available for this ticker."}
     record("13F shares outstanding", True, n=sum(1 for u in units.values() if u.get("points")), note=f"{len(ciks)} companies")
 
     link = renumbered(agg, best, issuers, units, periods)

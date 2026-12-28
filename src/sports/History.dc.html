@@ -59,7 +59,7 @@
 <div class="t-ph"><h2>Then and now, every league</h2><span class="dim">{{ov.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{ov.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{ov.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Then and now, every league</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Then and now, every league"><table class="s-tbl"><caption class="sr">Then and now, every league</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Games tested</th><th scope="col">Launch Brier</th><th scope="col">Now</th><th scope="col">Error removed vs. no-model baseline</th><th scope="col">Picked right</th><th scope="col">Better in</th></tr></thead>
 <tbody><sc-for list="{{ov.rows}}" as="r" hint-placeholder-count="7"><tr><th scope="row" class="l"><a href="{{r.href}}" style="color: inherit">{{r.lg}}</a></th><td>{{r.n}}</td><td>{{r.b0}}</td><td style="{{r.st}}">{{r.b1}}</td><td>{{r.skill}}</td><td>{{r.acc}}</td><td>{{r.folds}}</td></tr></sc-for></tbody>
 </table></div>
@@ -94,20 +94,20 @@
 <section class="t-panel" aria-label="Season by season">
 <div class="t-ph"><h2>{{lgName}}: season by season</h2><span class="dim">{{ld.seasonSub}}</span></div>
 <div class="t-pb">
-<div class="hs-leg" aria-hidden="true"><span><i style="background: #7a8b90"></i>No model (home win rate)</span><span><i style="background: #ffb84d"></i>Launch settings</span><span><i style="background: #3df2ff"></i>Today’s settings</span><span><i class="o"></i>hollow cyan = today’s settings were fitted on this season</span></div>
-<div class="s-wp" style="margin-top: 8px">
+<div class="hs-leg" aria-hidden="true"><span><i style="background: #7a8b90"></i>No model (home win rate)</span><span><i style="background: #ffb84d"></i>Launch settings</span><span><i style="background: #3df2ff"></i>Today’s settings</span><span><i class="o"></i>hollow marker = today’s settings were fitted on this season</span></div>
+<div class="s-wp hs-scroll" role="region" aria-label="Model history by season, scroll horizontally" tabindex="0" style="margin-top: 8px">
 <svg viewBox="0 0 800 270" role="img" aria-label="{{ch.aria}}" class="hs-svg">
 <sc-for list="{{ch.grid}}" as="g" hint-placeholder-count="4"><line x1="48" y1="{{g.y}}" x2="792" y2="{{g.y}}" stroke="rgba(255,255,255,.09)" stroke-width="1"></line><text x="42" y="{{g.ty}}" text-anchor="end" fill="#7fb4bc" font-size="11">{{g.t}}</text></sc-for>
 <sc-if value="{{ch.hasSplit}}" hint-placeholder-val="{{true}}"><rect x="{{ch.splitX}}" y="14" width="{{ch.splitW}}" height="224" fill="rgba(61,242,255,.05)"></rect><text x="{{ch.splitTx}}" y="28" fill="#7fb4bc" font-size="11">{{ch.splitLbl}}</text></sc-if>
 <path d="{{ch.base}}" fill="none" stroke="#7a8b90" stroke-width="2" stroke-dasharray="5 4"></path>
-<path d="{{ch.launch}}" fill="none" stroke="#ffb84d" stroke-width="2.5" stroke-linejoin="round"></path>
-<path d="{{ch.cur}}" fill="none" stroke="#3df2ff" stroke-width="2.5" stroke-linejoin="round"></path>
+<path class="launch-line" d="{{ch.launch}}" fill="none" stroke="#ffb84d" stroke-width="2.5" stroke-linejoin="round"></path>
+<path class="current-line" d="{{ch.cur}}" fill="none" stroke="#3df2ff" stroke-width="2.5" stroke-linejoin="round"></path>
 <sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="8"><circle cx="{{d.x}}" cy="{{d.y1}}" r="3.5" fill="#ffb84d"></circle><circle cx="{{d.x}}" cy="{{d.y2}}" r="4.5" fill="{{d.f2}}" stroke="#3df2ff" stroke-width="2"><title>{{d.t}}</title></circle><text x="{{d.x}}" y="260" text-anchor="middle" fill="#7fb4bc" font-size="11">{{d.l}}</text></sc-for>
 </svg>
 </div>
-<p class="s-note" style="margin: 10px 0 0">Each point is that season’s Brier score (lower is better). Where a point is solid, today’s settings were fitted on the seasons <i>before</i> it and never saw it. Where it is hollow, today’s settings were fitted on seasons that include it, so the cyan line there is flattering by construction and only the solid points prove anything. The launch settings are the same every year, so the launch line is fair everywhere.</p>
+<p class="s-note" style="margin: 10px 0 0">Each point is that season’s Brier score (lower is better). Where a point is solid, today’s settings were fitted on the seasons <i>before</i> it and never saw it. Where it is hollow, today’s settings were fitted on seasons that include it, so the solid line there is flattering by construction and only the solid points prove anything. The launch settings are the same every year, so the launch line is fair everywhere.</p>
 <details class="hs-det"><summary>Show the numbers</summary>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{lgName}}: season by season</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="{{lgName}}: season by season"><table class="s-tbl"><caption class="sr">{{lgName}}: season by season</caption>
 <thead><tr><th scope="col" class="l">Season</th><th scope="col">Games</th><th scope="col">No model</th><th scope="col">Launch</th><th scope="col">Today’s</th><th scope="col">Picked right</th><th scope="col" class="l">Basis</th></tr></thead>
 <tbody><sc-for list="{{ch.rows}}" as="r" hint-placeholder-count="8"><tr><th scope="row" class="l">{{r.y}}</th><td>{{r.n}}</td><td>{{r.base}}</td><td>{{r.launch}}</td><td>{{r.cur}}</td><td>{{r.acc}}</td><td class="l">{{r.basis}}</td></tr></sc-for></tbody>
 </table></div>
@@ -118,7 +118,7 @@
 <section class="t-panel" aria-label="Take one away">
 <div class="t-ph"><h2>{{lgName}}: take one piece away</h2><span class="dim">held-out seasons only</span></div>
 <div class="t-pb">
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{lgName}}: take one piece away</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="{{lgName}}: take one piece away"><table class="s-tbl"><caption class="sr">{{lgName}}: take one piece away</caption>
 <thead><tr><th scope="col" class="l">Remove from today’s model</th><th scope="col">Brier without it</th><th scope="col">Change</th><th scope="col" class="l">Verdict</th></tr></thead>
 <tbody><sc-for list="{{ld.abl}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.brier}}</td><td style="{{r.st}}">{{r.delta}}</td><td class="l">{{r.verdict}}</td></tr></sc-for></tbody>
 </table></div>
@@ -151,11 +151,11 @@
 <div class="t-ph"><h2>The live record so far</h2><span class="dim">{{lv.sub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{lv.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{lv.noneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">The live record so far</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="The live record so far"><table class="s-tbl"><caption class="sr">The live record so far</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Graded forecasts</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col" class="l">Read</th></tr></thead>
 <tbody><sc-for list="{{lv.rows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td class="l">{{r.read}}</td></tr></sc-for></tbody>
 </table></div>
-<p class="s-note" style="margin: 10px 0 0">This is the only record on the page that nobody could have tuned against: each forecast is saved before the game and graded after it. It began on October 14, so for now it says very little. Roughly a few hundred graded games per league are needed before a Brier score means more than luck. <a href="TrackRecord.dc.html">Full track record</a>.</p>
+<p class="s-note" style="margin: 10px 0 0">This is the only record on the page that nobody could have tuned against: each forecast is saved before the game and graded after it. Tracking began on October 14. Sample sizes vary by league. Roughly a few hundred graded games per league are needed before a Brier score means more than luck. <a href="TrackRecord.dc.html">Full track record</a>.</p>
 </div>
 </section>
 
@@ -232,7 +232,11 @@ class Component extends DCLogic {
     var ld = { rows: [], abl: [], sub: '', head: '', seasonSub: '', hasMarket: false, market: '' };
     var ch = { aria: '', grid: [], base: '', launch: '', cur: '', dots: [], rows: [], hasSplit: false, splitX: 0, splitW: 0, splitTx: 0, splitLbl: '' };
     if (D && D.ladder.length) {
-      var lad = D.ladder, B = lad[0], L0 = lad[1], LN = lad[lad.length - 1];
+      var lad = D.ladder.map(function(s){
+        if(s.id!=="extra") return s;
+        var input = {nfl:"Play efficiency and quarterback",nhl:"Expected goals",mlb:"Starting pitchers"}[lg] || "League adjustments";
+        return Object.assign({},s,{label:"+ "+input,note:input+" in the "+lg.toUpperCase()+" replay."});
+      }), B = lad[0], L0 = lad[1], LN = lad[lad.length - 1];
       var maxSkill = 0; lad.forEach(function (s) { maxSkill = Math.max(maxSkill, 1 - s.pooled.brier / B.pooled.brier); });
       lad.forEach(function (s, i) {
         var skill = 1 - s.pooled.brier / B.pooled.brier, prev = i > 0 ? lad[i - 1] : null, d = prev ? prev.pooled.brier - s.pooled.brier : null;
@@ -250,7 +254,7 @@ class Component extends DCLogic {
       ld.sub = D.label + ' · ' + L0.pooled.n.toLocaleString() + ' games in held-out seasons ' + held[0] + '–' + held[held.length - 1];
       ld.head = 'From the launch settings to today’s model, Brier went from ' + f3(L0.pooled.brier) + ' to ' + f3(LN.pooled.brier) + ' and the share of games picked right from ' + pc(L0.pooled.acc) + ' to ' + pc(LN.pooled.acc) + ', measured on ' + L0.pooled.n.toLocaleString() + ' games the fitted settings never saw. The no-model row scores a forecast that gives every game the home team’s usual win rate.';
       var VERD = function (a) { return a.delta >= 0.0005 ? 'Earning its place' : a.delta <= -0.0005 ? 'Slightly hurts on these seasons' : 'No measurable effect'; };
-      D.ablation.forEach(function (a) { ld.abl.push({ label: a.label, brier: f3(a.brier), delta: sgn(a.delta, 4), st: a.delta >= 0.0005 ? GOOD : a.delta <= -0.0005 ? BAD : FLAT, verdict: VERD(a) }); });
+      D.ablation.forEach(function (a) { ld.abl.push({ label: a.id==="extra" ? ({nfl:"Play efficiency and quarterback",nhl:"Expected goals",mlb:"Starting pitchers"}[lg]||"League adjustments") : a.label, brier: f3(a.brier), delta: sgn(a.delta, 4), st: a.delta >= 0.0005 ? GOOD : a.delta <= -0.0005 ? BAD : FLAT, verdict: VERD(a) }); });
       // chart
       var rows = D.seasons, n = rows.length, x0 = 64, x1 = 776;
       var vals = []; rows.forEach(function (r) { vals.push(r.base, r.launch, r.current); });

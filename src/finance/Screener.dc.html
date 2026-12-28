@@ -219,26 +219,26 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <button type="button" class="t-chipbtn" onClick="{{exportCsv}}">EXPORT CSV</button>
 </span></div>
 <div class="t-pb" style="padding-top: 8px">
-<div style="font-size: var(--fs-md); color: #ffd89d">{{resultLine}}</div>
+<div role="status" style="font-size: var(--fs-md); color: #ffd89d">{{resultLine}}</div>
 <sc-if value="{{hasExcluded}}" hint-placeholder-val="{{ true }}"><div class="fwarn" style="margin-top: 4px">{{excludedLine}}</div></sc-if>
 <sc-if value="{{noMatches}}" hint-placeholder-val="{{ false }}"><div class="dim" style="padding: 18px 0">No stock passes every dial. Loosen one of the filters above; the coverage notes show which metrics exclude the most names.</div></sc-if>
 <button type="button" class="link scr-full modern-only" aria-pressed="{{fullStr}}" onClick="{{toggleFull}}">{{fullLbl}}</button>
 <div class="{{tblCls}}"><ol class="scr-list modern-only" aria-label="Stocks matching the screen">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="10"><li><a href="{{r.href}}"><b>{{r.sym}}</b><span>{{r.name}}</span></a><dl><sc-for list="{{r.facts}}" as="f" hint-placeholder-count="4"><div><dt>{{f.k}}</dt><dd class="{{f.cls}}">{{f.v}}</dd></div></sc-for></dl></li></sc-for>
 </ol>
-<div class="scr-wide" style="overflow-x: auto; margin-top: 8px">
+<div class="scr-wide" tabindex="0" role="region" aria-label="Screener results, scroll horizontally" style="overflow-x: auto; margin-top: 8px">
 <table style="width: 100%; min-width: 980px; font-size: var(--fs)">
 <caption class="sr">Stocks matching the screen</caption>
 <thead><tr>
-<th scope="col" style="text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid #3D2C13; white-space: nowrap"><button type="button" class="thbtn" onClick="{{symSort}}" aria-label="Ticker. Sort by ticker">Ticker</button></th>
+<th scope="col" aria-sort="{{symOrder}}" style="text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid #3D2C13; white-space: nowrap"><button type="button" class="thbtn" onClick="{{symSort}}" aria-label="Ticker. Sort by ticker">Ticker</button></th>
 <sc-for list="{{cols}}" as="c" hint-placeholder-count="12">
-<th scope="col" style="{{c.style}}"><button type="button" class="thbtn" onClick="{{c.sort}}" aria-label="{{c.aria}}">{{c.label}}{{c.arrow}}</button></th>
+<th scope="col" aria-sort="{{c.order}}" style="{{c.style}}"><button type="button" class="thbtn" onClick="{{c.sort}}" aria-label="{{c.aria}}">{{c.label}}{{c.arrow}}</button></th>
 </sc-for>
 </tr></thead>
 <tbody>
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
 <tr class="rrow">
-<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid #221909; font-weight: 400; white-space: nowrap"><a class="tick" href="{{r.href}}">{{r.sym}}</a> <span class="dim" style="font-size:var(--fs)">{{r.name}}</span></th>
+<th scope="row" style="text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid #221909; font-weight: 400; white-space: normal;max-width:200px"><a class="tick" href="{{r.href}}">{{r.sym}}</a> <span class="dim" style="font-size:var(--fs)">{{r.name}}</span></th>
 <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12">
 <td style="{{c.style}}" title="{{c.tip}}">{{c.text}}</td>
 </sc-for>
@@ -279,7 +279,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
-<span>Prices: Yahoo Finance, prior close · Financials: SEC EDGAR XBRL (last fiscal year) · Ownership: SEC 13F · Rebuilt every morning</span>
+<span>Prices: Yahoo Finance, prior close · Financials: SEC EDGAR XBRL (latest available annual frame) · Ownership: SEC 13F · Rebuilt every morning</span>
 <span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
 </div>
 </div>
@@ -297,9 +297,18 @@ class Component extends DCLogic {
     try { saved = (window.PREFS && PREFS.get('fin.screen', {})) || {}; } catch (e) { saved = {}; }
     var q = new URLSearchParams(location.search);
     var L0 = this.first();
-    var init = { f: saved.f || {}, uni: saved.uni || 'all', sector: saved.sector || '', exch: saved.exch || '', q: '', sortId: saved.sortId || 'mcap', dir: saved.dir || -1, limit: this.kept('nsknRows') || L0, preset: saved.preset || '' };
+    var init = { f: saved.f || {}, uni: saved.uni || 'all', sector: saved.sector || '', exch: saved.exch || '', q: this.kept('screenQuery') || '', sortId: saved.sortId || 'mcap', dir: saved.dir || -1, limit: this.kept('nsknRows') || L0, preset: saved.preset || '' };
     this.setState(init);
+    var full = false;
+    if (!Object.keys(saved).length && !init.q && !q.has('preset') && !self.kept('nsknRows')) {
+      DC.load('/data/finance/screener-preview.json').then(function(j){
+        if (!full && !self.state.q && !Object.keys(self.state.f||{}).length && self.state.sortId==='mcap') self.setState({data:j});
+      }).catch(function(){});
+    }
     DC.load('/data/finance/screener.json').then(function (j) {
+      full = true;
+      // Suppress impossible revenue ratios in cached files built before the validation gate.
+      j.d.nm.forEach(function(m,i){if(m>100) ['rev','ps','nm','gm','om','revG'].forEach(function(key){j.d[key][i]=null;});});
       self.setState({ data: j });
       // Older builds predate the coverage flag. Keep their feed check separate from the price date.
       if (j.nasdaqCaps == null) DC.load('/data/finance/status.json').then(function (status) {
@@ -308,7 +317,7 @@ class Component extends DCLogic {
       }).catch(function () {});
       var p = q.get('preset'); if (p && !self.kept('nsknRows')) self.applyPreset(p);
       if (self.backTo) setTimeout(function () { scrollTo({ top: self.backTo, behavior: 'instant' }); }, 80);
-    }).catch(function () { self.setState({ err: true }); });
+    }).catch(function () { full=true; self.setState({ data:null,err: true }); });
   }
   // Light and Dark start with 25 rows; Classic keeps its 100
   first() { return document.documentElement.classList.contains('modern') ? 25 : 100; }
@@ -337,7 +346,7 @@ class Component extends DCLogic {
     var M = Component.METRICS, G = Component.GROUPS, byId = Component.BY_ID;
     var flt = st.f || {};
     var L0 = this.first(), step = L0 === 25 ? 75 : 200;
-    var setState = function (o) { if (o.limit) self.keep('nsknRows', o.limit); self.setState(o); setTimeout(function () { self.save(); }, 0); };
+    var setState = function (o) { if ('q' in o) self.keep('screenQuery',o.q); if (o.limit) self.keep('nsknRows', o.limit); self.setState(o); setTimeout(function () { self.save(); }, 0); };
     var fmt = function (m, v) {
       if (v === null || v === undefined || v === '') return '—';
       var k = m.fmt;
@@ -400,13 +409,13 @@ class Component extends DCLogic {
     var shown = pass.slice(0, limit);
     // table columns
     var colIds = ['sector', 'mcap', 'px', 'd1', 'm3', 'y1', 'pe', 'ps', 'revG', 'nm', 'roe', 'divY', 'inst'];
-    if (colIds.indexOf(sm.id) < 0 && sm.id !== 'sym') colIds.push(sm.id);
+    if (sm.id !== 'sym') colIds = [sm.id].concat(colIds.filter(function(id){return id !== sm.id;}));
     // the 1-day column is the last close's move, not today's: name its session (audit 9:45 H7)
     var d1Day = D && D.pxDate && !pxIntra(D) ? new Date(D.pxDate + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) : '';
     var cols = colIds.map(function (id) {
       var m = byId[id];
       var lab = (m.short || m.label) + (id === 'd1' && d1Day ? ' (' + d1Day + ')' : ''), arrow = st.sortId === id ? (dir > 0 ? ' ▲' : ' ▼') : '';
-      return { label: lab, arrow: arrow, aria: lab + arrow + '. Sort by ' + m.label,
+      return { label: lab, arrow: arrow, order: arrow ? (dir>0?"ascending":"descending") : "none", aria: lab + '. Sort by ' + m.label,
                style: 'text-align: ' + (id === 'sector' ? 'left' : 'right') + '; padding: 8px 8px; border-bottom: 1px solid #3D2C13; white-space: nowrap',
                sort: function () { if (st.sortId === id) setState({ dir: -dir }); else setState({ sortId: id, dir: (id === 'sector' ? 1 : -1) }); } };
     });
@@ -420,7 +429,7 @@ class Component extends DCLogic {
     var facts = function (i) { return factIds.map(function (id) { var m = byId[id], v = d[id][i], no = v === null || v === undefined || v === '';
       return { k: (m.short || m.label) + (id === 'd1' && d1Day ? ' (' + d1Day + ')' : ''), v: (id === 'sector' ? (v || '—') : fmt(m, v)) + (id === 'mcap' && d.capK && CAPMARK[d.capK[i]] ? CAPMARK[d.capK[i]] : ''), cls: !no && m.fmt === 'chg' ? (v >= 0 ? 'up' : 'dn') : '' }; }); };
     var rows = shown.map(function (i) {
-      return { facts: facts(i), href: 'Main.dc.html?sym=' + encodeURIComponent(d.sym[i]), sym: d.sym[i], name: F.firm(d.name[i]),
+      return { facts: facts(i), href: 'Main.dc.html?sym=' + encodeURIComponent(d.sym[i]), sym: d.sym[i], name: F.firm(d.name[i]) + (d.fyEnd && d.fyEnd[i] ? " · FY ended "+d.fyEnd[i] : d.frameYear && d.frameYear[i] ? ' · SEC CY' + d.frameYear[i] : D.fy ? ' · SEC CY' + D.fy : ''),
         cells: colIds.map(function (id) {
           var m = byId[id], v = d[id][i];
           var color = (m.fmt === 'chg' && v !== null && v !== undefined) ? (v >= 0 ? UP : DN) : '#ffd89d';
@@ -484,7 +493,7 @@ class Component extends DCLogic {
         st.capFailure ? 'Nasdaq market cap check failed ' + F.day(st.capFailure) + ' ' + F.time(st.capFailure) + ' ' + window.TZL + '. Some estimates may be missing.' : '',
       updatedLabel: D ? 'Data built ' + F.day(D.updated) + ', ' + F.time(D.updated) + ' ' + window.TZL + ' · ' + pxWhen(D) : st.err ? 'Data unavailable' : 'Loading…',
       countTag: D ? n.toLocaleString('en-US') + ' STOCKS' : st.err ? 'UNAVAILABLE' : 'LOADING',
-      subtitle: D ? 'Fundamentals from the last fiscal year (SEC; P/E is price over trailing 12-month diluted EPS), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : st.err ? 'Stock data is unavailable.' : 'Loading the screener table…',
+      subtitle: D ? 'Fundamentals from the latest available annual frame (SEC; P/E is price over trailing 12-month diluted EPS), prices through ' + pxShort(D) + '. Stocks missing a metric are left out of any filter that uses it, and the counts are shown.' : st.err ? 'Stock data is unavailable.' : 'Loading the screener table…',
       showControls: !!D || !st.err, missing: !D && !!st.err, missingText: 'The screener table could not be loaded. No filters have been applied.',
       sieve: D ? JSON.stringify(layers) : '', sieveAlt: layers.map(function (l) { return l[0] + ': ' + l[1].toLocaleString('en-US'); }).join('. '), sieveNote: D ? (layers.length > 1 ? 'Every stock is one dot. Each dashed line is a filter, and only the matches fall through.' : 'Every stock is one dot, ' + n.toLocaleString('en-US') + ' in all. Pick a preset or a filter and watch the rest get caught.') : '',
       presets: Component.PRESETS.map(function (p) { return { label: p.label, tip: p.tip + (D ? ' · prices through ' + pxShort(D) : ''), pressed: st.preset === p.id ? 'true' : 'false', pick: function () { self.applyPreset(p.id); } }; }),
@@ -499,10 +508,10 @@ class Component extends DCLogic {
       groups: groups, dialsOpen: !!st.dialsOpen, dialsOpenStr: st.dialsOpen ? 'true' : 'false', dialsBtn: st.dialsOpen ? 'HIDE DIALS ▴' : 'SHOW DIALS ▾',
       dialsSub: (nAct ? nAct + ' metric' + (nAct === 1 ? '' : 's') + ' filtered · ' : '') + 'Min and max for each metric; open to adjust',
       toggleDials: function () { self.setState({ dialsOpen: !st.dialsOpen }); }, metricQ: st.metricQ || '', onMetricQ: function (e) { self.setState({ metricQ: e.target.value }); },
-      symSort: function () { if (st.sortId === 'sym') setState({ dir: -dir }); else setState({ sortId: 'sym', dir: 1 }); },
+      symOrder: st.sortId==="sym" ? (dir>0?"ascending":"descending") : "none", symSort: function () { if (st.sortId === 'sym') setState({ dir: -dir }); else setState({ sortId: 'sym', dir: 1 }); },
       sortOpts: sortOpts, onSort: function (e) { setState({ sortId: e.target.value }); },
       dirLabel: dir > 0 ? 'LOW → HIGH' : 'HIGH → LOW', dirAria: (dir > 0 ? 'LOW → HIGH' : 'HIGH → LOW') + ', reverse sort direction', flipDir: function () { setState({ dir: -dir }); },
-      resultLine: D ? pass.length.toLocaleString('en-US') + ' of ' + uniCount.toLocaleString('en-US') + ' stocks match' + (active.length ? ' ' + active.length + ' dial' + (active.length === 1 ? '' : 's') : '') + ' · showing ' + shown.length.toLocaleString('en-US') + ', sorted by ' + sm.label : '',
+      resultLine: D && D.preview ? 'Loading all stocks. Preview of the largest 25 by market value.' : D ? pass.length.toLocaleString('en-US') + ' of ' + uniCount.toLocaleString('en-US') + ' stocks match' + (active.length ? ' ' + active.length + ' dial' + (active.length === 1 ? '' : 's') : '') + ' · showing ' + shown.length.toLocaleString('en-US') + ', sorted by ' + sm.label : '',
       hasExcluded: !!missIds.length,
       excludedLine: missIds.length ? 'Left out for missing data: ' + missIds.map(function (k) { return byId[k].label + ' (' + missing[k].toLocaleString('en-US') + ')'; }).join(', ') + '. These stocks might pass if the data existed.' : '',
       noMatches: !!D && pass.length === 0,
@@ -586,7 +595,7 @@ class Component extends DCLogic {
     'No analyst estimates: there is no forward P/E, PEG, earnings revisions, ratings or price targets. Those need a paid data source.',
     'No trading volume or short interest, so you cannot filter by liquidity. Market cap is the only size and liquidity proxy.',
     'Prices and returns are from the last price when the table was built: the prior close before the open, or a delayed intraday price if it was built during the session. Free cash flow needs both operating cash flow and capital spending, so many banks and insurers show blanks.',
-    'P/E here is market cap over trailing-12-month net income from SEC filings (the last fiscal year when the quarters are not all on file). A P/E over 1,000x shows as n/m. ETFs, ETNs and commodity trusts are excluded (Nasdaq\'s stock list leaves them out); a few shells or SPACs may remain.',
+    'P/E uses trailing diluted EPS where available, then company earnings or the latest annual EPS. A P/E over 1,000x shows as n/m. ETFs, ETNs and commodity trusts are excluded (Nasdaq\'s stock list leaves them out); a few shells or SPACs may remain.',
     'Debt is shown as total liabilities over equity because the SEC debt tags vary too much to compare. Negative-equity companies are skipped on ratios built on equity.'
   ];
 })();

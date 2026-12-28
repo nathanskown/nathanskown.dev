@@ -245,7 +245,20 @@
   // touch and keyboard users cannot hover: a tap on the hero stops the rotation, a tap on the ticker pauses it (tap again to resume)
   $('hero').addEventListener('touchstart', function () { held = true; }, { passive: true });
   var tk = document.querySelector('.nk-tick');
-  if (tk) tk.addEventListener('click', function () { tk.classList.toggle('is-paused'); });
+  if (tk) {
+    var pauseControl = document.getElementById('classicMotion');
+    function applyMotion(off) {
+      var resume = reduced && !off;
+      reduced = off;
+      tk.classList.toggle('is-paused',off);
+      document.documentElement.classList.toggle('terminal-paused',off);
+      pauseControl.textContent = off ? 'Play motion' : 'Pause motion';
+      if(resume && !looping && heroOn){looping=true;requestAnimationFrame(draw);}
+    }
+    NSKN.motion.on(applyMotion);
+    applyMotion(NSKN.motion.paused());
+    tk.addEventListener('click',function(){NSKN.motion.set(!reduced);});
+  }
   // live numbers arrive later; retype the line if the current mode can use them
   LIVE.onUpdate = function () { if (!state.booting && typedOnce) type(); };
 
@@ -430,7 +443,7 @@
 
   /* ---------- start ---------- */
   tick();
-  setInterval(function () { tick(); if (reduced) draw(performance.now()); }, 1000);
+  setInterval(function () { tick(); }, 1000);
   requestAnimationFrame(draw);
   var seen = false;
   try { seen = sessionStorage.getItem('nskn-booted') === '1'; sessionStorage.setItem('nskn-booted', '1'); } catch (e) { seen = false; }
@@ -445,7 +458,6 @@
     var box = document.getElementById('now');
     if (!box || !window.fetch) return;
     var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var v5 = Math.floor(Date.now() / 300000);
     var j = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
     var TILES = [['spx', 'S&P 500', 2], ['ixic', 'NASDAQ', 2], ['tnx', 'US 10Y', 2], ['vix', 'VIX', 2]];
     // league-wide scoreboards (trimmed by the site's ESPN proxy); teams this visitor follows on the Sports page come first
@@ -589,7 +601,7 @@
       pull();
       setInterval(pull, 120000);
     }
-    j('/data/finance/dashboard.json?v=' + v5).then(function (d) { paint(d); startLive(d); }).catch(function () {
+    j('/data/finance/dashboard.json').then(function (d) { paint(d); startLive(d); }).catch(function () {
       // say so instead of leaving "Loading…" up (a snapshot the server already put in the card stays)
       mk = '<dt class="nk-now-h">MARKETS</dt><dd class="nk-now-note">Market data could not be loaded right now.</dd>';
       var cm = document.getElementById('cardMkt');

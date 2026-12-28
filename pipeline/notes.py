@@ -78,7 +78,7 @@ def ownership_section(members, scr=None):
     chg = med([x.get("instChg") for x in t])
     bul = []
     bul.append(f"Across the {len(rows)} S&P 500 companies with 13F data, the median company is {inst:.1f}% owned by institutions, "
-               f"and index funds alone hold a median {passive:.1f}% of shares outstanding.")
+               f"and index-heavy managers (including their actively managed funds) hold a median {passive:.1f}% of shares outstanding.")
     if chg is not None:
         bul.append(f"The median change in institutional ownership from the prior quarter was {pct(chg, 1).replace('%', ' points')}.")
     # value every stock's net share flow at one price date: the screener's closing prices

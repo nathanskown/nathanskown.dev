@@ -129,7 +129,7 @@
 
 <section class="t-panel ir-wide" aria-label="Top holders">
 <div class="t-ph"><h2>Top holders</h2><span class="dim ir-screen-only">{{topSub}}</span><span class="dim ir-print-only">Grouped by firm · {{topPrinted}} largest</span></div>
-<div class="t-pb"><div class="s-scroll ir-cards" tabindex="0"><table class="ir-tbl"><caption class="sr">Top holders</caption>
+<div class="t-pb"><div class="s-scroll ir-cards" tabindex="0" role="region" aria-label="Top holders"><table class="ir-tbl"><caption class="sr">Top holders</caption>
 <thead><tr><th scope="col">#</th><th scope="col">Holder</th><th scope="col">Style</th><th scope="col" class="r">Shares</th><th scope="col" class="r">% out</th><th scope="col" class="r">Value</th><th scope="col" class="r">QoQ</th></tr></thead>
 <tbody><sc-for list="{{top}}" as="h" hint-placeholder-count="10"><tr><td class="dim">{{h.i}}</td><th scope="row">{{h.n}}</th><td class="dim">{{h.style}}</td><td class="r" data-k="Shares">{{h.sh}}</td><td class="r" data-k="% out">{{h.pct}}</td><td class="r" data-k="Value">{{h.val}}</td><td class="r" data-k="QoQ" style="color: {{h.c}}">{{h.chg}}</td></tr></sc-for></tbody>
 </table></div>
@@ -201,7 +201,7 @@
 <div class="ir-kv"><sc-for list="{{kv}}" as="k" hint-placeholder-count="6"><div><span class="dim">{{k.k}}</span><b>{{k.v}}</b></div></sc-for></div>
 <sc-if value="{{hasPeerNames}}" hint-placeholder-val="{{ false }}"><p class="s-note ir-note" style="margin-top: 10px">{{peerCap}} {{peerNames}}</p></sc-if>
 <sc-if value="{{hasPeers}}" hint-placeholder-val="{{ true }}">
-<div class="s-scroll" tabindex="0" style="margin-top: 10px"><table class="ir-tbl">
+<div class="s-scroll" tabindex="0" style="margin-top: 10px" role="region" aria-label="{{peerCap}}"><table class="ir-tbl">
 <caption class="ir-cap">{{peerCap}}</caption>
 <thead><tr><th scope="col">Peer</th><th scope="col" class="r">Mkt cap</th><th scope="col" class="r">P/E (TTM)</th><th scope="col" class="r">YTD</th><th scope="col" class="r">1Y</th></tr></thead>
 <tbody><sc-for list="{{peers}}" as="p" hint-placeholder-count="5"><tr style="{{p.st}}"><th scope="row">{{p.sym}}</th><td class="r">{{p.cap}}</td><td class="r">{{p.pe}}</td><td class="r" style="color: {{p.yc}}">{{p.ytd}}</td><td class="r" style="color: {{p.oc}}">{{p.y1}}</td></tr></sc-for></tbody>
@@ -230,40 +230,52 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this, st = this.state || {};
     window.DC_DEFAULT_URL = '/finance/ir/?sym=';   // a plain ticker typed here opens its IR view
-    var sym = String(st.sym || st.ticker || st.s || 'AAPL').toUpperCase().trim().replace(/^([A-Z]{1,6})[./]([A-Z]{1,2})$/, '$1-$2');
+    var sym = String(st.sym || st.ticker || st.s || '').toUpperCase().trim().replace(/^([A-Z]{1,6})[./]([A-Z]{1,2})$/, '$1-$2');
+    if (!sym) { this.setState({choose:true,checked:true}); return; }
     this.setState({ sym: sym, loading: sym });
     var soft = function (p) { return p.then(function (x) { return x; }, function () { return null; }); };
-    var api = function (qs) { return fetch('/api/quote?' + qs).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); }); };
-    DC.load('/data/finance/quotes/index.json').then(function (j) { return j; }, function () { return { tickers: [] }; }).then(function (idx) {
-      var core = (idx.tickers || []).some(function (t) { return t.sym === sym; });
-      return F.lookup(sym).then(function (hit) {
-        var cik = hit ? hit.cik : null;
+    var api = function (qs) { return fetch('/api/quote?' + qs, {cache:'no-cache'}).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); }); };
+    var ownership = DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json').catch(function (err) {
+      if (/^404\b/.test(err.message)) return null;
+      throw err;
+    });
+    var quote = soft(DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json'));
+    Promise.all([ownership, quote]).then(function (files) {
+      var own = files[0], q = files[1];
+      if (!own) { self.setState({loading:null, checked:true}); return; }
+      self.setState({loading:null, checked:true, basis:F.shareCount(own, null, q), O:own, Q:q, core:!!q});
+      var details = q ? Promise.resolve([q, null, null, null]) : soft(F.lookup(sym)).then(function (hit) {
+        var cik = hit && hit.cik;
         return Promise.all([
-          soft(DC.load('/data/finance/ownership/index.json')).then(function (ix) { return ix && ix.all && ix.all.indexOf(sym) < 0 ? null : DC.load('/data/finance/ownership/' + encodeURIComponent(sym) + '.json'); }),
-          core ? soft(DC.load('/data/finance/quotes/' + encodeURIComponent(sym) + '.json')) : soft(api('part=price&sym=' + encodeURIComponent(sym))),
-          !core && cik ? soft(api('part=filings&cik=' + cik)) : null,
-          !core && cik ? soft(api('part=fin&cik=' + cik)) : null,
-          soft(DC.load('/data/finance/earnings.json')),
-          soft(DC.load('/data/finance/members.json'))
-        ]).then(function (r) {
-          self.setState({ loading: null, checked:true, basis: F.shareCount(r[0], r[3], r[1]), O: r[0], Q: r[1], Fl: r[2], Fn: r[3], E: r[4], M: r[5] || {}, core: core, hitName: hit ? hit.name : null });
-          // nightly file = last night's close: swap in a live price when /api/quote answers
-          if (core && r[1]) DC.overlayLive(r[1]).then(function (lq) { if (lq !== r[1] && (self.state || {}).sym === sym) self.setState({ Q: lq }); });
-          if (/[?&]print=1/.test(location.search)) setTimeout(function () { window.print(); }, 900);
-        });
+          soft(api('part=price&sym=' + encodeURIComponent(sym))),
+          cik ? soft(api('part=filings&cik=' + cik)) : null,
+          cik ? soft(api('part=fin&cik=' + cik)) : null,
+          hit && hit.name
+        ]);
       });
-    }).catch(function () { self.setState({ loading: null, err: true }); });
+      if (q) DC.overlayLive(q).then(function (live) {
+        if (live && live !== q && self.state.sym === sym) self.setState({Q:live});
+      });
+      return Promise.all([details, soft(DC.load('/data/finance/earnings.json')), soft(DC.load('/data/finance/members.json'))]).then(function (r) {
+        if (self.state.sym !== sym) return;
+        var d = r[0];
+        var update = {Fl:d[1], Fn:d[2], hitName:d[3], E:r[1], M:r[2] || {}};
+        if (!q) { update.Q = d[0]; update.basis = F.shareCount(own, d[2], d[0]); }
+        self.setState(update);
+        if (/[?&]print=1/.test(location.search)) setTimeout(function () { window.print(); }, 900);
+      });
+    }).catch(function () { self.setState({loading:null, checked:true, err:true}); });
   }
   renderVals() {
     var S = this.state || {}, sym = S.sym || '', O = S.O, Q = S.Q, self = this;
     var UP = '#4ade80', DN = '#ff5f56', HI = '#ffd89d';
     /* 13Fs are due 45 days after the quarter ends, or the next business day */
     var due13f = function (p) { var d = new Date(p + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 45); var iso = d.toISOString().slice(0, 10); return F.tradingDay(iso) ? iso : F.nextTradingDay(iso); };
-    var base = { secHead: sym + ' · IR view', liveTag: O && O.period ? 'Q' + (Math.floor(new Date(O.period + 'T12:00:00Z').getUTCMonth() / 3) + 1) + ' ' + O.period.slice(0, 4) + (document.documentElement.classList.contains('modern') ? ' holdings, filed by ' + F.day(due13f(O.period)) + ' · ' : ' 13F FILINGS · ') + F.updated(O.updated) : S.err ? 'Data unavailable' : S.checked && !O ? 'No holdings data' : F.updated(O ? O.updated : null), waiting: !S.checked && !S.err, stopped: !O && !!(S.checked||S.err),
+    var base = { secHead: sym + ' · IR view', liveTag: O && O.period ? 'Q' + (Math.floor(new Date(O.period + 'T12:00:00Z').getUTCMonth() / 3) + 1) + ' ' + O.period.slice(0, 4) + (document.documentElement.classList.contains('modern') ? ' holdings, filed by ' + F.day(due13f(O.period)) + ' · ' : ' 13F FILINGS · ') + F.updated(O.updated) : S.err ? 'Data unavailable' : S.choose ? 'SEC filings' : S.checked && !O ? 'No holdings data' : F.updated(O ? O.updated : null), waiting: !S.checked && !S.err, stopped: !O && !!(S.checked||S.err),
       waitTitle:'Loading '+sym+' ownership', waitNote:'Checking institutional holdings and recent filings.',
       retryable:!!S.err, browse:!S.err, retryState:function(){location.reload();}, missing: !!S.loading || !O, ready: !S.loading && !!O,
-      missingText: S.loading ? 'Loading ' + S.loading + '…' : S.err ? 'Ownership data could not be loaded.' : sym + ' has no 13F ownership data.',
-      missingNote: S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : S.err ? 'Try again to check the latest filing data.' : 'The IR view covers US stocks held by at least 30 institutions that file 13Fs. Try another ticker in the bar above.' };
+      missingText: S.choose ? 'Choose a company' : S.loading ? 'Loading ' + S.loading + '…' : S.err ? 'Ownership data could not be loaded.' : sym + ' has no 13F ownership data.',
+      missingNote: S.choose ? 'Enter a ticker above to explore ownership and print a tear sheet.' : S.loading ? 'Reading the latest 13F filings, insider trades and prices.' : S.err ? 'Try again to check the latest filing data.' : 'Coverage depends on available 13F filings and a verified ticker match. Try another ticker in the bar above.' };
     if (!O) return base;
     var B = S.basis || {}, unit = B.unit || 1;   // unit: today's shares per share reported for the quarter, after any split since
     var T = O.tiles || {}, so = O.so, px = (Q && Q.quote && Q.quote.price) || O.price;

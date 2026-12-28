@@ -1,0 +1,66 @@
+@media screen{
+/* Games */
+html.modern body .mx{max-width:none;width:var(--measure);padding:0;font-size:16px}
+html.modern body .mx main{width:100%;max-width:none;padding:0}
+html.modern body .mx :is(#chrome,.mx-ph,.mx-viz,.mx-title){display:none}
+html.modern body .mx .mx-hero{display:block;padding:36px 0 28px;margin:0}
+html.modern body :is(.mx-skip,.mx .row>a.practice){line-height:var(--lh-body)}
+html.modern body .mx .mx-lede{font-size:var(--fs-lg);line-height:var(--lh-body);color:var(--sub);margin:16px 0 0;max-width:60ch}
+html.modern body .mx .mx-kicker{font:400 12px/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace!important;text-transform:uppercase;letter-spacing:calc(.06em*var(--ls,1));color:var(--accent)!important;margin-bottom:16px}
+html.modern body .mx .mx-kicker:before{content:'';display:inline-block;vertical-align:middle;width:28px;height:1px;background:currentColor;margin-right:12px}
+html.modern body .mx .mx-kicker b{font:inherit!important;color:inherit;font-variant-numeric:tabular-nums}
+html.modern body .mx .tiles{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 48px}
+html.modern body .mx .tiles a.tile{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;grid-row:auto;gap:0;padding:28px;border:1px solid var(--edge)!important;border-radius:16px;background:var(--sheet)!important;text-align:left;color:var(--ink);box-shadow:none!important;transition:border-color .16s;min-height:0}
+html.modern body .mx .tiles a.tile:first-child{background:var(--wash)!important;border-color:transparent!important}
+html.modern body .mx .tiles a.tile:hover{border-color:var(--accent)!important;transform:none!important}
+html.modern body .mx .tiles a.tile>*{grid-column:1!important;grid-row:auto!important;margin:0}
+html.modern body .mx .tiles a.tile :is(.tile-viz,.tile-cl,.tile-chips){display:none!important}
+html.modern body .mx .tiles .tile-top{display:block;padding:0;border:0;background:none}
+html.modern body .mx .tiles .kicker{display:block!important;margin:0;color:var(--accent)!important}
+html.modern body .mx .tiles .kicker:before{display:none}
+html.modern .game-study{width:100%;height:clamp(150px,15vw,216px);margin:16px 0!important;color:var(--accent)}
+html.modern body .mx .tiles .tile-t{font:630 var(--fs-num)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em;text-transform:none;color:var(--ink)}
+html.modern body .mx .tiles .tile-d{font-size:16px;line-height:var(--lh-body);color:var(--sub);padding:12px 0 24px;max-width:52ch}
+html.modern body .mx .tiles .tile-go{display:flex;justify-content:space-between;align-items:center;gap:12px;background:none!important;padding:0;border:0;letter-spacing:0;font:400 var(--fs-sm)/var(--lh-body) var(--sans)}
+html.modern body .mx .tiles .played{color:var(--sub)}
+html.modern body .mx .tiles .solid{min-height:48px;font-size:16px;padding:0 24px}
+html.modern body .mx .tiles a.tile:hover .solid{background:var(--ink)}
+html.modern body .mx :is(.panel,.daily-card,.custom-card){background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0!important;padding:24px 0!important;box-shadow:none!important;margin:0 0 16px}
+html.modern body .mx .daily-card{background:var(--wash)!important;border:0!important;border-radius:16px!important;padding:28px!important}
+html.modern body .mx :is(.panel>h2,.dc-title,.dc-title.sm){font:630 var(--h2)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em;margin:0 0 12px;color:var(--ink);text-transform:none;background:none;padding:0;border:0}
+html.modern body .mx :is(.dc-tag,.dc-tag.alt){background:none!important;color:var(--accent)!important;padding:0;font:600 var(--fs-sm)/var(--lh-body) var(--sans)}
+html.modern body .mx .dc-top{gap:12px;margin-bottom:12px;font-size:var(--fs-sm)}
+html.modern body .mx :is(button,.tab,a.badge){border:1px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font:600 var(--fs-sm)/var(--lh-snug) var(--sans);letter-spacing:0;min-height:44px;padding:0 18px;text-transform:none;transition:background-color .16s,border-color .16s;text-decoration:none!important}
+html.modern body .mx a.badge{display:inline-flex;align-items:center}
+html.modern body .mx .badge:empty{display:none}
+html.modern body .mx :is(button,.tab,a.badge):hover{border-color:var(--ink);background:none;color:var(--ink)}
+html.modern body .mx :is(.tab,button):is(.on,[aria-pressed=true]){background:var(--ink)!important;color:var(--paper)!important;border-color:var(--ink)}
+html.modern body .mx button.primary{background:var(--accent)!important;color:var(--paper)!important;border-color:var(--accent);font-size:16px;min-height:48px;padding:0 24px}
+html.modern body .mx button.primary:hover{background:var(--ink)!important;border-color:var(--ink)}
+html.modern body .mx button:disabled{opacity:.5}
+html.modern body .mx table{border-collapse:collapse;width:100%}
+html.modern body .mx :is(th,td){font:400 16px/var(--lh-body) var(--sans)!important;border:0;border-bottom:1px solid var(--edge);padding:12px 8px 12px 0;background:none;color:var(--ink)}
+html.modern body .mx th{font-size:var(--fs-sm)!important;font-weight:500!important;color:var(--sub);text-transform:none;letter-spacing:0}
+html.modern body .mx .board :is(th,td):first-child{display:none}
+html.modern body .mx .stat{display:flex;gap:0 32px;flex-wrap:wrap;background:none;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:0 0 16px;margin-bottom:24px}
+html.modern body .mx .stat>div{background:none;border:0;padding:0}
+html.modern body .mx .stat span{font:400 var(--fs-sm)/var(--lh-body) var(--sans)!important;letter-spacing:0;text-transform:none;color:var(--sub);display:block}
+html.modern body .mx .stat strong{font:600 var(--fs-h2)/var(--lh-tight) var(--sans)!important;letter-spacing:-.03em}
+html.modern body .mx input[type=text]{border:0;background:none;color:var(--ink);font:400 16px/var(--lh-body) var(--sans)!important;min-height:48px}
+html.modern body .mx .guess{border:1px solid var(--edge);border-radius:8px;background:var(--sheet)!important}
+html.modern body .mx .guess:focus-within{border-color:var(--accent)}
+html.modern body .mx .guess .pfx{background:none!important;color:var(--sub)!important;font:400 var(--fs-sm)/var(--lh-body) var(--sans);letter-spacing:0;border:0}
+html.modern body .mx .dc-board{background:none!important;border:0!important;padding:8px 0 0!important}
+html.modern body .mx .lbbox{background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0;padding:24px 0 0!important;margin-top:24px}
+html.modern body .mx pre.share{background:var(--wash);color:var(--ink);border:0;border-radius:8px;font:400 var(--fs-sm)/var(--lh-body) 'IBM Plex Mono','IBM Plex Mono Fallback',monospace;padding:16px}
+html.modern body .mx .reveal{border:0;border-top:1px solid var(--edge);border-radius:0;background:none;padding:24px 0 0}
+html.modern body .mx .meter{border:0;border-radius:999px;overflow:hidden;background:var(--edge)}
+html.modern body .mx .meter .unlock{background:color-mix(in srgb,var(--accent) 32%,var(--paper))}
+html.modern body .mx .hint{font-size:var(--fs-sm);color:var(--sub)}
+html.modern body .mx .art{border-radius:8px;border:1px solid var(--edge)}
+html.modern body .mx .panel>*{margin-inline:0!important}
+html.modern body .mx .tile:before,html.modern body .mx .tile:after{display:none!important}
+html.modern body .mx .credits summary{background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;font:600 16px/var(--lh-body) var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+html.modern body .mx .credits :is(p,div){font-size:var(--fs-sm);line-height:var(--lh-body);padding-inline:0;margin-inline:0}
+html.modern body .mx .clues{background:none;border:0;padding:0}
+}

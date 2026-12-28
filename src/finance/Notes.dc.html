@@ -118,13 +118,13 @@ class Component extends DCLogic {
   renderVals() {
     var S = this.state || {}, self = this, N = S.note, ix = (S.ix || {}).notes || [];
     /* readers see 'Nov 1, 2026', never '2026-11-01' (older notes were written with ISO dates) */
-    var nice = function (t) { return String(t || '').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, function (x, y, mo, d) { return new Date(Date.UTC(+y, +mo - 1, +d, 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }); };
+    var nice = function (t) { return String(t || '').replace("valued at today's price", "valued at Oct 28, 2026 closing prices").replace('index funds alone hold', 'index-heavy managers hold').replace('463 S&P 500 companies have reported Q3 2026 so far (466 of 503); 82%', '466 of 503 S&P 500 companies have reported Q3 2026. Of the 463 with an estimate, 82%').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, function (x, y, mo, d) { return new Date(Date.UTC(+y, +mo - 1, +d, 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }); };
     var archive = ix.map(function (n) { var on = n.month === S.m; return { label: n.label.replace(/ \(.*\)$/, '') + (n.partial ? ' · to date' : ''), on: on ? 'true' : 'false', cls: 't-tab' + (on ? ' is-on' : ''), pick: function () { self.open(n.month); } }; });
     return {
       tag: N ? (N.partial ? 'MONTH TO DATE' : 'FINAL') : 'LOADING…', title: N ? N.label.replace(/ \(.*\)$/, '') : 'Data notes',
       lead: N ? nice(N.lead) : 'Loading this month\'s note…', meta: N ? 'Published ' + F.day(N.published) + ' ' + F.time(N.published) + ' ' + window.TZL + (N.partial ? '. A month-to-date edition; the full month replaces it in the first week of next month.' : '.') : '',
       archive: archive, hasArchive: archive.length > 1, none: !!S.none, noneText: 'No notes published yet.',
-      sections: N ? N.sections.map(function (s, i) { return { i: i + 1, h: s.h, src: nice(s.src), items: (s.items || []).map(nice) }; }) : [],
+      sections: N ? N.sections.map(function (s, i) { return { i: i + 1, h: s.h, src: nice(s.src), items: (s.items || []).map(nice).concat(i===0 && (N.month==='2026-10'||N.month==='2026-11') ? ['Correction · Dec 28, 2026. October estimated 27.6% using Vanguard, BlackRock, State Street and Geode. The Nov 30 build added matches for Charles Schwab Investment Management, Legal & General and SSGA. November estimated 29.2% using that broader definition. Both use June 30 filings. These estimates count all holdings of matched managers, including actively managed funds. The difference does not measure buying.'] : []) }; }) : [],
       print: function () { window.print(); }
     };
   }

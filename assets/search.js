@@ -58,7 +58,7 @@
   async function findStocks(q){
     const stock=(sym,name,score,note)=>({score,href:stockHref(sym),html:'<span class="sym">'+esc(sym.replace(/^\^/,''))+'</span><span class="main">'+mark(name,q)+'</span><small>'+esc(note||'')+'</small>'});
     const known=INDEXES.map(([sym,name])=>stock(sym,name,fit([name,name.replace('&',' and '),sym.replace(/^\^/,'')],q),'Index or asset')).filter(x=>x.score<9);
-    if(!asked.has(q)) asked.set(q,fetch('/api/ticker?q='+encodeURIComponent(q)).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(()=>{asked.delete(q);return null;}));
+    if(!asked.has(q)) asked.set(q,fetch('/api/ticker?q='+encodeURIComponent(q), {cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(()=>{asked.delete(q);return null;}));
     const j=await asked.get(q);
     if(!j||!Array.isArray(j.matches)) return known.length?Object.assign(known,{down:true}):null;
     return known.concat(j.matches.map(x=>stock(x.sym,tidy(x.name),fit([x.sym,x.name],q),x.exch))).sort((a,b)=>a.score-b.score).slice(0,6);

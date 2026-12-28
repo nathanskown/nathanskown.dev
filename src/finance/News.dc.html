@@ -181,7 +181,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 
 <div class="modern-only" data-extra="feed" style="flex: 999 1 600px; min-width: 0"></div>
-<section class="classic-only" aria-label="Headline feed" aria-live="polite" style="flex: 999 1 600px; min-width: 0; background: #0A0704; border: 1px solid #382811; border-radius: 0; overflow: hidden">
+<div class="sr" role="status">{{resultCount}}</div>
+<section class="classic-only" aria-label="Headline feed" style="flex: 999 1 600px; min-width: 0; background: #0A0704; border: 1px solid #382811; border-radius: 0; overflow: hidden">
 <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
 <a href="{{it.link}}" target="_blank" rel="noopener" style="{{it.rowStyle}}">
 <span class="hl-time" style="font-family: 'IBM Plex Mono', monospace; font-size:var(--fs); color: #A87933; width: 66px; flex: none; padding-top: 2px">{{it.time}}</span>
@@ -313,7 +314,7 @@ class Component extends DCLogic {
     /* fresher items from the Worker (its own RSS fetch, ~1 min cache); merged under the hourly file's items */
     var pullLive = function () {
       if ((self.state || {}).paused || document.hidden) return;
-      fetch('/api/live?part=news').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (lv) {
+      fetch('/api/live?part=news', {cache:'no-cache'}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (lv) {
         var st = self.state || {};
         self.setState({ liveAt: Date.now() });
         if (!st.items || !lv.items || !lv.items.length) return;
@@ -443,7 +444,7 @@ class Component extends DCLogic {
       watchPressed: watchOnly ? 'true' : 'false', notablePressed: notableOnly ? 'true' : 'false',
       watchStyle: toggle(watchOnly), notableStyle: toggle(notableOnly),
       tabs: tabDefs.map(function (t) { return { label: t[1], count: counts[t[0]], countColor: t[0] === tab ? '#2A1D08' : '#C99442', pressed: t[0] === tab ? 'true' : 'false', pick: function () { saveNP({ tab: t[0] }); }, btnStyle: btn(t[0] === tab) }; }),
-      hasUnseen: unseen > 0, unseenShort: unseen + ' new', unseenText: unseen + ' new since you opened this page', markSeen: function () { self.setState({ unseen: 0 }); },
+      resultCount: matched.length + " headlines match", hasUnseen: unseen > 0, unseenShort: unseen + ' new', unseenText: unseen + ' new since you opened this page', markSeen: function () { self.setState({ unseen: 0 }); },
       items: items, empty: !!st.items && items.length === 0, top: top, watch: watch, sched: sched, noSched: !sched.length,
       sourceList: sources.join(', ') || 'press wires, SEC EDGAR and financial publications'
     };

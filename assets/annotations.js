@@ -1,5 +1,5 @@
 window.pageExtra=c=>{
- const q=c.state.q,ch=q?.charts?.[c.eventRange],svg=document.querySelector('svg[data-series]');
+ const q=c.state?.q,ch=q?.charts?.[c.eventRange],svg=document.querySelector('svg[data-series]');
  const host=document.querySelector('[data-extra=explore]');
  if(host)window.quoteExplorer?.(host,q,c.eventRange,svg);
  if(!svg||!ch?.t?.length)return;

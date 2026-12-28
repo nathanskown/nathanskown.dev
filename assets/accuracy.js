@@ -197,7 +197,7 @@ function pickList(c){
   ${rows.length>10?`<button class="more" id="all" aria-expanded="${S.all}">${S.all?'Show the latest 10 only':'Show all '+count(rows.length)+' results by date'}</button>`:''}
   ${d.n>d.graded.length?`<p class="sub">Every graded pick counts in the accuracy above: ${count(d.n)} this season, right and wrong. Game by game, this page keeps the latest 40 per league, so an older day can be missing some games.</p>`:''}`;
   box.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{S.show=b.dataset.show;S.open=null;keep();done();box.querySelector(`[data-show=${S.show}]`).focus({preventScroll:true})});
-  const more=box.querySelector('#all');if(more)more.onclick=()=>{S.all=!S.all;S.open=null;keep();done();const b=box.querySelector('#all');if(S.all){box.querySelectorAll('.r')[10]?.focus({preventScroll:true})}else{b.focus({preventScroll:true});box.scrollIntoView({block:'start'})}};
+  const more=box.querySelector('#all');if(more)more.onclick=()=>{S.all=!S.all;S.open=null;keep();done();const b=box.querySelector('#all');if(S.all){const target=box.querySelectorAll('.r')[10],day=target?.closest('details');if(day)day.open=true;(target||b).focus()}else{b.focus({preventScroll:true});box.scrollIntoView({block:'start'})}};
   box.querySelector('select').onchange=e=>{const day=e.target.value;if(!day)return box.scrollIntoView({block:'start'});if(!S.all||!S.open?.includes(day)){S.all=true;S.open=[...(S.open||by(rows).slice(0,2).map(x=>x[0])),day];keep();done()}const at=[...box.querySelectorAll('details')].find(x=>x.dataset.day===day);at.open=true;box.querySelector('select').value=day;at.querySelector('summary').focus({preventScroll:true});at.scrollIntoView({block:'start',behavior:Extra.calm()?'auto':'smooth'})};
   watch(box)
  }

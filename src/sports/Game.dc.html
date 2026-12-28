@@ -62,7 +62,7 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px">
 <sc-for list="{{pick.games}}" as="g" hint-placeholder-count="6">
 <a class="s-card" href="{{g.href}}">
-<div class="s-line"><span class="s-team"><img class="s-logo" width="22" height="22" src="{{g.aLogo}}" alt="">{{g.away}}</span><span class="hi">{{g.as}}</span><span class="s-team"><img class="s-logo" width="22" height="22" src="{{g.hLogo}}" alt="">{{g.home}}</span><span class="hi">{{g.hs}}</span></div>
+<div class="s-line"><span class="s-team"><sc-if value="{{g.aLogo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{g.aLogo}}" alt=""></sc-if>{{g.away}}</span><span class="hi">{{g.as}}</span><span class="s-team"><sc-if value="{{g.hLogo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{g.hLogo}}" alt=""></sc-if>{{g.home}}</span><span class="hi">{{g.hs}}</span></div>
 <div style="{{g.stStyle}}; font-size:var(--fs); margin-top: 4px">{{g.status}}</div>
 </a>
 </sc-for>
@@ -84,7 +84,7 @@
 <sc-if value="{{g.note}}" hint-placeholder-val="{{false}}"><div class="t-th" style="margin-top: 6px">{{g.note}}</div></sc-if>
 <div class="s-match" style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px">
 <a class="s-side" href="{{g.away.href}}" style="display: flex; align-items: center; gap: 12px; min-width: 0">
-<img class="s-hero-logo" width="200" height="200" src="{{g.away.logo}}" alt="">
+<sc-if value="{{g.away.logo}}" hint-placeholder-val="{{true}}"><img class="s-hero-logo" width="200" height="200" src="{{g.away.logo}}" alt=""></sc-if>
 <span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">AWAY</span><span class="s-side-n" style="display: block; font-size: var(--fs-h2,22px); color: var(--wh); font-weight: 500">{{g.away.name}}</span><span class="s-side-a">{{g.away.abbr}}</span><span class="dim">{{g.away.sub}}</span></span>
 </a>
 <div style="text-align: center">
@@ -93,7 +93,7 @@
 </div>
 <a class="s-side s-side-h" href="{{g.home.href}}" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; text-align: right">
 <span style="min-width: 0"><span class="t-th" style="display: block; color: var(--hi)">HOME</span><span class="s-side-n" style="display: block; font-size: var(--fs-h2,22px); color: var(--wh); font-weight: 500">{{g.home.name}}</span><span class="s-side-a">{{g.home.abbr}}</span><span class="dim">{{g.home.sub}}</span></span>
-<img class="s-hero-logo" width="200" height="200" src="{{g.home.logo}}" alt="">
+<sc-if value="{{g.home.logo}}" hint-placeholder-val="{{true}}"><img class="s-hero-logo" width="200" height="200" src="{{g.home.logo}}" alt=""></sc-if>
 </a>
 </div>
 <div class="dim" style="margin-top: 12px; font-size:var(--fs); text-align: center">{{g.info}}</div>
@@ -108,7 +108,7 @@
 <div class="t-pb">
 <sc-if value="{{noLines}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{noLinesText}}</div></sc-if>
 <sc-if value="{{hasLines}}" hint-placeholder-val="{{true}}">
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Line score</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Line score"><table class="s-tbl"><caption class="sr">Line score</caption>
 <thead><tr><th scope="col">Team</th><sc-for list="{{heads}}" as="h" hint-placeholder-count="4"><th scope="col">{{h}}</th></sc-for><th scope="col">T</th></tr></thead>
 <tbody>
 <sc-for list="{{lineRows}}" as="r" hint-placeholder-count="2"><tr><th scope="row" class="l">{{r.abbr}}</th><sc-for list="{{r.lines}}" as="c" hint-placeholder-count="4"><td>{{c}}</td></sc-for><td class="hi">{{r.total}}</td></tr></sc-for>
@@ -151,7 +151,7 @@
 <sc-if value="{{pp.none}}" hint-placeholder-val="{{false}}"><div class="s-empty" style="margin-top: 10px">{{pp.noneText}}</div></sc-if>
 <sc-for list="{{pp.teams}}" as="t" hint-placeholder-count="2">
 <h3 style="margin: 14px 0 6px; font-size: var(--fs); letter-spacing: calc(.08em*var(--ls,1))">{{t.abbr}} <span class="dim" style="font-weight: 400; letter-spacing: 0">{{t.sub}}</span></h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{t.abbr}} {{t.sub}}</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="{{t.abbr}} {{t.sub}}"><table class="s-tbl"><caption class="sr">{{t.abbr}} {{t.sub}}</caption>
 <thead><tr><th scope="col" class="l">Player</th><th scope="col">Median</th><th scope="col">Middle 50%</th><th scope="col">Ceiling</th><th scope="col">Chance of reaching</th><th scope="col">Volume</th></tr></thead>
 <tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.player}} <span class="dim">{{r.pos}}</span></th><td style="color: var(--wh); font-weight: 600">{{r.median}}</td><td>{{r.range}}</td><td>{{r.ceil}}</td><td class="dim">{{r.ladder}}</td><td class="dim">{{r.vol}}</td></tr></sc-for></tbody>
 </table></div>
@@ -185,14 +185,14 @@
 </sc-if>
 <sc-for list="{{sg.teams}}" as="t" hint-placeholder-count="2">
 <h3 style="margin: 14px 0 6px; font-size: var(--fs); letter-spacing: calc(.08em*var(--ls,1))">{{t.abbr}}</h3>
-<div class="s-scroll" tabindex="0"><table class="{{sg.tcls}}"><caption class="sr">{{t.abbr}} skaters</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="{{t.abbr}} skaters"><table class="{{sg.tcls}}"><caption class="sr">{{t.abbr}} skaters</caption>
 <thead><tr><th scope="col" class="l">Player</th><th scope="col">Expected shots</th><th scope="col">Most likely</th><sc-for list="{{sg.heads}}" as="h"><th scope="col">{{h.t}}</th></sc-for><th scope="col">Ceiling</th><th scope="col">Spread</th><th scope="col">Anytime goal</th><th scope="col">Ice time</th><sc-if value="{{sg.canOut}}" hint-placeholder-val="{{true}}"><th scope="col">What if he sits</th></sc-if></tr></thead>
 <tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button> <span class="dim">{{r.pos}}</span><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><td>{{r.ceil}}</td><td class="dim">{{r.spread}}</td><td>{{r.pg}}</td><td class="dim">{{r.toi}}</td><sc-if value="{{r.canOut}}" hint-placeholder-val="{{true}}"><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">{{r.outLbl}}</button></td></sc-if></tr></sc-for></tbody>
 </table></div>
 </sc-for>
 <sc-if value="{{sg.hasG}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs); letter-spacing: calc(.08em*var(--ls,1))">Goalie saves</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Goalie saves</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Goalie saves"><table class="s-tbl"><caption class="sr">Goalie saves</caption>
 <thead><tr><th scope="col" class="l">Goalie</th><th scope="col">Shots faced</th><th scope="col">Save %</th><th scope="col">Expected saves</th><th scope="col">20+</th><th scope="col">25+</th><th scope="col">30+</th><th scope="col">35+</th><th scope="col">Note</th></tr></thead>
 <tbody><sc-for list="{{sg.goalies}}" as="g" hint-placeholder-count="2"><tr><th scope="row" class="l">{{g.player}} <span class="dim">{{g.team}}</span></th><td>{{g.shots}}</td><td>{{g.sv}}</td><td style="color: var(--wh); font-weight: 600">{{g.mean}}</td><td>{{g.s20}}</td><td>{{g.s25}}</td><td>{{g.s30}}</td><td>{{g.s35}}</td><td class="dim">{{g.note}}</td></tr></sc-for></tbody>
 </table></div>
@@ -223,7 +223,7 @@
 </sc-if>
 <sc-for list="{{tm.teams}}" as="t" hint-placeholder-count="2">
 <h3 style="margin: 14px 0 6px; font-size: var(--fs); letter-spacing: calc(.08em*var(--ls,1))">{{t.abbr}}</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{t.abbr}} box score</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="{{t.abbr}} box score"><table class="s-tbl"><caption class="sr">{{t.abbr}} box score</caption>
 <thead><tr><th scope="col" class="l">Player</th><th scope="col">Minutes</th><th scope="col">Expected attempts</th><th scope="col">Expected makes</th><th scope="col">Most likely</th><sc-for list="{{tm.heads}}" as="h"><th scope="col">{{h.t}}</th></sc-for><sc-if value="{{tm.canOut}}" hint-placeholder-val="{{true}}"><th scope="col">What if he sits</th></sc-if></tr></thead>
 <tbody><sc-for list="{{t.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><button type="button" class="s-linkbtn" onClick="{{r.showDist}}" aria-label="Show {{r.player}}'s full range">{{r.player}}</button><sc-if value="{{r.flag}}" hint-placeholder-val="{{false}}"><span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.flag}}</span></sc-if></th><td class="dim">{{r.min}}</td><td>{{r.a3}}</td><td style="color: var(--wh); font-weight: 600">{{r.mean}}</td><td>{{r.mode}}</td><sc-for list="{{r.cells}}" as="c"><td>{{c.v}}</td></sc-for><sc-if value="{{r.canOut}}" hint-placeholder-val="{{true}}"><td><button type="button" class="s-tab" style="min-height: 44px" onClick="{{r.outPick}}" aria-label="Mark {{r.player}} out">Out</button></td></sc-if></tr></sc-for></tbody>
 </table></div>
@@ -266,7 +266,7 @@
 <div class="t-pb">
 <sc-if value="{{noStats}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{noStatsText}}</div></sc-if>
 <sc-if value="{{hasStats}}" hint-placeholder-val="{{true}}">
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Team stats</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Team stats"><table class="s-tbl"><caption class="sr">Team stats</caption>
 <thead><tr><th scope="col">Stat</th><th scope="col">{{g.away.abbr}}</th><th scope="col">{{g.home.abbr}}</th></tr></thead>
 <tbody><sc-for list="{{stats}}" as="s" hint-placeholder-count="8"><tr><td class="l dim">{{s.k}}</td><td style="{{s.aStyle}}">{{s.a}}</td><td style="{{s.hStyle}}">{{s.h}}</td></tr></sc-for></tbody>
 </table></div>
@@ -421,7 +421,7 @@ class Component extends DCLogic {
     var g = S.g;
     if (!g) return Object.assign(base, { picker: false, ok: false, statusTag: S.err ? 'FEED UNAVAILABLE' : 'LOADING…', waiting: true, lgPick: 'Game.dc.html?lg=' + lg,
       waitText: S.err ? 'The live feed for this game did not respond. It may be too old or not posted yet; try again in a minute.' : 'Loading the game…' });
-    if (typeof document !== 'undefined') document.title = (g.away ? g.away.abbr : '') + ' at ' + (g.home ? g.home.abbr : '') + ' · Nathan Skown';
+
     var A = g.away || {}, H = g.home || {};
     var pre = g.state === 'pre';
     var side = function (t) {

@@ -652,10 +652,10 @@ test("public site unchanged: no family headers, no family cookie, same security 
   assertFamilyHeaders(www);
 });
 
-test("robots.txt keeps crawlers out; sitemap and public pages never mention the archive", () => {
+test("robots.txt, sitemap and public pages never advertise the private archive", () => {
   const root = new URL("../../", import.meta.url);
   const robots = readFileSync(new URL("robots.txt", root), "utf8");
-  assert.match(robots, /^Disallow: \/family$/m);
+  assert.doesNotMatch(robots, /\/family/i);
   assert.ok(!/family/i.test(readFileSync(new URL("sitemap.xml", root), "utf8")));
   for (const page of ["index.html", "about/index.html", "status/index.html", "under-the-hood/index.html", "wip/index.html", "404.html"]) {
     assert.ok(!/\/family\b|family-media/i.test(readFileSync(new URL(page, root), "utf8")), page);

@@ -1958,18 +1958,19 @@ return [o, V.cross(Y, Z), Y, Z];
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
     this.ump = new Person(this, { jersey: [0.3, 0.45, 0.66], pants: [0.2, 0.205, 0.215], under: [0.3, 0.45, 0.66], socks: [0.015, 0.015, 0.018], cleats: [0.012, 0.012, 0.014], skin: SKINS[1], hair: [0.05, 0.04, 0.035], lid: [0.012, 0.013, 0.018], lidSpec: 0.2, lidShin: 20, mask: true, chest: [0.3, 0.45, 0.66] }, { role: "ump", face: true });
     this.fielders = [];
-    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, skin: SKINS[mine.skin], faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: true }));
+    for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, skin: SKINS[mine.skin], faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: !c.preview }));
     // base runners: the club at bat, batting helmets on, one for each base
     const bat = top ? opp : team;
-    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: true, shadow: true }));
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: !c.preview, shadow: true }));
     // Reuse the home roster's materials across at-bats, including replays.
-    this.lineupFaces = [this.batter, ...this.runners].map((player,i) => ({
+    // The menu only shows the first hitter. A game builds the full roster.
+    this.lineupFaces = (c.preview ? [this.batter] : [this.batter, ...this.runners]).map((player,i) => ({
       head: player.head.mat, hair: player.hair.mat, skin: player.neck.mat,
       faceWidth: [.288,.299,.282,.293][i], faceHeight: [.45,.44,.456,.447][i]
     }));
     this.runners.forEach((p) => p.hide(true));
     // two of the home club's reserves, caps on, for the look past them from the dugout (railMates)
-    this.reserves = this.parkTier ? [] : [0, 1].map((k) => new Person(this, this.lookFor(team, true, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: true }));
+    this.reserves = this.parkTier ? [] : [0, 1].map((k) => new Person(this, this.lookFor(team, true, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: !c.preview }));
     this.reserves.forEach((p) => p.hide(true)); this.railOn = false;
     this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners, ...this.reserves];
     for (const player of this.people) {

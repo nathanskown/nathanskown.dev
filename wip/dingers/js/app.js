@@ -116,9 +116,12 @@
   const presentation = self.DingersPresentation;
   const pace = presentation.pacing();
   let stage = null, field = null;
-  try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { if (location.search.includes("debug")) console.warn(e.stack); stage = null; } // ?flat: test the no-3D view
-  if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
-  app.classList.toggle("no-3d", !stage); // the screens that sit beside the 3D park center themselves when there is none
+  function initPark() {
+    if (stage || field) return;
+    try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { if (location.search.includes("debug")) console.warn(e.stack); stage = null; } // ?flat: test the no-3D view
+    if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
+    app.classList.toggle("no-3d", !stage); // the screens that sit beside the 3D park center themselves when there is none
+  }
   if (/[?&]debug\b/.test(location.search) || /[?&]showcase=/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
   $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); goFlat(); });
   function goFlat() { // the 3D park is gone: carry on over the flat field
@@ -159,8 +162,8 @@
     oppTeam = look ? look.opp : TM.opponent(myTeam().id, seed || today());
     document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
     if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; field.homeAB = ab || field.homeAB; } return; }
-    const top = !!(ab && ab.top), key = [myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top].join("|");
-    if (key !== castKey) { castKey = key; stage.setCast({ top, team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
+    const preview = seed === "clubhouse", top = !!(ab && ab.top), key = [preview, myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top].join("|");
+    if (key !== castKey) { castKey = key; stage.setCast({ preview, top, team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
     if (ab) stage.setAB(ab);
     stage.ribbon(`${teamName(myTeam()).toUpperCase()}   ·   DINGERS   ·   ${jerseyName() ? jerseyName() + " " : "NUMBER "}${jerseyNum()}   ·   READ IT. TIME IT. WALK IT OFF.`);
   }
@@ -2515,8 +2518,25 @@
   SND.set(store.sound);
   $("soundBtn").setAttribute("aria-pressed", String(!!store.sound)); $("soundBtn").setAttribute("aria-label", store.sound ? "Sound on" : "Sound off");
   applyTeam(); trailKey(); stats();
-  show("home"); renderHome();
-  requestAnimationFrame(frame);
+  show("home");
+  // Paint the menu before allocating WebGL resources. Early input and deep links
+  // must still have a renderer before any gameplay handler runs.
+  function startPark() {
+    if (stage || field) return;
+    initPark();
+    if (app.dataset.screen === "home") {
+      show("home");
+      renderHome();
+    }
+    requestAnimationFrame(frame);
+  }
+  if (location.search) startPark();
+  else {
+    for (const type of ["pointerdown", "keydown", "click"]) {
+      window.addEventListener(type, startPark, {capture:true, once:true});
+    }
+    requestAnimationFrame(() => setTimeout(startPark, 0));
+  }
   { const q = new URLSearchParams(location.search), v = q.get("derby");
     if (v != null) {
       const key = q.get("round") || "";

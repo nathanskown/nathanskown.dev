@@ -189,7 +189,7 @@ function ownershipMap(c) {
     const stop = order.some(o => o.key === sel) ? sel : order[0]?.key;
     order.forEach((o, i) => {
       let b = blocks.get(o.key);
-      if (!b) { b = document.createElement('button'); blocks.set(o.key, b); b.onclick = () => { sel = sel === o.key ? null : o.key; draw(false); }; if (move) { b.style.opacity = 0; requestAnimationFrame(() => b.style.opacity = ''); } }
+      if (!b) { b = document.createElement('button'); blocks.set(o.key, b); b.onclick = e => { sel = e.detail && sel === o.key ? null : o.key; draw(false); b.focus({preventScroll:true}); }; if (move) { b.style.opacity = 0; requestAnimationFrame(() => b.style.opacity = ''); } }
       wall.append(b);
       const w = Math.max(2, o.w - 3), h = Math.max(2, o.h - 3), name = w > 54 && h > 26;
       b.className = 'b ' + o.kind + (w < 92 || h < 40 ? ' tiny' : '');

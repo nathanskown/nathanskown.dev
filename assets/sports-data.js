@@ -35,9 +35,10 @@
      ESPN files every game under its Eastern date (a 10 PM Pacific tip-off is still "Sunday"), so fetching,
      grouping and labeling all use that day; clock times are still shown in the visitor's own zone with a label. */
   var ETZ = 'America/New_York';
+  var nyFormatter;
   function etParts(d) {
     var o = {};
-    try { new Intl.DateTimeFormat('en-US', { timeZone: ETZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    try { (nyFormatter || (nyFormatter = new Intl.DateTimeFormat('en-US', { timeZone: ETZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })))
       .formatToParts(d).forEach(function (x) { o[x.type] = x.value; }); } catch (e) {}
     return o;
   }
@@ -129,7 +130,7 @@
   function get(url) {
     var hit = recent[url];
     if (hit && Date.now() - hit.at < 20000) return hit.p;
-    var p = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); });
+    var p = fetch(url,{cache:"no-cache"}).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); });
     recent[url] = { at: Date.now(), p: p };
     p.catch(function () { delete recent[url]; });
     return p;

@@ -17,7 +17,6 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#020402">
-<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=160826ef">
 <style>
@@ -92,10 +91,16 @@ a.cue{position:relative}
 a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 </style>
-<link rel="stylesheet" href="/assets/interior.css?v=984c7270">
-<script src="/assets/appearance.js?v=f2c0dd01"></script>
-<link rel="stylesheet" href="/assets/navigation.css?v=3e58aa35">
-</head>
+<link rel="stylesheet" href="/assets/interior.css?v=4c66098b">
+<link rel="stylesheet" href="/assets/interior-layout.css?v=e5fdd0b4">
+<link rel="stylesheet" href="/assets/interior-responsive.css?v=cb8f6e21">
+<script src="/assets/appearance.js?v=a74442b3"></script>
+<link rel="stylesheet" href="/assets/navigation.css?v=73c87ff1">
+<style>@media(max-width:600px){
+#srcRows,#srcRows tr,#srcRows th,#srcRows td,table:has(#srcRows){display:block;min-width:0!important;width:auto!important;white-space:normal!important;overflow-wrap:anywhere}
+table:has(#srcRows) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#srcRows tr{margin-bottom:16px} #srcRows td:last-child:before{content:"Refresh · "}
+}</style></head>
 <body>
 <script src="/assets/interior.js?v=4d7dbefa"></script>
 <link rel="stylesheet" href="/assets/fieldnotes.css?v=675da659"><script defer src="/assets/fieldnotes.js?v=6bcd6780"></script>
@@ -146,19 +151,19 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <div class="step"><b>4 · Edge</b><span>Files are served from Cloudflare's network. A small server answers live requests: any US ticker, live scoreboards, the music leaderboard.</span></div>
 <div class="step"><b>5 · Your browser</b><span>Pages draw charts, odds and projections from those files. Times show in your own time zone.</span><span class="live" id="flowNow"></span></div>
 </div>
-<p class="note">No paid data and no scraping of pages whose terms forbid it. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
+<p class="note">No scraping of pages whose terms forbid it. Market prices are delayed: quote pages are about 15 minutes behind the exchange, and the hourly market files can be up to an hour older than that. Nothing here is investment advice.</p>
 </div>
 </section>
 
 <section aria-labelledby="h-model">
 <h2 id="h-model">Is the sports model any good?</h2>
 <div class="pb">
-<p class="note" style="margin:0 0 12px;color:var(--hi)">The house model rates every team from game results alone, then projects each game before it starts. Every forecast is saved before kickoff and graded after the final; none is back-filled. This is the live record so far.</p>
+<p class="note" style="margin:0 0 12px;color:var(--hi)">The house model rates every team using game results and league-specific inputs such as expected goals, player availability and starting pitchers, then projects each game before it starts. Every forecast is saved before kickoff and graded after the final; none is back-filled. This is the live record so far.</p>
 <div class="cards" id="trk"></div>
 <div class="two">
 <div><svg class="cal" id="cal" viewBox="0 0 560 250" role="img" aria-label="Calibration chart"></svg>
 <p class="note">Calibration: when the model gave a team a given chance, how often that team actually won. A well-calibrated model sits on the diagonal. Small buckets are noisy.</p></div>
-<div class="wrap" tabindex="0"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning.</caption>
+<div class="wrap" tabindex="0" role="region" aria-label="Model settings"><table><caption class="note" style="caption-side:bottom;text-align:left">Settings are fit on past seasons and kept only if they beat the simple version on later seasons the fit never saw. "Held-out games" are the games in those unseen test seasons. "Better than simple" is how much lower the prediction error (log loss) was on them than a plain rating with no tuning.</caption>
 <thead><tr><th scope="col">League</th><th scope="col" class="r">Fit on</th><th scope="col" class="r">Held-out games</th><th scope="col" class="r">Better than simple</th></tr></thead><tbody id="fit"></tbody></table></div>
 </div>
 <p class="note"><a href="/sports/track-record/">Full track record</a> · <a href="/sports/methodology/">How the model works</a></p>
@@ -167,9 +172,10 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 
 <section aria-labelledby="h-src">
 <h2 id="h-src">Sources and what they feed</h2>
-<div class="pb wrap" tabindex="0" aria-label="Scrolls sideways"><table aria-label="Sources and what they feed">
+<div class="pb wrap" tabindex="0" role="region" aria-label="Sources and refresh schedules"><table aria-label="Sources and what they feed">
 <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Refresh</th></tr></thead>
 <tbody id="srcRows">
+<tr><th scope="row">The Odds API</th><td>Market lines for internal comparisons with sports forecasts. No betting lines are displayed.</td><td>Daily when available</td></tr>
 <tr><th scope="row">SEC EDGAR</th><td>Quarterly financials (XBRL), insider Form 4s, 8-Ks and the earnings press releases filed with them, 13D/G, quarterly 13F holdings, company fundamentals for the screener, share counts from filing cover pages; the day each company filed results a year earlier, for estimated report dates (marked *) when no calendar has one</td><td>daily · quarterly</td></tr>
 <tr><th scope="row">Yahoo Finance</th><td>Delayed prices (about 15 minutes), charts and futures; stock split dates; headline feeds</td><td>quote pages on demand · market files hourly, trading hours</td></tr>
 <tr><th scope="row">FRED (St. Louis Fed)</th><td>Inflation, jobs, growth, rates and spreads on the macro page</td><td>daily</td></tr>
@@ -339,7 +345,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   // unfinished projects are named only under /wip/ (same list in worker/snapshot.js)
   var WIP = /\/wip\b|\bwip\b|Dingers|Derby|Zombie|Redrawn|Breach|Please Hold|Nuke/i;
   // the log is for visitors: no working labels, and no housekeeping of the private data store
-  var HOUSE = /private (data )?repo/i;
+  var HOUSE = /private (data )?repo|\b(clubhouse|walk-up|at-bats?|cutscenes?|batting|dugout|Dingers|jerseys|career mode|career saves?|pitcher|home run|baseball game)\b/i;
   function tidy(m) { m = String(m).replace(/^(draft \d+|fix):\s*/i, ''); return m.charAt(0).toUpperCase() + m.slice(1); }
   function showLog(items) {
     $('log').innerHTML = items.length ? items.map(function (x) {

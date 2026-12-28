@@ -152,7 +152,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div style="flex: 1 1 420px; min-width: 0">
 <form onSubmit="{{onSubmit}}" style="display: flex; gap: 8px">
 <label for="ownTicker" class="sr">Ticker</label>
-<input id="ownTicker" type="text" value="{{draft}}" onChange="{{onDraft}}" placeholder="Enter a tracked ticker, e.g. AAPL" autocomplete="off" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 48px; padding: 0 16px; border-radius: 0; border: 1px solid #8A6326; background: #0E0A05; color: #FFD89D; font-family: 'IBM Plex Mono', monospace; font-size: 16px; text-transform: uppercase">
+<input id="ownTicker" type="text" value="{{draft}}" onChange="{{onDraft}}" placeholder="Ticker, e.g. AAPL" autocomplete="off" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 48px; padding: 0 16px; border-radius: 0; border: 1px solid #8A6326; background: #0E0A05; color: #FFD89D; font-family: 'IBM Plex Mono', monospace; font-size: 16px; text-transform: uppercase">
 <button type="submit" style="height: 48px; padding: 0 20px; border-radius: 0; border: 1px solid #FFB84D; background: #FFB84D; color: #000000; text-shadow: none; font-family: inherit; font-weight: 600; font-size: var(--fs-md); cursor: pointer">Look up</button>
 </form>
 <div class="own-chips" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px">
@@ -224,7 +224,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 
 <section class="t-card" aria-label="Index vs active ownership" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <h2 style="margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Index funds vs. active managers</h2>
-<div style="color: #A87933; font-size:var(--fs); margin-bottom: 14px">% of shares outstanding held by 13F filers · index = Vanguard, BlackRock, State Street, Geode</div>
+<div style="color: #A87933; font-size:var(--fs); margin-bottom: 14px">% of shares outstanding held by 13F filers · index managers include Vanguard, BlackRock, State Street, Geode and others</div>
 <div aria-hidden="true" style="display: flex; height: 14px; border-radius: 0; overflow: hidden; gap: 2px; margin-bottom: 14px">
 <sc-for list="{{d.mix}}" as="m" hint-placeholder-count="6"><div style="{{m.segStyle}}"></div></sc-for>
 </div>
@@ -327,7 +327,7 @@ class Component extends DCLogic {
     DC.load('/data/finance/ownership/index.json').then(function (j) {
       self.setState({ index: j });
       var s0 = self.state || {};
-      var t = String(s0.sym || s0.ticker || (j.tickers[0] || {}).sym || '').toUpperCase();
+      var t = String(s0.sym || s0.ticker || '').toUpperCase();
       if (t) self.go(t);
     }).catch(function () { self.setState({ err: true }); });
   }
@@ -342,7 +342,7 @@ class Component extends DCLogic {
     DC.load('/data/finance/ownership/' + encodeURIComponent(t) + '.json').then(function (d) {
       self.setState({ d: d, notFound: null });
       // pages outside the core list have no saved price: fetch one so the value column fills in
-      if (!d.price && !d.pxEnd) fetch('/api/quote?part=lite&sym=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!d.price && !d.pxEnd) fetch('/api/quote?part=lite&sym=' + encodeURIComponent(t), {cache:'no-cache'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var px = j && j.quote && j.quote.price;
         if (!px || (self.state || {}).ticker !== t) return;
         d.price = px; d.livePrice = true;
@@ -373,8 +373,8 @@ class Component extends DCLogic {
     var base = { recentChips: recentChips, hasRecent: recentChips.length > 0, ticker: st.ticker || '', draft: draft, chips: chips, liveTag: F.updated(D ? D.updated : idx.updated),
       onDraft: function (e) { self.setState({ draft: e.target.value }); },
       onSubmit: function (e) { if (e && e.preventDefault) e.preventDefault(); self.go(draft || st.ticker); },
-      found: !!D, missing: !D && (!!st.notFound || !!st.err),
-      missingTitle: st.err ? '13F data is still being built' : (st.notFound ? 'No 13F page for ' + st.notFound : ''),
+      found: !!D, missing: !D && (!st.ticker || !!st.notFound || !!st.err),
+      missingTitle: !st.ticker && !st.err && !st.notFound ? 'Choose a company' : st.err ? '13F data is still being built' : (st.notFound ? 'No 13F page for ' + st.notFound : ''),
       missingText: st.err ? 'The first build reads eight quarters of SEC 13F data sets and takes about 20 minutes. Check back shortly.' : 'Pages cover ' + ((idx.all || []).length ? F.n(idx.all.length, 0) + ' ' : '') + 'US-listed stocks with at least 30 institutional (13F) holders. Smaller companies, funds without a 13F-reportable CUSIP, and tickers that could not be matched to a CUSIP are left out.',
       d: { tiles: [], trend: [], mix: [], top: [], buyers: [], sellers: [] } };
     if (!D) return base;
@@ -389,7 +389,7 @@ class Component extends DCLogic {
       { label: 'Index fund share', value: T.passive === null || T.passive === undefined ? '—' : F.n(T.passive, 1) + '%', sub: 'passive ownership', color: '#FFD89D' }
     ];
     var vals = D.trend.map(function (q) { return q.inst; }).filter(function (v) { return v !== null; });
-    var lo = vals.length ? Math.floor(Math.min.apply(null, vals) - 6) : 0, hi = vals.length ? Math.ceil(Math.max.apply(null, vals)) : 1;
+    var lo = 0, hi = vals.length ? Math.ceil(Math.max.apply(null, vals)) : 1;
     var trend = D.trend.map(function (q, k) {
       var d = new Date(q.p + 'T12:00:00Z');
       return { l: 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + "'" + String(d.getUTCFullYear()).slice(2), v: q.inst === null ? '—' : q.inst.toFixed(1) + '%', c: F.n(q.holders, 0),

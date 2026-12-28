@@ -1,0 +1,115 @@
+@media screen{
+/* text in the generated pages: sentence case, normal spacing */
+html.modern body .t main :not(h1,h2,h3,strong,.kicker,.kicker *,.q-price *){letter-spacing:0!important}
+html.modern body .t main :not(.kicker,.kicker *,.f-kicker,.s-kicker){text-transform:none!important}
+html.modern .kicker{display:block}
+html.modern .kicker:before{display:inline-block;vertical-align:middle;margin-right:12px}
+html.modern .kicker span[aria-hidden]{opacity:.7;margin:0 4px}
+html.modern body .t main :is(.t-card,.t-panel)>*{margin-inline:0!important}
+html.modern body .t main .f-stat:after{display:none!important}
+
+/* the one filled block a page may use to point at its main tool */
+html.modern .feature{background:var(--wash);border-radius:16px;padding:24px}
+html.modern .feature .kicker{margin-bottom:12px}
+html.modern .feature h2{font:630 var(--fs-num)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em!important;margin:0 0 12px!important;color:var(--ink)}
+html.modern .feature p{margin:0 0 20px;font-size:16px;line-height:var(--lh-body);color:var(--ink)}
+
+@media(max-width:960px){
+ html.modern body .t .s-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ html.modern .kicker:before,html.modern body .mx .mx-kicker:before{width:20px;margin-right:10px}
+ html.modern .s-lead{padding:20px 0 16px!important;gap:8px}
+ html.modern .s-lead h1{max-width:8ch!important}
+ html.modern .s-lead .meta{font-size:var(--fs-sm);margin-top:8px;white-space:nowrap}
+ html.modern .s-lead sports-orbit{flex:0 1 150px;height:104px;width:auto}
+ html.modern .s-lead>div{flex:1 1 0;min-width:0}
+ html.modern .s-tools{padding:8px 0;margin-right:-20px;overflow-x:auto;scrollbar-width:none;padding-right:20px;gap:8px}
+ html.modern .s-seg{flex:none}
+ html.modern body .t .s-seg .s-tab{padding:0 13px}
+ html.modern .s-seg,html.modern .s-seg>div{gap:4px}
+ html.modern .s-follow{flex:none;padding:0 8px}
+ html.modern .s-status{padding-top:8px}
+ html.modern body .t .s-wrap nav[aria-label=Leagues]{margin-top:-6px}
+ html.modern body .t .s-cols{margin-top:0}
+ html.modern body .t .s-cols>div .t-ph{padding:12px 0 8px!important}
+ html.modern body .t .sb{gap:0 10px;grid-template-columns:minmax(0,1fr) 112px}
+ html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 44px}
+ html.modern body .t .sb:not(.is-live,.is-final)>.s-line:has(>.s-star){grid-template-columns:32px minmax(0,1fr) 0}
+ html.modern body .t .sb .s-team{gap:8px}
+ html.modern body .t .sb .s-sc{font-size:22px!important}
+ html.modern body .t .sb>div>span:has(>.s-pill){display:contents!important}
+ html.modern body .t .sb .s-pill{grid-column:2;grid-row:1;align-self:center;padding-right:18px}
+ html.modern body .t .sb:has(>.hi) .s-pill{grid-row:2}
+ html.modern body .t .sb>div>span>:is(.s-sit,.dim){grid-column:1/-1;grid-row:3;padding:0 0 4px 36px}
+ html.modern body .t .sb:not(.is-live,.is-final)>div>span>.dim{grid-column:2;grid-row:2;align-self:center;padding:0}
+ html.modern body .t .sb .s-go{grid-column:2;grid-row:1;justify-self:stretch;justify-content:flex-end}
+ html.modern body .t .sb .s-cta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html.modern body .mx .mx-hero{padding:20px 0 16px}
+ html.modern body .mx .mx-kicker{margin-bottom:10px}
+ html.modern body .mx .mx-lede{margin-top:10px}
+ html.modern body .mx .tiles{grid-template-columns:1fr;gap:16px;margin-bottom:32px}
+ html.modern body .mx .tiles a.tile{padding:18px}
+ html.modern .game-study{height:92px;margin:4px 0!important}
+ html.modern body .mx .tiles .tile-d{padding:8px 0 16px}
+ html.modern body .mx .daily-card{padding:20px!important}
+ html.modern body .mx .stat{gap:8px 24px}
+}
+}
+
+/* Small phones: a name too long to sit beside its score shows as the team's abbreviation (still read out in full). */
+@media screen and (max-width:440px){
+ html.modern body .t .sb .s-team{font-size:var(--fs-md)!important;gap:7px}
+ html.modern body .t .sb .fit-2{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
+ html.modern body .t .sb .fit-2+.s-ab{display:inline!important}
+}
+@media screen and (max-width:384px){
+ html.modern body .t .sb .fit-1{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
+ html.modern body .t .sb .fit-1+.s-ab{display:inline!important}
+ html.modern body .t .sb .s-team:has(.s-rank){gap:5px}
+}
+@media screen and (max-width:345px){
+ html.modern body .t .sb{column-gap:6px}
+ html.modern body .t .sb>.s-line:has(>.s-star){grid-template-columns:28px minmax(0,1fr) 42px;column-gap:3px}
+ html.modern body .t .sb .s-star{margin-left:-4px}
+ html.modern body .t .sb .s-rank{display:none}
+ html.modern body .t .sb .s-team{gap:5px}
+ html.modern body .t .sb .s-name{position:absolute;width:1px;min-width:0!important;height:1px;clip-path:inset(50%);white-space:nowrap!important}
+ html.modern body .t .sb .s-name+.s-ab{display:inline!important}
+ html.modern body .t .sb .s-ab{letter-spacing:-.03em}
+}
+
+@media screen{
+/* Career, About, Under the hood, Status, Editions: one hand-written page grammar */
+html.modern:is([data-section=career],[data-section=about],[data-section=under-the-hood],[data-section=status],[data-section=editions]) main{box-sizing:border-box;width:var(--measure);max-width:none;margin:0 auto;padding:0;font-size:16px}
+html.modern body>footer:not(#site-footer){width:var(--measure);max-width:none;margin:0 auto;padding:24px 0 0;font:400 var(--fs-sm)/var(--lh-body) var(--sans);color:var(--sub)}
+html.modern body>footer:not(#site-footer) a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+html.modern body>footer:has(a[href="/"]):not(#site-footer){display:none}
+html.modern[data-section=under-the-hood] body>footer:not(#site-footer){display:block}
+/* The WIP list and the Zombie Tower intro keep the Classic status line in a wrapper, so the rule above misses it and it stacked under the shared footer. */
+html.modern[data-section=wip]:has(.nk-wip-back,.nk-wip-preview) footer:has(>.nk-status){display:none}
+html.modern:not([data-section=career]) body>nav.bar{display:none}
+html.modern main>section:not(.hero){margin:0 0 48px;padding:0;border:0!important;background:none!important;border-radius:0!important}
+html.modern main>section>h2,html.modern .trace-h h2,html.modern .full h3{font:630 var(--h2)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em;text-transform:none;color:var(--ink);background:none!important;border:0;border-top:1px solid var(--edge)!important;border-radius:0!important;padding:28px 0 0;margin:0 0 20px;display:block}
+html.modern main h2 .sn{display:none}
+html.modern main .kicker+h2{border-top:0!important;padding-top:0}
+html.modern main>section:not(.hero)>.kicker{border-top:1px solid var(--edge);padding-top:28px;margin:0 0 12px}
+html.modern main .pb{padding:0}
+html.modern .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);grid-template-rows:auto auto 1fr;column-gap:40px;min-height:0;width:100%;max-width:none;padding:48px 0 40px;margin:0!important;align-content:center}
+html.modern .hero>*{grid-column:1;max-width:none!important}
+html.modern .hero .illustration{position:static!important;display:block;grid-column:2;grid-row:1/span 3;width:100%;height:clamp(300px,25vw,370px);align-self:center}
+html.modern .hero .lede,html.modern .hood-hero .lead{font-size:var(--fs-lg);line-height:var(--lh-body);color:var(--sub);margin:24px 0 0;max-width:34em!important;padding:0}
+html.modern .hero :is(.hero-grid,.by,.cue){display:none}
+html.modern .lede2{color:var(--sub);font-size:16px;margin:0 0 20px}
+html.modern .note{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body)}
+html.modern .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 32px}
+html.modern .n{background:none!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0!important;padding:16px 0 20px!important;opacity:1;transform:none}
+html.modern .n:before{display:none}
+html.modern .n .k{font:500 var(--fs-sm)/var(--lh-body) var(--sans);letter-spacing:0;text-transform:none;color:var(--sub)!important}
+html.modern .n .v{font:630 var(--fs-num)/var(--lh-tight) var(--sans)!important;letter-spacing:-.04em;margin:4px 0}
+html.modern .n .d{font-size:var(--fs-sm);color:var(--sub)}
+html.modern main table{font-size:15px}
+html.modern main :is(th,td){border-color:var(--edge)}
+html.modern main thead th{text-transform:none;letter-spacing:0;font-size:var(--fs-sm);color:var(--sub)}
+
+}

@@ -319,7 +319,7 @@ text-shadow:0 0 2px var(--hg),0 0 18px color-mix(in srgb,var(--hg) 45%,transpare
 .nk-tick-win{flex:1 1 auto;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
 .nk-tick-track{display:flex;width:max-content;height:100%;animation:nk-tape 70s linear infinite}
 .nk-tick:hover .nk-tick-track{animation-play-state:paused}
-.nk-tick.is-paused .nk-tick-track,.nk-tick:focus-within .nk-tick-track{animation-play-state:paused}
+.nk-tick.is-paused .nk-tick-track,.nk-tick:has(.nk-tick-win:focus-within) .nk-tick-track{animation-play-state:paused}
 .nk-tick-run{display:flex;align-items:stretch}
 .nk-tk{display:inline-flex;gap:6px;align-items:center;padding:0 16px;white-space:nowrap;color:var(--g);border-right:1px solid var(--line)}
 .nk-tk b{color:var(--hi);font-weight:500}
@@ -424,3 +424,6 @@ html:not(.js) .nk-jsonly,html:not(.js) .nk-x,html:not(.js) .nk-word-cur,html:not
 html:not(.js) .nk-word{white-space:normal}
 html:not(.js) .nk-word .nk-sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font-size:var(--fs-h1,44px);line-height:var(--lh-num,1)}
 html:not(.js) .nk #panel,html:not(.js) .nk [data-panel]{display:block !important}
+
+.terminal-paused *, .terminal-paused *::before,.terminal-paused *::after{animation-play-state:paused!important}
+#classicMotion{background:var(--bg,#080b0c);color:inherit;font:inherit;white-space:nowrap;border:1px solid currentColor;padding:3px 8px;cursor:pointer}

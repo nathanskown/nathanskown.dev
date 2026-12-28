@@ -68,12 +68,12 @@
 <sc-if value="{{luck.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{luck.noneText}}</div></sc-if>
 <sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
 <div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{luck.fk}}</span></div>
-<sc-for list="{{luck.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{luck.fk}}: </span>{{r.key}}</b></summary>
+<sc-for list="{{luck.folds}}" as="r" hint-placeholder-count="10"><details><summary><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"></sc-if><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{luck.fk}}: </span>{{r.key}}</b></summary>
 <dl><sc-for list="{{r.more}}" as="c" hint-placeholder-count="4"><div><dt>{{c.k}}</dt><dd style="{{c.st}}">{{c.v}}</dd></div></sc-for></dl><a href="{{r.href}}">Team page →</a></details></sc-for>
 </div></sc-if>
-<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{luck.title}}</caption>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0" role="region" aria-label="{{luck.title}}"><table class="s-tbl"><caption class="sr">{{luck.title}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Record</th><th scope="col">Margin / game</th><th scope="col">Wins the margin predicts</th><th scope="col">Luck (wins)</th><th scope="col">Record rank</th><th scope="col">House rank</th></tr></thead>
-<tbody><sc-for list="{{luck.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td>{{r.rec}}</td><td>{{r.mov}}</td><td>{{r.xw}}</td><td style="{{r.luckSt}}">{{r.luck}}</td><td>{{r.recRank}}</td><td>{{r.rank}}</td></tr></sc-for></tbody>
+<tbody><sc-for list="{{luck.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"></sc-if>{{r.name}}</a></th><td>{{r.rec}}</td><td>{{r.mov}}</td><td>{{r.xw}}</td><td style="{{r.luckSt}}">{{r.luck}}</td><td>{{r.recRank}}</td><td>{{r.rank}}</td></tr></sc-for></tbody>
 </table></div></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{luck.note}}</p>
 </div>
@@ -87,12 +87,12 @@
 <sc-if value="{{sos.none}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{sos.noneText}}</div></sc-if>
 <sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
 <div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{sos.fk}}</span></div>
-<sc-for list="{{sos.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{sos.fk}}: </span>{{r.key}}</b></summary>
+<sc-for list="{{sos.folds}}" as="r" hint-placeholder-count="10"><details><summary><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"></sc-if><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{sos.fk}}: </span>{{r.key}}</b></summary>
 <dl><sc-for list="{{r.more}}" as="c" hint-placeholder-count="4"><div><dt>{{c.k}}</dt><dd style="{{c.st}}">{{c.v}}</dd></div></sc-for></dl><a href="{{r.href}}">Team page →</a></details></sc-for>
 </div></sc-if>
-<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{sos.title}}</caption>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0" role="region" aria-label="{{sos.title}}"><table class="s-tbl"><caption class="sr">{{sos.title}}</caption>
 <thead><tr><th scope="col">Team</th><th scope="col">Rating</th><th scope="col">Played: avg opponent</th><th scope="col">Rank</th><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><th scope="col">Remaining: avg opponent</th><th scope="col">Rank</th><th scope="col">Games left (home)</th></sc-if></tr></thead>
-<tbody><sc-for list="{{sos.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a></th><td style="{{r.ratingSt}}">{{r.rating}}</td><td style="{{r.sosSt}}">{{r.sos}}</td><td>{{r.sosRank}}</td><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><td style="{{r.remSt}}">{{r.rem}}</td><td>{{r.remRank}}</td><td>{{r.left}}</td></sc-if></tr></sc-for></tbody>
+<tbody><sc-for list="{{sos.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"></sc-if>{{r.name}}</a></th><td style="{{r.ratingSt}}">{{r.rating}}</td><td style="{{r.sosSt}}">{{r.sos}}</td><td>{{r.sosRank}}</td><sc-if value="{{sos.hasRem}}" hint-placeholder-val="{{true}}"><td style="{{r.remSt}}">{{r.rem}}</td><td>{{r.remRank}}</td><td>{{r.left}}</td></sc-if></tr></sc-for></tbody>
 </table></div></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{sos.note}}</p>
 </div>
@@ -133,12 +133,12 @@
 <div class="modern-only" data-extra="lab"></div>
 <sc-if value="{{fold}}" hint-placeholder-val="{{false}}"><div class="s-fold">
 <div class="s-fold-h" aria-hidden="true"><span>Team</span><span>{{odds.fk}}</span></div>
-<sc-for list="{{odds.folds}}" as="r" hint-placeholder-count="10"><details><summary><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{odds.fk}}: </span>{{r.key}}</b></summary>
+<sc-for list="{{odds.folds}}" as="r" hint-placeholder-count="10"><details><summary><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="28" height="28" src="{{r.logo}}" alt="" loading="lazy"></sc-if><span class="who"><b>{{r.name}}</b><small>{{r.sub}}</small></span><b class="key" style="{{r.keySt}}"><span class="sr">{{odds.fk}}: </span>{{r.key}}</b></summary>
 <dl><sc-for list="{{r.more}}" as="c" hint-placeholder-count="4"><div><dt>{{c.k}}</dt><dd style="{{c.st}}">{{c.v}}</dd></div></sc-for></dl><a href="{{r.href}}">Team page →</a></details></sc-for>
 </div></sc-if>
-<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">{{odds.title}}</caption>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><div class="s-scroll" tabindex="0" role="region" aria-label="{{odds.title}}"><table class="s-tbl"><caption class="sr">{{odds.title}}</caption>
 <thead><tr><th scope="col">Team</th><sc-for list="{{odds.cols}}" as="c" hint-placeholder-count="5"><th scope="col">{{c}}</th></sc-for></tr></thead>
-<tbody><sc-for list="{{odds.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy">{{r.name}}</a> <span class="dim">{{r.grp}}</span></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="{{c.st}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
+<tbody><sc-for list="{{odds.rows}}" as="r" hint-placeholder-count="10"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}"><sc-if value="{{r.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{r.logo}}" alt="" loading="lazy"></sc-if>{{r.name}}</a> <span class="dim">{{r.grp}}</span></th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="{{c.st}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
 </table></div></sc-if>
 <p class="s-note" style="margin: 10px 0 0">{{odds.note}}</p>
 <sc-if value="{{odds.acc}}" hint-placeholder-val="{{true}}"><p class="s-note" style="margin: 8px 0 0">How accurate is the model? Its game-by-game win chances are graded on the <a href="TrackRecord.dc.html">track record page</a>, including a calibration table that checks whether a stated chance comes true that often. The season odds on this page are not graded separately yet.</p></sc-if>
@@ -151,7 +151,7 @@
 <section class="t-panel" aria-label="How often listed players play">
 <div class="t-ph"><h2>How often listed players actually play</h2><span class="dim">{{av.sub}}</span></div>
 <div class="t-pb">
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">How often listed players actually play</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="How often listed players actually play"><table class="s-tbl"><caption class="sr">How often listed players actually play</caption>
 <thead><tr><th scope="col" class="l">Status before the game</th><th scope="col">Times listed</th><th scope="col">Played</th><th scope="col">Share who played</th></tr></thead>
 <tbody><sc-for list="{{av.rows}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.status}}</th><td>{{r.n}}</td><td>{{r.played}}</td><td style="color: var(--wh); font-weight: 600">{{r.rate}}</td></tr></sc-for></tbody>
 </table></div>
@@ -167,7 +167,7 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start">
 <sc-for list="{{inj.teams}}" as="T" hint-placeholder-count="4">
 <details class="s-card s-inj" open="{{T.open}}">
-<summary><img class="s-logo" width="22" height="22" src="{{T.logo}}" alt="" loading="lazy"><span class="hi">{{T.name}}</span> <span class="dim">{{T.sum}}</span></summary>
+<summary><sc-if value="{{T.logo}}" hint-placeholder-val="{{true}}"><img class="s-logo" width="22" height="22" src="{{T.logo}}" alt="" loading="lazy"></sc-if><span class="hi">{{T.name}}</span> <span class="dim">{{T.sum}}</span></summary>
 <sc-for list="{{T.list}}" as="i" hint-placeholder-count="3"><div class="s-game" style="min-height: 36px; padding: 6px 0"><span class="o">{{i.name}} <span class="dim">{{i.pos}} · {{i.part}}</span></span><span class="r" style="{{i.style}}">{{i.status}} <span class="dim">{{i.when}} {{i.retTxt}}</span></span></div></sc-for>
 <a class="s-inj-team" href="{{T.href}}">Team page ›</a>
 </details>
@@ -190,7 +190,7 @@
 <details class="grade-detail"><summary style="cursor:pointer; padding:12px 0; font-weight:600">Grading details and calibration</summary>
 <sc-if value="{{trk.hasSplit}}" hint-placeholder-val="{{true}}">
 <h3 style="margin: 0 0 6px; font-size: var(--fs-md)">By league</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">By league</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="By league"><table class="s-tbl"><caption class="sr">By league</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Graded</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th></tr></thead>
 <tbody><sc-for list="{{trk.split}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td></tr></sc-for></tbody>
 </table></div>
@@ -201,7 +201,7 @@
 <sc-for list="{{trk.cards}}" as="c" hint-placeholder-count="4"><div class="s-stat"><div class="k">{{c.k}}</div><div class="v">{{c.v}}</div><div class="s">{{c.s}}</div></div></sc-for>
 </div>
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Calibration</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Calibration</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Calibration"><table class="s-tbl"><caption class="sr">Calibration</caption>
 <thead><tr><th scope="col" class="l">Model’s favorite had</th><th scope="col">Games</th><th scope="col">Expected to win</th><th scope="col">Actually won</th><th scope="col">Normal range (95%)</th><th scope="col">Verdict</th></tr></thead>
 <tbody><sc-for list="{{trk.cal}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.band}}</th><td>{{r.n}}</td><td>{{r.exp}}</td><td>{{r.act}}</td><td class="dim">{{r.rng}}</td><td style="{{r.vst}}">{{r.verdict}}</td></tr></sc-for></tbody>
 </table></div>
@@ -215,7 +215,7 @@
 <div class="t-ph"><h2>Latest graded picks</h2><span class="dim">{{trk.recentSub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{trk.noRecent}}" hint-placeholder-val="{{false}}"><div class="s-empty">Nothing graded yet. Picks are graded after the final.</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Latest graded picks</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Latest graded picks"><table class="s-tbl"><caption class="sr">Latest graded picks</caption>
 <thead><tr><th scope="col" class="l">Game</th><th scope="col">Date (ET)</th><th scope="col">Pick (margin)</th><th scope="col">Win prob.</th><th scope="col">Final</th><th scope="col">Result</th></tr></thead>
 <tbody><sc-for list="{{trk.recent}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}">{{r.game}}</a> <span class="dim">{{r.lg}}</span></th><td>{{r.date}}</td><td>{{r.pick}}</td><td>{{r.prob}}</td><td>{{r.final}}</td><td style="{{r.style}}">{{r.res}}</td></tr></sc-for></tbody>
 </table></div>
@@ -225,11 +225,11 @@
 <div class="t-ph"><h2>Logged, not yet played</h2><span class="dim">{{trk.pendSub}}</span></div>
 <div class="t-pb">
 <sc-if value="{{trk.noPend}}" hint-placeholder-val="{{false}}"><div class="s-empty">No upcoming games logged right now.</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Logged, not yet played</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Logged, not yet played"><table class="s-tbl"><caption class="sr">Logged, not yet played</caption>
 <thead><tr><th scope="col" class="l">Game</th><th scope="col">Start</th><th scope="col">Pick (margin)</th><th scope="col">Win prob.</th></tr></thead>
 <tbody><sc-for list="{{trk.pend}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l"><a class="s-team" href="{{r.href}}">{{r.game}}</a> <span class="dim">{{r.lg}}</span></th><td>{{r.date}}</td><td>{{r.pick}}</td><td>{{r.prob}}</td></tr></sc-for></tbody>
 </table></div>
-<p class="s-note" style="margin: 10px 0 0">A pick is refreshed twice an hour (at :17 and :47) until the game starts, so most get a last update 11–15 minutes before the start; then it is frozen. What gets graded is the last projection made before the start.</p>
+<p class="s-note" style="margin: 10px 0 0">Forecasts refresh at :17 and :47 during the main game window, less often overnight; then it is frozen. What gets graded is the last projection made before the start.</p>
 </div>
 </section></sc-if>
 <sc-if value="{{trk.pp.has}}" hint-placeholder-val="{{false}}">
@@ -239,12 +239,12 @@
 <div class="t-pb">
 <p class="s-note hi" style="margin: 0 0 10px">The projections on NFL game pages (receiving yards, receptions, rushing yards, passing yards), scored on results. This grades the whole predicted range, not only the middle.</p>
 <h3 style="margin: 4px 0 6px; font-size: var(--fs-md)">Where results landed in the predicted range</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Where results landed in the predicted range</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Where results landed in the predicted range"><table class="s-tbl"><caption class="sr">Where results landed in the predicted range</caption>
 <thead><tr><th scope="col" class="l">Stat</th><th scope="col">Graded</th><th scope="col">Range score, this season</th><th scope="col">Range score, past tests</th><th scope="col">Finished above the 75th</th><th scope="col">Above the 90th</th><th scope="col">Above the 95th</th></tr></thead>
 <tbody><sc-for list="{{trk.pp.range}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.mk}}</th><td>{{r.n}}</td><td>{{r.now}}</td><td>{{r.past}}</td><td>{{r.t75}}</td><td>{{r.t90}}</td><td>{{r.t95}}</td></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 6px 0 10px">Range score is the average pinball loss across 99 points of the range, the same family as CRPS: lower is better, measured in the stat itself, and it punishes a range that is too narrow as much as one that is too wide. If the ranges are honest, 25%, 10% and 5% of results finish above the 75th, 90th and 95th. This season’s figures against those targets, and against the past tests, show whether the upper end is trustworthy.</p>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Where results landed in the predicted range</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Where results landed in the predicted range"><table class="s-tbl"><caption class="sr">Where results landed in the predicted range</caption>
 <thead><tr><th scope="col" class="l">Which tenth of the range the result fell in</th><sc-for list="{{trk.pp.tenths}}" as="h" hint-placeholder-count="10"><th scope="col">{{h}}</th></sc-for></tr></thead>
 <tbody><sc-for list="{{trk.pp.pit}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.mk}}</th><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="10"><td>{{c}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
@@ -262,14 +262,14 @@
 <div class="s-grid">
 <sc-for list="{{trk.sg.cards}}" as="c" hint-placeholder-count="4"><div class="s-stat"><div class="k">{{c.k}}</div><div class="v">{{c.v}}</div><div class="s">{{c.s}}</div></div></sc-for>
 </div>
-<div class="s-scroll" tabindex="0"><table class="s-tbl" style="margin-top: 12px"><caption class="sr">NHL shots on goal</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="NHL shots on goal"><table class="s-tbl" style="margin-top: 12px"><caption class="sr">NHL shots on goal</caption>
 <thead><tr><th scope="col" class="l">Test</th><th scope="col">Skater games</th><th scope="col">Range score</th><th scope="col">Minutes-only baseline</th><th scope="col">Poisson around the same projection</th><sc-for list="{{trk.sg.heads}}" as="h" hint-placeholder-count="5"><th scope="col">{{h}}</th></sc-for></tr></thead>
 <tbody><sc-for list="{{trk.sg.rows}}" as="r" hint-placeholder-count="3"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.n}}</td><td>{{r.rps}}</td><td>{{r.base}}</td><td>{{r.pois}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td>{{c}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 6px 0 0">{{trk.sg.poisNote}}</p>
 <sc-if value="{{trk.sg.hasSize}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Projection accuracy by size</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Projection accuracy by size</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Projection accuracy by size"><table class="s-tbl"><caption class="sr">Projection accuracy by size</caption>
 <thead><tr><th scope="col" class="l">Projected shots</th><th scope="col">Skater games</th><th scope="col">Average projection</th><th scope="col">Average actual</th><th scope="col">Gap</th><th scope="col">Average miss</th></tr></thead>
 <tbody><sc-for list="{{trk.sg.size}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.band}}</th><td>{{r.n}}</td><td>{{r.proj}}</td><td>{{r.act}}</td><td style="{{r.st}}">{{r.gap}}</td><td>{{r.mae}}</td></tr></sc-for></tbody>
 </table></div>
@@ -277,14 +277,14 @@
 </sc-if>
 <sc-if value="{{trk.sg.hasGoal}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Anytime goal</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Anytime goal</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Anytime goal"><table class="s-tbl"><caption class="sr">Anytime goal</caption>
 <thead><tr><th scope="col" class="l">Test</th><th scope="col">Skater games</th><th scope="col">Brier score</th><th scope="col">League-rate baseline</th><th scope="col">Under 10%</th><th scope="col">10–20%</th><th scope="col">20–30%</th><th scope="col">30%+</th></tr></thead>
 <tbody><sc-for list="{{trk.sg.goalRows}}" as="r" hint-placeholder-count="2"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.n}}</td><td>{{r.brier}}</td><td>{{r.base}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><td>{{c}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
 </sc-if>
 <sc-if value="{{trk.sg.hasSave}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Goalie saves</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Goalie saves</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Goalie saves"><table class="s-tbl"><caption class="sr">Goalie saves</caption>
 <thead><tr><th scope="col" class="l">Test</th><th scope="col">Starts</th><th scope="col">Range score</th><th scope="col">League-distribution baseline</th><th scope="col">20+</th><th scope="col">25+</th><th scope="col">30+</th><th scope="col">35+</th></tr></thead>
 <tbody><sc-for list="{{trk.sg.saveRows}}" as="r" hint-placeholder-count="2"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.n}}</td><td>{{r.rps}}</td><td>{{r.base}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><td>{{c}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
@@ -292,7 +292,7 @@
 </sc-if>
 <sc-if value="{{trk.sg.hasWeek}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Weekly report: the last seven full days, graded</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Weekly report: the last seven full days, graded</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Weekly report: the last seven full days, graded"><table class="s-tbl"><caption class="sr">Weekly report: the last seven full days, graded</caption>
 <thead><tr><th scope="col" class="l">Day</th><th scope="col">Skater games</th><th scope="col">Average miss (shots)</th><th scope="col">Bias</th><th scope="col">Range score</th><th scope="col">3+ shots: said / did</th></tr></thead>
 <tbody><sc-for list="{{trk.sg.week}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.day}}</th><td>{{r.n}}</td><td>{{r.mae}}</td><td>{{r.bias}}</td><td>{{r.rps}}</td><td>{{r.l3}}</td></tr></sc-for></tbody>
 </table></div>
@@ -300,16 +300,16 @@
 </sc-if>
 <sc-if value="{{trk.sg.hasWeeks}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Season, week by week</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Season, week by week</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Season, week by week"><table class="s-tbl"><caption class="sr">Season, week by week</caption>
 <thead><tr><th scope="col" class="l">Week of</th><th scope="col">Skater games</th><th scope="col">Average miss</th><th scope="col">Bias</th><th scope="col">Range score</th><th scope="col">Poisson</th></tr></thead>
 <tbody><sc-for list="{{trk.sg.weeks}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.week}}</th><td>{{r.n}}</td><td>{{r.mae}}</td><td>{{r.bias}}</td><td style="{{r.st}}">{{r.rps}}</td><td>{{r.pois}}</td></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 6px 0 0">Range score in green means the house model beat a plain Poisson count around the same projection that week; lower is better in both columns.</p>
 </sc-if>
 <sc-if value="{{trk.sg.hasYest}}" hint-placeholder-val="{{false}}">
-<h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Yesterday’s board ({{trk.sg.yestDay}})</h3>
+<h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Board for ({{trk.sg.yestDay}})</h3>
 <p class="s-note" style="margin: 0 0 6px">{{trk.sg.yestSub}}</p>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Yesterday’s board ({{trk.sg.yestDay}})</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Board for ({{trk.sg.yestDay}})"><table class="s-tbl"><caption class="sr">Board for ({{trk.sg.yestDay}})</caption>
 <thead><tr><th scope="col" class="l">Player</th><th scope="col">Projected</th><th scope="col">Most likely</th><th scope="col">Actual</th><th scope="col">Where it landed</th></tr></thead>
 <tbody><sc-for list="{{trk.sg.yest}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l">{{r.player}} <span class="dim">{{r.team}} v {{r.opp}}</span></th><td>{{r.mean}}</td><td>{{r.mode}}</td><td style="color: var(--wh); font-weight: 600">{{r.act}}</td><td class="dim">{{r.where}}</td></tr></sc-for></tbody>
 </table></div>
@@ -325,30 +325,30 @@
 <div class="t-ph classic-only"><h2>NBA threes made</h2><span class="dim">{{trk.tm.sub}}</span></div>
 <details class="rec-fold" open="{{trk.foldOpen}}"><summary class="modern-only"><h2>NBA threes made</h2><span class="dim">{{trk.tm.sub}}</span></summary>
 <div class="t-pb">
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">NBA threes made</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="NBA threes made"><table class="s-tbl"><caption class="sr">NBA threes made</caption>
 <thead><tr><th scope="col" class="l">Test</th><th scope="col">Player games</th><th scope="col">Range score</th><th scope="col">League-wide baseline</th><th scope="col">Poisson</th><th scope="col">1+</th><th scope="col">2+</th><th scope="col">3+</th><th scope="col">4+</th><th scope="col">5+</th></tr></thead>
 <tbody><sc-for list="{{trk.tm.rows}}" as="r" hint-placeholder-count="3"><tr><th scope="row" class="l">{{r.label}}</th><td>{{r.n}}</td><td>{{r.rps}}</td><td>{{r.base}}</td><td>{{r.pois}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td>{{c}}</td></sc-for></tr></sc-for></tbody>
 </table></div>
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Calibration of the 2+ chance ({{trk.tm.calLabel}})</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Calibration of the 2+ chance ({{trk.tm.calLabel}})</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Calibration of the 2+ chance ({{trk.tm.calLabel}})"><table class="s-tbl"><caption class="sr">Calibration of the 2+ chance ({{trk.tm.calLabel}})</caption>
 <thead><tr><th scope="col" class="l">Stated chance of 2+ threes</th><th scope="col">Player games</th><th scope="col">Stated</th><th scope="col">Happened</th><th scope="col">Normal range (95%)</th><th scope="col">Verdict</th></tr></thead>
 <tbody><sc-for list="{{trk.tm.cal}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.band}}</th><td>{{r.n}}</td><td>{{r.exp}}</td><td>{{r.act}}</td><td class="dim">{{r.rng}}</td><td style="{{r.vst}}">{{r.verdict}}</td></tr></sc-for></tbody>
 </table></div>
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Projection accuracy by size ({{trk.tm.sizeLabel}})</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Projection accuracy by size ({{trk.tm.sizeLabel}})</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Projection accuracy by size ({{trk.tm.sizeLabel}})"><table class="s-tbl"><caption class="sr">Projection accuracy by size ({{trk.tm.sizeLabel}})</caption>
 <thead><tr><th scope="col" class="l">Projected threes</th><th scope="col">Player games</th><th scope="col">Average projection</th><th scope="col">Average actual</th><th scope="col">Gap</th><th scope="col">Average miss</th></tr></thead>
 <tbody><sc-for list="{{trk.tm.size}}" as="r" hint-placeholder-count="5"><tr><th scope="row" class="l">{{r.band}}</th><td>{{r.n}}</td><td>{{r.proj}}</td><td>{{r.act}}</td><td style="{{r.st}}">{{r.gap}}</td><td>{{r.mae}}</td></tr></sc-for></tbody>
 </table></div>
 <sc-if value="{{trk.tm.hasWeeks}}" hint-placeholder-val="{{false}}">
 <h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Season, week by week</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Season, week by week</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Season, week by week"><table class="s-tbl"><caption class="sr">Season, week by week</caption>
 <thead><tr><th scope="col" class="l">Week of</th><th scope="col">Player games</th><th scope="col">Average miss</th><th scope="col">Bias</th><th scope="col">Range score</th><th scope="col">Poisson</th></tr></thead>
 <tbody><sc-for list="{{trk.tm.weeks}}" as="r" hint-placeholder-count="3"><tr><th scope="row" class="l">{{r.week}}</th><td>{{r.n}}</td><td>{{r.mae}}</td><td>{{r.bias}}</td><td style="{{r.st}}">{{r.rps}}</td><td>{{r.pois}}</td></tr></sc-for></tbody>
 </table></div>
 </sc-if>
 <sc-if value="{{trk.tm.hasYest}}" hint-placeholder-val="{{false}}">
-<h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Yesterday’s board ({{trk.tm.yestDay}})</h3>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Yesterday’s board ({{trk.tm.yestDay}})</caption>
+<h3 style="margin: 16px 0 6px; font-size: var(--fs-md)">Board for ({{trk.tm.yestDay}})</h3>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Board for ({{trk.tm.yestDay}})"><table class="s-tbl"><caption class="sr">Board for ({{trk.tm.yestDay}})</caption>
 <thead><tr><th scope="col" class="l">Player</th><th scope="col">Projected</th><th scope="col">Most likely</th><th scope="col">Actual</th><th scope="col">Where it landed</th></tr></thead>
 <tbody><sc-for list="{{trk.tm.yest}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l">{{r.player}} <span class="dim">{{r.team}} v {{r.opp}}</span></th><td>{{r.mean}}</td><td>{{r.mode}}</td><td style="color: var(--wh); font-weight: 600">{{r.act}}</td><td class="dim">{{r.where}}</td></tr></sc-for></tbody>
 </table></div>
@@ -371,7 +371,7 @@
 <sc-for list="{{trk.th.tabs}}" as="m"><button type="button" class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for>
 </div>
 <p class="s-note" style="margin: 0 0 6px">{{trk.th.sub}}</p>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Theory lab</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Theory lab"><table class="s-tbl"><caption class="sr">Theory lab</caption>
 <thead><tr><th scope="col" class="l">Belief</th><th scope="col">Player games</th><th scope="col">Projected</th><th scope="col">Actual</th><th scope="col">Gap</th><th scope="col">{{trk.th.ladLabel}}</th><th scope="col">How sure (z)</th></tr></thead>
 <tbody><sc-for list="{{trk.th.rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" class="l" style="min-width: 200px; max-width: 340px; white-space: normal">{{r.name}}<span class="dim" style="display: block; font-size: var(--fs-sm); font-weight: 400">{{r.desc}}</span></th><td>{{r.n}}</td><td>{{r.proj}}</td><td>{{r.act}}</td><td style="{{r.st}}">{{r.diff}}</td><td>{{r.l3}}</td><td>{{r.z}}</td></tr></sc-for></tbody>
 </table></div>
@@ -386,7 +386,7 @@
 <div class="t-pb">
 <p class="s-note hi" style="margin: 0 0 10px">A backtest replays games that were already over and rates each one using only games played before it. It is a fair test of the method but it was run by us after the fact, so it counts for less than the live record above. It also tests a simpler model than the live one: team ratings with rest and season priors only. The live forecast adds, depending on the league, injuries, starting quarterbacks and pitchers, lineups, the margin stretch and the Elo blend, so only the live record tests those. Rows with fewer than 20 games are hidden because they say nothing.</p>
 <sc-if value="{{trk.btNone}}" hint-placeholder-val="{{false}}"><div class="s-empty">{{trk.btNoneText}}</div></sc-if>
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">Backtest (not a track record)</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="Backtest (not a track record)"><table class="s-tbl"><caption class="sr">Backtest (not a track record)</caption>
 <thead><tr><th scope="col" class="l">League</th><th scope="col">Games</th><th scope="col">Picked right</th><th scope="col">Brier</th><th scope="col">Always-home Brier</th><th scope="col">Avg. miss</th><th scope="col">Bias</th><th scope="col">Span</th></tr></thead>
 <tbody><sc-for list="{{trk.bt}}" as="r" hint-placeholder-count="4"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.n}}</td><td>{{r.acc}}</td><td>{{r.brier}}</td><td>{{r.home}}</td><td>{{r.mae}}</td><td>{{r.bias}}</td><td>{{r.span}}</td></tr></sc-for></tbody>
 </table></div>
@@ -420,7 +420,7 @@
 <details class="rec-fold" open="{{meth.open}}"><summary class="modern-only"><h3>Blends and adjustments</h3></summary>
 <p>In the NBA and NHL, each win probability is also blended 30% with a FiveThirtyEight-style Elo rating. Elo moves after every game by a margin-of-victory multiplier and regresses toward average between seasons. It reacts to recent results differently from the main ratings, so the two make different mistakes, and the blend scored better on held-out seasons. The blend did not clear the bar in the NFL or the college leagues, so they don’t use it.</p>
 <p>Two further steps went through the same held-out tests. NBA projections are blended with lineup strength, the summed pre-game value of the players expected to play (injury-report players counted by how likely they are to sit). {{meth.luBlend}} College basketball's gap in team strength can be stretched by a factor fitted on earlier seasons, because ratings pulled toward a starting point come out compressed (actual margins run larger than projected ones). The factor is fitted only on games between two Division I teams, the games this site forecasts, because blowouts against non-Division I visitors had pushed it too high; it is used only while it cuts the held-out margin miss in every test season and leaves win chances no worse beyond normal season-to-season noise (log loss may not rise by more than two standard errors). The home-court edge is never stretched: it is measured directly, and stretching it made home teams look stronger than they are. NBA, NHL, college basketball and college football game pages also show a projected total from offense and defense ratings (in the NBA and college basketball the league scoring average also fades with a 15-day half-life, so the totals follow a league whose scoring changes mid-season); checked on the newest complete season they are rough, so treat them as context.</p>
-<p>Three extra inputs are used only in the leagues where the same held-out test showed they help. <b>Rest:</b> each extra day of rest one team has over the other (capped at a few days) is worth a fitted amount, taken out of past results and added to projections; it tested useful in the NFL, NBA, NHL and college football and basketball. <b>MLB starting pitchers:</b> each announced starter gets a rating from the parts of run prevention a pitcher controls (strikeouts, walks, hit batters and home runs per inning), from this season and last, pulled toward average until he has pitched enough innings; the gap between the two starters, scaled to the share of the game a starter usually pitches, is added to the projection. <b>NHL expected goals:</b> goals are noisy, so each past game’s rating input mixes the real goal margin with the expected-goals margin (the quality of the chances each team created); this made held-out NHL predictions better in all four test seasons.</p>
+<p>The settings table lists the inputs used by each league. <b>Rest:</b> each extra day of rest one team has over the other (capped at a few days) is worth a fitted amount, taken out of past results and added to projections; the effect can be too small to measure. See the removal test in Model history for each league. <b>MLB starting pitchers:</b> each announced starter gets a rating from the parts of run prevention a pitcher controls (strikeouts, walks, hit batters and home runs per inning), from this season and last, pulled toward average until he has pitched enough innings; the gap between the two starters, scaled to the share of the game a starter usually pitches, is added to the projection. <b>NHL expected goals:</b> goals are noisy, so each past game’s rating input mixes the real goal margin with the expected-goals margin (the quality of the chances each team created); this made held-out NHL predictions better in all four test seasons.</p>
 </details>
 <h3 class="s-mh classic-only">From ratings to win chances and season odds</h3>
 <details class="rec-fold" open="{{meth.open}}"><summary class="modern-only"><h3>From ratings to win chances and season odds</h3></summary>
@@ -429,7 +429,7 @@
 </details>
 <h3 class="s-mh classic-only">How settings are chosen</h3>
 <details class="rec-fold" open="{{meth.open}}"><summary class="modern-only"><h3>How settings are chosen</h3></summary>
-<p>The settings that are not obvious are not guessed. The pipeline stores 10 to 12 past regular seasons per league (NFL back to 1999), replays them week by week, projecting each week using only earlier games, and keeps the settings with the lowest log loss. The check is rolling: for each of the four newest seasons the settings are fit only on the seasons before it and scored on that season, which they never saw. They replace the preset values only if they win across those held-out seasons by a clear, statistically tested margin and no held-out season gets clearly worse. Because the same four seasons judge every idea, one can pass by luck, so there is also a lockbox: the settings in use are frozen each week, and when the next season is complete they are scored on it, a season no test has seen. Settings that do clearly worse there than the presets are withdrawn. Pandemic seasons (2020–21) are left out of fitting. The NFL home edge is the exception: game results are too noisy to pin it down, so it is set separately, from the last five seasons (about 1.6 points, the same for division games since 2021). <a href="History.dc.html">Model history</a> shows what each ingredient was worth, season by season.</p>
+<p>The settings that are not obvious are not guessed. The pipeline stores regular-season games over a different historical window for each league, replays them week by week, projecting each week using only earlier games, and keeps the settings with the lowest log loss. The check is rolling: for each of the four newest seasons the settings are fit only on the seasons before it and scored on that season, which they never saw. They replace the preset values only if they win across those held-out seasons by a clear, statistically tested margin and no held-out season gets clearly worse. Because the same four seasons judge every idea, one can pass by luck, so there is also a lockbox: the settings in use are frozen each week, and when the next season is complete they are scored on it, a season no test has seen. Settings that do clearly worse there than the presets are withdrawn. Pandemic seasons (2020–21) are left out of fitting. The NFL home edge is the exception: game results are too noisy to pin it down, so it is set separately, from the last five seasons (about 1.6 points, the same for division games since 2021). <a href="History.dc.html">Model history</a> shows what each ingredient was worth, season by season.</p>
 <p>The Track record page logs the model’s pick for every NFL, college football, MLB, NHL, NBA and college basketball and hockey game before it starts, freezes it at kickoff (first pitch, puck drop, tip-off) and grades it after the final. It begins empty at launch and is not back-filled; a finished season is archived, not deleted. The backtest beside it replays past games using only earlier results; it is labelled separately because we ran it after the fact. <a href="History.dc.html">Model history</a> replays how the model improved over past seasons.</p>
 </details>
 <h3 class="s-mh classic-only">NFL player projections and totals</h3>
@@ -474,7 +474,7 @@
 <div class="t-ph classic-only"><h2>League settings and live status</h2><span class="dim">Read from the current model files</span></div>
 <details class="rec-fold" open="{{meth.open}}"><summary class="modern-only"><h2>League settings and live status</h2><span class="dim">Read from the current model files</span></summary>
 <div class="t-pb">
-<div class="s-scroll" tabindex="0"><table class="s-tbl"><caption class="sr">League settings and live status</caption>
+<div class="s-scroll" tabindex="0" role="region" aria-label="League settings and live status"><table class="s-tbl"><caption class="sr">League settings and live status</caption>
 <thead><tr><th scope="col">League</th><th scope="col">Home edge</th><th scope="col">σ</th><th scope="col">k (games)</th><th scope="col">Games used</th><th scope="col" class="l">Starts from</th><th scope="col" class="l">Settings</th><th scope="col" class="l">Results source</th></tr></thead>
 <tbody><sc-for list="{{meth.rows}}" as="r" hint-placeholder-count="7"><tr><th scope="row" class="l">{{r.lg}}</th><td>{{r.hfa}}</td><td>{{r.sigma}}</td><td>{{r.k}}</td><td>{{r.games}}</td><td class="l dim">{{r.start}}</td><td class="l dim">{{r.fit}}</td><td class="l dim">{{r.src}}</td></tr></sc-for></tbody>
 </table></div>
@@ -718,7 +718,7 @@ class Component extends DCLogic {
         });
         var hurt = list.filter(function (i) { return !i.coach; }), nOut = hurt.filter(function (i) { return /^(Out|Injured|Suspended|Long)/.test(i.status); }).length;
         if (list.length) tl.push({ name: name, logo: t.logo || '', href: SD.teamHref(lg, id), list: list, open: q ? true : false,
-          sum: hurt.length + ' listed' + (nOut ? ' · ' + nOut + ' out' : '') + (list.length > hurt.length ? ' · ' + (list.length - hurt.length) + ' coach’s decision' : '') });
+          sum: hurt.length + ' injured' + (nOut ? ' · ' + nOut + ' out' : '') + (list.length > hurt.length ? ' · ' + (list.length - hurt.length) + ' coach’s decision' : '') });
       });
       tl.sort(function (x, y) { return x.name < y.name ? -1 : 1; });
       var n = tl.reduce(function (s, t) { return s + t.list.filter(function (i) { return !i.coach; }).length; }, 0);
@@ -947,7 +947,7 @@ class Component extends DCLogic {
         .concat(nflOn ? ['NFL regulars on the injury report'] : []).concat(nbaOn ? ['NBA players on the injury report'] : []).concat(luOn ? ['NBA lineup strength'] : [])
         .concat(['forecast wind, in NFL projected totals only']);
       var leaves = ['weather in any win chance'].concat(nflOn ? [] : ['NFL injuries other than the quarterback']).concat(nbaOn ? [] : ['NBA injuries'])
-        .concat(['injuries in MLB (other than starters), the NHL, college basketball and college hockey', 'late lineup news after the last hourly update']);
+        .concat(['injuries in MLB (other than starters), the NHL, college basketball and college hockey', 'late lineup news after the latest refresh.']);
       out.meth = { open: !document.documentElement.classList.contains('modern'),
         all: function (e) { var b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; document.querySelectorAll('main .rec-fold').forEach(function (d) { d.open = on; }); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Close every chapter' : 'Open every chapter'; },
         updated: S.status && S.status.updated ? F.day(S.status.updated) + ' ' + F.time(S.status.updated) + ' ' + window.TZL : '—',

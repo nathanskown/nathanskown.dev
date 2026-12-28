@@ -98,7 +98,7 @@ window.NSKN = (() => {
   function search(from){
     searching=searching||new Promise((done,fail)=>{
       const s=document.createElement('script');
-      s.src="/assets/search.js?v=5deb45cd";
+      s.src="/assets/search.js?v=1a3db0af";
       s.onload=done;
       s.onerror=()=>{searching=null;s.remove();fail();};
       document.head.append(s);
@@ -143,7 +143,7 @@ window.NSKN = (() => {
     nav.onkeydown=e=>{
       if(e.key==='Escape'){toggle.setAttribute('aria-expanded','false');toggle.focus();}
     };
-    document.addEventListener('click',e=>{if(!nav.contains(e.target))toggle.setAttribute('aria-expanded','false');});
+    for(const type of ['click','focusin']) document.addEventListener(type,e=>{if(!nav.contains(e.target))toggle.setAttribute('aria-expanded','false');});
   }
   /* One icon family: 24-unit box, 1.7 line, rounded ends. Arrows in text come from assets/fonts/nskn-icons.ttf. */
   const icons={
@@ -175,6 +175,8 @@ window.NSKN = (() => {
       while(box&&box.tagName!=='MAIN'&&!/auto|scroll/.test(getComputedStyle(box).overflowX)) box=box.parentElement;
       if(!box||box.tagName==='MAIN') continue;
       box.dataset.table='';
+      if(!box.hasAttribute('role'))box.setAttribute('role','region');
+      if(!box.hasAttribute('aria-label')&&!box.hasAttribute('aria-labelledby'))box.setAttribute('aria-label', (table.caption?.textContent.trim()||table.getAttribute('aria-label')||'Data table')+', scroll horizontally');
       if(table.rows[0]?.cells[0]?.textContent.trim()==='#') table.dataset.pin='2';   // a rank column scrolls away; the name after it stays
       edges(box);
     }
@@ -253,5 +255,9 @@ window.NSKN = (() => {
     const title=sym&&known?sym+' · '+known[1]:known&&!q.get('id')?known[1]:document.title.split(' · ')[0];
     try{localStorage.setItem('nskn.recent',JSON.stringify({url:location.pathname+(keep.size?'?'+keep:''),title,at:Date.now()}));}catch{}
   });
-  return {navigation,picker,footer,recent,edges,tables,icon,exit,motion,help,pages,page,search,searchButton,searchKey:mac?'⌘K':'Ctrl K'};
+  function logo(url, size=96){
+    const m=/^https?:\/\/a\.espncdn\.com\/i\/teamlogos\/([^?]+?)\/500(?:-dark)?\/([^/?]+\.png)$/.exec(url);
+    return m ? 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/'+m[1]+'/500/'+m[2]+'&w='+size+'&h='+size : url;
+  }
+  return {logo,navigation,picker,footer,recent,edges,tables,icon,exit,motion,help,pages,page,search,searchButton,searchKey:mac?'⌘K':'Ctrl K'};
 })();

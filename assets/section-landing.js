@@ -14,7 +14,7 @@
 
   // The certificate and the wall of owners are for the S&P 500 stock that moved most in the latest session.
   // The live list is used when it answers, because each move there is checked against the stock's own daily prices.
-  const checked = () => once.movers ||= fetch('/api/live?part=movers').then(r => r.ok ? r.json() : null).catch(() => null);
+  const checked = () => once.movers ||= fetch('/api/live?part=movers', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
   const mover = () => Promise.all([load('finance/dashboard.json'), checked()]).then(([d, L]) => {
     const live = L?.movers?.gainers?.length || L?.movers?.losers?.length, from = live ? L.movers : d.movers || {}, at = live ? L.updated : d.updated;
     const all = [...(from.gainers || []), ...(from.losers || [])].filter(m => m.sym && Number.isFinite(m.pct));
@@ -85,7 +85,7 @@
         const el = document.createElement('div');
         el.style.background = rgb(paints[i]); el.style.color = letters(paints[i]);
         const img = document.createElement('img'), name = document.createElement('b'), pct = document.createElement('strong');
-        img.src = t.logo; img.alt = ''; img.width = img.height = 120; name.textContent = t.short || t.name; pct.textContent = p + '%';
+        if(t.logo) img.src = NSKN.logo(t.logo,144); else img.hidden=true; img.alt = ''; img.width = img.height = 120; name.textContent = t.short || t.name; pct.textContent = p + '%';
         el.append(img, name, pct);
         return el;
       }));
@@ -110,7 +110,7 @@
         const flags = list.map(t => {
           const el = document.createElement('span'), img = document.createElement('img'), hex = hue(t);
           el.style.setProperty('--felt', rgb(hex)); el.style.setProperty('--letter', letters(hex));
-          img.src = t.logo; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 52;
+          if(t.logo) img.src = NSKN.logo(t.logo,144); else img.hidden=true; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 52;
           el.append(img, t.short || t.name);
           return el;
         });

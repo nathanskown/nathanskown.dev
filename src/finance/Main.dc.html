@@ -394,7 +394,8 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <sc-if value="{{noInsiders}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs); padding-top: 8px">No recent Form 4 transactions.</div></sc-if>
 <sc-if value="{{insNote}}" hint-placeholder-val="{{ false }}"><div class="dim" style="font-size: var(--fs-sm); padding-top: 6px">{{insNote}}</div></sc-if>
 </div>
-<h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">5%+ holder filings</h3>
+<h3 style="margin: 0 0 6px; font-size: var(--fs); font-weight: 600; color: #FFD89D">Past 13D and 13G filings</h3>
+<p>These filings report past stakes. They do not establish current ownership of 5% or more.</p>
 <sc-for list="{{bigHolders}}" as="bh" hint-placeholder-count="4">
 <a href="{{bh.url}}" target="_blank" rel="noopener" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 10px 0; border-bottom: 1px solid #221909; color: #FFB84D">
 <span style="font-size: var(--fs-md); color: #FFD89D; min-width: 0">{{bh.n}} <span style="font-size:var(--fs); color: #A87933">· {{bh.note}}</span></span>
@@ -523,16 +524,16 @@ class Component extends DCLogic {
     var self = this;
     DC.load('/data/finance/quotes/index.json').then(function (j) { return j; }, function () { return { tickers: [] }; }).then(function (j) {
       var st = self.state || {};
-      var sym = String(st.sym || st.ticker || st.s || '').toUpperCase().trim().replace(/^([A-Z]{1,6})[./]([A-Z]{1,2})$/, '$1-$2') || (j.tickers[0] && j.tickers[0].sym);
+      var sym = String(st.sym || st.ticker || st.s || '').toUpperCase().trim().replace(/^([A-Z]{1,6})[./]([A-Z]{1,2})$/, '$1-$2');
       self.setState({ index: j, sym: sym });
       if (sym) self.fetchSym(sym, j);
-      else self.setState({ err: true });
+      else self.setState({ choose:true });
     });
     // during the session the ticker strip shows today's moves from the live check (about every 90 s), not the
     // nightly file's prior close (audit 9:45 M6)
     var strip = function () {
       if (document.hidden || F.mkt().state !== 'open') return;
-      fetch('/api/live?part=movers').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      fetch('/api/live?part=movers', {cache:'no-cache'}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
         if (j && j.tracked && Object.keys(j.tracked).length) self.setState({ live: { at: j.updated, pct: j.tracked } });
       }).catch(function () {});
     };
@@ -569,7 +570,7 @@ class Component extends DCLogic {
     var self = this;
     this.setState({ q: null, loading: sym, notTracked: null });
     var soft = function (p) { return p.then(function (x) { return x; }, function () { return null; }); };
-    var api = function (qs) { return fetch('/api/quote?' + qs).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); }); };
+    var api = function (qs) { return fetch('/api/quote?' + qs, {cache:'no-cache'}).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); }); };
     F.lookup(sym).then(function (hit) {
       var cik = hit ? hit.cik : null;
       return Promise.all([
@@ -683,12 +684,12 @@ class Component extends DCLogic {
     var recent = rec.map(function (t) { return { t: t, href: 'Main.dc.html?sym=' + encodeURIComponent(t), cls: t === st.sym ? 'hi' : '' }; });
     var A = st.about && st.aboutFor === (Q && Q.sym) ? st.about : null;
     var base = { recent: recent, hasRecent: recent.length > 1, secHead: (st.sym ? st.sym + ' · Stock quote' : 'Quote'), picker: picker, pickerHead: pickerHead, pickerTip: LV ? 'Moves so far today, rechecked about every 2 minutes (delayed)' : 'Moves from the last full trading session, built nightly', liveTag: F.updated(Q ? Q.updated : idx.updated), missing: !Q || !!st.notTracked || !!st.err || !!st.loading,
-      waiting: !Q && !st.err && !st.notTracked, stopped: !!(st.notTracked||st.err),
+      waiting: !st.choose && !Q && !st.err && !st.notTracked, stopped: !!(st.choose||st.notTracked||st.err),
       waitTitle: 'Loading '+(st.sym||'market')+' prices', waitNote:'Checking price history and company filings.',
       retryable: !!st.err||!!st.notTracked&&st.notFoundWhy!=='unknown', browse: !st.err&&st.notFoundWhy==='unknown',
       retryState: function(){location.reload();}, ready: !!Q, classicAbout: !!A && !document.documentElement.classList.contains('modern'), modernAbout: !!A && document.documentElement.classList.contains('modern'), aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
-      missingText: st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
-      missingNote: st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :
+      missingText: st.choose ? 'Choose a stock' : st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
+      missingNote: st.choose ? 'Search by ticker or company name for a quote and financial statements.' : st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :
         st.notFoundWhy==='unknown'?'Check the ticker or search by company name above.':'Try again in a moment or search for another company.' };
     if (!Q) return base;
     var ch = (Q.charts || {})[cur] || { t: [], c: [] };
@@ -848,7 +849,7 @@ class Component extends DCLogic {
     var lastRep = ((Q.eightK || []).filter(function (e) { return /(^|,)\s*2\.02/.test(e.items || ''); })[0] || {}).date;
     var lastSaid = lastRep ? ' Last reported ' + new Date(lastRep + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) + ' (SEC filing).' : '';
     var trend = O ? O.trend || [] : [];
-    var tmin = trend.length ? Math.min.apply(null, trend.filter(function (v) { return v !== null; })) - 3 : 0, tmax = trend.length ? Math.max.apply(null, trend.filter(function (v) { return v !== null; })) : 1;
+    var tmin = 0, tmax = trend.length ? Math.max.apply(null, trend.filter(function (v) { return v !== null; })) : 1;
     var ownBars = trend.map(function (v, k) { return 'flex: 1; height: ' + (v === null ? 2 : Math.max(4, Math.round((v - tmin) / ((tmax - tmin) || 1) * 38))) + 'px; background: ' + (k === trend.length - 1 ? '#FFE9C7' : '#6B4E22') + ';'; });
     var mv = function (x) { return { n: F.firm(x.n), note: x.note, v: (x.sh >= 0 ? '+' : '−') + F.big(Math.abs(x.sh)) }; };
     var q = Q.quote || {};
@@ -896,7 +897,7 @@ class Component extends DCLogic {
       insTiles: insTiles, insNote: insNote, insiders: insiders, noInsiders: !insiders.length, bigHolders: bigs, noBig: !bigs.length,
       indexes: idxRows, idxNote: idxNote, passiveText: O && O.passive !== undefined ? F.n(O.passive, 1) + '%' : '—',
       passiveBar: 'height: 6px; width: ' + Math.min(100, (O && O.passive) || 0) + '%; background: #FFB84D;',
-      passiveNote: O ? 'of shares outstanding · Vanguard, BlackRock, State Street, Geode' : 'Appears with the 13F data',
+      passiveNote: O ? 'of shares outstanding · includes Vanguard, BlackRock, State Street, Geode and other index managers' : 'Appears with the 13F data',
       nextDate: N ? new Date(N.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (Q.earnFeedDown || st.earnFeedDown ? 'Date not yet available' : 'Not scheduled yet'),
       nextColor: N ? '#FFB84D' : '#C99442',
       nextWhen: N && N.dateEst ? 'Estimated from last year’s date. The company hasn’t announced it yet.' : N ? (F.reportPassed(N.date, N.when) ? 'Reported · results pending' : N.when === 'BMO' ? 'Before market open' : (N.when === 'AMC' ? 'After market close' : 'Time not confirmed')) : (Q.earnFeedDown || (this.state || {}).earnFeedDown ? 'Our calendar source has been down' + (downSince ? ' since ' + F.day(downSince) : '') + '.' + lastSaid : 'Dates appear about two weeks ahead.' + lastSaid),

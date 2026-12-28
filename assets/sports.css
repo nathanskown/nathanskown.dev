@@ -399,3 +399,9 @@ body.has-crawl{padding-bottom:34px}
 }
 /* a pair of buttons that act as one switch */
 .s-seg2{display:inline-flex;flex-wrap:wrap;gap:inherit}
+
+.hs-scroll{overflow-x:auto}
+.hs-scroll .hs-svg{min-width:760px}
+.hs-svg .launch-line{stroke-dasharray:10 5}
+.hs-leg span:nth-child(2) i{background:transparent!important;border-top:2px dashed currentColor}
+.s-game .d{white-space:nowrap}

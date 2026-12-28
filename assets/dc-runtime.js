@@ -55,7 +55,7 @@
     /* a New York wall-clock time today (e.g. the 9:30 open) shown in the visitor's zone */
     nyTime: function (h, m) {
       var now = new Date(), p = {};
-      new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      (nyFormatter || (nyFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })))
         .formatToParts(now).forEach(function (x) { p[x.type] = x.value; });
       var nyAsUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute), off = nyAsUtc - Math.floor(now.getTime() / 60000) * 60000;
       return F.time(new Date(Date.UTC(+p.year, +p.month - 1, +p.day, h, m) - off).toISOString());
@@ -135,7 +135,7 @@
   /* one company, without downloading the full ticker list; null when the list does not have it */
   F.lookup = function (sym) {
     if (sym.charAt(0) === '^') return Promise.resolve(null);   // indexes are never in the SEC company list
-    return fetch('/api/ticker?sym=' + encodeURIComponent(sym)).then(function (r) { return r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status)); })
+    return fetch('/api/ticker?sym=' + encodeURIComponent(sym), {cache:'no-cache'}).then(function (r) { return r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status)); })
       .catch(function () { return tickers().then(function (T) { return T.bySym[sym] || null; }); });
   };
   /* the big index families: treated as passive when sorting buyers and sellers (13F filings do not label funds) */
@@ -158,9 +158,10 @@
       '2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04', '2028-09-04', '2028-11-23', '2028-12-25'],
     early: ['2026-11-27', '2026-12-24', '2027-11-26', '2028-07-03', '2028-11-24']
   };
+  var nyFormatter;
   F.nyParts = function (d) {
     var p = {};
-    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    (nyFormatter || (nyFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })))
       .formatToParts(d || new Date()).forEach(function (x) { p[x.type] = x.value; });
     return { iso: p.year + '-' + p.month + '-' + p.day, mins: +p.hour * 60 + +p.minute };
   };
@@ -366,10 +367,11 @@
       if ((name === 'src' || name === 'data-badge') && el.tagName === 'IMG' && typeof val === 'string') {
         // ESPN logos are 500px files shown at icon size: ask its image server for a 96px copy and reserve the box
         var lm = /^https?:\/\/a\.espncdn\.com\/i\/teamlogos\/([^?]+?)\/500(?:-dark)?\/([^/?]+\.png)$/.exec(val);
-        if (lm) { val = 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/' + lm[1] + '/500/' + lm[2] + (/\bs-hero-logo\b/.test(el.className) ? '&w=200&h=200' : '&w=96&h=96'); }
+        if (lm) val = NSKN.logo(val,el.classList.contains('s-hero-logo') ? 200 : 96);
         if (lm && /\bs-logo\b/.test(el.className) && !el.getAttribute('width')) { el.setAttribute('width', '22'); el.setAttribute('height', '22'); }
       }
       if (name === 'value' && 'value' in el && el.tagName !== 'BUTTON') { if (el.value !== val) el.value = val; continue; }
+      if (name === 'aria-sort' && val === 'none') { el.removeAttribute(name); continue; }
       if (oa[name] !== val || el.getAttribute(name) !== val) el.setAttribute(name, val);
     }
     var oe = old ? old.ev : {};
@@ -405,7 +407,7 @@
   function schedule(c) {
     if (!c._mounted || queued) return;
     queued = true;
-    Promise.resolve().then(function () { queued = false; render(c); if (c.componentDidUpdate) c.componentDidUpdate(); });
+    requestAnimationFrame(function () { queued = false; render(c); if (c.componentDidUpdate) c.componentDidUpdate(); });
   }
   function render(c) {
     var out = [];
@@ -664,10 +666,9 @@
 
   window.DC = {
     tickers: tickers,
-    /* fetch one data file; ?v= changes every 5 minutes so browsers don't hold stale copies */
+    /* Revalidate stable data URLs with the server. */
     load: function (path) {
-      var v = Math.floor(Date.now() / 300000);
-      return fetch(path + (path.indexOf('?') < 0 ? '?' : '&') + 'v=' + v).then(function (r) {
+      return fetch(path, {cache:'no-cache'}).then(function (r) {
         if (!r.ok) throw new Error(r.status + ' ' + path);
         return r.json();
       });
@@ -678,7 +679,7 @@
        same q object when the live call fails (callers compare with !== to know whether the overlay landed). */
     overlayLive: function (q) {
       if (!q || !q.sym) return Promise.resolve(q);
-      return fetch('/api/quote?part=price&sym=' + encodeURIComponent(q.sym)).then(function (r) { return r.ok ? r.json() : null; }).then(function (P) {
+      return fetch('/api/quote?part=price&sym=' + encodeURIComponent(q.sym), {cache:'no-cache'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (P) {
         if (!P || !P.quote || !(P.quote.price > 0)) return q;
         var old = q.quote && q.quote.price, out = Object.assign({}, q);
         out.quote = Object.assign({}, q.quote, P.quote);

@@ -1436,8 +1436,7 @@ def add_market_events(cal, auctions):
     from zoneinfo import ZoneInfo
     ny = ZoneInfo("America/New_York")
     out = list(cal)
-    first = date.fromisoformat(min((c["date"] for c in cal), default=ds(today())))
-    last_ = date.fromisoformat(max((c["date"] for c in cal), default=ds(today() + timedelta(days=21))))
+    first, last_ = today(), today() + timedelta(days=21)
     for a in auctions:
         if not (ds(first) <= a["date"] <= ds(last_)):
             continue
@@ -1593,6 +1592,8 @@ def macro():
     for label, sid, unit in (("10-year Treasury", "DGS10", "%"), ("10Y – 2Y spread", "T10Y2Y", ""), ("High-yield spread", "BAMLH0A0HYM2", "%")):
         if sid in raw:
             (d1, v1), (_, v0) = last(sid), last(sid, 2)
+            if sid == "DGS10" and d1 == curve.get("date") and "10Y" in (curve.get("tenors") or []) and cv is not None and cp is not None:
+                v1, v0 = cv, cp
             bp = round(round(v1, 2) * 100 - round(v0, 2) * 100)
             t_ = tile(label, sid, (f"{v1:+.2f}" if not unit else f"{v1:.2f}%"), datetime.strptime(d1, "%Y-%m-%d").strftime("%b %d"),
                       f"{'▲' if bp > 0 else ('▼' if bp < 0 else '■')} {abs(bp)} bp",
@@ -1724,7 +1725,7 @@ def macro():
     rel_today, rel_base = releases_today(cal, {sid: f"{o[-1][0]}|{o[-1][1]}" for sid, o in raw.items() if o}, read("macro.json", {}))
     write("macro.json", {"releasedToday": rel_today, "releaseBase": rel_base,"updated": now_iso(), "keyed": bool(mi.FRED_KEY), "tiles": tiles, "history": history,
                          "recessions": recessions, "signals": signals, "infl": infl, "labor": labor, "latest": latest,
-                         "calendar": cal[:24], "fomc": fomc,
+                         "calendar": cal, "fomc": fomc,
                          **_macro_target(raw, last)})
 
 
@@ -2236,7 +2237,7 @@ def _auto_story(day, tiles, dash, futures, levels, macro_, ups, rec, watch_items
                     "Cyclical sectors are beating defensives, a risk-on tilt." if gap <= -0.6 else "Defensives and cyclicals are moving together, so no clear risk-on or risk-off signal.")
             hi_, lo_ = secs[-1], secs[0]
             hi_w = "leads" if hi_["pct"] > 0 else "falls least"
-            lo_w = "lags" if lo_["pct"] < 0 else "rises least"
+            lo_w = "lags" if lo_["pct"] < 0 else "rose least"
             pts.append({"lead": pt(f"Sectors: {hi_['name']} {hi_w} ({f1(hi_['pct'])}), {lo_['name']} {lo_w} ({f1(lo_['pct'])})."), "body": pt(tilt)})
     mv = (dash.get("movers") or {})
     named = []
@@ -2799,6 +2800,7 @@ def screener():
     for x in rows:
         sym, px, mcap = x["sym"], x["px"], x["mcap"]
         f, rev0, ni0, eps0, qr, qr0, bs, own, _ = extra[sym]
+        frame_year = fund.get("period", {}).get(x["cik"])
         k = factor.get(sym)
         if x["capK"] in ("u", "x") or k is None:
             eps, dps = None, None  # per-share figures are on an unknown basis
@@ -2822,7 +2824,7 @@ def screener():
         tl = (own or {}).get("tiles") or {}
         out = {k2: x[k2] for k2 in ("sym", "name", "exch", "sector", "idx", "px", "d1", "m1", "m3", "m6", "y1", "ytd", "offHi", "aboveLo", "v50", "v200", "rsi")}
         out.update({
-            "sh": r(x["sh"], 0) if x.get("sh") else None, "mcap": r(mcap, 0), "capK": x["capK"], "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
+            "fyEnd": fund.get("fyEnd", {}).get(x["cik"]), "frameYear": frame_year, "sh": r(x["sh"], 0) if x.get("sh") else None, "mcap": r(mcap, 0), "capK": x["capK"], "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
             "revG": pct(f.get("rev") - rev0, abs(rev0)) if f.get("rev") is not None and rev0 else None,
             "qRevG": pct(qr - qr0, abs(qr0)) if qr is not None and qr0 else None,
             "gm": (lambda v: v if v is not None and -100 <= v <= 100 else None)(pct(f.get("gp"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None),
@@ -2854,10 +2856,12 @@ def screener():
     keys = [k for k in rows[0]]
     table = {k: [row.get(k) for row in rows] for k in keys}
     fill = {k: sum(1 for v in table[k] if v not in (None, "")) for k in keys}
-    write("screener.json", {"updated": now_iso(), "asOf": today.isoformat(), "pxDate": px_date, "n": len(rows), "cols": keys, "d": table, "fill": fill,
+    screen = {"updated": now_iso(), "asOf": today.isoformat(), "pxDate": px_date, "n": len(rows), "cols": keys, "d": table, "fill": fill,
                             "fy": today.year - 1, "ql": (fund.get("rev") or {}).get("ql"), "sparkBatchFails": spark_fail,
                             "nasdaqCaps": bool(live_caps), "capBasis": dict(caps), "capCeiling": sc.CAP_CEILING,
-                            "failures": failures[:40], "universe": {"owned": len(owned), "sp1500": len(sp["sp500"] | sp["sp400"] | sp["sp600"]), "priced": len(hist)}})
+                            "failures": failures[:40], "universe": {"owned": len(owned), "sp1500": len(sp["sp500"] | sp["sp400"] | sp["sp600"]), "priced": len(hist)}}
+    write("screener.json", screen)
+    write("screener-preview.json", sc.preview(screen))
     behind = quotes_behind(table)
     if behind:  # publish them with the table they now agree with, not a day later
         attempt("quote pages matched to the screener", quotes, mem, earn.get("upcoming") or [], behind)

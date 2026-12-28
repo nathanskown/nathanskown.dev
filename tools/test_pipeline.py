@@ -407,6 +407,10 @@ def test_no_betting_fields():
     from unittest.mock import patch
     import validate_data as v
     from pipeline.sports import nflprops
+    from pipeline.sports.run import public_status
+    job = {"sources":{"board":{"result":{"week":3,"book":{"record":{}}, "kalshiRecord":{}}}}}
+    public_status({"daily":job,"updated":"today"})
+    check(job["sources"]["board"]["result"] == {"week":3}, "status only publishes board counts")
     kept = {}
     board = {"updated": "x", "book": {"roi": 1}, "kalshiEdges": [1], "kalshiRecord": {}, "backtest": {"totals": {"mae": 10, "lineMae": 9, "ou": [1, 2]}},
              "props": [{"player": "A", "market": "rec_yds", "espn": "1", "median": 5, "kalshi": {"p": .5}}]}
@@ -616,10 +620,30 @@ def test_holds_clear():
             v.ROOT, v.DATA, v.changed, v.rule_for, sys.argv = keep
 
 
+def test_screen_year():
+    from datetime import date
+    from unittest.mock import patch
+    from pipeline import src_screen as screen
+    tags = {key: names[0] for key, _, names, _, _ in screen.CONCEPTS}
+    def fake(url, **kwargs):
+        rows = []
+        for year, cik, rev, ni in [(2025,1,100,10),(2026,1,125,15),(2025,2,20,80)]:
+            for key, val in (("rev",rev),("ni",ni)):
+                if f"/{tags[key]}/" in url and url.endswith(f"/CY{year}.json"):
+                    rows.append(dict(cik=cik, val=val, end=f"{year}-09-30"))
+        return {"data":rows}
+    errors = []
+    with patch.object(screen, "get", fake):
+        d = screen.fundamentals(date(2026,12,28), errors)
+    check(not errors and d["fyEnd"][1] == "2026-09-30" and d["rev"]["a"][1] == 125
+          and d["rev"]["a0"][1] == 100, "latest annual facts use the issuer's year and matching prior period")
+    check(d["period"][2] == 2025 and 2 not in d["rev"]["a"], "partial bank revenue is withheld")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_screen_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed):
         t()
     print("all pipeline tests passed")

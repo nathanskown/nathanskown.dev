@@ -92,9 +92,9 @@
 <div class="t-pb">
 <sc-if value="{{noChanges}}" hint-placeholder-val="{{ false }}"><div class="s-empty">{{noChangesText}}</div></sc-if>
 <div class="modern-only" data-extra="moves"></div>
-<div class="s-scroll classic-only" tabindex="0"><table class="ir-tbl"><caption class="sr">Recent index adds and drops</caption>
+<div class="s-scroll classic-only" tabindex="0" role="region" aria-label="Recent index adds and drops"><table class="ir-tbl"><caption class="sr">Recent index adds and drops</caption>
 <thead><tr><th scope="col">Detected</th><th scope="col">Index</th><th scope="col">Company</th><th scope="col">Change</th><th scope="col" class="r">IR view</th></tr></thead>
-<tbody><sc-for list="{{changes}}" as="c" hint-placeholder-count="6"><tr><td>{{c.d}}</td><td class="dim">{{c.idx}}</td><th scope="row">{{c.name}} <span class="dim">{{c.sym}}</span></th><td style="color: {{c.col}}">{{c.chg}}</td><td class="r"><a href="{{c.href}}">IR ›</a></td></tr></sc-for></tbody>
+<tbody><sc-for list="{{changes}}" as="c" hint-placeholder-count="6"><tr><td>{{c.d}}</td><td class="dim">{{c.idx}}</td><th scope="row">{{c.name}} <span class="dim">{{c.sym}}</span></th><td style="color: {{c.col}}">{{c.chg}}</td><td class="r"><a href="{{c.href}}">{{c.link}} ›</a></td></tr></sc-for></tbody>
 </table></div>
 <p class="s-note" style="margin: 10px 0 0">Changes are found by comparing the member lists each day (S&amp;P lists from Wikipedia's tables of S&amp;P DJI announcements, Russell from iShares fund holdings), so a change shows up the day after it takes effect. <b>Detected</b> is the session the site's lists first showed it; the official effective date is in the S&amp;P DJI or FTSE Russell announcement, usually a day or two earlier. Each add or drop links to the stock's shareholder base.</p>
 </div>
@@ -126,6 +126,7 @@
 class Component extends DCLogic {
   componentDidMount() {
     var self = this;
+    DC.load('/data/finance/ownership/index.json').then(function(ix){self.setState({tracked:ix.all || []});},function(){});
     DC.load('/data/finance/index_changes.json').then(function (j) { self.setState({ log: j }); }, function () { self.setState({ logErr: true }); });
   }
   renderVals() {
@@ -157,9 +158,10 @@ class Component extends DCLogic {
       [3, 6, 9, 12].forEach(function (m) {
         // an index change takes effect at the next session after the third Friday (Monday unless that is a holiday)
         var f3 = nthFri(y, m, 3), mon = fromIso(F.nextTradingDay(iso(f3))), f1 = nthFri(y, m, 1);
+        if (!F.tradingDay(iso(f3))) f3 = fromIso(F.prevTradingDay(iso(f3)));
         add(f1, 'S&P', 'S&P quarterly rebalance: changes usually announced', 'After the close. Lists the stocks joining and leaving the S&P 500, 400 and 600 two weeks later.', true);
         add(f3, 'Options', 'Quarterly options and futures expiration', 'Stock options, index options and futures expire together; index changes are timed to this close.', false);
-        add(mon, 'S&P', 'S&P quarterly rebalance takes effect', 'Before the open. Index funds trade the changes at Friday\'s close.', false);
+        add(mon, 'S&P', 'S&P quarterly rebalance takes effect', 'Before the open. Index funds trade the changes at the preceding trading session’s close.', false);
         if (m === 12) {
           add(nthFri(y, 12, 2), 'Nasdaq', 'Nasdaq-100 annual changes announced', 'Usually the second Friday of December, after the close.', true);
           add(mon, 'Nasdaq', 'Nasdaq-100 annual reconstitution takes effect', 'Before the open. The least valuable members can be replaced by the largest non-members.', false);
@@ -244,7 +246,8 @@ class Component extends DCLogic {
       moved.push(Object.assign({}, c, { index: out.index + ' to ' + add.index, change: 'moved' }));
     });
     this.moves = { key: (S.log || {}).updated + '|' + moved.length, logged: log.length, rows: moved.map(function (c) { return { day: c.date, label: new Date(c.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }), index: c.index, name: c.name, sym: c.sym, change: c.change }; }) };
-    var changes = moved.slice(0, 40).map(function (c) { return { d: F.day(c.date), idx: c.index, name: c.name, sym: c.sym, chg: c.change === 'moved' ? 'Moved' : c.change === 'added' ? '▲ Added' : '▼ Removed', col: c.change === 'moved' ? '#ffd89d' : c.change === 'added' ? '#4ade80' : '#ff5f56', href: 'IR.dc.html?sym=' + encodeURIComponent(c.sym) }; });
+    var covered = S.tracked || [];
+    var changes = moved.slice(0, 40).map(function (c) { return { d: F.day(c.date), idx: c.index, name: c.name, sym: c.sym, chg: c.change === 'moved' ? 'Moved' : c.change === 'added' ? '▲ Added' : '▼ Removed', col: c.change === 'moved' ? '#ffd89d' : c.change === 'added' ? '#4ade80' : '#ff5f56', link: covered.indexOf(c.sym)>=0 ? 'IR' : 'Quote', href: (covered.indexOf(c.sym)>=0 ? 'IR.dc.html?sym=' : 'Main.dc.html?sym=') + encodeURIComponent(c.sym) }; });
     return { tag: 'NEXT 12 MONTHS', filters: filters, spEx: spEx, ndxEx: ndxEx, russellEx: russellEx, months: months, count: shown.length + ' events',
       next: nx ? { title: nx.title, when: nx.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' · ' + days(nx.date) } : { title: '—', when: '' },
       changes: changes, noChanges: !changes.length, noChangesText: S.log ? 'No changes logged yet.' : S.logErr ? 'The change log could not be loaded right now. Refresh to try again.' : 'Loading…', chgSub: log.length ? log.length + ' logged' : '' };

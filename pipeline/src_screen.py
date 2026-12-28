@@ -10,8 +10,8 @@ FRAMES = "https://data.sec.gov/api/xbrl/frames"
 
 # (key, taxonomy, tags in priority order, unit, kind)  kind: "d" = duration over a period, "i" = instant at a date
 CONCEPTS = [
-    ("rev", "us-gaap", ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
-                        "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense"], "USD", "d"),
+    ("rev", "us-gaap", ["RevenuesNetOfInterestExpense", "Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
+                        "SalesRevenueGoodsNet"], "USD", "d"),
     ("ni", "us-gaap", ["NetIncomeLoss", "ProfitLoss"], "USD", "d"),
     ("eps", "us-gaap", ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"], "USD-per-shares", "d"),
     ("gp", "us-gaap", ["GrossProfit"], "USD", "d"),
@@ -27,7 +27,7 @@ CONCEPTS = [
 ]
 
 
-def frame(tax, tag, unit, period):
+def frame(tax, tag, unit, period, dates=None):
     """{cik: value} for one concept and period, or {} when the SEC has no such frame."""
     try:
         j = get(f"{FRAMES}/{tax}/{tag}/{unit}/{period}.json", timeout=60)
@@ -35,13 +35,17 @@ def frame(tax, tag, unit, period):
         if "HTTP 404" in str(e):
             return {}
         raise
+    if dates is not None:
+        for row in j.get("data", []):
+            if row.get("val") is not None and row.get("end"):
+                dates.setdefault(int(row["cik"]), row["end"])
     return {int(x["cik"]): x["val"] for x in (j.get("data") or []) if x.get("val") is not None}
 
 
-def merged(tax, tags, unit, period):
+def merged(tax, tags, unit, period, dates=None):
     out = {}
     for tag in tags:
-        for cik, v in frame(tax, tag, unit, period).items():
+        for cik, v in frame(tax, tag, unit, period, dates).items():
             out.setdefault(cik, v)
     return out
 
@@ -64,17 +68,24 @@ def fundamentals(today, failures):
     fy = today.year - 1
     data = {}
 
+    annual, ends = {}, {}
     def fetch(label, tax, tags, unit, period):
         try:
-            return merged(tax, tags, unit, period)
+            if "Q" in period:
+                return merged(tax, tags, unit, period)
+            cache_key = (label, period)
+            if cache_key not in annual:
+                annual[cache_key] = merged(tax, tags, unit, period, ends.setdefault(cache_key, {}))
+            return annual[cache_key]
         except Exception as e:  # noqa: BLE001
             failures.append(f"{label} {period}: {str(e)[:80]}")
             return {}
 
     for key, tax, tags, unit, kind in CONCEPTS:
         if kind == "d":
-            a = fetch(key, tax, tags, unit, f"CY{fy}")
-            a0 = fetch(key, tax, tags, unit, f"CY{fy - 1}") if key in ("rev", "ni", "eps") else {}
+            for year in (fy-1, fy, fy+1):
+                fetch(key, tax, tags, unit, f"CY{year}")
+            a, a0 = {}, {}
             # latest quarter with decent coverage versus the one before it, then the same quarter a year earlier
             q_new, q_old, qlabel = {}, {}, None
             if key in ("rev", "ni"):
@@ -92,9 +103,31 @@ def fundamentals(today, failures):
                         vals[cik] = v
                         used[cik] = f"{yy}Q{qq}"
             data[key] = {"v": vals, "when": used}
-    data["ttm"] = ni_ttm(today, data["ni"]["a"], fetch)
+    # Keep one reporting period per company, even if a metric is missing.
+    periods = {}
+    for year in (fy-1, fy, fy+1):
+        for key in ("rev", "ni", "eps"):
+            periods.update(dict.fromkeys(annual.get((key, f"CY{year}"), {}), year))
+    for key, _, _, _, kind in CONCEPTS:
+        if kind != "d":
+            continue
+        for cik, year in periods.items():
+            for field, offset in (("a",0),("a0",1)):
+                v = annual.get((key, f"CY{year-offset}"), {}).get(cik)
+                if v is not None:
+                    data[key][field][cik] = v
+    data["period"] = periods
+    data["fyEnd"] = {
+        cik: next((ends[(key, f"CY{year}")][cik] for key in ("rev","ni","eps")
+                   if cik in ends.get((key,f"CY{year}"),{})), None) for cik,year in periods.items()
+    }
+    for cik, rev in list(data["rev"]["a"].items()):
+        if rev <= 0 or data["ni"]["a"].get(cik,0) > rev:
+            del data["rev"]["a"][cik]
+    # Trailing earnings calculations need the prior calendar frame as their base.
+    data["ttm"] = ni_ttm(today, annual.get(("ni", f"CY{fy}"), {}), fetch)
     # trailing diluted EPS, built the same way: the Street's P/E basis and the one the quote pages use (audit 9:45 H6)
-    data["epsTtm"] = ni_ttm(today, data["eps"]["a"], fetch, key="eps")
+    data["epsTtm"] = ni_ttm(today, annual.get(("eps", f"CY{fy}"), {}), fetch, key="eps")
     return data
 
 
@@ -108,7 +141,7 @@ def ni_ttm(today, annual, fetch, key="ni"):
     this_year = fetch(key, "us-gaap", tags, unit, f"CY{y}")
     new = [fetch(key, "us-gaap", tags, unit, f"CY{y}Q{q}") for q in (1, 2, 3)]
     old = [fetch(key, "us-gaap", tags, unit, f"CY{y - 1}Q{q}") for q in (1, 2, 3)]
-    out = {}
+    out = dict(this_year)
     for cik, a in annual.items():
         if cik in this_year:
             out[cik] = this_year[cik]
@@ -299,3 +332,11 @@ def earnings_caps(ecache, earn, today_iso):
             else:
                 ahead.setdefault(e["sym"], (e["mcap"], d))
     return {**ahead, **past}
+
+
+def preview(screen):
+    """Small first paint. Only used until the complete table arrives."""
+    d = screen["d"]
+    order = sorted(range(screen["n"]), key=lambda i: d["mcap"][i] or 0, reverse=True)[:25]
+    return {**screen, "preview": True, "n": len(order),
+            "d": {k: [values[i] for i in order] for k,values in d.items()}}
