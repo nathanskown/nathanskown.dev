@@ -268,7 +268,7 @@
   function beats(car, g) {
     const r = rng(`${car.seed}|beat|${car.n}`), lv = car.level, pr = car.ready;
     if (pr && pr.pct >= 85 && pr.pct < 100 && !(car.cool.spec > car.n) && lv !== "MLB" && lv !== "COL") { car.cool.spec = car.n + 6; K.news(car, `${pick(r, ["Promotion Watch", "Bus Ticket Alert", "Pack Your Bags?"])}: ${nm(car)} is ${pr.pct}% of the way to ${K.LV[K.nextLevel(lv)].name}, by our math.`, "", "priya"); }
-    if (g.ace && g.aceLine) { const a = people(car).ace, h = a.h2h; a.meet = (a.meet || 0) + 1; K.news(car, `${nm(car)} vs. ${a.name}, ${a.meet === 1 ? "the first meeting" : "round " + a.meet}: ${g.aceLine}. Career: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}, ${h.k} K.`, "rival", h.h > h.k ? "sunny" : "marv"); }
+    if (g.ace && g.aceLine) { const a = people(car).ace, h = a.h2h; if (!a.meet && h.pa > (g.pas || []).filter((p) => p.ace).length) a.meet = 1; /* the college games count as meetings */ a.meet = (a.meet || 0) + 1; K.news(car, `${nm(car)} vs. ${a.name}, ${a.meet === 1 ? "the first meeting" : "round " + a.meet}: ${g.aceLine}. Career: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}, ${h.k} K.`, "rival", h.h > h.k ? "sunny" : "marv"); }
     if (lv === "MLB" && (car.season.longYear ? car.league.day >= 78 && car.league.day <= 84 : car.season.played === 12) && !car.season.raceNews) { car.season.raceNews = 1; const L = car.season.lead; if (L) K.news(car, `Award Race, Halfway: ${nm(car)} is ${L.hrRank === 1 ? "leading" : `No. ${L.hrRank} in`} the league in homers and ${L.avgRank ? `No. ${L.avgRank}` : "not yet qualified"} in average.`, "", "priya"); }
   }
   // a newspaper-style edition: the last few games in one front page

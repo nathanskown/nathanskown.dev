@@ -171,7 +171,7 @@
     const pe = ST.PERSONALITY[o.personality] ? o.personality : "grinder";
     const car = Object.assign(fresh(), {
       v: VERSION, seed, created: now || Date.now(), year: YEAR0(now), age: 20, stage: "college", n: 0,
-      p: { name: (o.name || "Rookie").slice(0, 16), num: o.num == null ? 27 : o.num, bats: o.bats || "R", throws: o.throws || "R", pos: o.pos || "SS", town: (o.town || "").slice(0, 24), style: o.style || "balanced",
+      p: { name: (o.name || "Rookie").slice(0, 16), num: o.num == null ? 27 : o.num, bats: o.bats || "R", throws: o.throws || "R", pos: o.throws === "L" && ["C", "2B", "SS", "3B"].includes(o.pos || "SS") ? ((o.pos || "SS") === "SS" || o.pos === "2B" ? "CF" : "1B") : o.pos || "SS", town: (o.town || "").slice(0, 24), style: o.style || "balanced",
         nick: (o.nick || "").slice(0, 18), height: clamp(o.height || 73, 66, 79), stance: ["low","tall"].includes(o.stance) ? o.stance : "classic", build: ST.BUILDS[o.build] ? o.build : "athletic", personality: pe,
         song: ST.SONGS.includes(o.song) ? o.song : ST.SONGS[0], celebrate: ST.CELEBRATIONS.includes(o.celebrate) ? o.celebrate : ST.CELEBRATIONS[0],
         look: Object.assign({ skin: 0, hair: 0, whiskers: null, eyeBlack: true, bat: "ash", gloves: "team", cleats: "black", helmet: "gloss" }, o.look || {}) },
@@ -232,8 +232,9 @@
     return out;
   }
   function castName(car, name, again) {
-    const used = surnames(car), sur = (n) => String(n).split(" ").slice(-1)[0];
-    for (let i = 0; i < 12 && used.has(sur(name)); i++) name = again();
+    const used = surnames(car), sur = (n) => String(n).split(" ").slice(-1)[0], first = (n) => String(n).split(" ")[0];
+    const firsts = new Set(Object.values(car.people || {}).concat(car.rival ? [car.rival] : []).map((x) => x && x.name && first(x.name)).concat(car.crewPicked || []).filter(Boolean)); // and no two of them share a first name either
+    for (let i = 0; i < 12 && (used.has(sur(name)) || firsts.has(first(name))); i++) name = again();
     (car.castNames || (car.castNames = [])).push(name); if (car.castNames.length > 40) car.castNames.shift();
     return name;
   }
@@ -244,7 +245,9 @@
     car.crewKey = key; car.crew = ST.crew(rnd(`${car.seed}|crew|${key}`));
     // a cast you can tell apart: the new manager, roommate and coach don't share a surname with anyone you already know
     const rn = rnd(`${car.seed}|crewNames|${key}`);
-    for (const k of ["mgr", "mate", "coach"]) car.crew[k] = castName(car, car.crew[k], () => ST.person(rn));
+    car.crewPicked = [];
+    for (const k of ["mgr", "mate", "coach"]) { car.crew[k] = castName(car, car.crew[k], () => ST.person(rn)); car.crewPicked.push(String(car.crew[k]).split(" ")[0]); }
+    delete car.crewPicked;
     const T = car.level === "MLB" && TMS() ? TMS().byId[car.club] : null;
     car.crewInfo = T ? { city: T.city || T.name, name: T.name } : { city: t.city, name: t.name };
     car.crewTeam = car.crewInfo.name;
@@ -406,7 +409,7 @@
     const line = { us: Array.from({ length: 9 }, () => inning(edge, true)), them: Array.from({ length: 9 }, () => inning(-edge, false)) };
     // your at-bats: early, middle, late, and one with the game on the line
     const inns = [1 + Math.floor(r() * 2), 3 + Math.floor(r() * 2), 5 + Math.floor(r() * 2), 7 + Math.floor(r() * 3)];
-    const avoid = taken(car), firsts = new Set(car.armFirst || []), starter = arm(r, lv, false, avoid, firsts), pen = arm(r, lv, true, avoid, firsts);
+    const avoid = taken(car), firsts = new Set((car.armFirst || []).concat(car.crew ? [car.crew.mgr, car.crew.coach, car.crew.mate].filter(Boolean).map((n) => String(n).split(" ")[0]) : [])), starter = arm(r, lv, false, avoid, firsts), pen = arm(r, lv, true, avoid, firsts);
     const town = !!car.p.town && !car.flags.townLevels?.[lv] && !car.season.games.some(g => g.town && g.lv === lv) && n === Math.floor(car.season.feat / 2) && lv !== "COL" && !ser;
     // now and then, your rival pitcher starts against you (never for your own team)
     const A = L.people(car).ace, r2 = rnd(`${car.seed}|aceGame|${car.year}|${lv}|${n}|${car.n}`);
@@ -752,7 +755,7 @@
       else us = Math.min(us, them + 1);
     }
     let extra = 0;
-    if (us === them) { const r = rnd(g.key + "|extra"); extra = 10 + Math.floor(r() * 3); if (r() < 0.5 + 0.03 * line.h) us++; else them++; }
+    if (us === them) { const r = rnd(g.key + "|extra"); const x = r(); extra = x < 0.6 ? 10 : x < 0.88 ? 11 : 12; /* with a runner starting on second, most extra-inning games end in the tenth */ if (r() < 0.5 + 0.03 * line.h) us++; else them++; }
     return { us, them, extra };
   }
 
@@ -1604,7 +1607,8 @@
       if (ld.rbiRank === 1 && me.rbi > 0) award(car, `${lg} RBI leader`, "rbiTitle");
       const race = W.race(car.league);
       // the best bat in the league, on a full season, and the voters like a contender (or a monster year)
-      if (me.pa >= ld.min && ((ld.opsRank === 1 && (race.in || (ld.hrRank === 1 && ld.avgRank && ld.avgRank <= 3))) || (ld.opsRank === 2 && race.in && (ld.hrRank === 1 || ld.avgRank === 1)))) { award(car, `${lg} Most Valuable Player`, "mvpMLB"); L.memory(car, `mvp${car.year}`, { kind: "award", title: "Most Valuable Player", head: `${car.p.name}, ${car.year} ${lg} MVP`, text: "The phone call came during dinner. You let it ring twice, just to be sure.", stats: `${f3(s.avg)} / ${me.hr} HR / ${me.rbi} RBI`, gold: true }); }
+      const top = (k, n) => !!ld[k] && ld[k] <= n, title = ld.hrRank === 1 || ld.avgRank === 1; // a batting or home run title on a contender with a top-two bat gets the votes, like a real MVP race
+      if (me.pa >= ld.min && ((ld.opsRank === 1 && (race.in || (top("hrRank", 3) && top("avgRank", 3)))) || (top("opsRank", 2) && title && (race.in || (top("hrRank", 3) && top("avgRank", 3)))))) { award(car, `${lg} Most Valuable Player`, "mvpMLB"); L.memory(car, `mvp${car.year}`, { kind: "award", title: "Most Valuable Player", head: `${car.p.name}, ${car.year} ${lg} MVP`, text: "The phone call came during dinner. You let it ring twice, just to be sure.", stats: `${f3(s.avg)} / ${me.hr} HR / ${me.rbi} RBI`, gold: true }); }
       if (car.mlb.ab-me.ab<=130 && !car.awards.some((a) => /Rookie of the Year/.test(a.name) && /^(AL|NL)/.test(a.name)) && me.pa >= 120 && s.ops >= 0.78) { award(car, `${lg} Rookie of the Year`, "royMLB"); L.memory(car, `roy${car.year}`, { kind: "award", title: "Rookie of the Year", head: `${car.p.name}, ${lg} Rookie of the Year`, text: "The best first year in the league. The veterans made you carry the trophy onto the bus.", stats: `${f3(s.avg)} / ${me.hr} HR`, gold: true }); }
     }
     if (me.hr >= 15 && (!car.pr.hrSeason || me.hr > car.pr.hrSeason)) car.pr.hrSeason = me.hr;
@@ -1908,6 +1912,7 @@
     if (car.game && car.game.play && !Y.PLAYS[car.game.play.k]) delete car.game.play;
     if (car.cross && (!car.cross.done || typeof car.cross.done !== "object" || !Array.isArray(car.cross.due))) delete car.cross; // a damaged crossroads record starts over
     L.cleanFeed(car);
+    if (car.p && car.p.throws === "L" && ["C", "2B", "SS", "3B"].includes(car.p.pos)) car.p.pos = car.p.pos === "SS" || car.p.pos === "2B" ? "CF" : "1B"; // an older save could pair a left arm with a right-handed-only spot
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
     for (const k of ["fans", "cash", "chem", "trust", "rep", "form"]) if (!Number.isFinite(car[k])) car[k] = d[k];
     car.cash = Math.max(0, car.cash); car.fans = clamp(car.fans, 0, 100);

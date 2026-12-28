@@ -98,6 +98,7 @@
     // the card shows your own player (club colors, number, position), not the stock picture of number 27
     const card = $("careerBtn").closest(".dg-feature");
     if (card) {
+      card.classList.add("ready");
       card.classList.toggle("has-career", !!c); let j = card.querySelector(".dg-feature-jersey");
       if (c) { if (!j) { j = document.createElement("div"); j.className = "dg-feature-jersey"; j.setAttribute("aria-hidden", "true"); card.appendChild(j); } const t = P.lookOf(P.myTeam(c)); j.style.cssText = `--a:${A.fillOf(t.a)};--b:${t.b}`; j.innerHTML = P.jersey(c.p.num, c.p.pos); }
       else if (j) j.remove();
@@ -391,7 +392,7 @@
   }
   function parkBook() {
     const rows=Object.entries(car.visits || {}).sort((a,b)=>b[1].h-a[1].h || b[1].hr-a[1].hr);
-    return rows.length ? `<details class="cr-box cr-journal"><summary>Park log · ${rows.length} venues</summary><p>Most featured hits · ${esc(rows[0][0])}</p>${rows.map(([name,b])=>`<p>${esc(name)} · ${esc(b.g)} G · ${esc(b.h)} H · ${esc(b.hr)} HR · ${esc(b.w)} W<br>${esc(b.note||"")}</p>${action("favorite",name,car.favorite===name?"★ Favorite":"Mark favorite")}`).join("")}</details>` : "";
+    return rows.length ? `<details class="cr-box cr-journal"><summary>Park log · ${rows.length} venue${rows.length === 1 ? "" : "s"}</summary><p>Most featured hits · ${esc(rows[0][0])}</p>${rows.map(([name,b])=>`<p>${esc(name)} · ${esc(b.g)} G · ${esc(b.h)} H · ${esc(b.hr)} HR · ${esc(b.w)} W<br>${esc(b.note||"")}</p>${action("favorite",name,car.favorite===name?"★ Favorite":"Mark favorite")}`).join("")}</details>` : "";
   }
   function bigLeague() {
     const day=car.league.day, hits=car.mlb.h;
@@ -509,7 +510,7 @@
     const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
     const kick = g.debut ? "Major league debut" : g.label || (car.level === "COL" ? `Showcase game ${car.season.played + 1} of ${car.season.feat}` : `${C.LV[car.level].name} · game ${car.season.played + 1} of ${car.season.feat}`);
     body().innerHTML = `${head(`${g.home ? "vs" : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}`, kick)}
-      <p class="cr-score"><span>${esc(t.tag || t.id || car.club || "")}</span> <b>${sc.us}</b> <span class="cr-dash">–</span> <b>${sc.them}</b> <span>${esc(g.opp.tag || (g.opp.complex && g.opp.club) || g.opp.id)}</span></p>
+      ${(() => { const us = [esc(t.tag || t.id || car.club || ""), sc.us], them = [esc(g.opp.tag || (g.opp.complex && g.opp.club) || g.opp.id), sc.them], [v, h] = g.home ? [them, us] : [us, them]; return `<p class="cr-score" aria-label="${v[0]} ${v[1]}, ${h[0]} ${h[1]}"><span>${v[0]}</span> <b>${v[1]}</b> <span class="cr-dash">–</span> <b>${h[1]}</b> <span>${h[0]}</span></p>`; })() /* the visitors first, the home team second, like the scoreboard */}
       <p class="cr-note cr-crowd">${(g.crowd || 0).toLocaleString("en-US")} in the stands${g.ace ? ` · ${esc(L.people(car).ace.name)} is pitching` : ""}</p>
       ${C.spotlight(car,g)?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
       <ol class="cr-pas">${rows}</ol>
@@ -639,7 +640,7 @@
       ${promo ? `<p class="cr-promo">${esc(promo)}</p>` : ""}
       ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
       ${g.deal ? `<p class="cr-warn">Traded to the ${esc(P.clubFull(g.deal.to))}.</p>` : ""}
-      ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? ` (${car.ready.pct >= car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)` : ""}.</p>` : ""}
+      ${pr && pr.stay && car.ready ? `<p class="cr-note">Promotion readiness: ${car.ready.pct}%${car.ready.hist.length > 1 ? (car.ready.pct === car.ready.hist[car.ready.hist.length - 2] ? " (no change)" : ` (${car.ready.pct > car.ready.hist[car.ready.hist.length - 2] ? "up" : "down"} from ${car.ready.hist[car.ready.hist.length - 2]}%)`) : ""}.</p>` : ""}
       ${g.drill?para(g.drill):""}${g.drill || C.next(car).k !== "schedule" ? `<button type="button" class="dg-cta" data-a="go">Continue</button>` : `<h3 class="cr-h3">Choose one training session</h3><p class="cr-note">Apply the change now. Skill gains carry forward. Batting ratings affect simulated at-bats. You still control every swing you play.</p>
       <div class="cr-grid2" role="group">${C.TRAIN.filter(([k]) => !(k === "lead" && car.level === "COL")).map(([k, n, note]) => C.maxed(car, k) ? `<button type="button" class="cr-opt" disabled aria-disabled="true"><b>${n} · Maxed</b><small>At your ceiling of ${Math.round(car.cap[k])}. Training it adds nothing.</small></button>` : `<button type="button" class="cr-opt" data-a="train" data-v="${k}"><b>${n}</b><small>${esc(focusDetail(k,note))}</small></button>`).join("")}</div>`}`;
     const h = $("crH"); if (h) h.focus({ preventScroll: true });
@@ -693,7 +694,7 @@
     const last = (a.notes || [])[0], cap = colors();
     const face = ART ? ART.face(a.name, { dress: "cap", a: A.fillOf("#3a3f4c"), b: "#c9ced8" }) : "";
     return `<article class="cr-rcard" aria-label="Rival card: ${esc(arm.name)}" style="--rc-a:${cap.a};--rc-b:${cap.b}">
-      <header class="cr-rcard-top">${face}<div><p class="cr-rcard-kick">Rival · ${arm.ph}HP · ${esc(arm.kind)}</p><h4 class="cr-rcard-name">${esc(arm.name)}</h4><p class="cr-rcard-sub">Up to ${arm.velo + 1} mph${a.meet ? ` · meeting ${a.meet + 1}` : " · first meeting"}</p></div></header>
+      <header class="cr-rcard-top">${face}<div><p class="cr-rcard-kick">Rival · ${arm.ph}HP · ${esc(arm.kind)}</p><h4 class="cr-rcard-name">${esc(arm.name)}</h4><p class="cr-rcard-sub">Up to ${arm.velo + 1} mph${a.meet || h.pa ? ` · meeting ${(a.meet || 1) + 1}` : " · first meeting"}</p></div></header>
       <ul class="cr-rcard-mix" aria-label="Pitch mix">${mix.map(([k, v]) => `<li><span>${esc(PITCH[k] || k)}</span><b>${v}%</b><i aria-hidden="true" style="width:${v}%"></i></li>`).join("")}</ul>
       <dl class="cr-rcard-h2h"><div><dt>You vs him</dt><dd>${h.ab ? `${h.h} for ${h.ab}` : h.pa ? `${h.pa} PA, no at-bats` : "Never faced"}</dd></div>${avg ? `<div><dt>Avg</dt><dd>${avg}</dd></div>` : ""}<div><dt>HR</dt><dd>${h.hr || 0}</dd></div><div><dt>K</dt><dd>${h.k || 0}</dd></div><div><dt>BB</dt><dd>${h.bb || 0}</dd></div></dl>
       ${last ? `<p class="cr-rcard-note">${esc(last.t)} <small>(${last.y})</small></p>` : ""}

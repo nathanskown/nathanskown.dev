@@ -1843,7 +1843,10 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-feature-jersey {position:absolute;right:clamp(8px,3vw,28px);top:50%;transform:translateY(-58%) rotate(-4deg);width:clamp(110px,30%,190px);pointer-events:none;opacity:.95;filter:drop-shadow(0 10px 18px #0009)}
 .dg-feature-jersey .ds-jersey {width:100%;height:auto;display:block}
 .dg-feature.has-career > *:not(.dg-feature-jersey) {position:relative;z-index:1}
-@media (max-width:560px){.dg-feature-jersey{width:96px;top:24px;transform:rotate(-4deg);opacity:.5}}
+@media (max-width:560px){.dg-feature-jersey{width:96px;top:54px;transform:rotate(-4deg);opacity:.5}}
+/* the career card waits for the saved career before it shows its name, so a returning player never sees the new-career pitch flash first */
+.dg-feature:not(.ready) #careerHero,.dg-feature:not(.ready) #careerPitch,.dg-feature:not(.ready) #careerBtn span {visibility:hidden;animation:dgFeatureShow 0s 1.5s forwards}
+@keyframes dgFeatureShow {to {visibility:visible}}
 
 /* the Career card's text keeps clear of the jersey, however long the name */
 @media (min-width:561px){.dg-feature.has-career #careerHero,.dg-feature.has-career #careerPitch{max-width:calc(100% - clamp(120px,32%,200px))}}

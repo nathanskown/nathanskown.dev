@@ -411,7 +411,7 @@
     $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
     $("teamSel").innerHTML = teamLine(mine);
     stats(); achMemo = null; // stats() keeps the best streak current; the feats are checked fresh each visit
-    $("lockerNote").textContent = "Gear is cosmetic. Earn new looks with Three Innings wins and Derby milestones.";
+    $("lockerNote").textContent = "Gear is cosmetic. A count like \"7 wins\" means Three Innings wins or your best daily streak, whichever is higher. The rest open with Derby and ballpark milestones.";
     // without 3D the clubhouse view above is empty, so the gear gets a flat picture here instead
     $("lockerArt").hidden = !!stage; if (!stage) $("lockerArt").innerHTML = lockerArt();
     $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
@@ -424,8 +424,8 @@
     const t = myTeam(), g = gear2D(), hel = gearPick("helmet").color;
     return `<svg viewBox="0 0 120 150" role="img" aria-label="Your gear: ${esc(gearPick("bat").name)} bat, ${esc(gearPick("helmet").name)} helmet, ${esc(gearPick("gloves").name)} gloves, ${esc(gearPick("cleats").name)} cleats">
       <rect x="78" y="8" width="7" height="72" rx="3.5" transform="rotate(28 81 80)" fill="${g.bat}" stroke="rgba(0,0,0,.5)"/>
-      <path d="M40 30a20 18 0 0 1 40 0v6H40Z" fill="${t.a}" stroke="${hel}" stroke-width="3"/><rect x="74" y="32" width="14" height="4" rx="2" fill="${t.a}"/>
       <circle cx="60" cy="44" r="11" fill="#c99a76"/>
+      <path d="M46 44a14 13 0 0 1 28 0v2H46Z" fill="${t.a}" stroke="${hel}" stroke-width="2.5"/><rect x="70" y="42" width="13" height="4" rx="2" fill="${t.a}"/>
       <path d="M38 60q22-8 44 0l4 40H34Z" fill="#f4f1ea" stroke="${t.a}" stroke-width="3"/>
       <circle cx="78" cy="72" r="7" fill="${g.gloves}" stroke="rgba(0,0,0,.4)"/><circle cx="70" cy="76" r="7" fill="${g.gloves}" stroke="rgba(0,0,0,.4)"/>
       <path d="M38 100h18l-2 36H40ZM64 100h18l-2 36H66Z" fill="#d9d6cf"/>
@@ -514,6 +514,7 @@
   }
   function heldLine(m) {
     const h = heldOf(m), gs = h && h.gs; if (!h) return "";
+    if (m === "derby" ? !gs.outs && !gs.score : gs.inn === 1 && gs.half !== "done" && !gs.us && !gs.them && !(h.log || []).length) return ""; // nothing played yet: no row to resume
     if (m === "derby") { const left = PIT.derby.OUTS - gs.outs; return `${gs.score} point${gs.score === 1 ? "" : "s"}, ${left} out${left === 1 ? "" : "s"} left`; }
     const lead = gs.us - gs.them, up = gs.half === "theirs", inn = gs.half === "done" ? `Top ${ordinal(gs.inn + 1)}` : `${up ? "Top" : "Bottom"} ${ordinal(gs.inn)}`;
     return `${inn}, ${lead ? `${lead > 0 ? "up" : "down"} ${Math.max(gs.us, gs.them)}-${Math.min(gs.us, gs.them)}` : `tied ${gs.us}-${gs.them}`}`;
@@ -632,7 +633,7 @@
     ourTurn();
   }
   function startInnings(park) {
-    sync(); if (heldOf("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
+    sync(); if (heldLine("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
     if (!store.team) return openClub("uni", () => startInnings(park));
     const pin = park || new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : nextStop();
     const key = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = I.setup(key);
@@ -753,7 +754,7 @@
   const pts = (n) => `${n} point${n === 1 ? "" : "s"}`;
   // park: one of the eight, for a round of your own. Without it, today's derby: the same park and pitches for everyone
   function startDerby(park, challenge) {
-    sync(); if (heldOf("derby") && !confirm("Replace your unfinished Derby round? Cancel to keep it.")) return;
+    sync(); if (heldLine("derby") && !confirm("Replace your unfinished Derby round? Cancel to keep it.")) return;
     if (!store.team) return openClub("uni", () => startDerby(park, challenge));
     const key = challenge || (park ? `derby-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${park}` : PIT.derby.daily(today())), pk = parkOf(key).id;
     game = { mode: "derby", key, sc: PIT.derby.setup(key), gs: PIT.derby.newState(), log: [], day: null, auto: false, idle: 0 }; drop("derby");

@@ -125,13 +125,13 @@
   const FN = ["Augie", "Brock", "Cruz", "Deshawn", "Emilio", "Finn", "Gage", "Hector", "Ike", "Jonah", "Kenji", "Lane", "Milo", "Nash", "Orlando", "Pierce", "Quinn", "Roman", "Sly", "Tate", "Ulises", "Vic", "Wade", "Xavier", "Yuri", "Zeke"];
   const LN = ["Abernathy", "Bustamante", "Cobb-Ellis", "Dunleavy", "Etxeberria", "Fairweather", "Galloway", "Huxley", "Iwamoto", "Jessup", "Kozlowski", "Ledbetter", "Mabry", "Nakashima", "Ostrander", "Pemberton", "Quaid", "Rourke", "Sauceda", "Thornbury", "Underhill", "Valdivia", "Whitlock", "Yarbrough", "Zamora"];
   // a league's other good hitters, each with a season's shape fixed for the year, scaled to games played. Like a
-  // real league's top ten: three stars (a batting title is .320 or better, a home run title 40-plus a full season)
+  // real league's top ten: three stars (a batting title takes about .320 to .350, a home run title 40-plus a full season, and the best OPS is about 1.000 to 1.080)
   // and fourteen very good regulars
   function others(seed, year, level, lg) {
     const r = rng(`${seed}|bats|${year}|${level}|${lg}`), out = [];
     for (let i = 0; i < 17; i++) {
       const star = i < 3;
-      const avg = i === 0 ? 0.34 + r() * 0.045 : star ? 0.315 + r() * 0.04 : 0.255 + r() * 0.06, hrp = star ? 0.045 + r() * 0.035 : 0.018 + r() * 0.04, iso = 0.12 + hrp * 3.2 + r() * 0.04, obp = avg + 0.06 + r() * (star ? 0.06 : 0.05), rbi = 0.07 + hrp * 1.6 + r() * 0.03; // a full season: about 80 for a regular, 125 to 155 for the league leader
+      const avg = i === 0 ? 0.318 + r() * 0.03 : star ? 0.295 + r() * 0.035 : 0.25 + r() * 0.055, hrp = star ? 0.042 + r() * 0.03 : 0.018 + r() * 0.034, iso = 0.10 + hrp * 3.0 + r() * 0.04, obp = avg + 0.055 + r() * (star ? 0.05 : 0.04), rbi = 0.07 + hrp * 1.6 + r() * 0.03; // a full season: about 80 for a regular, 125 to 155 for the league leader
       out.push({ id: `${lg}${i}`, name: `${FN[(i * 5 + year) % FN.length]} ${LN[(i * 7 + year * 3 + lg.length) % LN.length]}`, avg, hrp, slg: avg + iso, obp, rbi, team: null });
     }
     // the majors' hitters are the same people from year to year (career-league.js). The seasons above are as they always were
