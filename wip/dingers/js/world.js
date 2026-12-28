@@ -1068,7 +1068,8 @@
   function gloveCuffGeo() {
     const wall = tint(lathe([[0.6, 0.1], [0.68, 0.02], [0.82, 0], [0.94, 0.05], [0.97, 0.14], [0.9, 0.21], [0.95, 0.3], [1.06, 0.6], [1.06, 0.8], [0.8, 0.95], [0.3, 1]], 28), [0.2, 0.085, 0.032]);
     const strap = tint(lathe([[0.95, 0.3], [1.05, 0.33], [1.12, 0.52], [1.04, 0.56]], 28), [0.12, 0.05, 0.018]);
-    return merge([wall, strap]);
+    const piping = tint(lathe([[1.083,.44],[1.117,.455],[1.103,.47]],28),[.42,.213,.09]);
+    return merge([wall, strap, piping]);
   }
   // Close a flat glove round the ball: the thumb and little-finger sides and the fingertips curl toward the pocket (-z)
   function cup(g, across, along) {
@@ -1463,8 +1464,8 @@
     const swung = (o) => V.add(c, V.add(V.mul(dir, h * Math.cos(o)), V.mul(V.cross(ax, dir), h * Math.sin(o))));
     const shut = (o) => { let n = 0; for (let i = 1; i < 12; i++) if (!clear(swung(o * i / 12))) n++; return n * Math.abs(o) / 12; }; // how much of the way round his body blocks
     let off = 0;
-    if (last && dt <= 0) off = last.off;
-    else if (last && dt < 0.12) {
+    if (last && dt === 0) off = last.off;
+    else if (last && dt > 0 && dt < 0.12) {
       let p = V.sub(last.dir, V.mul(ax, V.dot(last.dir, ax))); const pl = V.len(p); off = last.off; off -= clamp(off * (1 - Math.exp(-dt * 13)), -13 * dt, 13 * dt);
       if (pl > 0.25) { p = V.mul(p, 1 / pl); const turn = Math.atan2(V.dot(V.cross(dir, p), ax), V.dot(dir, p)); if (Math.abs(turn) > 0.06 + 11 * dt) {
         off += turn; if (off > Math.PI) off -= TAU; else if (off < -Math.PI) off += TAU;
@@ -2079,7 +2080,16 @@ return [o, V.cross(Y, Z), Y, Z];
       let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
       if (!go) { r.go = 0; r.owed = 0; }
       if (!r.skid) r.yaw = cur + clamp(dy * (1 - Math.exp(-dt * 10)), -12 * dt, 12 * dt);
-      p.place(P(r.at[0], r.at[1], 0), r.yaw, false);
+      // Give the defender fielding the ball the right of way between bags.
+      // Only the displayed stride changes. The base clock and tag positions stay exact.
+      const defender = this.play && this.fielders?.[this.play.who];
+      let lane = 0;
+      if (go && defender && T < this.play.grab + .3 && !r.exit && !r.slide && r.d > 5 && r.d < 83) {
+        const gap = Math.hypot(r.at[0]-defender.pos[0],r.at[1]+defender.pos[2]);
+        lane = -4.0*sm((13-gap)/9)*sm((this.play.grab+.3-T)/.40)*sm((r.d-5)/6)*sm((83-r.d)/6);
+      }
+      const toward = [0,1,1,-1][b];
+      p.place(P(r.at[0]+toward*lane*.707, r.at[1]+(b===1?-1:1)*lane*.707, 0), r.yaw, false);
       const ready = readyPose(this.time + i * 0.9, 0.8);
       const rk = bb && bb.trot ? 0.55 : 0.85;
       const stride = r.vk > .05 ? lerpPose(ready, go && !r.exit ? baseStride(r.ph,rk,90*b+r.d,b,rp.plan[b].to,.8*(1-sm((r.go||0)/.7))) : runPose(r.ph,rk), clamp(r.vk*3,0,1)) : ready;

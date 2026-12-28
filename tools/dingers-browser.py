@@ -20,6 +20,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.add_init_script("""if (!localStorage.getItem('dingers.v2'))
           localStorage.setItem('dingers.v2',JSON.stringify({team:'DGR',tutorialDone:true,sound:false}))""")
         page.goto(f"http://127.0.0.1:{server.server_port}/?{'' if webgl else 'flat&'}debug&step=1")
+        # Queue two different taps before the first load resolves.
+        page.evaluate("()=>{careerGuideBtn.click();careerSlotsBtn.click()}")
+        page.wait_for_selector("#careerSlots[open]")
+        assert not page.locator("#careerGuide[open],[aria-busy=true]#careerGuideBtn").count()
+        page.keyboard.press("Escape")
         page.evaluate("()=>DingersCareerLoad()")
         if webgl:
             assert page.evaluate("!!__dg.stage")
@@ -53,6 +58,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
+        assert "pitch" not in page.inner_text("#stars").lower()
+        assert "Your pitching" in page.inner_text("#teamPitching")
         assert "Strike three" in page.inner_text("#reelLabel")
         with page.expect_download() as result:
             page.click("#dsDownload")
@@ -132,6 +139,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             career(action)
         assert not page.is_visible("#home")
         assert page.locator(".cr-feed li").count() >= 2
+        # A long college name must leave the primary button above the fixed tabs.
+        page.set_viewport_size({"width":320,"height":568})
+        assert page.evaluate("""() => {
+          const h=crBody.querySelector('.cr-head h2'), title=h.textContent;
+          h.textContent='Red Mesa State Roadrunners';
+          crBody.scrollTop=0;
+          const b=crBody.querySelector('[data-a="play"]'), r=b.getBoundingClientRect();
+          const ok=r.bottom<=crBody.querySelector('.cr-tabs').getBoundingClientRect().top &&
+            b.contains(document.elementFromPoint(r.x+r.width/2,r.bottom-4));
+          h.textContent=title;
+          return ok;
+        }""")
+        page.set_viewport_size({"width":390,"height":844})
         career("skills")
         assert page.locator("#skillTree button").count()==6
         career("share")

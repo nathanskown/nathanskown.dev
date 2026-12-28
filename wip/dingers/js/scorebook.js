@@ -90,7 +90,7 @@
     if (w.role === "bat") {
       bits.push(`${L.h} for ${L.ab}`); if (L.hr) bits.push(L.hr > 1 ? `${L.hr} homers` : "a homer"); if (L.d + L.t) bits.push(s(L.d + L.t, `${L.hr ? "other " : ""}extra-base hit`)); if (L.rbi) bits.push(`${L.rbi} RBI`); if (L.bb) bits.push(s(L.bb, "walk"));
     } else bits.push(w.side === "us" ? `${ip} ${ip === "1" ? "inning" : "innings"}` : "the start", s(L.r, "run"), s(L.h, "hit"), s(L.k, "strikeout"));
-    const why = w.role === "bat" ? (w.big ? (decide.walkoff ? "Ended it with the last swing." : "Had the hit that decided it.") : L.rbi >= 2 ? "Drove in the runs that mattered." : L.h >= 2 ? "On base all night." : "The best at-bat of a quiet game.") : w.side === "us" ? (L.r === 0 ? "They never scored." : L.k >= 5 ? "Kept missing bats." : "Gave the lineup time to work.") : "Your bats never got going.";
+    const why = w.role === "bat" ? (w.big ? (decide.walkoff ? "Ended it with the last swing." : "Had the hit that decided it.") : L.rbi >= 2 ? (F.won === (w.side === "us") ? "Powered the winning lineup." : "A bright spot in the loss.") : L.h >= 2 ? "On base all night." : "The best at-bat of a quiet game.") : w.side === "us" ? (L.r === 0 ? "They never scored." : L.k >= 5 ? "Kept missing bats." : "Gave the lineup time to work.") : "Your bats never got going.";
     return { name: w.name, team: w.team, side: w.side, role: w.role, line: bits.join(", "), why, score: Math.round(w.v * 10) / 10 };
   }
 

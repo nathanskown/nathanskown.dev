@@ -155,7 +155,9 @@
     if(a<p) s=A*1.5+vec3(.03); else if(a<p+.07) s=B*.9+.02;
     else if(t<.2) s=vec3(.7,.68,.63); else if(t<.36) s=vec3(.33,.34,.37); else if(t<.52) s=vec3(.05,.055,.075); else if(t<.64) s=vec3(.1,.16,.3);
     else if(t<.72) s=vec3(.42,.075,.07); else if(t<.8) s=vec3(.27,.4,.55); else if(t<.84) s=vec3(.55,.4,.14); else if(t<.89) s=vec3(.1,.22,.14); else if(t<.93) s=vec3(.48,.27,.3); else s=vec3(.33,.25,.18);
-    return s*(.62+.55*b); }
+    // Small groups in matching tops break up long bands of seats.
+    float groupTone=h21(floor(c/vec2(3.,2.))+4.8);
+    return mix(s,A*.95+.02,.24*step(.76,groupTone))*(.53+.49*b+.26*groupTone); }
   vec3 fanSkin(vec2 c){ return mix(vec3(.24,.115,.06),vec3(.82,.54,.4),h21(c+11.)); }
   float h31(vec3 p){p=fract(p*0.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -224,7 +226,8 @@
     float a=uv.x*6.28318; vec2 c=vec2(cos(a),sin(a));
     float w=vs(c*1.5+vec2(uv.y*3.1,uv.y*6.3))*.68+vs(c*2.1+vec2(9.-uv.y*6.,uv.y*9.))*.32;
     float bunch=.6+.8*exp(-(uv.y-.5)*(uv.y-.5)*22.)+.5*smoothstep(.72,.98,uv.y);
-    float v=2.*w-1.; return (1.-sqrt(v*v+.03))*1.1*bunch; }
+    float tuck=sin(uv.y*47.+c.x*3.+c.y*1.6)*smoothstep(.62,.94,uv.y);
+    float v=2.*w-1.; return (1.-sqrt(v*v+.03))*1.1*bunch+.075*tuck; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   uniform vec4 uFx; // the colour of whatever is bursting in the sky, thrown across the park

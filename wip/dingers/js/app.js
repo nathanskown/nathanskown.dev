@@ -1520,7 +1520,7 @@
             const {time,shot}=DingersBroadcast.frame(plan,elapsed);
             st.bb.playTime=time;
             if (stage && shot && !(cur.bb.hr && willReplay()) && (stage.shotState.name!==shot.name || stage.shotState.base!==shot.base)) {
-              stage.shot(shot.name,shot);
+              stage.shot(shot.name,{...shot, decisive:!!cur.bb.walkoff || cur.out.res.runs>=2});
             }
             if (u>=1) {
               st.bb.arrival=elapsed-plan.land;
@@ -1552,7 +1552,7 @@
               showCall({...cur.call,text:r.walkoff ? "Walk-off!" : r.banner,sub:credit},0);
               const title = (r.runs && count ? r.runs+" RBI · " : "") + (S.HIT[r.kind] || cur.call.text);
               const stats = [r.dist && r.dist+" FT", r.ev && Math.round(r.ev)+" MPH", r.la != null && Math.round(r.la)+"°"].filter(Boolean);
-              lowerThird(r.walkoff ? title : "Batted ball", r.kind==="HR" ? r.dist+" FT" : Math.round(r.ev)+" MPH",
+              lowerThird(r.walkoff ? title : r.kind==="HR" && r.runs===4 ? "Grand slam" : r.runs>=2 ? title : "Batted ball", r.kind==="HR" ? r.dist+" FT" : Math.round(r.ev)+" MPH",
                 stats.filter(v=>!v.endsWith(r.kind==="HR"?"FT":"MPH")).join(" · "), gold);
               SND.play("swish");
               say((r.walkoff ? "Walk-off. " : "")+title+". "+score);
@@ -2128,7 +2128,7 @@
       $("lbPost").hidden = $("lbDone").hidden = true;
       setPhase("idle"); cur = null; clearTimeout(autoT); hold(); $("aim").style.opacity = $("ring").style.opacity = 0;
       $("dsRecap").hidden=true; $("dsDownload").onclick=null;
-      $("reel").hidden=$("stars").hidden=$("spray").hidden=true;
+      $("reel").hidden=$("teamPitching").hidden=$("stars").hidden=$("spray").hidden=true;
       pitchReview(isDerby() || game.mode === "tutorial" ? [] : game.log);
       if (isDerby()) return derbyFinal();
       const tut = game.mode === "tutorial";
@@ -2161,9 +2161,11 @@
       $("dStamp").hidden = !stamp; if (stamp) $("dStamp").innerHTML = `New passport stamp: <b>${esc(S.parks.byId[pk].name)}</b>`;
       if(inns){
         const gs=game.gs, G=report().potg;
-        $("stars").textContent=(G ? "Player of the Game · "+G.name+"\n"+G.line+". "+G.why : "")+"\n"+gs.tn+(gs.tn===1?" pitch · ":" pitches · ")+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
+        $("stars").textContent=G ? "Player of the Game · "+G.name+" ("+G.team+")\n"+G.line+". "+G.why : "";
+        $("teamPitching").textContent=(game.bat?"Simulated pitching":"Your pitching")+" · "+gs.tn+(gs.tn===1?" pitch":" pitches")+" · "+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
-      $("stars").hidden=!inns;
+      $("stars").hidden=!inns || !$("stars").textContent;
+      $("teamPitching").hidden=!inns;
       if (inns && game.stop) { $("dStamp").hidden = false; $("dStamp").innerHTML = game.stop >= S.parks.PARKS.length ? "<b>Road trip complete.</b> You've won in all eight parks." : `Road trip: <b>${game.stop} of ${S.parks.PARKS.length}</b> parks won`; }
       const PART = [["hits", "Hits"], ["runs", "Runs"], ["hard", "Hard-hit"], ["walk", "Walks"], ["prod", "Productive outs"], ["foul", "Two-strike fouls"], ["read", "Read it"], ["smart", "Smart swings"], ["win", "Win"], ["tie", "Tie"], ["other", "Other"]];
       const parts = {}; for (const e of log) { const p = S.ptsParts(e.res, e.pts); for (const q in p) parts[q] = (parts[q] || 0) + p[q]; }
@@ -2171,7 +2173,7 @@
       $("dRival").hidden = true;
 
       $("dLine").textContent = tut ? "" : `${sum.hits} hit${sum.hits === 1 ? "" : "s"} · ${sum.hr} homer${sum.hr === 1 ? "" : "s"} · ${sum.runs} run${sum.runs === 1 ? "" : "s"} · ${sum.pitches} pitch${sum.pitches === 1 ? "" : "es"}`;
-      if (inns) { const y = game.gs.tally; $("dLine").textContent = `At bat: ${sum.hits} hit${sum.hits === 1 ? "" : "s"}, ${sum.hr} homer${sum.hr === 1 ? "" : "s"}`; if (!game.bat) $("dLine").textContent += ` · Pitching: ${y.k} strikeout${y.k === 1 ? "" : "s"}, ${y.h} hit${y.h === 1 ? "" : "s"}, ${y.bb} walk${y.bb === 1 ? "" : "s"}`; }
+      if (inns) $("dLine").textContent = `At bat: ${sum.hits} hit${sum.hits === 1 ? "" : "s"}, ${sum.hr} homer${sum.hr === 1 ? "" : "s"}`;
       $("dLike").textContent = tut ? "Trail colors, timing and aim: that's the whole game. Try a practice at-bat." : inns ? report().recap.short : like(sum);
       $("more").hidden = true; if (inns) recapMore(report(), game.bookNews);
       $("dPro").textContent = tut ? "" : proLike(sum.pts); $("dPro").hidden = tut || inns;

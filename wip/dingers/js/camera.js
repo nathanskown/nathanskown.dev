@@ -165,6 +165,11 @@
         at=V.add(b,[0,3.18+.24*arc,0]);
         eye=V.add(at,V.add(V.mul(inward,6+2*arc),V.mul(side,12-3*arc)));
         eye[1]-=.7*arc; fov=29-2*arc;
+        if(s.decisive && !st.reducedMotion) {
+          at[1]+=.44*arc;
+          eye[1]-=.45*arc;
+          fov-=3*arc;
+        }
       } else if(this.bRun?.exit>58 && st.mode==="result"){
         // Hold on the mound once the scorer enters the dugout.
         at=V.add(this.pitcher.pos,[0,3,0]);
@@ -180,9 +185,10 @@
       } else {
       // Low rail camera travels with the runner, easing around the outside shoulder.
       const b = this.batter.pos, u = s.near = Math.max(s.near || 0, sm((st.cheer || 0)/1.5)), won = s.won ||= !!st.victory; // it keeps its place when the card comes up
-      const yaw = this.batter.yaw + lerp(.77,won?-.36:.28,u);
+      const hero = s.decisive && !st.reducedMotion ? sm(clamp(t/1.8,0,1)) : 0;
+      const yaw = this.batter.yaw + lerp(.77,won?-.36:.28,u) - .28*hero;
       const radius = lerp(13.8,won?15.2:11.4,u);
-      eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u),Math.cos(yaw)*radius]);
+      eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u)-.55*hero,Math.cos(yaw)*radius]);
       at = V.add(b,[0,3.45,0]); fov = 34;
       }
     } else if (s.name === "walkup") { // a new batter: close on his back so the name and number read, then glide to the plate view
@@ -317,7 +323,7 @@
       const h = p && p.headW ? p.headW : P(0, 200, 5.4);
       const face = (p && p.faceDir) || (p ? V.rotY([0, 0, 1], p.yaw || 0) : [0, 0, 1]);
       eye = V.add(h, V.add(V.mul(V.rotY(face,.20), 6.6), [0, 0.28, 0]));
-      at = V.add(h, [0, -0.55, 0]); fov = 24;
+      at = V.add(h, [0, -0.40, 0]); fov = 26;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(drift * 0.09);
       if (this.parkTier) { eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52; } // small parks have no bowl to stand in

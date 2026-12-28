@@ -61,6 +61,21 @@
       ["sit", "Sit down and ask where you stand", "He'll tell you", "trust+1.5", "He told you. Four things. Two were fair, one was your roommate, and one he took back."], ["show", "Ask for the early drill, every day this week", "Say it with your feet", "trust+1.1 form-0.03", "By Thursday he was hitting you the grounders himself."], ["bench", "Offer to sit a day for the kid", "A real day off, on purpose", "trust+1.2 lead+0.5 form-0.02", say("You didn't have to do that,") + " said {mgr}. You were back in the lineup the next night."]] },
     { id: "t-pennantrace", when: (c) => big(c) && c.season.played > c.season.feat * 0.7, title: "Everybody's looking at the other score", text: "Late September. The out-of-town scoreboard is in left field. The whole dugout is leaning that way, and there's a game going on in front of you.", picks: [
       ["cover", "Ask the crew to turn it off", "Forty thousand people will boo", "lead+0.9 fans-1 clu+0.4", "They booed until the third. Then they watched the game."], ["watch", "Watch it with them", "You're human", "chem+0.6", "You all saw it at the same time. The pitcher stepped off until the yelling stopped."], ["bet", "Loser of the seed-spitting contest has to look", "Keep it loose", "chem+0.5 form+0.04", "The bullpen coach lost. He reported each score like a hostage."]] },
+    { id: "t-last-seat", when: c => big(c) && c.svc >= 8 && !c.captain, title: "The empty seat", text: "The captain leaves a chair open at the scouting meeting. A September call-up waits by the door. There’s only one binder.", picks: [
+      ["split","Split the binder","Teach the kid how to read a bullpen","lead+1 chem+0.3","By the fifth, two sets of handwriting fill the margins."],
+      ["take","Take the chair","Make a case for a lineup change","trust+0.4 dis+0.4","The manager asks you to stay. The lineup goes up ten minutes late."]] },
+    { id: "t-patch", when: c => big(c) && !!c.captain, title: "A crooked C", text: "The equipment crew sewed your patch on sideways. A rookie notices during the anthem. The team hasn’t lost in nine days.", picks: [
+      ["leave","Leave it crooked","Honor the streak","fans+4 chem+0.2","By Friday half the bleachers have sideways letters."],
+      ["fix","Borrow a needle","Keep the crew out of the headlines","rep+3 lead+0.5","You find a sewing kit in your locker on every road trip after that."]] },
+    { id: "t-old-film", when: c => big(c) && c.age >= 33, title: "Two swings on the monitor", text: "The video coach plays your first big-league double next to your latest swing. The first clip ends with a sprint. The second ends with a much better read.", picks: [
+      ["teach","Invite the rookies","Show them what took years to see","lead+1.2","A young hitter pauses the first clip. “Were those shoes legal?”"],
+      ["study","Stay for another hour","Study the release point","dis+0.7","You spot the same tell on three different pitchers."]] },
+    { id: "t-wall", when: c => big(c) && c.mlb.h >= 1500, title: "A hole in the wall", text: "A batting cage back home is closing. The owner saved the plywood panel you hit through as a kid. It still has your initials.", picks: [
+      ["keep","Put it in the clubhouse","Let everyone sign it","chem+0.6","There are 26 names around the hole by dinner."],
+      ["sell","Auction it for youth baseball","Send the money home","fans+5 rep+1","A new cage opens in the spring. The back wall is steel."]] },
+    { id: "t-ring-road", when: c => big(c) && c.svc >= 9 && !c.titles, title: "One space on the shelf", text: "A reporter asks whether all those years mean less without a championship. Your teammates can hear the question through the open door.", picks: [
+      ["room","Bring the room into it","Talk about the people who got you here","chem+0.5 lead+0.5","Somebody saves the clip. It plays on the bus before every road series."],
+      ["own","Say you still want one","Give the fans a headline","rep+2 fans+3","The next night a bedsheet hangs over the railing. ONE SPACE LEFT."]] },
   ];
 
   const BEATS = {

@@ -184,7 +184,7 @@
     ["Your first three games","Pick a college and play three showcase games. Scouts weigh your results, quality of contact and tools when the draft comes around.","Play the featured at-bats. Your swing timing is always yours."],
     ["Build a hitter","Pick a training focus after games. Contact helps simulated singles, Power helps extra-base hits and Eye helps walks.","After three featured games, visit Player → Skill tree. Spend one point per skill or save it for later."],
     ["Earn the call","Check Home for your promotion report. Performance matters most. Manager trust and scout reputation each contribute up to 15 points.","Complete team objectives and take the manager’s challenges seriously. A hit isn’t the only way to get on base."],
-    ["Back your teammates","Defend a teammate in the feed to raise chemistry and leadership. Being liked can complete a clubhouse objective worth five promotion points.","After five seasons of MLB service, positive chemistry and at least 52 Leadership can earn you the captaincy. Chemistry also counts toward your Hall case."],
+    ["Back your teammates","Defend a teammate in the feed to raise chemistry and leadership. Being liked can complete a clubhouse objective worth five promotion points.","After five MLB seasons, collect three spring votes to become captain. Each vote takes 72 Leadership, 83% chemistry and 67% manager trust."],
     ["Keep the memories","Visit Player → My cards for your latest stats and milestone jerseys. Send a friend the card and a link to start their own career.","Careers save by themselves in this browser. Tap Back up online on Home to keep one safe and open it on another device."]
   ];
   let step = 0;
@@ -967,7 +967,7 @@
   function playScene(sc) {
     if (prefs.scenes === "short" && !BIG.includes(sc.id) && !(sc.id === "cross" && !sc.after)) return sc.after ? sc.after() : render();
     const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
-    scene = { cards, i: 0, after: sc.after, id: sc.id, at: sc.at || (sc.id === "chapter" ? CHAPTER_AT[sc.key] : null), art: sc.art };
+    scene = { cards, i: 0, historic: sc.id==="mile" && sc.n >= (sc.stat==="hr"?500:3000), after: sc.after, id: sc.id, at: sc.at || (sc.id === "chapter" ? CHAPTER_AT[sc.key] : null), art: sc.art };
     if (sc.id === "mile") { A.board({ big: sc.n.toLocaleString("en-US"), sub: sc.stat === "hr" ? "CAREER HOME RUNS" : "CAREER HITS" }); A.celebrate(true); }
     if (sc.id === "rings") A.board({ big: `${sc.y} CHAMPIONS`, sub: "RING NIGHT" });
     if (sc.id === "duel") A.board({ big: L.people(car).ace.name.split(/\s+/).pop().toUpperCase(), sub: "NOW PITCHING" });
@@ -976,6 +976,7 @@
   }
   // where each card of a scene takes place: [set, view, what your player does, extras]. Anything not listed stays at the park
   const CHAPTER_AT = {
+    captainNight: [["clubhouse","back","look",{yaw:Math.PI,mlb:1}],["press","photo","wave"]],
     rafters: [["numbers", "wide", "lookUp", { yaw: 2.75 }], ["numbers", "face", "cap"]],
     statue: [["statue", "wide", "lookUp", { yaw: 2.75 }], ["statue", "close", "look", { yaw: 0.35 }]],
   };
@@ -1003,7 +1004,7 @@
       club: pro || id === "draft" ? (club ? (p[0] === "draft" ? P.clubFull(club.id) : x.mlb ? club.name : C.teamFor(car, car.level).full) : "") : C.COL[car.college].name, kick: id === "draft" ? `ROUND ${car.draft.round} · PICK ${car.draft.pick}` : "", lines });
   }
   function renderScene() {
-    const c = scene.cards[scene.i], last = scene.i === scene.cards.length - 1, party = ["champ", "hof"].includes(scene.id) && !A.calm;
+    const c = scene.cards[scene.i], last = scene.i === scene.cards.length - 1, party = (scene.historic || ["champ", "hof"].includes(scene.id)) && !A.calm;
     body().scrollTop = 0;
     const reveal = scene.id === "draft" && scene.i === 2;
     const farewell = scene.id === "retire", hall = scene.id === "hof";
@@ -1023,6 +1024,8 @@
     if (scene.live) { scene.live = 0; A.livePlay(null); dress(); }
     if (c[0].startsWith("play:")) { // the season film shows the real play again
       if (A.hasStage) { scene.live = 1; livePark(c[0].slice(5), car.p.pos, "won", null, A.calm); }
+    } else if (scene.historic && !scene.i) {
+      A.shot("celebrate", { venueReveal:true });
     } else if (place) A.shot("set", place);
     else if (ceremony) {
       A.shot("locker", { portrait: farewell && last ? "face" : "full", ceremony, personality: car.p.personality });
@@ -1036,7 +1039,7 @@
       <b>#${esc(car.p.num)}</b><span>Selected by<strong>${esc(P.clubFull(car.draft.club))}</strong></span></div>`
       : farewell || hall ? `<dl class="cr-legacy">${[["MLB seasons",car.svc],["Hits",car.mlb.h],["Homers",car.mlb.hr],["Titles",car.titles || 0]].map(([label,n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl>` : "";
     body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party && scene.i === 0 ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(6)}</div>` : ""}
-      <div class="cr-bug"><b>DN</b> ${scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
+      <div class="cr-bug"><b>DN</b> ${scene.historic ? "Historic milestone" : scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
       ${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;

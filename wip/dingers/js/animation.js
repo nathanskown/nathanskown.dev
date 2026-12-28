@@ -146,14 +146,18 @@
     Object.assign(L, spineTo(-0.2 - 0.2 * ld, 0.3, -0.02 * ld));
     L.hand = [-1.02 - 0.22 * ld, 4.6 + 0.02 * ld, 0.66 - 0.06 * ld]; L.hipYaw = -0.13 * ld; L.az = -122 - 6 * ld; L.head = 1.5 + 0.2 * ld;
     L.footL = [1.0 - 0.18 * lift + STRIDE * ld, 0.5 * lift, 0.05]; L.pelvis = [-0.1 - 0.14 * lift - 0.05 * ld, 3.12 - 0.03 * ld, -0.24];
-    // Three setups converge on the same loaded pose before contact.
-    const variation=[0,-1,1][slot%3] || 0;
+    // Nine setups converge on the same loaded pose before contact.
+    const variation=[0,-1,1,.45,-.65,.8,-.35,.2,-.85][slot%9] || 0;
     const stance=variation*(1-ld)*(sw==null?1:1-sm(sw/.23));
     L.hand[1]+=.18*stance;
     L.az+=9*stance;
     L.lean-=.052*stance;
     L.pelvis[1]+=.068*stance;
     L.footL[2]+=.16*stance;
+    L.hand[0]-=.10*stance;
+    L.hipYaw+=.055*stance;
+    L.chestYaw+=.075*stance;
+    L.head-=.075*stance;
     if (sw == null) return L;
     const u = clamp(sw, 0, 1);
     // Contact is out in front of the lead hip. The body sets itself around the hands: the same arms' length from an inside
@@ -409,6 +413,10 @@
       q.footL=q.footL.slice();
       q.footL[1]*=1-(stretch?.51:.04)*lift;
       const slot=ab?.ph==="L"?-1:((ab?.park?.length||0)%2?1:.35);
+      // A high set or belt set, settling into the same arm slot before release.
+      const gather = lift*Math.sin(Math.PI*sm(w/.55))*(stretch ? .4 : 1)*slot;
+      q.gHand=V.add(q.gHand,[0,.16*gather,.06*gather]);
+      q.tHand=V.add(q.tHand,[0,.16*gather,.06*gather]);
       q.footL[1]+=(stretch?.05:.21)*slot*lift;
       q.footL[0]+=.14*slot*lift;
       q.gHand=V.add(q.gHand,[.11*slot*lift,.23*slot*lift,0]);

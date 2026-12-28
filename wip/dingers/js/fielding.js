@@ -16,7 +16,7 @@
   const BAG = [[0, 0], [63.6, 63.6], [0, 127.3], [-63.6, 63.6], [0, 0]];
   const STAND = [null, [60.9, 61.9], [0, 124.9], [-61.2, 63.6], [0, 2.2], [0,60.5]]; // beside each bag, on the infield side: the runner gets the bag
   const OPEN = [null, [-1, 0], [0, -1], [1, 0], [0, 1]]; // the way in from each bag toward the middle of the diamond, clear of both base lines
-  const CLEAR = 2.1; // ft between a fielder's middle and a runner's, unless there is a tag to make
+  const CLEAR = 2.45; // ft between a fielder's middle and a runner's, unless there is a tag to make
   const COVER = 42, ARM = 140, PIVOT = 0.4; // ft/s across to a bag, ft/s on a throw (both on the play's quickened clock), s to turn two
   const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /* ---------- a foot on the bag ----------
@@ -222,7 +222,7 @@
         const on = clamp((st0.at[0] - m[0]) * m[2] + (st0.at[1] - m[1]) * m[3], 0, 9); // a man running needs the ground just ahead of him too
         const x = st0.at[0] - m[0] - m[2] * on, y = st0.at[1] - m[1] - m[3] * on, d = Math.hypot(x, y); if (d >= CLEAR) continue;
         const s = m[2] ? (x * m[3] - y * m[2] >= 0 ? 1 : -1) : 0, ux = s ? s * m[3] : d > 0.05 ? x / d : 1, uy = s ? -s * m[2] : d > 0.05 ? y / d : 0; // off to the side of a man running, straight back from one standing
-        const go = Math.min(CLEAR - d, 16 * Math.max(mdt, 0)); st0.at[0] += ux * go; st0.at[1] += uy * go;
+        const go = Math.min(CLEAR - d, 24 * Math.max(mdt, 0)); st0.at[0] += ux * go; st0.at[1] += uy * go;
       }
       const clock = pl ? (pl.air ? 1.8 : 1.18) : 1, moving = L > 0.4 && stepL > 0, vk = moving ? clamp(stepL / Math.max(mdt, 1e-3) / (RUN * clock), 0.35, 1) : 0;
       st0.vk = lerp(st0.vk || 0, vk, 1 - Math.exp(-dt * 10));

@@ -1850,3 +1850,16 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 
 /* the Career card's text keeps clear of the jersey, however long the name */
 @media (min-width:561px){.dg-feature.has-career #careerHero,.dg-feature.has-career #careerPitch{max-width:calc(100% - clamp(120px,32%,200px))}}
+
+/* Leave the primary action above the pinned tabs on short portrait screens. */
+@media (max-height:650px) and (orientation:portrait) {
+  .cr-body:has(.ds-hq) .cr-head h2 {font-size:20px; text-wrap:pretty}
+  .cr-body:has(.ds-hq) .cr-head {padding-block:4px}
+  .ds-hq {margin:3px 0 5px}
+  .ds-player {padding:7px 10px;gap:8px}
+  .ds-player strong {font-size:18px}
+  .ds-hq dl {padding:5px 0}
+  .cr-next {padding:7px;gap:4px}
+}
+.cr-body {scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+#teamPitching {font-variant-numeric:tabular-nums;text-align:center;margin:6px 0 12px}

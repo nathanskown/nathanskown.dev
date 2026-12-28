@@ -42,3 +42,36 @@ for(let i=0;i<=126;i++){
   assert(Object.values(pose).flat().every(Number.isFinite));
 }
 console.log("Broadcast recap and grip tests passed");
+
+// Nine distinct starting positions must converge before contact.
+const motion = self.DingersMotion;
+const setups = new Set();
+for (let slot=0;slot<9;slot++) {
+  setups.add(motion.batterPose(0,null,2.5,slot).az);
+  assert.deepEqual(motion.batterPose(1,.42,2.5,slot),motion.batterPose(1,.42,2.5,0));
+}
+assert.equal(setups.size,9);
+for (const ph of ["L","R"]) for (const runners of [[],[1]]) {
+  const ab={ph,runners};
+  for(let i=0;i<=60;i++) {
+    const q=motion.deliver(i/60,0,ab,1,false);
+    assert([...q.tHand,...q.gHand,...q.footL].every(Number.isFinite));
+  }
+  assert.deepEqual(motion.deliver(1,0,ab,1,false),motion.pitcherPose(1,0));
+}
+for(const reducedMotion of [false,true]) for(const base of [0,1,2,3]) {
+  const s=Object.assign(Object.create(self.DingersStage.Stage.prototype),{
+    shotState:{name:"follow",base,decisive:true,t0:0},cv:{clientWidth:390,clientHeight:844},
+    r:{post:{}},cam:{},batter:{pos:[62,0,-63],yaw:.4},bRun:{d:90*base}
+  });
+  let start;
+  for(const time of [0,.5,1.2,2.5]) {
+    s.time=time;
+    s.direct(.016,{mode:"result",reducedMotion});
+    const view=[...s.cam.eye,...s.cam.at,s.cam.fov];
+    assert(view.every(Number.isFinite));
+    start ||= view;
+    if(time===2.5) assert.equal(start.every((x,i)=>x===view[i]),reducedMotion);
+  }
+}
+console.log("Nine batting stances, pitch releases and decisive play cameras passed");

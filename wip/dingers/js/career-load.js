@@ -27,22 +27,30 @@
   const warm = () => { load().catch(() => {}); };
   if (saved()) btn.querySelector("span").textContent = "Open career"; // never "Start a career" at someone who has one, even for the second it takes to read it
 
-  // the card's three buttons: load first, then press the same button again for the real screen
+  let pending = null;
+  // the card's three buttons: while files arrive, keep only the last destination
   for (const id of ["careerBtn", "careerSlotsBtn", "careerGuideBtn"]) {
     const b = $(id);
     for (const ev of ["pointerenter", "pointerdown", "focus"]) b.addEventListener(ev, warm, { once: true, passive: true });
     b.addEventListener("click", (e) => {
       if (self.DingersCareerUI) return;
       e.preventDefault(); e.stopImmediatePropagation();
+      if (pending) {
+        pending.removeAttribute("aria-busy");
+        pending = b;
+        b.setAttribute("aria-busy", "true");
+        return;
+      }
+      pending = b;
       const span = btn.querySelector("span"), was = span.textContent;
-      if (b.getAttribute("aria-busy") === "true") return;
       b.setAttribute("aria-busy", "true"); span.textContent = "Loading…";
       load().then(() => {
-        b.removeAttribute("aria-busy");
+        const target = pending; pending = null;
+        target.removeAttribute("aria-busy");
         if (span.textContent === "Loading…") span.textContent = was;
-        if (app.dataset.screen === "home" && !document.querySelector("dialog[open]")) b.click(); // still here? open it
+        if (app.dataset.screen === "home" && !document.querySelector("dialog[open]")) target.click(); // still here? open it
       }, () => {
-        b.removeAttribute("aria-busy"); span.textContent = was;
+        pending.removeAttribute("aria-busy"); pending = null; span.textContent = was;
         $("careerPitch").textContent = "Career couldn't load. Check your connection and tap again.";
       });
     }, true);

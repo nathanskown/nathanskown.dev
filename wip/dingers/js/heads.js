@@ -57,7 +57,7 @@
     let d = 0, out = 0, up = 0, shade = 1, tone = null;
     // brow, sockets and the ball of the eye behind its lids
     d += 0.05 * E(0.3, 0.26, 0.205, 0.06) + 0.012 * E(0, 0.1, 0.2, 0.07);
-    d -= 0.115 * E(0.35, 0.17, 0.085, 0.085) + 0.04 * E(0.17, 0.07, 0.07, 0.07);
+    d -= 0.096 * E(0.35, 0.17, 0.085, 0.085) + 0.04 * E(0.17, 0.07, 0.07, 0.07);
     d += 0.062 * E(EYE[0], 0.13, 0.05, 0.062);
     d -= 0.022 * E(0.4, 0.17, -0.045, 0.03);
     // nose: a ridge that starts between the eyes, a rounded tip and two wings
@@ -65,7 +65,9 @@
     d += ridge * Math.exp(-Math.pow(ax / wn, 2.4));
     d += 0.085 * E(0.128, 0.052, -0.228, 0.042) - 0.045 * E(0.07, 0.035, -0.285, 0.022);
     // cheekbones, the hollow under them, the fold beside the mouth
-    d += 0.05 * E(0.52, 0.17, -0.07, 0.11); out += 0.028 * E(0.72, 0.2, -0.04, 0.12);
+    d += (0.047 + .029 * (e.smile || 0)) * E(0.51, 0.19, -0.07, 0.13);
+    shade -= .042 * E(.35,.16,-.02,.048);
+    shade += .035 * E(.48,.15,-.10,.095); out += 0.028 * E(0.72, 0.2, -0.04, 0.12);
     d -= 0.03 * E(0.56, 0.15, -0.34, 0.13); out -= 0.022 * E(0.78, 0.18, -0.34, 0.16);
     d -= 0.02 * E(0.245, 0.03, -0.33, 0.08);
     // the mouth stands on a gentle rise; two lips with a groove between

@@ -1761,6 +1761,19 @@
   // the captain's C: years of being the one the clubhouse follows
   function captainCheck(car) {
     if (car.level !== "MLB" || (car.svc || 0) < 5 || car.chem < 1 || L.dev(car, "lead") < 52) return;
+    // Returning captains keep their standing. New candidates need support across springs.
+    if (!car.captain) {
+      if (L.dev(car, "lead") < 72 || car.chem < 2 || car.trust < 1) return;
+      if (car.voteYear === car.year) return;
+      car.voteYear = car.year;
+      car.votes = (car.votes || 0) + 1;
+      if (car.votes < 3) {
+        news(car, car.votes === 1
+          ? `${car.crew.mgr} asks ${car.p.name} to speak for the hitters at the next team meeting. First vote toward the C.`
+          : `Two votes for ${car.p.name} in two different springs. The next one earns the captain’s patch.`, "story", "sunny");
+        return;
+      }
+    }
     const first = !car.captain; car.captain = (car.captain || 0) + 1; L.grow(car, "lead", 1.5);
     if(first) J.scene(car,"captainNight","Captain night",car.crew.mgr+" turns the jersey around.","A C above number "+car.p.num+". The room stands up.");
     if (first) { trophy(car, "captain"); news(car, `${car.p.name} is named captain of the ${teamFor(car, "MLB").full}. The C goes on the jersey on opening day.`, "big", "sunny"); L.memory(car, "captain", { kind: "award", title: "Team captain", head: `Captain ${car.p.name}`, text: "The manager handed you the jersey with the C already sewn on. Your hands were not steady.", gold: true }); }
