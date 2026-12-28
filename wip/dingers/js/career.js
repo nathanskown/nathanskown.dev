@@ -1763,7 +1763,8 @@
     if (car.level !== "MLB" || (car.svc || 0) < 5 || car.chem < 1 || L.dev(car, "lead") < 52) return;
     // Returning captains keep their standing. New candidates need support across springs.
     if (!car.captain) {
-      if (L.dev(car, "lead") < 72 || car.chem < 2 || car.trust < 1) return;
+      const ratings = L.standing(car);
+      if (L.dev(car, "lead") < 72 || ratings.chem < 83 || ratings.trust < 67) return;
       if (car.voteYear === car.year) return;
       car.voteYear = car.year;
       car.votes = (car.votes || 0) + 1;

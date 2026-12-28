@@ -1864,3 +1864,10 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 }
 .cr-body {scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #teamPitching {font-variant-numeric:tabular-nums;text-align:center;margin:6px 0 12px}
+
+@media (orientation:landscape) and (max-height:470px) and (max-width:739px) {
+  .dg-career .cr-card:has(.cr-tabs) {width:min(92vw,470px);max-width:none}
+  .cr-body .cr-next {padding:8px;grid-template-columns:minmax(0,1fr) 144px}
+}
+.cr-body .cr-tabs {display:flex;flex-wrap:wrap;height:auto;flex-shrink:0}
+.cr-body .cr-tabs button {flex:1 0 max-content;min-width:44px;padding-inline:2px;min-height:44px}
