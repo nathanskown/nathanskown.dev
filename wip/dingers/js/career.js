@@ -1090,7 +1090,7 @@
     // a hot streak: three straight multi-hit games
     if (last.length === 3 && last.every((x) => x.h >= 2) && !car.flags.hotCD) {
       car.flags.hotCD = 12; car.trust = clamp(car.trust + 1, -3, 3); const hv = (car.hotN = (car.hotN || 0) + 1) % 3;
-      if (car.level !== "MLB" || hv !== 2) news(car, car.level === "COL" ? `${car.p.name} climbs national draft boards after a scorching week.` : car.level === "MLB" ? [`${car.p.name} is the hottest bat in the league this week.`, `Three straight multi-hit games for ${car.p.name}. Pitchers are running out of ideas.`][hv] : car.rank && car.rank <= 100 ? `Three straight multi-hit games for ${car.p.name}, already the No. ${car.rank} prospect in baseball.` : `${car.p.name} is climbing prospect lists after three straight multi-hit games.`, "big", "sunny");
+      if (car.level !== "MLB" || hv !== 2) news(car, car.level === "COL" ? `${car.p.name} climbs national draft boards after a scorching week.` : car.level === "MLB" ? [`${car.p.name} is the hottest bat in the league this week.`, `Three straight multi-hit games for ${car.p.name}. Pitchers are running out of ideas.`, `${car.p.name} has two hits or more in three straight games.`, `Advance scouts are drawing new charts for ${car.p.name} after three straight multi-hit games.`, `"Throw it down the middle and pray," one opposing coach said of ${car.p.name} this week.`][car.hotN % 5] : car.rank && car.rank <= 100 ? `Three straight multi-hit games for ${car.p.name}, already the No. ${car.rank} prospect in baseball.` : `${car.p.name} is climbing prospect lists after three straight multi-hit games.`, "big", "sunny");
     } else if (car.flags.hotCD) car.flags.hotCD--;
     // a veteran offers extra work, once in a while
     if (car.level !== "COL" && car.level !== "MLB" && !car.flags.vet && car.season.played === 6 && r() < 0.7) {
@@ -1698,7 +1698,8 @@
       news(car, `The ${teamFor(car, "MLB").full} have asked ${car.p.name} to mentor ${mt.name}, a ${mt.age}-year-old ${{ C: "catcher", SS: "shortstop", CF: "center fielder", RF: "outfielder" }[mt.pos] || "infielder"} in ${LV[mt.level].name}. "You've been where he is," says the farm director.`, "big", "sunny");
       L.rel(car, "mentee", 0, "Paired up in spring training");
     }
-    if (car.age >= 32) news(car, `${car.p.name} turns ${car.age}. ${L.pv(car, { grinder: "Still first in the cage.", quiet: "Still says nothing. Still hits.", showman: "Still has the bat flip. Slightly lower trajectory.", clown: "Still pranks the rookies. Slower getaway now." })}`, "story");
+    if (car.age >= 32 && (car.age === 32 || car.age % 3 === 0 || car.age >= 39)) { const late = [`still the first one in the cage`, `still taking ground balls before anyone else is dressed`, `still stretching for forty minutes and calling it "a few"`, `still the one the rookies ask about the pitcher`];
+      news(car, car.age === 32 ? `${car.p.name} turns 32. ${L.pv(car, { grinder: "Still first in the cage.", quiet: "Still says nothing. Still hits.", showman: "Still has the bat flip. Slightly lower trajectory.", clown: "Still pranks the rookies. Slower getaway now." })}` : `${car.p.name} turns ${car.age}, ${late[(car.age - 33) % late.length]}.`, "story"); } // a birthday line now and then, not the same one every spring
     spring(car);
     { const H = helpers(car); DEEP.newManager(car, H); DEEP.spring(car, H); DEAL.signature(car); }
     return true;

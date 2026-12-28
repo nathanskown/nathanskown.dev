@@ -101,10 +101,22 @@
   // the manager's ask: three games, one job
   const ASKS = [["h", 3, "Get three hits over your next three games"], ["bb", 2, "Draw two walks over your next three games"], ["rbi", 3, "Drive in three over your next three games"], ["r", 2, "Score twice over your next three games"], ["tob", 5, "Reach base five times over your next three games"], ["xb", 2, "Two extra-base hits over your next three games"]];
   const askV = { h: (l) => l.h, bb: (l) => l.bb, rbi: (l) => l.rbi, r: (l) => l.r, tob: (l) => l.h + l.bb, xb: (l) => l.d + l.t + l.hr };
+  // the ask grows with the level and with how the player is hitting: three hits in three games is nothing to a .320 big leaguer
+  const W3 = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"], cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  function askN(c, a) { const s = c.season.stats || K.blank(), avg = s.ab >= 60 ? s.h / s.ab : 0; return a[1] + (c.level === "MLB" ? 1 : 0) + (avg >= 0.3 && ["h", "tob", "xb"].includes(a[0]) ? 1 : 0); }
+  function askT(k, n) { const w = W3[n] || String(n); return { h: `Get ${w} hits over your next three games`, bb: `Draw ${w} walks over your next three games`, rbi: `Drive in ${w} over your next three games`, r: `Score ${w} times over your next three games`, tob: `Reach base ${w} times over your next three games`, xb: `${cap(w)} extra-base hits over your next three games` }[k]; }
+  const SAID = [
+    (m, t, big) => `${m} asked for it and got it: ${t}. "That's a ${big ? "pro's" : "big leaguer's"} week," he said.`,
+    (m, t) => `${t.charAt(0).toUpperCase() + t.slice(1)}: done. ${m} just nodded on the way past the locker.`,
+    (m, t) => `${m} set the bar at ${t}. It got cleared, and the lineup card for tomorrow didn't change.`,
+    (m, t) => `"Told you," ${m} said to nobody in particular, after ${t}.`,
+    (m, t) => `${m} wrote "${t}" on the whiteboard last week. Somebody has crossed it out.`,
+    (m, t) => `Another one of ${m}'s three-game asks met: ${t}.`,
+  ];
   function manager(c, line, post, H) {
     if (c.level === "COL" || post) return null; const q = c.ask;
-    if (q) { q.v += askV[q.k](line); q.left--; if (q.v >= q.n) { c.ask = null; c.askN = c.n; H.trust(0.35); H.rep(1); H.news(`${c.crew.mgr} asked for it and got it: ${q.t.toLowerCase().replace("your next three games", "three games")}. "That's a big leaguer's week," he said.`.replace("a big leaguer's", c.level === "MLB" ? "a pro's" : "a big leaguer's"), "story"); return { done: true, t: q.t }; } if (q.left <= 0) { c.ask = null; c.askN = c.n; return { done: false, t: q.t }; } return null; }
-    if (c.n - (c.askN || 0) >= 5 && c.season.feat - c.season.played >= 3) { const r = S.rng(`${c.seed}|ask|${c.n}`), a = ASKS[Math.floor(r() * ASKS.length)]; c.ask = { k: a[0], n: a[1], t: a[2], v: 0, left: 3 }; c.askN = c.n; } return null;
+    if (q) { q.v += askV[q.k](line); q.left--; if (q.v >= q.n) { c.ask = null; c.askN = c.n; H.trust(0.35); H.rep(1); const done = (c.askDone = (c.askDone || 0) + 1); if (done <= 2 || done % 6 === 0) H.news(SAID[done % SAID.length](c.crew.mgr, q.t.toLowerCase().replace("your next three games", "three games"), c.level === "MLB"), "story"); return { done: true, t: q.t }; } if (q.left <= 0) { c.ask = null; c.askN = c.n; return { done: false, t: q.t }; } return null; }
+    if (c.n - (c.askN || 0) >= (c.level === "MLB" ? 9 : 5) && c.season.feat - c.season.played >= 3) { const r = S.rng(`${c.seed}|ask|${c.n}`), a = ASKS[Math.floor(r() * ASKS.length)], n = askN(c, a); c.ask = { k: a[0], n, t: askT(a[0], n), v: 0, left: 3 }; c.askN = c.n; } return null;
   }
   const nextMark = (c) => { if (!c.debut) return null; let best = null; for (const k of ["h", "hr", "rbi"]) { const n = MARKS[k].find((x) => x > c.mlb[k]); if (!n) continue; const pace = Math.max(0.05, (c.mlb[k] + 1) / Math.max(1, c.mlb.g)), games = (n - c.mlb[k]) / pace; if (!best || games < best.games) best = { k, n, left: n - c.mlb[k], games: Math.ceil(games) }; } return best; };
   // everything you could be working on, each with what it's worth. Nothing here expires by the calendar on your wall

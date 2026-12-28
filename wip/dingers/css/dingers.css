@@ -1843,3 +1843,6 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-feature-jersey .ds-jersey {width:100%;height:auto;display:block}
 .dg-feature.has-career > *:not(.dg-feature-jersey) {position:relative;z-index:1}
 @media (max-width:560px){.dg-feature-jersey{width:96px;top:24px;transform:rotate(-4deg);opacity:.5}}
+
+/* the Career card's text keeps clear of the jersey, however long the name */
+@media (min-width:561px){.dg-feature.has-career #careerHero,.dg-feature.has-career #careerPitch{max-width:calc(100% - clamp(120px,32%,200px))}}

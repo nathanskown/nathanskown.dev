@@ -497,12 +497,14 @@
   function renderGame() {
     const g = car.game, t = P.myTeam(car), live = car.live;
     const k = g.i < C.PAS ? g.inns[g.i] : 9, sc = C.scoreAt(g, Math.min(9, k));
+    // a home side with the lead doesn't bat in the bottom of the 9th, so that at-bat may come in the 8th
+    const innWord = (inn) => inn === 9 && g.home ? "8th or 9th inning" : `${esc(C.ord(inn))} inning`;
     const rows = (g.debut ? [7] : g.inns).map((inn, i) => {
       const p = g.pas[i];
       if (p) return `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? (p.kind === "DP" ? " · a run scored" : ` · ${p.runs} RBI`) : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
       if (i === g.i) { const a = i ? C.scoreAt(g, g.inns[i - 1]) : null, gap = a && (sc.us - a.us || sc.them - a.them) ? ` · since your last at-bat: ${sc.us - a.us ? `your side scored ${sc.us - a.us}` : "your side didn't score"}, ${sc.them - a.them ? `they scored ${sc.them - a.them}` : "they didn't score"}` : a ? " · no runs since your last at-bat" : "";
-        return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${esc(C.ord(inn))} inning${gap}</small></span></li>`; }
-      return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${esc(C.ord(inn))} inning</small></span></li>`;
+        return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${innWord(inn)}${gap}</small></span></li>`; }
+      return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${innWord(inn)}</small></span></li>`;
     }).join("");
     const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
     const kick = g.debut ? "Major league debut" : g.label || (car.level === "COL" ? `Showcase game ${car.season.played + 1} of ${car.season.feat}` : `${C.LV[car.level].name} · game ${car.season.played + 1} of ${car.season.feat}`);
@@ -664,10 +666,10 @@
   /* ---------- the story's choices, and offers ---------- */
   /* ---------- pictures (career-art.js): a scene under the heading, and the people a story names ---------- */
   const ART = self.DingersCareerArt;
-  function colors() { const t = P.lookOf(P.myTeam(car)) || {}; return { a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", short: (t.id || "").slice(0, 4) }; }
+  function colors() { const t = P.lookOf(P.myTeam(car)) || {}; return { a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", short: (t.tag || t.id || "").slice(0, 4) }; }
   function paint(id, title, kind) {
     if (!ART) return; const hd = body().querySelector(".cr-head"); if (!hd || body().querySelector(".cr-art")) return;
-    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, kind, a: c.a, b: c.b, short: c.short, seed: car.seed, size: parkSize() }));
+    const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, kind, a: c.a, b: c.b, short: c.short, seed: car.seed, size: parkSize(), light: car.level === "R" ? "day" : undefined }));
   }
   // how big the drawn ballpark is: the level you're at, plus a little more for each big league season
   function parkSize() { const base = { COL: 0.05, R: 0, A: 0.2, "A+": 0.3, AA: 0.45, AAA: 0.6, MLB: 0.8 }[car.level]; return Math.min(1, (base == null ? 0.8 : base) + (car.level === "MLB" ? Math.min(0.2, (car.svc || 0) * 0.025) : 0)); }
@@ -701,14 +703,17 @@
     const P2 = c.people || {}, rel = {};
     for (const k of Object.keys(P2)) if (P2[k] && P2[k].rel != null) rel[k] = { v: P2[k].rel, name: P2[k].name, role: P2[k].role };
     if (c.rival && c.rival.rel != null) rel.rival = { v: c.rival.rel, name: c.rival.name, role: "Draft-class rival" };
-    return { fans: c.fans, cash: c.cash, chem: c.chem, trust: c.trust, form: c.form, rep: c.rep || 0, lead: L.dev(c, "lead"), rel, top: c.news[0] || null, mentee: P2.mentee ? P2.mentee.prog : null };
+    return { tx0: (c.tx || [])[0] || null, fans: c.fans, cash: c.cash, chem: c.chem, trust: c.trust, form: c.form, rep: c.rep || 0, lead: L.dev(c, "lead"), rel, top: c.news[0] || null, mentee: P2.mentee ? P2.mentee.prog : null };
   }
   function outcome(was, title, pickT) {
     const now = snap(car), lines = [];
     for (const n of car.news) { if (n === was.top) break; lines.push(n.t); if (lines.length >= 3) break; }
     const moved = [], d = (a, b) => Math.round((a - b) * 10) / 10;
     const fans = d(now.fans, was.fans); if (Math.abs(fans) >= 1) moved.push([fans > 0, `Fans ${fans > 0 ? "+" : "−"}${Math.abs(Math.round(fans))}`]);
-    const cash = now.cash - was.cash; if (cash) moved.push([cash > 0, `${cash > 0 ? "+" : "−"}${C.money(Math.abs(cash))}`]);
+    // a daily goal this answer finished pays on its own line, so a cost never reads as a gain
+    let goal = 0; for (const e of car.tx || []) { if (e === was.tx0) break; if (/^Daily goal: /.test(e.t)) goal += e.amt; }
+    const cash = now.cash - was.cash - goal; if (cash) moved.push([cash > 0, `${cash > 0 ? "+" : "−"}${C.money(Math.abs(cash))}`]);
+    if (goal) moved.push([true, `Daily goal done: +${C.money(goal)}`]);
     if (now.chem !== was.chem) moved.push([now.chem > was.chem, `Clubhouse ${now.chem > was.chem ? "warmer" : "cooler"}`]);
     if (now.trust !== was.trust) moved.push([now.trust > was.trust, `${car.level === "MLB" ? "Manager" : car.level === "COL" ? "Coach" : "Front office"} trust ${now.trust > was.trust ? "up" : "down"}`]);
     if (Math.abs(now.form - was.form) >= 0.02) moved.push([now.form > was.form, `Confidence ${now.form > was.form ? "up" : "down"}`]);
