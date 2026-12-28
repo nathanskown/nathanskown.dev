@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-28T00:26:21+00:00",
+ "updated": "2026-12-28T00:29:37+00:00",
  "items": [
+  {
+   "at": "2026-12-28T00:29:03+00:00",
+   "msg": "Dingers Career: show STL/BOS for games already in progress too"
+  },
   {
    "at": "2026-12-27T23:35:21+00:00",
    "msg": "Dingers: test results in the handoff"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-26T16:07:37+00:00",
    "msg": "Dingers: slow-motion replays stay on by default, and a homer with one goes hit, seats, replay"
-  },
-  {
-   "at": "2026-12-26T16:03:54+00:00",
-   "msg": "Dingers: live plays, milestones, rival, rings, retired number, statue and a season film; a crowd that reads as people far away"
   }
  ]
 }
