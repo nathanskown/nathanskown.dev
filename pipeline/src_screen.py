@@ -2,6 +2,7 @@
 from the SEC's XBRL "frames" API, which returns one concept for every filer in a single call
 (about 40 calls cover the whole market instead of thousands of per-company requests)."""
 from datetime import date, datetime
+from math import isfinite
 
 from .net import get, r
 from .src_market import YAHOO
@@ -298,21 +299,37 @@ def clean_name(s, n=40):
 
 
 def nasdaq_caps():
-    """{sym: (market cap $, last sale $)} for every US-listed stock from Nasdaq's stock screener (one call)."""
-    j = get("https://api.nasdaq.com/api/screener/stocks", params={"tableonly": "true", "limit": "25", "download": "true"}, timeout=60)
-    rows = ((j or {}).get("data") or {}).get("rows") or []
+    """Use the cached Worker first. GitHub runners often time out reaching Nasdaq directly."""
+    try:
+        return _priced_caps(get("https://nathanskown.dev/api/market-caps", tries=2, timeout=28))
+    except (RuntimeError, ValueError) as relay:
+        try:
+            return _priced_caps(get("https://api.nasdaq.com/api/screener/stocks",
+                                    params={"tableonly": "true", "limit": "25", "download": "true"},
+                                    tries=1, timeout=15))
+        except (RuntimeError, ValueError) as direct:
+            raise RuntimeError(f"Nasdaq relay: {relay}; direct: {direct}") from direct
+
+
+def _priced_caps(j):
+    data = j.get("data") if isinstance(j, dict) else None
+    rows = data.get("rows") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("Missing Nasdaq rows")
     out = {}
     for row in rows:
-        sym = (row.get("symbol") or "").strip().upper().replace("/", "-").replace("^", "-").replace(".", "-")
+        if not isinstance(row, dict) or not isinstance(row.get("symbol"), str):
+            continue
+        sym = row["symbol"].strip().upper().replace("/", "-").replace("^", "-").replace(".", "-")
         try:
             cap = float(str(row.get("marketCap") or "").replace(",", "").replace("$", "") or 0)
             px = float(str(row.get("lastsale") or "").replace(",", "").replace("$", "") or 0)
         except ValueError:
             continue
-        if sym and cap > 0 and px > 0:
+        if sym and isfinite(cap) and isfinite(px) and cap > 0 and px > 0:
             out[sym] = (cap, px)
-    if len(out) < 1000:
-        raise RuntimeError(f"Nasdaq screener returned only {len(out)} priced rows")
+    if len(out) < 3000 or not {"MSFT", "NVDA", "AAPL"} <= out.keys():
+        raise RuntimeError(f"Incomplete Nasdaq screener ({len(out)} priced rows)")
     return out
 
 

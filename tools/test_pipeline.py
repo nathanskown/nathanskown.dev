@@ -620,6 +620,29 @@ def test_holds_clear():
             v.ROOT, v.DATA, v.changed, v.rule_for, sys.argv = keep
 
 
+def test_nasdaq_caps():
+    from unittest.mock import patch
+    from pipeline import src_screen as screen
+    rows = [{"symbol":sym, "marketCap":"$1,234", "lastsale":"$5.50"}
+            for sym in ["AAPL","MSFT","NVDA","BRK.B"] + [f"T{i}" for i in range(3000)]]
+    payload = {"data":{"rows":rows + [None, {"symbol":"BAD", "marketCap":"inf", "lastsale":5}]}}
+    with patch.object(screen, "get", return_value=payload) as get:
+        caps = screen.nasdaq_caps()
+        check(get.call_count == 1 and caps["BRK-B"] == (1234, 5.5) and "BAD" not in caps,
+              "Nasdaq relay serves normalized finite quotes in one call")
+    for failure in [RuntimeError("timeout"), {"data":{"rows":rows[:25]}}, None]:
+        with patch.object(screen, "get", side_effect=[failure, payload]) as get:
+            check(len(screen.nasdaq_caps()) == 3004 and get.call_args.args[0].startswith("https://api.nasdaq.com/"),
+                  "unavailable or incomplete relay falls back to Nasdaq")
+    with patch.object(screen, "get", side_effect=RuntimeError("timeout")):
+        try:
+            screen.nasdaq_caps()
+        except RuntimeError as e:
+            check("direct:" in str(e), "both failures are visible in the feed status")
+        else:
+            raise AssertionError("failed sources were silently accepted")
+
+
 def test_screen_year():
     from datetime import date
     from unittest.mock import patch
@@ -643,7 +666,7 @@ def test_screen_year():
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_screen_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_nasdaq_caps, test_screen_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed):
         t()
     print("all pipeline tests passed")
