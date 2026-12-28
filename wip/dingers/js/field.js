@@ -72,7 +72,7 @@
     this.paintBg(); this.bgOk = true;
   };
   // the day's ballpark (an id from parks.js, or null for the plain park)
-  Field.prototype.setPark = function (id, level) { if (level !== this.level || (id || null) !== (this.park || null)) { this.level = level; this.park = id || null; this.bgOk = false; } };
+  Field.prototype.setPark = function (id, level, style, crowd) { style = style || ""; crowd = crowd == null ? null : Math.round(crowd * 20) / 20; if (level !== this.level || (id || null) !== (this.park || null) || style !== (this.style || "") || crowd !== (this.crowd ?? null)) { this.level = level; this.park = id || null; this.style = style; this.crowd = crowd; this.bgOk = false; } };
   Field.prototype.setDay = function (no) { if (no !== this.no) { this.no = no; this.bgOk = false; } };
 
   const CAM = { y: -11, z: 4.45 };
@@ -90,10 +90,10 @@
     const ctx = this.bg.getContext("2d"), W = this.W, H = this.H, hy = this.hy, r = rng(11);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     // sky
-    const dusk = ctx.createLinearGradient(0, 0, 0, hy);
-    dusk.addColorStop(0, C.sky);
-    dusk.addColorStop(.6, C.sky2);
-    dusk.addColorStop(1, "#966c70");
+    const day = this.style === "day", dusk = ctx.createLinearGradient(0, 0, 0, hy); // a day game (complex ball, a big league day game): blue sky, lights off
+    dusk.addColorStop(0, day ? "#4f8fd0" : C.sky);
+    dusk.addColorStop(.6, day ? "#8fbfe6" : C.sky2);
+    dusk.addColorStop(1, day ? "#d6e4ec" : "#966c70");
     ctx.fillStyle = dusk; ctx.fillRect(0, 0, W, H);
     const wallTop = this.P(0, 405, 9)[1];
     const size = ({R:.12,COL:.2,A:.28,"A+":.38,AA:.52,AAA:.72})[this.level] || 1;
@@ -103,8 +103,9 @@
       const x = W / 2 + side * W * 0.43, top = Math.max(8, upper - H * 0.17);
       ctx.fillStyle = "#2a3550"; ctx.fillRect(x - 2, top + 16, 4, upper - top);
       ctx.fillStyle = "#1a2236"; ctx.fillRect(x - 22, top, 44, 22);
-      ctx.fillStyle = C.lamp;
+      ctx.fillStyle = day ? "#5b6476" : C.lamp;
       for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) ctx.fillRect(x - 19 + i * 10, top + 3 + j * 9, 7, 6);
+      if (day) continue;
       const glow = ctx.createRadialGradient(x, top + 11, 3, x, top + 11, 58);
       glow.addColorStop(0, "rgba(255,246,214,.43)");
       glow.addColorStop(1, "rgba(208,222,255,0)");
@@ -116,8 +117,9 @@
     ctx.fillStyle = C.stands; ctx.fillRect(0, lower, W, wallTop - lower + 2);
     // crowd
     const eyeW = (this.f * 70) / 416;
+    const fill = this.crowd != null ? Math.min(1, Math.max(0.06, (this.crowd - 0.35) / 0.65)) : this.level === "R" ? 0.08 : 1; // a rookie-ball back field has a few dozen people, not a full bowl
     for (const [a, b] of [[upper + 2, deck - 2], [lower + 2, wallTop - 1]]) {
-      const n = Math.round((W * (b - a)) / 26);
+      const n = Math.round((W * (b - a)) / 26 * fill);
       for (let i = 0; i < n; i++) {
         const x = r() * W, y = a + r() * (b - a);
         if (Math.abs(x - W / 2) < eyeW / 2 + 2 && b > lower) continue;
@@ -264,9 +266,9 @@
       k = Math.max(0.6 * f, Math.min(f, (half - 0.95 * f) / (REACH + IN)));
       bx = this.W / 2 + Math.sign(x) * Math.min(Math.abs(x) * f, half - REACH * k);
     }
-    // on a wide, short screen he'd stand up into the score bug and tags: cap his height (6.6 ft to the top of the helmet)
-    const under = (y) => { k = Math.min(k, Math.max(0.5 * f, (base[1] - (y || 0) - 4) / 6.6)); };
-    under(this.tags);
+    // on a wide, short screen he'd stand up into the score bug and tags: cap his height (7.7 ft to the tip of the bat in his stance, which sits above the helmet)
+    const under = (y) => { k = Math.min(k, Math.max(0.5 * f, (base[1] - (y || 0) - 4) / 7.7)); };
+    under(0); under(this.tags);
     if (this.board && Math.abs(bx - this.W / 2) - 0.8 * k < this.board.half) under(this.board.bottom); // and off the scoreboard's lettering
     drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear, this.ab2 && this.ab2.top ? { team: this.opp, helmet: this.opp.a, road: true } : null), this.ab2 && this.ab2.top ? "" : jersey);
   };

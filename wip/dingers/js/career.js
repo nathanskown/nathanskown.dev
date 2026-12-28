@@ -763,7 +763,17 @@
     const g = car.game, line = blank(); line.g = 1;
     car.armFirst = g.arms.map((a) => a.name.split(" ")[0]).concat(car.armFirst || []).slice(0, 6); // the next few opponents get other first names
     for (const p of g.pas) add(line, p.line);
-    const { us, them, extra } = finalScore(g, line);
+    let { us, them, extra } = finalScore(g, line);
+    if (extra) { // extra innings: your spot comes up once more, with the runner who starts the inning on second
+      const r = rnd(`${g.key}|xpa`), o = outcome(car, r, null, 0), l = simLine(car, o, r), t = Math.min(us, them);
+      const runs = o === "HR" ? 2 : o === "2B" || o === "3B" ? 1 : o === "1B" ? +(r() < 0.6) : 0;
+      l.rbi = runs; l.r = o === "HR" ? 1 : 0;
+      if (runs) { us = t + runs; them = t; }
+      const walkoff = !!runs && g.home, inn = runs && g.home ? extra : 10, w = simWord(o, runs, r);
+      if (walkoff) g.walkoff = true;
+      g.pas.push({ kind: o, label: w, banner: walkoff ? "Walk-off " + w.toLowerCase() : w, runs, sim: true, line: l, inn, arm: 1, walkoff, extra: true });
+      add(line, l);
+    }
     // The deciding run is the go-ahead run after the final tie. The other
     // hitters in an inning score after the featured appearances (scoreAt).
     let ours=0, theirs=0, decisive=false;

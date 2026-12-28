@@ -1871,3 +1871,6 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 }
 .cr-body .cr-tabs {display:flex;flex-wrap:wrap;height:auto;flex-shrink:0}
 .cr-body .cr-tabs button {flex:1 0 max-content;min-width:44px;padding-inline:2px;min-height:44px}
+
+/* No 3D park beside the Career desk (no WebGL): center the desk instead of leaving the left half empty */
+@media (min-width:900px) { .no-3d .dg-career { align-items:center; } }

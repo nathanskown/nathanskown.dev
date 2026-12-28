@@ -176,7 +176,7 @@
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uHorizon;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
-  uniform float uWeather, uEco, uMow; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
+  uniform float uWeather, uEco, uMow, uDay; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear; uniform int uTaps;
   out vec4 o;
@@ -569,6 +569,8 @@
     float west=pow(max(0.,dot(d,normalize(vec3(-.64,.07,-.79)))),5.);
     c+=vec3(.34,.081,.021)*west*exp(-abs(e-.087)*13.)*(1.-cl*.71)*(1.-uWeather*.55);
     c+=vec3(.043,.055,.075)*uWeather*dome;
+    // a day game: blue sky, white clouds, no stars or moon (uDay 0 at night, 1 for complex ball and day games)
+    if(uDay>0.){ vec3 dc=mix(vec3(.62,.74,.86),vec3(.20,.40,.74),pow(e,.55)); dc=mix(dc,vec3(.92,.94,.96),cl*.85); c=mix(c,dc,uDay); }
     return c;
   }
   void main(){
@@ -1302,6 +1304,7 @@
     gl.uniform3fv(p.u("uL1D"), L.dir); gl.uniform3fv(p.u("uL1C"), L.col); gl.uniform3fv(p.u("uL2D"), L.dir2); gl.uniform3fv(p.u("uL2C"), L.col2);
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]); gl.uniform3fv(p.u("uFoul"), S.foul || [0, 0, 0]);
+    gl.uniform1f(p.u("uDay"), L.day || 0);
     gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
     gl.uniform1f(p.u("uEco"),S.eco?1:0); if (S.fans && S.fans.on) gl.uniform2f(p.u("uFan"), S.fans.size, S.fans.from); else gl.uniform2f(p.u("uFan"), 0, 1e9); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
     gl.uniform1f(p.u("uMow"), S.mow || 0); gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);

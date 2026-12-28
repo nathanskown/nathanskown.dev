@@ -134,6 +134,7 @@
       sky: [0.135, 0.188, 0.315], gnd: [0.15, 0.10, 0.055], fog: [0.04, 0.048, 0.085], fogD: 0.00066,
       shadowBox: { center: P(0, 45, 0), ext: 105 },
     };
+    this.light0 = { dir: this.light.dir, col: this.light.col, dir2: this.light.dir2, col2: this.light.col2, sky: this.light.sky, gnd: this.light.gnd, fogD: this.light.fogD }; // the night look, put back after a day game
     this.cam = { eye: P(0, -14, 8.2), at: P(0, 45, 3.2), fov: 26 };
     this.shotState = null; this.teamA = [0.2, 0.3, 0.6]; this.teamB = [0.9, 0.7, 0.2];
     this.trail = []; this.tracer = [];
@@ -168,6 +169,9 @@
     if(tier && style!=="day") this.light.horizon=V.mul(this.light.horizon,[1,.48,.61,.58,.68,.81,.93][tier]);
     if(style==="day")this.light.horizon=V.lerp(this.light.horizon,[.26,.48,.66],.42);
     this.light.fog = V.add([.026,.034,.073], V.mul(this.light.horizon,.13));
+    // a day game is lit by the sun, high and a little behind third, with a blue sky filling the shadows
+    Object.assign(this.light, this.light0, { day: style === "day" ? 1 : 0 });
+    if (style === "day") Object.assign(this.light, { dir: V.norm([-0.35, -0.9, 0.25]), col: [2.7, 2.55, 2.3], col2: [0.75, 0.88, 1.1], sky: [0.38, 0.5, 0.68], gnd: [0.2, 0.15, 0.09], fog: [0.5, 0.6, 0.72], fogD: 0.0004 });
     const old = new Set(this.outfield), gl = this.r.gl, keep = new Set(Object.values(this.m));
     this.items = this.items.filter((it) => !old.has(it));
     const textures = new Set();

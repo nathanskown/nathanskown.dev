@@ -118,13 +118,14 @@
   let stage = null, field = null;
   try { if (!/[?&]flat\b/.test(location.search)) stage = new self.DingersStage.Stage($("stage")); } catch (e) { if (location.search.includes("debug")) console.warn(e.stack); stage = null; } // ?flat: test the no-3D view
   if (!stage) { $("stage").hidden = true; $("cv").hidden = false; field = new F.Field($("cv")); }
+  app.classList.toggle("no-3d", !stage); // the screens that sit beside the 3D park center themselves when there is none
   if (/[?&]debug\b/.test(location.search) || /[?&]showcase=/.test(location.search)) self.__dg = { get stage() { return stage; }, get cur() { return cur; }, get game() { return game; }, frame: (t) => frame(t, true) };
   $("stage").addEventListener("webglcontextlost", (e) => { e.preventDefault(); goFlat(); });
   function goFlat() { // the 3D park is gone: carry on over the flat field
     if (!stage) return;
     pause("hidden");
     lostBoard = stage.boardB;
-    stage = lastOut = null; displaySettings();
+    stage = lastOut = null; displaySettings(); app.classList.add("no-3d");
     $("carryLive").hidden=true;
     $("stage").hidden = true;
     $("cv").hidden = false;
@@ -144,7 +145,7 @@
   $("stage").addEventListener("webglcontextrestored", () => {
     if (stage) return;
     try { stage = new self.DingersStage.Stage($("stage")); } catch { stage = null; return; }
-    $("stage").hidden = false; $("cv").hidden = true; field = null;
+    $("stage").hidden = false; $("cv").hidden = true; field = null; app.classList.remove("no-3d");
     castKey = ""; frame.started = false; frame.last = 0;
     cast(cur?.ab, game?.key);
     if (lostBoard) stage.board({ ...lostBoard, dinger: false });
@@ -1651,7 +1652,7 @@
       const venue = scr === "career" || (scr === "play" && isCareer()) ? self.DingersCareerUI : null;
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : venue?.venuePark || homePark;
       if (scr === "day" && game?.gs?.end === "win" && !reduceMQ.matches) st.excite = .75; // the crowd stays up after a win
-      if (stage) stage.setPark(pk, venue?.venueLevel, venue?.venueStyle); else if (field) { field.setPark(pk, venue?.venueLevel); if (homeField) homeField.setPark(homePark); }
+      if (stage) stage.setPark(pk, venue?.venueLevel, venue?.venueStyle); else if (field) { field.setPark(pk, venue?.venueLevel, venue?.venueStyle, scr === "play" && isCareer() ? game.sc.atmos?.crowd : null); if (homeField) homeField.setPark(homePark); }
     }
     const v = viewRect();
     const mainRect = scr==="play" ? $("main").getBoundingClientRect() : null;
