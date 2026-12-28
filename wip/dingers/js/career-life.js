@@ -265,7 +265,7 @@
   }
   // a newspaper-style edition: the last few games in one front page
   function edition(car) {
-    const recent = car.news.filter((n) => n.n >= car.n - 3), lead = recent.find((n) => n.kind === "big") || recent[0] || car.news[0];
+    const recent = car.news.filter((n) => n.n >= car.n - 3), fresh = recent.filter((n) => n.n >= car.n - 1), lead = fresh.find((n) => n.kind === "big") || fresh[0] || recent.find((n) => n.kind === "big") || recent[0] || car.news[0]; // last game's news leads; an older headline gives way
     return { no: car.n + 1, y: car.year, lead, items: recent.filter((n) => n !== lead).slice(0, 7), by: lead && lead.by ? REPORTERS[lead.by] : null };
   }
 
@@ -384,7 +384,9 @@
       const t = pick(r,fresh);
       used.add(wording(t));
       const template = kind==="analyst" && notes.indexOf(t)<2 ? "box"+notes.indexOf(t) : null;
-      return post(car,{who,kind,t,likes,template});
+      // posts don't all land the same: some take off, most don't (its own dice, so the post itself is unchanged)
+      const lr = S.rng(`${car.seed}|likes|${car.n}|${wording(t)}`)(), spread = Math.round(likes * (0.35 + 1.6 * lr * lr));
+      return post(car,{who,kind,t,likes:spread,template});
     }
     const fans = ["@RowThree","@BehindTheNet","@TwoOutRally","@FoulBallDept","@UpperDeckView","@ScorecardSam","@SectionSisters","@GloveKid","@LastSeatLarry"];
     const voices = [];

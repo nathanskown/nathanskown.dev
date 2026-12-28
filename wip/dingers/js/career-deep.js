@@ -75,7 +75,7 @@
       if (!post) { const mk = c.mk || (c.mk = marksOf(c)), now = K.blank(); for (const p of g.pas) K.add(now, p.line); if (!before) K.add(now, line); // this game's line so far, on top of the books
         for (const k of ["h", "hr", "rbi"]) { const v = c.mlb[k] + now[k], n = under(v, MARKS[k]); if (n > (mk[k] || 0)) { mk[k] = n; add(k + n, { t: `${num(n)} big league ${WORD[k] === "RBI" ? "RBI" : WORD[k] + "s"}`, big: n >= (k === "h" ? 1000 : k === "hr" ? 200 : 1000) ? 1 : undefined, stats: { [k]: v } }); } } }
     }
-    if (c.level !== "COL") { if (res.walkoff) add("walkoff"); if (hr && (res.runs || 0) >= 4) add("slam"); if (hr && g.pas.concat(before ? [] : [{ kind: "HR" }]).filter((p) => p.kind === "HR").length === 2) add("multi"); }
+    if (c.level !== "COL") { if (res.walkoff) add("walkoff"); if (hr && (res.runs || 0) >= 4) add("slam"); if (hr && g.pas.concat(before ? [] : [{ kind: "HR" }]).filter((p) => p.kind === "HR").length === 2 && first(c, "multi")) add("multi"); } // the first two-homer game is a milestone; the rest are in the box scores
     if (out.length) g.miles = (g.miles || []).concat(out.map((m) => m.t));
   }
   // numbers passed in a game you didn't play: the date and the total, and no made-up pitcher
@@ -129,7 +129,7 @@
     const hr0 = g.pas.find((p) => p.kind === "HR"), arm = g.arms[hr0 && hr0.arm != null ? hr0.arm : 0], mark = (g.miles || []).find((t) => /big league (hits|home runs|RBI)$/.test(t)), riv = out.ties[0];
     const talk = mark ? ["mark", { what: mark }] : rc.walkoff ? ["walkoff"] : riv ? ["rival", { arm: riv.f.name, line: TI.line(riv.f) }] : g.pas.some((p) => p.kind === "HR" && p.runs >= 4) ? ["slam"] : line.hr >= 2 ? ["two"] : rc.hrDist >= 440 ? ["long", { dist: rc.hrDist }] : line.hr ? ["homer", { arm: arm.name, n: c.season.stats.hr >= 5 ? `${c.season.stats.hr} homers` : null }] : c.streak >= 8 && c.streak % 4 === 0 ? ["streak", { n: c.streak }] : (c.season.dry || 0) === 4 ? ["slump"] : line.h === 0 && line.ab >= 3 ? ["quiet", { n: line.ab }] : c.age >= 34 && line.h >= 3 ? ["old"] : null;
     if (talk && (["homer", "quiet"].includes(talk[0]) ? c.n % 3 === 0 : true)) say(talk[0], talk[1]);
-    if (c.streak && c.streak % 10 === 0 && line.h) mile(c, "streak", { t: `${c.streak}-game hitting streak`, opp: g.opp.full, stats: { streak: c.streak } });
+    if (c.streak && c.streak % 10 === 0 && c.streak >= (c.pr && c.pr.streakMile || 10) && line.h && (c.pr = c.pr || {}, c.pr.streakMile = c.streak + 1)) mile(c, "streak", { t: `${c.streak}-game hitting streak`, opp: g.opp.full, stats: { streak: c.streak } });
     return out;
   }
   // when the books are closed on the day (the games you didn't play included): what's next on the table

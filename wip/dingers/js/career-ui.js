@@ -95,6 +95,13 @@
     $("careerHero").textContent = c ? c.p.name : "From campus to the majors.";
     $("careerPitch").textContent = c ? `${c.year} · ${C.LV[c.level].name} · ${P.teamName(P.myTeam(c))}` : "Build your hitter. Three games to impress the scouts.";
     $("careerSlotNo").textContent = "Slot " + active + " / 3";
+    // the card shows your own player (club colors, number, position), not the stock picture of number 27
+    const card = $("careerBtn").closest(".dg-feature");
+    if (card) {
+      card.classList.toggle("has-career", !!c); let j = card.querySelector(".dg-feature-jersey");
+      if (c) { if (!j) { j = document.createElement("div"); j.className = "dg-feature-jersey"; j.setAttribute("aria-hidden", "true"); card.appendChild(j); } const t = P.lookOf(P.myTeam(c)); j.style.cssText = `--a:${A.fillOf(t.a)};--b:${t.b}`; j.innerHTML = P.jersey(c.p.num, c.p.pos); }
+      else if (j) j.remove();
+    }
     if (c && c.stage !== "retired") {
       const goal = c.daily?.day === L.dayKey() && c.daily.list.find(x=>!x.done);
       $("careerPitch").textContent += goal ? ` · Today: ${goal.t} (${goal.p}/${goal.n})` : c.ready && c.level !== "MLB" ? ` · ${c.ready.pct}% ready for promotion` : "";
@@ -500,7 +507,7 @@
     const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
     const kick = g.debut ? "Major league debut" : g.label || (car.level === "COL" ? `Showcase game ${car.season.played + 1} of ${car.season.feat}` : `${C.LV[car.level].name} · game ${car.season.played + 1} of ${car.season.feat}`);
     body().innerHTML = `${head(`${g.home ? "vs" : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}`, kick)}
-      <p class="cr-score"><span>${esc(t.id || car.club || "")}</span> <b>${sc.us}</b> <span class="cr-dash">–</span> <b>${sc.them}</b> <span>${esc(g.opp.id)}</span></p>
+      <p class="cr-score"><span>${esc(t.tag || t.id || car.club || "")}</span> <b>${sc.us}</b> <span class="cr-dash">–</span> <b>${sc.them}</b> <span>${esc(g.opp.tag || g.opp.id)}</span></p>
       <p class="cr-note cr-crowd">${(g.crowd || 0).toLocaleString("en-US")} in the stands${g.ace ? ` · ${esc(L.people(car).ace.name)} is pitching` : ""}</p>
       ${C.spotlight(car,g)?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
       <ol class="cr-pas">${rows}</ol>
@@ -1480,6 +1487,7 @@
     get venueStyle(){
       if(car?.stage==="post")return car.post?.round===3?"final":"october";
       if(car?.game?.session==="Day game"||car?.game?.session==="Opening Day")return "day";
+      if(car?.level==="R"&&car?.stage!=="callup")return "day"; // complex ball is played in the late morning sun, not under lights
       return "";
     },
     get venueLevel() {

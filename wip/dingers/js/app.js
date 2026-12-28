@@ -1007,8 +1007,8 @@
   function renderSit(ab) {
     const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial");
     $("sitInn").innerHTML = innBug(ab);
-    $("sitUs").innerHTML = `${me.id} <b>${ab.us}</b>`;
-    $("sitThem").innerHTML = `${opp.id} <b>${ab.them}</b>`;
+    $("sitUs").innerHTML = `${me.tag || me.id} <b>${ab.us}</b>`;
+    $("sitThem").innerHTML = `${opp.tag || opp.id} <b>${ab.them}</b>`;
     const outs = Math.min(2, ab.outs);
     $("sitOuts").innerHTML = [0, 1].map((i) => `<i class="${i < outs ? "on" : ""}"></i>`).join("") + `<span class="dg-sr">${ab.outs} out${ab.outs === 1 ? "" : "s"}</span>`;
     const on = ["first", "second", "third"].filter((_, i) => ab.runners[i]);

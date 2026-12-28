@@ -50,7 +50,7 @@
   }
   // More, History: the museum
   function museum(car) {
-    const M = D.museum(car), when = (m) => [m.opp ? `vs. ${esc(m.opp)}` : "", m.by ? `off ${esc(m.by)}` : "", m.inn ? `${esc(C.ord(m.inn))} inning` : "", m.dist ? `${m.dist} ft` : "", m.score ? esc(m.score) : "", m.unplayed ? "in games you didn't play" : ""].filter(Boolean).join(", ");
+    const M = D.museum(car), when = (m) => [m.opp ? `vs. ${esc(m.opp)}` : "", m.by ? `off ${esc(m.by)}` : "", m.inn ? `${esc(C.ord(m.inn))} inning` : "", m.dist ? `${m.dist} ft` : "", m.score ? esc(m.score) : "", m.unplayed ? "reached in a simulated game" : ""].filter(Boolean).join(", ");
     const rec = Object.values(car.recs || {}).length; const ms = M.milestones.slice().reverse();
     return `${car.retired && car.retired.after ? `<section class="cr-box"><h3 class="cr-h3">Afterward</h3><p class="cr-note">${esc(car.retired.after)}</p></section>` : ""}
       ${M.clubs.length ? `<h3 class="cr-h3">Club by club <small>big leagues</small></h3>${list(M.clubs.map((x) => li(esc(x.name), `${s(x.seasons, "season")}${x.retired ? " · number retired" : ""}${x.statue ? " · statue outside" : ""}`, `${num(x.h)} H, ${num(x.hr)} HR`)))}` : ""}

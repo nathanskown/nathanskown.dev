@@ -16,7 +16,7 @@
     if (t.college) { const c = C.COL[t.id]; return { id: c.id, city: "", name: c.nick, a: c.a, b: c.b, pin: false, home: "#f4f2ec", hw: c.nick, rw: c.name, st: "b", cap: c.id[0], wall: "#163a28", hr: "" }; }
     if (t.mlb) return TM.byId[t.club];
     const p = TM.byId[t.club || t.parent];
-    return Object.assign({}, p, { id: t.id, city: t.city, name: t.name, hw: t.name, rw: t.city, st: "affiliate", cap: t.city[0], house: false });
+    return Object.assign({}, p, { id: t.id, tag: t.tag, city: t.city, name: t.name, hw: t.name, rw: t.city, st: "affiliate", cap: t.city[0], house: false });
   }
   const myTeam = (car) => (car.level === "COL" ? Object.assign({ college: true }, C.teamFor(car, "COL")) : car.level === "MLB" ? { mlb: true, club: car.club } : C.affiliate(car.club, car.level));
   const teamName = (t) => (t.mlb ? clubFull(t.club) : t.full);
@@ -130,8 +130,8 @@
     const tree = L.skillTree(car), first = tree.points ? tree.branches.findIndex((b) => b.nodes.some((n) => n.available)) : -1;
     return `<section class="cr-tree" id="skillTree"><h3 class="cr-h3">Skill tree · ${tree.points} available</h3>
       <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All 18 points earned."} Advanced paths open at 80 games. Spend up to 18 points across 30 skills. Ratings top out at 80 (Speed at your own ceiling), and a maxed skill can't take a point. Your live swing stays the same.</p>
-      ${tree.branches.map((b,i)=>fold("skill"+i,b.title,b.nodes.filter(n=>n.done).length+" of "+b.nodes.length+" learned"+(tree.points&&b.nodes.some(n=>n.available)?" · ready":""),`<div class="cr-grid2">${b.nodes.map(n=>`<button class="cr-opt" data-a="learn" data-v="${n.id}" ${n.available ? "" : "disabled"}>
-        <b>${n.name} · ${+n.value.toFixed(1)}</b><small>${n.detail}</small>
+      ${tree.branches.map((b,i)=>fold("skill"+i,b.title,b.nodes.filter(n=>n.done).length+" of "+b.nodes.length+" learned"+(tree.points&&b.nodes.some(n=>n.available)?" · ready":""),`<div class="cr-grid2">${b.nodes.map(n=>`<button class="cr-opt${n.locked && !n.done ? " is-locked" : ""}" data-a="learn" data-v="${n.id}" ${n.available ? "" : "disabled"}>
+        <b>${n.name} · ${Math.round(n.value)}</b><small>${n.detail}</small>
         <strong>${n.done ? "✓ Learned" : n.maxed ? `Maxed at ${Math.round(n.cap)}` : n.locked ? "Requires "+n.requires : "+" + (+n.gain.toFixed(2)) + " " + n.name}</strong></button>`).join("")}</div>`,i===first)).join("")}</section>`;
   }
   function player(car) {
@@ -453,5 +453,5 @@
   }
 
   R.bind({ fold, meter });
-  self.DingersCareerPanes = { fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
+  self.DingersCareerPanes = { jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
 })();

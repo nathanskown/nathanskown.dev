@@ -250,7 +250,7 @@
       make:()=>({title,text,choices:[["club",a,"Build chemistry"],["work",b,"Build manager trust"]]}),
       pick:(k,H,c)=>{
         if(k==="club") H.chem(.4); else H.trust(.4);
-        H.news(`${c.p.pos} field notes · ${H.nm} — ${title}. The staff wrote down the plan “${k==="club"?a:b}.”`,"story","priya");
+        H.news(`From the practice field: ${H.nm} worked on "${title.toLowerCase()}" with the coaches. ${H.nm.split(" ")[0]}'s answer: ${(k==="club"?a:b).charAt(0).toLowerCase()+(k==="club"?a:b).slice(1)}.`,"story","priya");
       }});
   });
   const replies = {
