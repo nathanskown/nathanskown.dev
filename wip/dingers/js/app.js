@@ -1009,6 +1009,7 @@
     $("sitInn").innerHTML = innBug(ab);
     $("sitUs").innerHTML = `${me.tag || me.id} <b>${ab.us}</b>`;
     $("sitThem").innerHTML = `${opp.tag || opp.id} <b>${ab.them}</b>`;
+    $("sitUs").parentNode.classList.toggle("us-home", !!game && (game.mode === "career" ? !!(game.sc && game.sc.home) : game.mode === "innings")); // the away team is listed first, as on a broadcast
     const outs = Math.min(2, ab.outs);
     $("sitOuts").innerHTML = [0, 1].map((i) => `<i class="${i < outs ? "on" : ""}"></i>`).join("") + `<span class="dg-sr">${ab.outs} out${ab.outs === 1 ? "" : "s"}</span>`;
     const on = ["first", "second", "third"].filter((_, i) => ab.runners[i]);

@@ -170,6 +170,7 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 3px
 .dg-bug-score span { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 8px; white-space: nowrap; }
 .dg-bug-score .t-us { background: var(--ta); }
 .dg-bug-score .t-them { background: var(--opp, #3a3f4d); }
+.dg-bug-score.us-home .t-us { order: 2; }
 .dg-bug-score b { font-size: 19px; font-variant-numeric: tabular-nums; }
 .dg-bases { width: 44px; height: 40px; padding: 5px 3px; }
 .dg-bases rect { fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .55); stroke-width: 1.5; }

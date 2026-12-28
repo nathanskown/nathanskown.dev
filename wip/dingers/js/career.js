@@ -147,10 +147,10 @@
   // a surname nobody in this career already has (rivals, old colleagues, the manager): no three Laramies in one career
   const surname = (n) => String(n || "").split(" ").slice(-1)[0];
   function taken(car) { const t = new Set(); for (const f of (car.foes || []).concat(car.folk || [])) t.add(surname(f.name)); for (const v of Object.values(car.crew || {})) if (typeof v === "string") t.add(surname(v)); return t; }
-  function arm(r, level, late, avoid) {
+  function arm(r, level, late, avoid, firsts) {
     const Lv = LV[level], a = late ? pick(r, [ARMS[0], ARMS[4], ARMS[5]]) : pick(r, ARMS.slice(0, 5)); // a closer never starts
     const velo = clamp(Math.round(Lv.velo[0] + r() * (Lv.velo[1] - Lv.velo[0]) + a.dv + (late ? 1 : 0)), 82, 99);
-    let name = nameOf(r); for (let t = 0; t < 6 && avoid && avoid.has(surname(name)); t++) name = nameOf(r);
+    let name = nameOf(r); for (let t = 0; t < 8 && ((avoid && avoid.has(surname(name))) || (firsts && firsts.has(name.split(" ")[0]))); t++) name = nameOf(r); // no two recent opponents share a first name
     return { name, kind: late ? a.kind.replace("starter", "reliever") : a.kind, mix: a.mix, velo, ph: r() < 0.7 ? "R" : "L" };
   }
   // your rival pitcher, at your level: the same arm he's always had, a tick faster each step up
@@ -406,7 +406,7 @@
     const line = { us: Array.from({ length: 9 }, () => inning(edge, true)), them: Array.from({ length: 9 }, () => inning(-edge, false)) };
     // your at-bats: early, middle, late, and one with the game on the line
     const inns = [1 + Math.floor(r() * 2), 3 + Math.floor(r() * 2), 5 + Math.floor(r() * 2), 7 + Math.floor(r() * 3)];
-    const avoid = taken(car), starter = arm(r, lv, false, avoid), pen = arm(r, lv, true, avoid);
+    const avoid = taken(car), firsts = new Set(car.armFirst || []), starter = arm(r, lv, false, avoid, firsts), pen = arm(r, lv, true, avoid, firsts);
     const town = !!car.p.town && !car.flags.townLevels?.[lv] && !car.season.games.some(g => g.town && g.lv === lv) && n === Math.floor(car.season.feat / 2) && lv !== "COL" && !ser;
     // now and then, your rival pitcher starts against you (never for your own team)
     const A = L.people(car).ace, r2 = rnd(`${car.seed}|aceGame|${car.year}|${lv}|${n}|${car.n}`);
@@ -472,7 +472,7 @@
       // the showcase is on a college field, not a big league park
       parkName: car.level === "COL" ? `${(g.home ? COL[car.college] : COL[g.opp.id] || COL[car.college] || {}).name || "College"} Field` : FARM_PARK[car.level],
       big: (clutch && i === 3) || !!g.post,
-      intro: `${i === 0 ? `Now batting${car.level === "COL" ? "" : ` for the ${teamFor(car, car.level).name || "home team"}`}, number ${car.p.num}, ${car.p.nick ? `${car.p.name.split(/\s+/)[0]} "${car.p.nick}" ${car.p.name.split(/\s+/).slice(1).join(" ")}` : car.p.name}. (Walk-up song: "${car.p.song}".) ` : ""}${g.post && i === 0 ? `${g.label}. ` : ""}${clutch && i === 3 ? "BIG MOMENT. The crowd is on its feet. " : ""}${sit}. ${goal}. On the mound: ${a.name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.${A ? (A.h2h.pa ? ` Your old rival. Career: ${A.h2h.h} for ${A.h2h.ab}.` : " The arm everyone's been talking about. First look.") : TIES.say(car, a)}${weak ? ` The scouting report is out: expect ${S.PITCHES[weak.t].short.toLowerCase()}s.` : ""}`,
+      intro: `${i === 0 && car.level === "R" ? `${car.p.name}, number ${car.p.num}, digs in on a back field. No announcer, no music, just the radar guns behind the plate. ` : i === 0 ? `Now batting${car.level === "COL" ? "" : ` for the ${teamFor(car, car.level).name || "home team"}`}, number ${car.p.num}, ${car.p.nick ? `${car.p.name.split(/\s+/)[0]} "${car.p.nick}" ${car.p.name.split(/\s+/).slice(1).join(" ")}` : car.p.name}. (Walk-up song: "${car.p.song}".) ` : ""}${g.post && i === 0 ? `${g.label}. ` : ""}${clutch && i === 3 ? "BIG MOMENT. The crowd is on its feet. " : ""}${sit}. ${goal}. On the mound: ${a.name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.${A ? (A.h2h.pa ? ` Your old rival. Career: ${A.h2h.h} for ${A.h2h.ab}.` : " The arm everyone's been talking about. First look.") : TIES.say(car, a)}${weak ? ` The scouting report is out: expect ${S.PITCHES[weak.t].short.toLowerCase()}s.` : ""}`,
     };
     return sc;
   }
@@ -758,6 +758,7 @@
 
   function finishGame(car) {
     const g = car.game, line = blank(); line.g = 1;
+    car.armFirst = g.arms.map((a) => a.name.split(" ")[0]).concat(car.armFirst || []).slice(0, 6); // the next few opponents get other first names
     for (const p of g.pas) add(line, p.line);
     const { us, them, extra } = finalScore(g, line);
     // The deciding run is the go-ahead run after the final tie. The other
@@ -894,7 +895,7 @@
     const walked = !line.h && line.pa > 0 && line.bb === line.pa;
     if (!walked) car.streak = line.h ? car.streak + 1 : 0;
     // the streak makes the news at 10 once a season, and from 15 on only when it's a new career best
-    if (!walked && ((car.streak === 10 && !car.season.s10 && (car.season.s10 = 1)) || (car.streak >= 15 && car.streak % 5 === 0 && car.streak > ((car.pr.streak && car.pr.streak.v) || 0)))) news(car, `${car.p.name} has hit safely in ${car.streak} straight featured games.`, "big", "priya");
+    if (!walked && ((car.streak === 10 && !car.season.s10 && (car.s10n || 0) < 2 && (car.season.s10 = 1) && (car.s10n = (car.s10n || 0) + 1)) || (car.streak >= 15 && car.streak % 5 === 0 && car.streak > ((car.pr.streak && car.pr.streak.v) || 0)))) news(car, `${car.p.name} has hit safely in ${car.streak} straight featured games.`, "big", "priya");
     if (car.streak >= 20) trophy(car, "streak20");
     if (!car.pr.streak || car.streak > car.pr.streak.v) car.pr.streak = { v: car.streak, y: car.year, lv };
     // trophies

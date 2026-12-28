@@ -232,9 +232,8 @@
       const plain = [`${g.opp} Notebook: ${name} Goes ${l.h} for ${l.ab} in a ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)} ${won}`,
         `${name} ${l.h ? `Collects ${l.h === 1 ? "a Hit" : l.h + " Hits"}` : `Held to ${l.h} for ${l.ab}`} as ${tn(car)} ${g.won ? "Beat" : "Fall to"} ${g.opp}`,
         `Box Score Notes: ${name}, ${l.h} for ${l.ab}${l.rbi ? `, ${l.rbi} RBI` : ""}${l.bb ? `, ${l.bb} BB` : ""} Against ${g.opp}`].map((t) => K.tidy(t));
-      const lately = new Set(car.news.slice(0, 30).map((n) => n.t)), t = plain[car.n % plain.length], pickT = lately.has(t) ? plain.find((x) => !lately.has(x)) : t;
-      if (!pickT) return null;
-      K.news(car, pickT, "", "priya"); return pickT;
+      // kept for the front page only, not the news list, so a quiet game doesn't add another line to scroll past
+      car.coverNote = { t: plain[car.n % plain.length], n: car.n, y: car.year, kind: "", by: "priya" }; return null;
     }
     seen.unshift(c.id); if (seen.length > 10) seen.length = 10;
     const prev = history[c.id], uses = (prev?.uses || 0) + 1;
@@ -274,7 +273,7 @@
   }
   // a newspaper-style edition: the last few games in one front page
   function edition(car) {
-    const recent = car.news.filter((n) => n.n >= car.n - 3), fresh = recent.filter((n) => n.n >= car.n - 1), head = (n) => n.kind === "big" || (!!n.by && n.kind !== "story"), plain = (n) => n.kind !== "story", lead = fresh.find((n) => n.kind === "big") || fresh.find(head) || recent.find((n) => n.kind === "big") || recent.find(head) || recent.find(plain) || car.news.find(plain) || recent[0] || car.news[0]; // a headline stands alone: big news or a reporter's story, never a story card's result line // last game's news leads; an older headline gives way
+    const recent = car.news.filter((n) => n.n >= car.n - 3), fresh = recent.filter((n) => n.n >= car.n - 1), head = (n) => n.kind === "big" || (!!n.by && n.kind !== "story"), plain = (n) => n.kind !== "story", note = car.coverNote && car.coverNote.n >= car.n - 1 ? car.coverNote : null, lead = fresh.find((n) => n.kind === "big") || fresh.find(head) || note || recent.find((n) => n.kind === "big") || recent.find(head) || recent.find(plain) || car.news.find(plain) || recent[0] || car.news[0]; // a headline stands alone: big news or a reporter's story, never a story card's result line // last game's news leads; an older headline gives way
     return { no: car.n + 1, y: car.year, lead, items: recent.filter((n) => n !== lead).slice(0, 7), by: lead && lead.by ? REPORTERS[lead.by] : null };
   }
 

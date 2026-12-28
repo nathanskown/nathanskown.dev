@@ -337,7 +337,7 @@
   const chemWord = (c) => (c >= 2 ? "loved" : c >= 1 ? "liked" : c <= -2 ? "on thin ice" : c <= -1 ? "so-so" : "fine");
   const trustWord = (t) => (t >= 2 ? "big fan" : t >= 1 ? "likes you" : t <= -2 ? "frustrated" : t <= -1 ? "unsure" : "neutral");
   function chips() {
-    const c = [`<li><small>Fans</small><b>${Math.round(car.fans)}</b></li>`, `<li><small>Clubhouse</small><b>${chemWord(car.chem)}</b></li>`, `<li><small>${car.level === "COL" ? "Coach" : car.level === "MLB" ? "Manager" : "Front office"}</small><b>${trustWord(car.trust)}</b></li>`, `<li><small>Bank</small><b>${P.cash(car.cash)}</b></li>`];
+    const c = [`<li><small>Fans</small><b>${Math.round(car.fans)}</b></li>`, `<li><small>Clubhouse</small><b>${chemWord(car.chem)}</b></li>`, `<li><small>${car.level === "COL" ? "Coach" : "Manager"}</small><b>${trustWord(car.trust)}</b></li>`, `<li><small>Bank</small><b>${P.cash(car.cash)}</b></li>`];
     if (car.rank && car.level !== "MLB") c.push(`<li><small>Prospect</small><b>${car.rank <= 100 ? `No. ${car.rank}` : "unranked"}</b></li>`);
     return `<ul class="cr-chips">${c.join("")}</ul>`;
   }
@@ -669,6 +669,7 @@
   function colors() { const t = P.lookOf(P.myTeam(car)) || {}; return { a: A.fillOf(t.a || "#1d3f8f"), b: t.b || "#e8b23a", short: (t.tag || t.id || "").slice(0, 4) }; }
   function paint(id, title, kind) {
     if (!ART) return; const hd = body().querySelector(".cr-head"); if (!hd || body().querySelector(".cr-art")) return;
+    if (car.level === "R" && (kind || (ART.kindFor && ART.kindFor(id, title))) === "city") kind = "ballpark"; // a complex-league game is played on a back field, not downtown
     const c = colors(); hd.insertAdjacentHTML("afterend", ART.scene({ id, title, kind, a: c.a, b: c.b, short: c.short, seed: car.seed, size: parkSize(), light: car.level === "R" ? "day" : undefined }));
   }
   // how big the drawn ballpark is: the level you're at, plus a little more for each big league season
@@ -715,7 +716,7 @@
     const cash = now.cash - was.cash - goal; if (cash) moved.push([cash > 0, `${cash > 0 ? "+" : "−"}${C.money(Math.abs(cash))}`]);
     if (goal) moved.push([true, `Daily goal done: +${C.money(goal)}`]);
     if (now.chem !== was.chem) moved.push([now.chem > was.chem, `Clubhouse ${now.chem > was.chem ? "warmer" : "cooler"}`]);
-    if (now.trust !== was.trust) moved.push([now.trust > was.trust, `${car.level === "MLB" ? "Manager" : car.level === "COL" ? "Coach" : "Front office"} trust ${now.trust > was.trust ? "up" : "down"}`]);
+    if (now.trust !== was.trust) moved.push([now.trust > was.trust, `${car.level === "COL" ? "Coach" : "Manager"} trust ${now.trust > was.trust ? "up" : "down"}`]);
     if (Math.abs(now.form - was.form) >= 0.02) moved.push([now.form > was.form, `Confidence ${now.form > was.form ? "up" : "down"}`]);
     if (Math.abs(now.rep - was.rep) >= 1) moved.push([now.rep > was.rep, `Scout reputation ${now.rep > was.rep ? "up" : "down"}`]);
     if (now.lead - was.lead >= 0.5) moved.push([true, "Leadership up"]);
