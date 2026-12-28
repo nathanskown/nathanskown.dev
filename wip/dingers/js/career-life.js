@@ -265,7 +265,7 @@
   }
   // a newspaper-style edition: the last few games in one front page
   function edition(car) {
-    const recent = car.news.filter((n) => n.n >= car.n - 3), fresh = recent.filter((n) => n.n >= car.n - 1), head = (n) => n.kind === "big" || !!n.by, lead = fresh.find((n) => n.kind === "big") || fresh.find(head) || recent.find((n) => n.kind === "big") || recent.find(head) || recent[0] || car.news[0]; // a headline stands alone: big news or a reporter's story, never a story card's result line // last game's news leads; an older headline gives way
+    const recent = car.news.filter((n) => n.n >= car.n - 3), fresh = recent.filter((n) => n.n >= car.n - 1), head = (n) => n.kind === "big" || (!!n.by && n.kind !== "story"), plain = (n) => n.kind !== "story", lead = fresh.find((n) => n.kind === "big") || fresh.find(head) || recent.find((n) => n.kind === "big") || recent.find(head) || recent.find(plain) || car.news.find(plain) || recent[0] || car.news[0]; // a headline stands alone: big news or a reporter's story, never a story card's result line // last game's news leads; an older headline gives way
     return { no: car.n + 1, y: car.year, lead, items: recent.filter((n) => n !== lead).slice(0, 7), by: lead && lead.by ? REPORTERS[lead.by] : null };
   }
 
