@@ -126,8 +126,9 @@
   }
   function rel(car, id, d, note) {
     const P = people(car), x = id === "rival" ? car.rival : P[id]; if (!x) return;
-    x.rel = clamp(Math.round((x.rel || 0) + d), -100, 100);
-    if (note) { x.notes = x.notes || []; x.notes.unshift({ y: car.year, t: note }); if (x.notes.length > 6) x.notes.length = 6; }
+    const before=x.rel || 0;
+    x.rel = clamp(Math.round(before + d), -100, 100);
+    if (note) { x.notes = x.notes || []; x.notes.unshift({ y: car.year, t: note, seq: car.noteSeq=(car.noteSeq||0)+1, unread:true, change:x.rel-before }); if (x.notes.length > 6) x.notes.length = 6; }
   }
   /* ---------- mentoring: late in a big league career the club pairs you with one of its prospects. Time you give him
      (story choices) moves him up the ladder; when he reaches the majors it counts toward Leadership and a trophy.
@@ -522,7 +523,7 @@
     if (g.slumpTalk) post(car, { who: h("troll"), kind: "troll", t: `${nm(car)} is 0 for the month. Somebody check if the bat has a hole in it.`, likes: 70, act: [["ignore", "Ignore criticism", "Head down, work"], ["defend", "Defend a teammate instead", "Change the subject: a teammate's been great"]] });
   }
   function feedAct(car, id, k, H) {
-    const p = (car.feed || []).find((x) => x.id === id); if (!p || p.done || !p.act) return false;
+    const p = (car.feed || []).find((x) => x.id === id); if (!p || p.done || !p.act?.some(option=>option[0]===k)) return false;
     p.done = k; p.likes += k === "like" ? 1 : 0;
     if(p.thread){
       if(k==="save") memory(car,"mail"+id,{kind:"story",title:"From the stands",head:p.who,text:p.t});

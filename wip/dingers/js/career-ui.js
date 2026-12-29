@@ -1345,7 +1345,7 @@
       return render(); }
     if (a === "offer") { const was = snap(car); was.id = (car.offers && car.offers[0] && car.offers[0].kind) || "office"; C.answerOffer(car, v); if (car.stage !== "retired") result = outcome(was, (($("crH") || {}).textContent || "Your decision").trim(), (b.querySelector("b") || {}).textContent || ""); save(); view = null; return render(); }
     if (a === "resultOk") { result = null; return render(); }
-    if (a === "person") { ui.person = v; render(); const t = body().querySelector(".cr-profile .cr-h3"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } return; }
+    if (a === "person") { ui.person = v; if(P.readNotes(car,v)) save(); render(); const t = body().querySelector(".cr-profile .cr-h3"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } return; }
     if (a === "personBack") { const was = ui.person; ui.person = null; render(); const t = body().querySelector(`[data-a="person"][data-v="${CSS.escape(was || "")}"]`); if (t) t.focus({ preventScroll: true }); return; }
     if (a === "draftPick") { draftStep = 1; return render(); }
     if (a === "club") { C.drafted(car, v); draftStep = 0; save(); return render(); }
@@ -1362,7 +1362,15 @@
     if (a === "reroll") { L.reroll(car, Number(v)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
     if (a === "moreList") { const y = body().scrollTop, k = "more-" + v; ui.sub[k] = (ui.sub[k] || 0) + 1; render(); body().scrollTop = y; return; }
     if (a === "moreFeed") { const y = body().scrollTop; ui.feedLimit = (ui.feedLimit || 6)+12; render(); body().scrollTop = y; return; }
-    if (a === "feed") { L.feedAct(car, b.dataset.id, v, C.helpers(car)); save(); const y = body().scrollTop; render(); body().scrollTop = y; return; }
+    if (a === "feed") {
+      if(!L.feedAct(car,b.dataset.id,v,C.helpers(car))) return;
+      save();
+      const y=body().scrollTop;
+      render();
+      body().scrollTop=y;
+      if(tab==="club") body().querySelector('[data-sub="club"][data-v="inbox"]')?.focus({preventScroll:true});
+      return;
+    }
     if (a === "look") { view = "look"; return render(); }
     if (a === "hearSong") { const SND = self.DingersSound, M = self.DingersMusic; if (!SND || !M) return;
       if (M.playing) { SND.hush(0.3); b.textContent = "Play this song"; return; }

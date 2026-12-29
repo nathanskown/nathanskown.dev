@@ -31,8 +31,8 @@ Keep every mode free. Leave swing timing, strike boundaries, pitch difficulty an
 15. **Stats · Local.** Filter regular-season lines by year and level. Recalculate totals from batting counts, explain abbreviations and show a dash for rates without an official at-bat. Filter by featured games or games simulated between them. Skipped at-bats in a featured game stay with that game. Older unclassified games remain in All games with a count shown in filtered views.
 16. **Road to the majors · Partial.** Tap a level to see clubs, seasons and batting lines where recorded. Current, played and unrecorded stops are distinguished. History remains accessible after reaching MLB. Exact arrival dates and individual reasons for skips are not recorded.
 17. **Supporting cast · Design.** Give the manager, coach, roommate, rival and agent consistent illustrated portraits. Reuse their appearance across seasons and messages. Keep a readable name and role alongside every portrait.
-18. **Relationships · Design.** Expand a person to see the last turning point, current sentiment and next meeting. Write “Backed you after the slump” beside the rating. Avoid exposing future story outcomes.
-19. **Inbox · Partial.** Clubhouse notes now have an Inbox. Next, group by person and show unread counts. One actionable message should lead straight to its decision and disappear from pending after a reply.
+18. **Relationships · Partial.** Profiles show current sentiment and recent notes. New notes track whether the relationship improved or cooled. Draft-class rival notes now appear too. Only show future meetings once a fixture is confirmed.
+19. **Inbox · Local.** Group notes by person, newest first. Opening a profile clears only that person’s unread notes. Older notes start as read. Offer the next pending feed choice in the Inbox and share its response state with the feed.
 20. **Dingers News · Design.** Lead with the biggest event involving the player, then league headlines and a short ticker. Filter by Team, Rival or League. Attach the relevant box score to game stories. Collapse repeated headlines.
 
 ## 3 · Make a hit feel like a broadcast

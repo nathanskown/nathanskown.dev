@@ -266,6 +266,40 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 el.querySelector(".cr-tx").getBoundingClientRect().bottom<=tabs.top;
             }"""), (width,height)
             page.click("#crTab-home")
+        # Group related notes, persist read state and resolve a shared feed decision once.
+        page.set_viewport_size({"width":320,"height":568})
+        page.evaluate("""()=>{
+          const c=DingersCareerUI.car,L=DingersCareerLife;
+          L.rel(c,"agent",3,"Called after the game");
+          L.rel(c,"ace",-2,"Exchanged words");
+          L.rel(c,"agent",2,"Backed your decision");
+          c.feed.unshift({id:"inbox-test",who:"@Test",kind:"fan",t:"One reply",likes:0,y:c.year,act:[["like","Like","Chemistry"]]});
+        }""")
+        page.click("#crTab-club")
+        inbox='[data-sub="club"][data-v="inbox"]'
+        page.click(inbox)
+        agent='[data-a="person"][data-v="agent"]'
+        assert page.locator(agent).count()==1 and "2 new" in page.text_content(agent)
+        assert page.eval_on_selector("#crBody","el=>el.scrollWidth<=el.clientWidth+1")
+        page.click(agent)
+        assert "Called after the game" in page.text_content(".cr-profile")
+        assert "Closer" in page.text_content(".cr-profile")
+        career("personBack")
+        assert "Read" in page.text_content(agent)
+        assert page.evaluate("""()=>{
+          const p=JSON.parse(localStorage['dingers.career.v1']).people;
+          return !p.agent.notes.some(n=>n.unread) && p.ace.notes[0].unread;
+        }""")
+        reply='[data-a="feed"][data-id="inbox-test"]'
+        page.click(reply)
+        assert page.locator(reply).count()==0
+        assert page.evaluate("""()=>{
+          const c=DingersCareerUI.car;
+          return c.feed.find(x=>x.id==="inbox-test").done==="like" &&
+            !DingersCareerLife.feedAct(c,"inbox-test","like",DingersCareer.helpers(c));
+        }""")
+        page.set_viewport_size({"width":390,"height":844})
+        page.click("#crTab-home")
         for action in ("play","hub","play","stepIn"):
             career(action)
         page.wait_for_function("__dg.game?.mode==='career'")

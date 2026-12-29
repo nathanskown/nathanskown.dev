@@ -319,12 +319,33 @@
   /* ---------- Clubhouse: the people, the shop, the bank, the sponsors ---------- */
   function club(car, ui) {
     const v = ui.sub.club || "people";
-    return `${sub("club", [["people", "People"], ["inbox", "Inbox"], ["shop", "Shop"], ["bank", "Bank"]], v)}${v === "shop" ? shop(car, ui) : v === "bank" ? bank(car) : v === "inbox" ? inbox(car) : people(car, ui)}`;
+    const threads=cast(car).filter(({x})=>x.notes?.length);
+    const unread=threads.reduce((n,{x})=>n+x.notes.filter(m=>m.unread).length,0);
+    const label=unread?"Inbox ("+unread+")":"Inbox";
+    return `${sub("club", [["people", "People"], ["inbox",label], ["shop", "Shop"], ["bank", "Bank"]], v)}${v === "shop" ? shop(car, ui) : v === "bank" ? bank(car) : v === "inbox" ? inbox(car,ui,threads) : people(car, ui)}`;
   }
-  function inbox(car) {
-    const messages = Object.values(L.people(car)).flatMap(x => (x?.notes || []).map(m => ({...m,name:x.name})));
-    messages.sort((a,b) => b.y-a.y);
-    return messages.length ? '<ul class="cr-people">' + messages.map(m => `<li><span><b>${esc(m.name)} · ${esc(m.y)}</b> <small>${esc(m.t)}</small></span></li>`).join("") + '</ul>' : '<p class="cr-note">Notes from your baseball circle will appear here as your career unfolds.</p>';
+  function readNotes(car,key){
+    const contact=cast(car).find(p=>p.k===key);
+    let changed=false;
+    for(const note of contact?.x.notes||[]) if(note.unread){note.unread=false;changed=true;}
+    return changed;
+  }
+  function inbox(car,ui,threads) {
+    const open=threads.find(t=>t.k===ui.person);
+    if(open) return profile(car,open,true);
+    threads.sort((a,b)=>b.x.notes[0].y-a.x.notes[0].y || (b.x.notes[0].seq||0)-(a.x.notes[0].seq||0));
+    const pending=(car.feed||[]).find(p=>p.act?.length&&!p.done);
+    const decision=pending?`<section class="cr-box"><h3 class="cr-h3">Waiting for a reply</h3>
+      <p><b>${esc(pending.who)}</b> · ${esc(pending.t)}</p>
+      <div class="cr-acts">${pending.act.map(([key,label,hint])=>`<button type="button" class="dg-btn" data-a="feed" data-id="${esc(pending.id)}" data-v="${esc(key)}">${esc(label)}${hint?" · "+esc(hint):""}</button>`).join("")}</div></section>`:"";
+    const rows=threads.map(({k,x})=>{
+      const latest=x.notes[0], count=x.notes.filter(m=>m.unread).length;
+      return `<li><button class="cr-person" type="button" data-a="person" data-v="${k}">${faceFor(car,k,x.name)}
+        <span><b>${esc(x.name)}</b> <small>${esc(x.role)} · ${esc(latest.y)}</small>
+        <small class="cr-memo">${esc(latest.t)}</small></span>
+        <span class="cr-rel ${count?"is-good":""}">${count?count+" new":"Read"}</span></button></li>`;
+    });
+    return decision+(rows.length?`<ul class="cr-people">${rows.join("")}</ul>`:'<p class="cr-note">Notes from your baseball circle will appear here as your career unfolds.</p>');
   }
   // faces (career-art.js): staff and teammates in your cap, the agent in a suit, the reporter with a press badge
   const DRESS = { agent: "suit", skeptic: "press", roomie: "cap", coach: "cap", colMate: "cap", mentee: "cap", mgr: "cap" };
@@ -335,7 +356,7 @@
     if (cr.mgr) out.push({ k: "mgr", x: { name: cr.mgr, role: car.level === "COL" ? "Head coach" : "Manager", notes: [] }, extra: esc(car.crewTeam || ""), relT: car.trust >= 1 ? "Believes in you" : car.trust <= -1 ? "Unsure" : "Watching" });
     const a = P.ace, h = a.h2h;
     out.push({ k: "ace", x: a, extra: `${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()}, ${C.LV[a.level].name} · ${h.pa ? `you're ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} HR` : ""}${h.ab ? "" : `, ${h.pa} PA`}` : "you haven't faced him yet"}` });
-    if (car.rival) out.push({ k: "rival", x: { name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: [] }, extra: `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}` });
+    if (car.rival) out.push({ k: "rival", x: { name: car.rival.name, role: "Draft-class rival", rel: car.rival.rel, notes: car.rival.notes || [] }, extra: `${C.POS_NAME[car.rival.pos]} · ${C.LV[car.rival.level].name}${car.rival.club ? `, ${esc(TM.byId[car.rival.club] ? TM.byId[car.rival.club].name : "")}` : ""}` });
     if (P.mentee) { const m = P.mentee; out.push({ k: "mentee", x: m, extra: m.done ? `${m.pos} · made the majors in ${m.doneY}` : `${m.pos} · ${C.LV[m.level].name} · ${m.prog >= 30 ? "close to the next level" : m.prog >= 12 ? "making progress" : "early days"}` }); }
     (P.mentees || []).forEach((x, i) => out.push({ k: "mentees" + i, x: { name: x.name, role: "Mentored", rel: 60, notes: [] }, extra: `${x.pos} · made the majors in ${x.y}` }));
     for (const k of ["roomie", "coach", "colMate", "kid", "agent", "skeptic"]) if (P[k]) out.push({ k, x: P[k], extra: k === "roomie" && P[k].quirk ? `${P[k].quirk}` : k === "colMate" && P[k].club ? `now with the ${esc(TM.byId[P[k].club] ? TM.byId[P[k].club].name : "")}, ${C.LV[P[k].level] ? C.LV[P[k].level].name : ""}` : "" });
@@ -348,12 +369,12 @@
     return `<ul class="cr-people">${all.map(row).join("")}</ul><p class="cr-note">People remember. How you treat them changes what they say about you, and what happens next. Tap anyone to see everything between you.</p>${R.company(car)}`;
   }
   // one person: face, where they are now, and every note between you
-  function profile(car, { k, x, extra, relT }) {
+  function profile(car, { k, x, extra, relT },fromInbox=false) {
     const notes = x.notes || [], h = k === "ace" && x.h2h;
     return `<section class="cr-box cr-profile"><div class="cr-prof-top">${faceFor(car, k, x.name)}<div><h3 class="cr-h3">${esc(x.name)}</h3><p class="cr-note">${esc(x.role)}${extra ? ` · ${extra}` : ""}</p><p class="cr-rel ${x.rel >= 25 ? "is-good" : x.rel <= -25 ? "is-bad" : ""}">${relT || L.relWord(x.rel || 0)}</p></div></div>
       ${h && h.pa ? `<p class="cr-lead">Head to head: ${h.h} for ${h.ab}${h.hr ? `, ${h.hr} homer${h.hr === 1 ? "" : "s"}` : ""}, ${h.pa} plate appearance${h.pa === 1 ? "" : "s"}${x.meet ? ` over ${x.meet} meeting${x.meet === 1 ? "" : "s"}` : ""}.</p>` : ""}
-      <h4 class="cr-h4">Between you</h4>${notes.length ? `<ul class="cr-list-plain">${notes.map((n) => `<li>${esc(n.t)} <small>(${n.y})</small></li>`).join("")}</ul>` : `<p class="cr-note">Nothing yet. Stories you share with ${esc(x.name.split(" ")[0])} show up here.</p>`}
-      <button type="button" class="dg-btn" data-a="personBack">Back to People</button></section>`;
+      <h4 class="cr-h4">Between you</h4>${notes.length ? `<ul class="cr-list-plain">${notes.map((n) => `<li>${esc(n.t)} <small>(${esc(n.y)}${n.change>0?" · Closer":n.change<0?" · More distant":""})</small></li>`).join("")}</ul>` : `<p class="cr-note">Nothing yet. Stories you share with ${esc(x.name.split(" ")[0])} show up here.</p>`}
+      <button type="button" class="dg-btn" data-a="personBack">Back to ${fromInbox?"Inbox":"People"}</button></section>`;
   }
   function shop(car, ui) {
     const cat = ui.sub.shop || "equip", items = L.SHOP.filter((x) => x.cat === cat), ask = ui.buyAsk;
@@ -531,5 +552,5 @@
   }
 
   R.bind({ fold, meter });
-  self.DingersCareerPanes = { route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
+  self.DingersCareerPanes = { readNotes, route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
 })();
