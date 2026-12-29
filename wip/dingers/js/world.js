@@ -2621,6 +2621,22 @@ return [o, V.cross(Y, Z), Y, Z];
     else U.pose(a.key.startsWith("bag") ? umpCall("out", 0) : umpPose(st.reducedMotion ? 0 : this.time));
   };
 
+  SP.receivePitch = function (st, ab) {
+    if (this.play || st.mode === "result") return;
+    // Career live plays pose the catcher later in the same frame. Solving the
+    // normal one-knee stance first corrupts the knee history for the squat.
+    const shot=this.shotState;
+    if (shot?.name==="live" && shot.side==="field" && shot.pos==="C" && st.mode!=="play" && this.batter) return;
+    // the catcher sets a target and reaches for the pitch
+    let glove = null;
+    if (ab && st.s != null && st.s > 0.55 && !st.bb) {
+      const k = sm((st.s - 0.55) / 0.45), tgt = S.pitchPos(ab, Math.min(1.12, st.s + 0.04));
+      const wpt = P(tgt.x, -1.3, tgt.z), loc = this.catcher.local(wpt);
+      glove = V.lerp([0.45, 2.6, 1.3], [loc[0], clamp(loc[1], 0.6, 4.4), 1.4], k); // out in front, meeting it
+    }
+    this.catcher.pose(catcherPose(glove, this.menOn(), glove ? sm((st.s - 1.02) / 0.1) : 0));
+  };
+
   SP.frame = function (now, st) {
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
@@ -2660,14 +2676,7 @@ return [o, V.cross(Y, Z), Y, Z];
       this.fieldPlay(st, dt, crouch);
       this.runPlay(st, dt);
       this.umpire(st);
-      // the catcher sets a target and reaches for the pitch
-      let glove = null;
-      if (ab && st.s != null && st.s > 0.55 && !st.bb) {
-        const k = sm((st.s - 0.55) / 0.45), tgt = S.pitchPos(ab, Math.min(1.12, st.s + 0.04));
-        const wpt = P(tgt.x, -1.3, tgt.z), loc = this.catcher.local(wpt);
-        glove = V.lerp([0.45, 2.6, 1.3], [loc[0], clamp(loc[1], 0.6, 4.4), 1.4], k); // out in front, meeting it
-      }
-      if (!this.play && st.mode !== "result") this.catcher.pose(catcherPose(glove, this.menOn(), glove ? sm((st.s - 1.02) / 0.1) : 0));
+      this.receivePitch(st, ab);
       // the batter
       if (ab) {
         const load = st.s != null ? sm(((st.s == null ? -1 : st.s) + 0.35) / 0.9) : sm(((st.wind || 0) - 0.5) / 0.5) * 0.4;

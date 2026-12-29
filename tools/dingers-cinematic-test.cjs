@@ -120,3 +120,41 @@ console.log("Nine batting stances, pitch releases and decisive play cameras pass
   assert.deepEqual(keys(1,0,true),["octWalk"]);
 }
 console.log("Fielding signals and postseason scenes passed");
+
+// A real catcher skeleton, with stand-ins for everyone else in the steal scene.
+{
+  const proto=self.DingersStage.Stage.prototype;
+  const original=proto.playSet;
+  proto.playSet=()=>false;
+  require("../wip/dingers/js/career-live.js");
+  const live=proto.playSet;
+  proto.playSet=original;
+  for(const [fps,pick] of [[30,"hold"],[60,"won"],[120,"lost"]]){
+    const extra=()=>({hide(){},place(){},pose(){},bat:{},handsW:{L:[0,3,0],R:[0,3,0]}});
+    const st={mode:"club"}, stage=Object.assign(Object.create(proto),{
+      time:0,ab:{ph:"R",runners:[0,0,0]},shotState:{name:"live",play:"cs",side:"field",pos:"C"},
+      batter:extra(),pitcher:extra(),fielders:[extra(),extra()],ump:extra(),runners:[extra(),extra(),extra()],tracer:[]
+    });
+    const c=stage.catcher=Object.assign(Object.create(self.__poses.Person.prototype),{
+      role:"catcher",look:{},st:stage,hide(){}
+    });
+    c.place([0,0,2.6],Math.PI,false);
+    stage.receivePitch({mode:"play"},stage.ab);
+    assert(c.held.q.kneel);
+    let planted;
+    for(let i=1;i<=fps*4;i++){
+      stage.time=i/fps;
+      if(i===fps*3)stage.shotState.pick=pick;
+      stage.receivePitch(st,stage.ab);
+      live.call(stage,st);
+      const legs=c.joints.legs.flat(2);
+      assert(legs.every(Number.isFinite));
+      if(i>=fps*2 && i<=fps*3){
+        planted ||= legs;
+        assert.deepEqual(legs,planted,"catcher moved during the choice");
+      }
+    }
+    assert.notDeepEqual(c.joints.legs.flat(2),planted);
+  }
+  console.log("Catcher holds the decision crouch at 30, 60 and 120 fps");
+}
