@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-29T02:03:35+00:00",
+ "updated": "2026-12-29T02:29:09+00:00",
  "items": [
+  {
+   "at": "2026-12-29T02:28:47+00:00",
+   "msg": "Add ten-pitch strike zone practice with decision feedback and chase totals"
+  },
+  {
+   "at": "2026-12-29T02:28:47+00:00",
+   "msg": "Track Career statements by year and chart recent Derby rounds by park and mode"
+  },
   {
    "at": "2026-12-29T02:03:11+00:00",
    "msg": "Stage October outcomes and add defensive signals, facial motion and crowd reactions"
@@ -72,14 +80,6 @@
   {
    "at": "2026-12-27T23:33:04+00:00",
    "msg": "Dingers Career: stories, relationships, rivalries, sponsors, specialties, a lasting league and a record of it all"
-  },
-  {
-   "at": "2026-12-27T23:33:04+00:00",
-   "msg": "Dingers: scorebook, club rosters, broadcast text and presentation events for Three Innings and the Derby"
-  },
-  {
-   "at": "2026-12-27T23:09:32+00:00",
-   "msg": "Add Career clubhouse stats, broadcast motion, replay highlights and downloadable game cards"
   }
  ]
 }
