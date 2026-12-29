@@ -967,7 +967,14 @@
     const key=car.year+" · "+car.club+" · "+level;
     add((car.stints||={})[key]||=blank(),line);
   }
+  // Classify whole games. A featured game can contain auto-played plate appearances.
+  function trackSource(season,level,line,sim){
+    const sources=season.bySource ||= {};
+    const bucket=sources[level] ||= {featured:blank(),between:blank()};
+    add(sim?bucket.between:bucket.featured,line);
+  }
   function addSeason(car, line, level,sim=false) {
+    trackSource(car.season,level,line,sim);
     stint(car,line,level);
     add(car.season.stats, line); add(car.career, line);
     add(car.season.byLevel[level] || (car.season.byLevel[level] = blank()), line);
@@ -1533,6 +1540,7 @@
     const p = g.pas[0];
     p.line.g = 1;
     const { us, them, extra } = finalScore(g, p.line);
+    trackSource(car.season,"MLB",p.line,false);
     stint(car,p.line,"MLB");
     add(car.career, p.line); add(car.season.stats, p.line); add(car.mlb, p.line); add(car.season.byLevel.MLB || (car.season.byLevel.MLB = blank()), p.line);
     L.post(car,{who:"@FirstPitch",kind:"fan",t:`${car.p.name} just stepped in against ${g.opp.full}. First big league result • ${p.banner}. Somewhere in the stands a family is still filming.`,likes:920+car.fans*11});
@@ -1856,7 +1864,7 @@
         text:review(car)||tidy(`${line.h} hits and ${line.hr} homers.`),
         card:{club:car.club,college:car.college,pos:car.p.pos,scope,h:line.h,ab:line.ab,hr:line.hr,rbi:line.rbi}});
     }
-    return { decisions:s.decisions, review:review(car), year: car.year, age: car.age, level: car.season.level, team: car.season.team, w: team?.w ?? s.w, l: team?.l ?? s.l, stats: car.season.stats, byLevel: car.season.byLevel, post: car.season.postLine || undefined, champ: car.post && car.post.champ === car.club || undefined }; }
+    return { decisions:s.decisions, review:review(car), year: car.year, age: car.age, level: car.season.level, team: car.season.team, w: team?.w ?? s.w, l: team?.l ?? s.l, stats: car.season.stats, byLevel: car.season.byLevel, bySource: car.season.bySource, post: car.season.postLine || undefined, champ: car.post && car.post.champ === car.club || undefined }; }
   function offseason(car) {
     for (const [k] of RATINGS) if (k !== "dur") { const d = (1.2 + rnd(car.seed + "|off|" + car.year + k)() * 1.6) * ageF(car.age); car.r[k] = clamp(Math.round((car.r[k] + d * clamp((car.cap[k] - car.r[k]) / 10, 0, 1)) * 100) / 100, 20, car.cap[k]); }
     if (car.age >= 32) car.r.spd = clamp(car.r.spd - 1.5, 20, 80); // legs go first (the sim's speed only)

@@ -631,6 +631,14 @@ for(const park of S.parks.PARKS) {
     C.simPA(c,g);
     C.finishDebut(c);
     assert.equal(c.mlb.g,1);
+    assert.equal(c.season.bySource.MLB.featured.g,1);
+    const tracked=JSON.parse(JSON.stringify([...c.seasons,c.season]));
+    assert(tracked.some(se=>Object.values(se.bySource||{}).some(x=>x.between.g>0)));
+    for(const se of tracked) for(const [lv,line] of Object.entries(se.byLevel)){
+      const parts=se.bySource[lv];
+      for(const key of Object.keys(C.blank()))
+        assert.equal(parts.featured[key]+parts.between[key],line[key],lv+" "+key);
+    }
     const day=c.league.day, games=c.season.w+c.season.l, pa=c.mlb.pa;
     c.injury={ask:true,games:3,part:"wrist"};
     c.pending=[{id:"injury"}];

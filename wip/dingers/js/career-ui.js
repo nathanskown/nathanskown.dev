@@ -212,7 +212,7 @@
     LSB = slotKey(id,"bak");
     car = load(); scene = result = null; playing = false; // nothing half-watched follows you into another career
     ui.feedLimit = 6;
-    ui.statYear=ui.statLevel="";
+    ui.statYear=ui.statLevel=ui.statSource="";
     form = offers = scene = shareView = null;
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
     Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
@@ -469,8 +469,6 @@
     const record = car.league ? W.byId(car.league,car.league.us) || se : se;
     const g = C.preview(car), opp = g ? `${g.home ? "vs." : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}` : "";
     const arm = g?.arms?.[g && g.inns[g.i] >= 7 ? 1 : 0];
-    const route = ["COL","R","A","A+","AA","AAA","MLB"];
-    const path = route.map((k,i) => `<li class="${k === car.level ? "now" : i < route.indexOf(car.level) ? "past" : ""}" ${k === car.level ? 'aria-current="step"' : ""}>${k}</li>`).join("");
     const recent = se.games.slice(-5).map(x => `<span class="${x.won ? "win" : ""}">${x.won ? "W" : "L"} ${x.us || x.them ? x.us+"–"+x.them : ""}</span>`).join("");
     const colors = P.lookOf(t);
     body().style.setProperty("--club-main", A.fillOf(colors.a));
@@ -491,7 +489,7 @@
         <p class="cr-note">Simulating often lowers simulated results. Your own swings stay the same.</p>`}</section>
       ${tab==="home"?careerBrief():""}
       ${backupAsk()}${sandbox ? "" : `<div class="cr-saved" id="crSaved">${savedLine()}</div>`}
-      ${car.level==="MLB"?bigLeague():`<ol class="cr-route" aria-label="Path to the majors">${path}</ol>`}
+      ${car.level==="MLB"?bigLeague()+`<details><summary>Path to the majors</summary>${P.route(car)}</details>`:P.route(car)}
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
       ${P.goals(car)}
       ${lineupCard()}
@@ -1225,6 +1223,15 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest("#career button"); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v;
+    if(a==="stop"){
+      const opening=b.getAttribute("aria-expanded")!=="true";
+      for(const button of b.closest(".cr-route").querySelectorAll("button")){
+        const on=opening && button===b;
+        button.setAttribute("aria-expanded",String(on));
+        $(button.getAttribute("aria-controls")).hidden=!on;
+      }
+      return;
+    }
     if (b.dataset.angle) {
       portrait = b.dataset.angle;
       for (const btn of b.parentElement.children) btn.setAttribute("aria-pressed", String(btn === b));
@@ -1568,7 +1575,7 @@
   addEventListener("online", () => Sync.sync());
 
   document.addEventListener("change", (e) => {
-    if(e.target.id==="statYear" || e.target.id==="statLevel"){
+    if(e.target.id==="statYear" || e.target.id==="statLevel" || e.target.id==="statSource"){
       const id=e.target.id, y=body().scrollTop;
       ui[id]=e.target.value;
       render();

@@ -207,27 +207,71 @@
   }
   const tr = (y, lv, s) => { const x = C.slash(s); return `<tr><th scope="row">${y}</th><td>${lv}</td><td>${s.g}</td><td>${s.h}</td><td>${s.hr}</td><td>${s.rbi}</td><td>${s.ab?pct(x.avg):"—"}</td><td>${s.ab?pct(x.ops):"—"}</td></tr>`; };
   const thead = `<thead><tr><th scope="col">Year</th><th scope="col">Level</th><th scope="col">G</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">AVG</th><th scope="col">OPS</th></tr></thead>`;
-  function careerStats(car,ui) {
+  function seasonHistory(car){
     const seasons=car.seasons.slice();
     if(car.season && !seasons.some(s=>s.year===car.season.year && s.level===car.season.level)) seasons.push(car.season);
-    const lines=seasons.flatMap(se=>Object.entries(se.byLevel||{}).filter(([lv,s])=>C.LV[lv] && s.pa).map(([lv,s])=>({year:String(se.year),lv,s})));
+    return seasons;
+  }
+  function route(car){
+    const history=seasonHistory(car), current=C.LV[car.level].i;
+    const played=k=>history.some(se=>se.byLevel?.[k]?.g);
+    const highest=Math.max(current,...C.LEVELS.filter(l=>played(l.id)).map(l=>C.LV[l.id].i));
+    const buttons=[], panels=[];
+    for(const {id,name} of C.LEVELS){
+      const here=id===car.level, seen=played(id), passed=C.LV[id].i<highest;
+      const status=here?"Current level":seen?"Played":passed?"No games recorded":"Ahead";
+      const key="crStop-"+id;
+      buttons.push(`<li class="${here?"now":seen?"past":""}"><button type="button" data-a="stop" data-v="${id}" aria-controls="${key}" aria-expanded="false" aria-label="${name} · ${status}" ${here?'aria-current="step"':""}>${id}</button></li>`);
+      const entries=[];
+      if(id==="COL" && C.COL[car.college]) entries.push(esc(C.teamFor(car,id).full));
+      for(const [key,line] of Object.entries(car.stints||{})){
+        const [year,club,lv]=key.split(" · ");
+        if(lv!==id || !line.g || !C.AFF[club]) continue;
+        const team=C.teamFor({club},lv);
+        entries.push(esc(year+" · "+team.full+" · "+line.g+" G"));
+      }
+      if(!seen && here && id!=="COL" && car.club) entries.push(esc(C.teamFor(car,id).full));
+      for(const se of history){
+        const l=se.byLevel?.[id];
+        if(l?.g) entries.push(esc(se.year+" · "+l.h+" for "+l.ab+" · "+l.hr+" HR · "+l.rbi+" RBI"));
+      }
+      if(!seen && passed && !here) entries.push("You reached a higher level without a recorded game here. Draft placement and promotions can skip stops.");
+      if(!seen && !passed && !here) entries.push("Your first game at this level will appear here.");
+      panels.push(`<div class="cr-box" hidden id="${key}"><b>${name} · ${status}</b><p class="cr-note">${entries.join("<br>")}</p></div>`);
+    }
+    return `<ol class="cr-route" aria-label="Path to the majors">${buttons.join("")}</ol>${panels.join("")}`;
+  }
+  function careerStats(car,ui) {
+    const seasons=seasonHistory(car);
+    const lines=seasons.flatMap(se=>Object.entries(se.byLevel||{}).filter(([lv,s])=>C.LV[lv] && s.pa).map(([lv,s])=>({year:String(se.year),lv,s,source:se.bySource?.[lv]})));
     const years=[...new Set(lines.map(l=>l.year))].reverse(), levels=[...new Set(lines.map(l=>l.lv))];
     const year=years.includes(ui.statYear)?ui.statYear:"", level=levels.includes(ui.statLevel)?ui.statLevel:"";
     const pick=(id,label,options,value)=>`<select id="${id}" aria-label="${label}"><option value="">${label}</option>${options.map(k=>`<option value="${esc(k)}"${k===value?" selected":""}>${esc(id==="statLevel"?C.LV[k].name:k)}</option>`).join("")}</select>`;
-    const filters=lines.length?`<div class="dg-filters">${pick("statYear","All years",years,year)}${pick("statLevel","All levels",levels,level)}</div>`:"";
-    const filtered=year||level, total=C.blank(), rows=[];
+    const source=["featured","between"].includes(ui.statSource)?ui.statSource:"";
+    const sourcePicker=`<select id="statSource" aria-label="Game type"><option value="">All games</option>
+      <option value="featured"${source==="featured"?" selected":""}>Featured games</option>
+      <option value="between"${source==="between"?" selected":""}>Simulated between games</option></select>`;
+    const filters=lines.length?`<div class="dg-filters">${pick("statYear","All years",years,year)}${pick("statLevel","All levels",levels,level)}${sourcePicker}</div>`:"";
+    const filtered=year||level||source, total=C.blank(), rows=[];
+    let missing=0;
     for(const l of lines){
       if((year && year!==l.year)||(level && level!==l.lv)) continue;
-      C.add(total,l.s);
-      rows.push(tr(esc(l.year),C.LV[l.lv].short,l.s));
+      const line=source?l.source?.[source]:l.s;
+      if(source) missing+=Math.max(0,l.s.g-(l.source?.featured?.g||0)-(l.source?.between?.g||0));
+      if(!line?.g && !line?.pa) continue;
+      C.add(total,line);
+      rows.push(tr(esc(l.year),C.LV[l.lv].short,line));
     }
     const m = car.mlb || C.blank(), ps = car.postStats || C.blank(), pr = car.pr || {};
     const rec = [pr.hGame && `Most hits in a game: ${pr.hGame.v} (${pr.hGame.y})`, pr.hrGame && `Most homers in a game: ${pr.hrGame.v} (${pr.hrGame.y})`, pr.rbiGame && `Most RBI in a game: ${pr.rbiGame.v} (${pr.rbiGame.y})`, pr.longHR && `Longest homer: ${pr.longHR.d} feet (${pr.longHR.y})`, pr.streak && pr.streak.v >= 3 && `Longest hitting streak: ${pr.streak.v} featured games`, pr.hrSeason && `Most homers in a big league season: ${pr.hrSeason}`].filter(Boolean);
     const totals=filtered ? (rows.length?tr("Selected",level?C.LV[level].short:"All",total):"") :
       tr("Total","All",car.career)+(m.pa?tr("Majors","MLB",m):"")+(ps.pa?tr("October","Post",ps):"");
     const line=filtered?total:car.career;
-    return `${filters}<p class="cr-note">Regular season · Featured and simulated games combined. October is separate.</p>
-      <div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
+    const description=source==="featured"?"Featured games include any at-bats you skipped.":
+      source==="between"?"Only games simulated between featured games.":"Featured and simulated games combined.";
+    return `${filters}<p class="cr-note">Regular season · ${description} October is separate.</p>
+      ${missing?`<p class="cr-note">${missing} older ${missing===1?"game is":"games are"} available only under All games.</p>`:""}
+      <div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${source?"No tracked games for these filters":filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
       <tfoot>${totals}</tfoot></table></div>
       ${rows.length?`<p class="cr-note">${line.bb} BB · ${line.k} K · ${line.sb} SB · ${line.d} doubles · ${line.t} triples</p>`:""}
       <details><summary>Reading your stats</summary>
@@ -487,5 +531,5 @@
   }
 
   R.bind({ fold, meter });
-  self.DingersCareerPanes = { jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
+  self.DingersCareerPanes = { route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
 })();

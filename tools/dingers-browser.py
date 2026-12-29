@@ -176,12 +176,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
           const walk={...C.blank(),g:1,pa:1,bb:1};
           const car={seasons:[{year:2027,byLevel:{AA:a,AAA:b}}],
             season:{year:2028,byLevel:{MLB:walk}},career:C.add(C.add({...a},b),walk)};
-          const view=(statYear,statLevel)=>{
+          const view=(statYear,statLevel,statSource)=>{
             const d=document.createElement("div");
-            d.innerHTML=p.stats(car,{sub:{},statYear,statLevel});
+            d.innerHTML=p.stats(car,{sub:{},statYear,statLevel,statSource});
             return d;
           };
-          return view("2027","").querySelector("tfoot").textContent.includes(".250")
+          car.seasons[0].bySource={AA:{featured:a},AAA:{between:b}};
+          return view("","","featured").querySelector("tfoot").textContent.includes("1.000")
+            && view("","","between").querySelector("tfoot").textContent.includes(".000")
+            && view("2028","","featured").textContent.includes("1 older game")
+            && view("2027","").querySelector("tfoot").textContent.includes(".250")
             && view("2028","MLB").querySelector("tbody").textContent.includes("——")
             && view("2027","MLB").textContent.includes("No games at this level")
             && view("","AAA").querySelectorAll("tbody tr").length===1;
@@ -220,6 +224,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).p.look.profile==='broad'")
         assert not page.is_visible("#home")
         assert page.locator(".cr-feed li").count() >= 2
+        page.click('.cr-route button[data-v="A+"]')
+        assert page.locator('[id="crStop-A+"]').is_visible()
+        page.click('.cr-route button[data-v="COL"]')
+        assert not page.locator('[id="crStop-A+"]').is_visible()
+        assert "Current level" in page.inner_text("#crStop-COL")
+        page.click('.cr-route button[data-v="COL"]')
         # A long college name must leave the primary button above the fixed tabs.
         page.set_viewport_size({"width":320,"height":568})
         page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))")
