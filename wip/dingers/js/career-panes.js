@@ -471,7 +471,7 @@
     return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${src.hr} homers${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
   }
   // draws the card at 1080 by 1350 in the team's colours. Returns a canvas
-  function shareCanvas(car, kind, m) {
+  function shareCanvas(car, kind, m, back=false) {
     const W0 = 1080, H0 = 1350, cv = document.createElement("canvas"); cv.width = W0; cv.height = H0;
     const g = cv.getContext("2d"), t = lookOf(myTeam(car)), a = A.fillOf(t.a) || "#123", b = t.b || "#fc3";
     const font = (w, s) => `${w} ${s}px "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif`;
@@ -498,6 +498,20 @@
       }
       line("D I N G E R S   /   "+(m?.y || car.year),125,40,trim);
       line((m?.title || C.LV[car.level].name).toUpperCase(),222,78);
+      const scope = s?.scope || (major ? "MLB" : car.level === "COL" ? "College" : "Career");
+      if(back){
+        line(player.name.toUpperCase()+"   /   #"+player.num,333,62);
+        line(m?.team || teamName(myTeam(car)),405,42,trim);
+        line(scope.toUpperCase()+"   •   BATTING LINE",548,42,trim);
+        const rows=[["HITS",stats.h],["AT-BATS",stats.ab],["AVERAGE",stats.ab?pct(stats.h/stats.ab):"—"],["HOME RUNS",stats.hr],["RUNS BATTED IN",stats.rbi]];
+        rows.forEach(([label,value],i)=>{
+          const y=655+i*100;
+          g.fillStyle="#ffffff27";g.fillRect(132,y+22,816,2);
+          g.textAlign="left";g.fillStyle="#ebf1fa";g.font=font(700,42);g.fillText(label,140,y);
+          g.textAlign="right";g.fillStyle=trim;g.font=font(900,60);g.fillText(String(value??"—"),940,y);
+        });
+        g.textAlign="center";
+      } else {
       // A back-of-jersey illustration in the colors at the time of the milestone.
       g.beginPath();
       for (const [x,y] of [[435,290],[320,330],[170,487],[287,592],[340,543],[340,792],[740,792],[740,543],[793,592],[910,487],[760,330],[645,290]]) g.lineTo(x,y);
@@ -518,8 +532,9 @@
       line(player.num,705,242,"#fff",342);
       line(player.name.toUpperCase(),915,103);
       line(m?.team || teamName(myTeam(car)),980,46,trim);
-      const scope = s?.scope || (major ? "MLB" : car.level === "COL" ? "College" : "Career");
+
       line(stats.ab ? `${scope}    ${pct(stats.h/stats.ab)} AVG    ${stats.hr} HR    ${stats.rbi} RBI` : "THE JOURNEY BEGINS",1090,46);
+      }
       line("Build your own career",1210,44,trim);
       line("nathanskown.dev/wip/dingers/?career=1",1268,34);
       return cv;

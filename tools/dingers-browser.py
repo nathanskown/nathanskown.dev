@@ -250,6 +250,23 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.select_option("#crEdition","commit")
         assert "?career=1" in page.inner_text("#crBody")
         assert page.eval_on_selector(".cr-share-img","e=>e.naturalWidth===1080")
+        front=page.get_attribute(".cr-share-img","src")
+        career("flipCard")
+        assert page.get_attribute(".cr-share-img","src")!=front
+        assert "RBI" in page.get_attribute(".cr-share-img","alt")
+        page.evaluate("""()=>{
+          const ctx=CanvasRenderingContext2D.prototype;
+          window.drawn=[]; window.originalText=ctx.fillText;
+          ctx.fillText=function(t,...args){if(this.canvas.width===1080) drawn.push(String(t));return originalText.call(this,t,...args)};
+        }""")
+        career("maskCard")
+        assert "Alex River" not in page.get_attribute(".cr-share-img","alt")
+        career("flipCard")
+        assert page.evaluate("""()=>drawn.includes("DINGERS PLAYER") && !drawn.some(t=>/alex river/i.test(t)) &&
+          DingersCareerUI.car.p.name==="Alex River" """)
+        page.evaluate("CanvasRenderingContext2D.prototype.fillText=originalText; true")
+        career("maskCard")
+        assert "Alex River" in page.get_attribute(".cr-share-img","alt")
         career("shareDone")
         for width,height in [(320,568),(375,812),(740,360),(390,844)]:
             page.set_viewport_size({"width":width,"height":height})

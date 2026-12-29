@@ -1179,6 +1179,8 @@
       <label for="crEdition" class="cr-lbl">Choose a card</label>
       <select class="cr-sel" id="crEdition"><option value="">Current player</option>${car.retired ? `<option value="retired" ${s.kind==="retire"?"selected":""}>Career summary</option>` : ""}
       ${car.book.slice().reverse().map(m=>`<option value="${esc(m.id)}" ${m.id===s.m?.id ? "selected":""}>${m.y} · ${esc(m.title)}${m.card ? "" : " · Story"}</option>`).join("")}</select>
+      <div class="cr-grid2"><button type="button" class="dg-btn" data-a="maskCard" aria-pressed="${!!s.mask}">${s.mask?"Show name":"Hide name & hometown"}</button>
+      ${["stage","card"].includes(s.kind)?`<button type="button" class="dg-btn" data-a="flipCard">${s.back?"Show jersey":"Show stats"}</button>`:""}</div>
       ${s.url ? `<img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">` : ""}
       <p class="cr-note">${esc(s.text)}</p>
       ${navigator.share ? `<button type="button" class="dg-cta" data-a="shareGo">Share</button>` : ""}
@@ -1186,12 +1188,24 @@
       <button type="button" class="dg-btn" data-a="shareCopy">Copy text &amp; game link</button><p class="cr-note" id="crShareMsg" role="status"></p>
       <button type="button" class="dg-btn" data-a="shareDone">Done</button>`;
   }
+  function shareTimeline(){
+    const {rows,mask}=shareView;
+    shareView.text=(mask?"Dingers player":car.p.name)+" · Dingers\n"+rows.map(m=>m.y+" · "+(mask?m.card.scope:m.title)+" · "+m.card.h+" H · "+m.card.hr+" HR").join("\n")+"\nhttps://nathanskown.dev/wip/dingers/?career=1";
+    render();
+  }
   function share(kind, id) {
     const m = kind === "mem" || kind === "stage" ? car.book.find((x) => x.id === id) : null;
-    let url = ""; try { url = P.shareCanvas(car, kind, m).toDataURL("image/png"); } catch (e) { url = ""; }
-    const text = P.shareText(car,kind,m) + "\nStart your own career https://nathanskown.dev/wip/dingers/?career=1";
-    // Prepare the attachment before the tap so mobile browsers retain the user gesture.
-    const current = shareView = { kind, m, url, text };
+    const mask=!!shareView?.mask, back=!!shareView?.back && ["stage","card"].includes(kind);
+    // Build the export from a copy. Story prose can mention family, nicknames or a hometown.
+    const player=mask?{...car,p:{...car.p,name:"Dingers player",nick:"",town:""}}:car;
+    const edition=mask && m ? {...m,name:"Dingers player",title:({draft:"Draft day",debut:"Big league debut",proHR:"First pro homer",mlbHR:"First MLB homer"})[m.id] || C.LV[m.level]?.name || "Career memory",
+      head:"A moment from my baseball career",text:"",stats:""}:m;
+    let url = ""; try { url = P.shareCanvas(player,kind,edition,back).toDataURL("image/png"); } catch (e) { url = ""; }
+    const line=edition?.card || (car.mlb?.pa?car.mlb:car.level==="COL"?car.season.stats:car.career);
+    const summary=back?`
+${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
+    const text=P.shareText(player,kind,edition)+summary+"\nStart your own career https://nathanskown.dev/wip/dingers/?career=1";
+    const current = shareView = { kind, m, url, text, mask, back };
     if (url && navigator.share && navigator.canShare) {
       const bytes=Uint8Array.from(atob(url.split(",")[1]),ch=>ch.charCodeAt(0));
       current.file = new File([bytes],"dingers-career.png",{type:"image/png"});
@@ -1316,8 +1330,9 @@
     if(a==="timeline"){
       const rows=Array.from(body().querySelectorAll('input[name="timeline"]:checked'),el=>car.book[el.value]).sort((x,y)=>x.y-y.y);
       if(!rows.length||rows.length>5||new Set(rows.map(x=>x.y)).size!==rows.length){$("timeMsg").textContent="Pick one to five cards from different years.";return;}
-      shareView={kind:"timeline",text:car.p.name+" · Dingers\n"+rows.map(m=>m.y+" · "+m.title+" · "+m.card.h+" H · "+m.card.hr+" HR").join("\n")+"\nhttps://nathanskown.dev/wip/dingers/?career=1"};
-      return render();
+      shareView={kind:"timeline",rows,mask:false};
+      return shareTimeline();
+
     }
     if(["plan","support","identity","favorite"].includes(a)){
       if(a==="plan") car.plan=v&&!C.maxed(car,v)?{k:v,left:3,before:car.r[v].toFixed(1)}:null;
@@ -1386,6 +1401,15 @@
     if (a === "retire") { ui.retireAsk = false; if (!backup()) return alert("Could not back up your career."); C.retire(car); tab = "home"; save(); if (!sandbox) toHall(car); return render(); }
     if (a === "newCareer") { if (!sandbox) { if (!archive()) return; Sync.drop(); } car = null; form = null; tab = "home"; view = null; if (!sandbox) { try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } dress(); return render(); }
     if (a === "share") return share(v==="mem" && car.book.some(x=>x.id===b.dataset.id && x.card) ? "stage" : v, b.dataset.id);
+    if(a==="flipCard" || a==="maskCard"){
+      const s=shareView;
+      if(a==="maskCard") s.mask=!s.mask;
+      else s.back=!s.back;
+      if(s.kind==="timeline") shareTimeline();
+      else share(s.kind,s.m?.id);
+      body().querySelector(`[data-a="${a}"]`)?.focus();
+      return;
+    }
     if (a === "shareDone") { shareView = null; return render(); }
     if (a === "shareCopy") { const t = shareView.text; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => say("crShareMsg", "Copied."), () => say("crShareMsg", t)); return; }
     if (a === "shareGo") {
