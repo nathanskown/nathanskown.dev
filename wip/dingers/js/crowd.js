@@ -38,12 +38,15 @@
     if(part==5||part==7){
       float s=aK.z, t=aK.y, up=max(max(keen*step(.3,h3),wv),near), cl=max(tense,keen*step(h3,.3))*(1.-near);
       float beat=.5+.5*cos(uBeat*6.28318+(h5-.5)*1.65+.37*sin(h6*12.+uTime*1.7)), wave=sin(uTime*(6.+h4*3.)+h*30.+s);
+      // Pockets of fans pump a fist together at the peak of a rally.
+      float pump=extra||s<0.||h4>.86?0.:smoothstep(.55,.95,ex)*step(.58,pocket)*(1.-near)*(1.-uSad);
       vec3 A=vec3(.62+.12*h5,1.32+.2*h6,-.12);                                   // resting in the lap
       if(h6>.72&&s>0.) A=vec3(.95,2.35,.02);                                     // a drink, or a scorecard
       if(h4>.93&&s<0.) A=vec3(1.05,2.35,-.1);                                    // filming it on a phone
       if(vendor) A=s<0.?vec3(2.75,2.95,.16):vec3(.35+.2*sin(uTime*2.4),.5,.1);
       if(mate) A=vec3(.62+.1*h6,1.42,-.05); // forearms on the rail
       A=mix(A,vec3(.95,1.75,-.05-.42*beat),cl); A=mix(A,vec3(2.55+.18*wave,2.85+.25*wave,.28),up); A=mix(A,vec3(2.3,4.35,-.34),uSad*step(h3,.4)*(vendor?0.:1.));
+      A=mix(A,vec3(1.7+.85*beat,2.75+.38*beat,.17),pump);
       float a=t<.95?A.x:A.y; vec3 du=vec3(s*sin(A.z),-cos(A.x),sin(A.x)), df=vec3(s*sin(A.z*.6-.18*(1.-up)),-cos(A.y),sin(A.y));
       vec3 sh=mix(vec3(s*.66,2.86,-.22),vec3(s*.66,4.02,-.02),stand);
       vec3 ctr=sh+du*min(t,.95)+df*max(t-.95,0.); vec2 q=vec2(cos(a),sin(a));

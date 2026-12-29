@@ -88,3 +88,35 @@ console.log("Nine batting stances, pitch releases and decisive play cameras pass
   check.match(report.pitchingNotes([missed]),/1\/1 first-pitch strikes/);
   check.equal(report.pitchingNotes([{...missed,ab:{...missed.ab,top:false}}]),"");
 }
+
+// Calls and targets must clear before the glove takes over.
+{
+  const pose=(time,extra={},base=0)=>{
+    const q={nod:0,tHand:[-1,3,0],gHand:[1,3,0]};
+    self.DingersMotion.fieldAction(q,{air:true,out:true,who:5,grab:3,throws:[],...extra},5,time,base,{});
+    return q;
+  };
+  assert(pose(.95).tHand[1]>5);
+  assert.equal(pose(.95,{how:"dive"}).tHand[1],3);
+  assert.equal(pose(2.95).tHand[1],3);
+  assert(pose(2,{hr:true}).nod<0);
+  const relay={who:6,throws:[{from:6,to:2,rel:3.7,arr:4.3}]};
+  assert(pose(3.4,relay,2).tHand[1]>5);
+  assert.equal(pose(3.7,relay,2).tHand[1],3);
+}
+{
+  const journey=require("../wip/dingers/js/career-journey.js");
+  journey.bind({tidy:x=>x},null,null,null,{});
+  const keys=(wa,wb,won,round=2)=>{
+    const c={scenes:[]}, rc={won,walkoff:won,series:{name:"Series",wa,wb,best:7,over:Math.max(wa,wb)===4,won}};
+    for(let i=0;i<2;i++) journey.october(c,rc,round);
+    return c.scenes.map(s=>s.key);
+  };
+  assert.deepEqual(keys(3,3,true),["octDecider"]);
+  assert.deepEqual(keys(2,3,true),["octAlive"]);
+  assert.deepEqual(keys(4,2,true),["octAdvance"]);
+  assert.deepEqual(keys(4,3,true,3),[]);
+  assert.deepEqual(keys(3,4,false),["octExit"]);
+  assert.deepEqual(keys(1,0,true),["octWalk"]);
+}
+console.log("Fielding signals and postseason scenes passed");

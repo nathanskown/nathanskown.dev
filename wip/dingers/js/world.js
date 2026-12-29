@@ -987,6 +987,9 @@
       parts.push(sheet(10, 6, (a, b) => on(-0.28 + a * 0.36 + b * 0.16, s * (0.86 - b * 0.42), 0.035), [1, 1, 1], SW.trim)); // side panel
       parts.push(sheet(6, 8, (a, b) => on(-0.93 + a * 0.3, s * (0.12 + b * 0.8), 0.03), [0.8, 0.8, 0.8], SW.trim)); // heel tab
     }
+    // Recessed-looking ventilation slots between the tongue and toe welt.
+    for(const y of [.48,.55]) for(const v of [-.3,-.1,.1,.3])
+      parts.push(sheet(1,2,(a,b)=>on(y+a*.026,v+(b-.5)*.085,.018),[.18,.18,.18],SW.up));
     // A separate double welt hugs the toe box.
     for (const y of [.624,.653]) parts.push(sheet(1,12,(a,b)=>on(y+a*.012,(b*2-1)*.85,.028),[.9,.9,.9],SW.trim));
     parts.push(sheet(8, 12, (a, b) => on(0.68 + a * 0.24, (b * 2 - 1) * 0.92, 0.025), [0.72, 0.72, 0.72], SW.up)); // toe cap
@@ -2920,11 +2923,17 @@ return [o, V.cross(Y, Z), Y, Z];
       if(player.head.mat.surf===3) {
         const face=player.head.mat.p ||= [0,0,0,0];
         face[0]=player===this.batter && st.cheer!=null ? sm(st.cheer/.26) : 0;
-        face[1]=player===this.pitcher ? 1.73 : player.pos[0]*.19;
+        if(player.blinkPhase==null) player.blinkPhase=player===this.pitcher ? 1.73 : player.pos[0]*.19+player.pos[2]*.071;
+        face[1]=st.reducedMotion ? 0 : player.blinkPhase;
         const show=act && player===(act.who==="arm" ? this.pitcher : this.batter) ? act : null;
         const e=show ? show.act==="stroll" ? strollPose(0) : actPose(show.who,show.act,show.t) : null, k=e ? sm(show.w) : 0;
         if(e) face[0]=Math.max(face[0],0)+e.smile*k;
         face[2]=e ? e.brow*k : 0; face[3]=e ? e.squint*k : 0;
+        if(!e && st.cheer==null){
+          const focus=player===this.pitcher ? sm((st.wind||0)*2)*(1-sm(st.post||0)) :
+            player===this.batter && st.swing!=null ? sm(st.swing/.09)*(1-sm((st.swing-.24)/.36)) : 0;
+          face[2]=-.23*focus; face[3]=.36*focus;
+        }
         if((this.setNow || this.live) && player.setFace) { const q=player.setFace; face[0]=q.smile||0; face[2]=q.brow||0; face[3]=q.squint||0; }
       }
       if(player.jerseyS?.mat.p) {

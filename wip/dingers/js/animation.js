@@ -486,8 +486,17 @@
       q.nod=(q.nod||0)+(pl.air?-.16:.075)*read;
       q.gHand=V.add(q.gHand,[0,-.11*read,.14*read]);
     }
-    if(pl.hr)return;
+    const deep=i>=4 && i<=6;
+    if(pl.hr){
+      if(deep) q.nod=(q.nod||0)-.29*sm((time-.45)/.55)*(1-sm((time-3.2)/1.4));
+      return;
+    }
     const until=pl.grab-time;
+    // Call off the other fielders, leaving the final approach free for the catch.
+    if(deep && i===pl.who && pl.air && pl.out && pl.grab>2.3 && pl.how!=="dive"){
+      const call=sm((time-.48)/.32)*(1-sm((time-1.1)/.38));
+      if(call>0) q.tHand=V.lerp(q.tHand,[-1.35,5.88,.55],call);
+    }
     if(i===pl.who && until>0 && until<.68){
       const read=Math.sin(Math.PI*until/.68);
       if(pl.air && pl.out) q.nod=-read*.44;
@@ -504,6 +513,11 @@
         if(i>=4 && i<=6){
           q.pelvis[1]+=.22*step; q.footR[1]+=.48*step; q.footL[1]+=.25*step;
         }else if(base===2) q.footR[1]+=.24*step;
+      }
+      // Show the cutoff a target before the throw, then get both hands ready.
+      if(base===t.to && i!==t.from && time>pl.grab && wind>0){
+        const signal=sm((time-pl.grab)/.22)*sm(wind/.18);
+        q.tHand=V.lerp(q.tHand,[-1.48,5.3,.78],signal);
       }
       if(base===t.to && Math.abs(catchTime)<.3){
         const stretch=sm(1-Math.abs(catchTime)/.3);

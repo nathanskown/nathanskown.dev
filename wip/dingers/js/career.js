@@ -1643,6 +1643,7 @@
     if (s.round === 3) add(car.season.seriesLine ||= blank(), recap.line);
     const w = W.winner(s);
     recap.series = { name: W.roundName(P, s), wa: s.a === car.club ? s.wa : s.wb, wb: s.a === car.club ? s.wb : s.wa, best: s.best, over: !!w, won: w === car.club };
+    J.october(car,recap,s.round);
     if (!w) return;
     if (w === car.club) {
       news(car, `${teamFor(car, "MLB").full} win the ${W.roundName(P, s)}, ${recap.series.wa}-${recap.series.wb}.`, "big", "sunny");

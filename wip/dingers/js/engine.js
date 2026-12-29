@@ -591,11 +591,14 @@
       if(uSurf==3 && fd.x<2. && vL.z>0.){ // the eyes: lids that blink and narrow, a wet ball behind them, an iris that looks where uP2.xy points
         float sd=fd.x<0.?-1.:1.; vec2 e=vec2((fd.x*sd-.37)/.162,fd.y-.058); float ax=abs(e.x);
         float aa=max(fwidth(e.y),.0015);
-        float blink=1.-smoothstep(.03,.085,abs(mod(uTime+uP.y,4.7)-2.35)), narrow=clamp(uP.w,0.,1.)*.45;
+        float phase=mod(uTime+uP.y,9.7);
+        float lid=phase<5.?phase-2.1:phase-6.25;
+        float blink=smoothstep(-.057,-.009,lid)*(1.-smoothstep(.009,.115,lid)), narrow=clamp(uP.w,0.,1.)*.45;
         float arch=max(0.,1.-pow(ax,2.15)), tilt=.007*e.x;
         float up=tilt+.042*arch*(1.-blink*1.2)*(1.-narrow)-.012*blink, lo=tilt-.033*arch*(1.-narrow*.7)-.004*blink;
         float open=smoothstep(-aa,aa,up-e.y)*smoothstep(-aa,aa,e.y-lo)*step(ax,1.);
-        vec2 g=vec2(uP2.x*sd*.30,uP2.y*.022), i=vec2((e.x-g.x+.04)/.50,(e.y-g.y-.010)/.0515); float ir=length(i), ia=fwidth(ir)+.02;
+        float glance=.018*smoothstep(.75,.97,sin(phase*3.85))*sin(phase*1.94);
+        vec2 g=vec2((uP2.x*.30+glance)*sd,uP2.y*.022), i=vec2((e.x-g.x+.04)/.50,(e.y-g.y-.010)/.0515); float ir=length(i), ia=fwidth(ir)+.02;
         vec3 ic=uP2.z<.5?vec3(.075,.032,.014):uP2.z<1.5?vec3(.042,.077,.096):uP2.z<2.5?vec3(.13,.085,.03):vec3(.07,.12,.06);
         vec3 ball=vec3(.43,.394,.35)*(1.-.35*ax*ax); ball=mix(ball,vec3(.42,.2,.17),smoothstep(.75,1.,-e.x)*.7);
         float an=atan(i.y,i.x); vec3 iris=ic*(.7+.9*smoothstep(1.,.35,ir))*(.8+.4*vn(vec2(an*7.,ir*3.))); iris+=ic*1.1*smoothstep(.3,-.9,i.y)*smoothstep(.35,.7,ir);

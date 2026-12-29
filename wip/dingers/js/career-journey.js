@@ -356,9 +356,7 @@
         ["Passing it on","A kid in number "+c.p.num+" takes a practice swing behind the net.","It’s your stance, right down to the hitch. You ask for a photo."],
         ["The spare key returns","A rookie finds you by the cages after midnight.","You slide the key across the bench. Tomorrow at six."]
       ];
-      if(g.post && rc.walkoff) scene(c,"octWalk","Nobody leaves","The "+rc.opp+" dugout is empty. Your teammates are still at the plate.",mate+" points to the seats. The crowd is waiting for one more wave.");
-      else if(g.post && rc.won) scene(c,"octWin","One square closer","A fresh mark goes up on the postseason board.",mate+" hands you the marker. Keep it until tomorrow.");
-      else if(!g.post && s.played>=24 && !s.notebook){
+      if(!g.post && s.played>=24 && !s.notebook){
         const index=Math.min(pages.length-1,Math.max(0,Math.floor(years)));
         if(!c.once?.["notebook"+index]){
           scene(c,"notebook"+index,...pages[index]);
@@ -383,6 +381,20 @@
       }
     }
   }
-  const api={box,cities,mail,bind,start,pitch,play,settle,resolve,record,game,marks,scene};
+  // Wait for the official series score before choosing a single October beat.
+  function october(c,rc,round){
+    const {name,wa,wb,best,over,won}=rc.series;
+    if(over){
+      if(!won) scene(c,"octExit","The last bag",name+" · "+wa+"–"+wb+". The equipment cart rattles down the hall. Your locker is the only one still full.","A teammate sits down beside you. For ten minutes neither of you says a word.");
+      else if(round!==3) scene(c,"octAdvance","Through to the next round",name+" · "+wa+"–"+wb+". The room erupts when the manager peels the tape off the next opponent’s slot.","You tuck the lineup card into your bag. Someone has circled the last out in red.");
+    } else if(rc.won && wb===Math.floor(best/2)){
+      const tied=wa===wb;
+      scene(c,tied?"octDecider":"octAlive",tied?"One game for everything":"Still alive",
+        "The travel bags were zipped before first pitch. Now the clubhouse staff is handing out clean uniforms.",
+        tied?"Series tied. The manager writes a single number on the board. Game "+best+".":"The music cuts out. From the back of the room comes a chant. One more.");
+    } else if(rc.walkoff) scene(c,"octWalk","Nobody leaves","The "+rc.opp+" dugout is empty. Your teammates are still at the plate.","A teammate points to the seats. The crowd is waiting for one more wave.");
+    else if(rc.won) scene(c,"octWin","One square closer","A fresh mark goes up on the postseason board.","The manager hands you the marker. Keep it until tomorrow.");
+  }
+  const api={october,box,cities,mail,bind,start,pitch,play,settle,resolve,record,game,marks,scene};
   if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.DingersJourney=api;
 })(typeof self!=="undefined"?self:this);

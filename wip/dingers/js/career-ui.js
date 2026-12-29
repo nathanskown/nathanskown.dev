@@ -409,7 +409,14 @@
   }
   function nextLabel() {
     const se = car.season, n = se.played + 1;
-    if (car.stage === "post") { const s = W.mine(car.post, car.club); return s ? `${W.roundName(car.post, s)}, game ${s.wa + s.wb + 1}` : "October"; }
+    if (car.stage === "post") {
+      const s = W.mine(car.post, car.club);
+      if (!s) return "October";
+      const [us,them] = s.a===car.club ? [s.wa,s.wb] : [s.wb,s.wa];
+      const edge=Math.floor(s.best/2);
+      const stakes=them===edge ? (us===edge?"Winner takes all":"Win or go home") : us===edge?"Chance to clinch":"";
+      return [W.roundName(car.post,s)+", game "+(us+them+1),us+"–"+them,stakes].filter(Boolean).join(" · ");
+    }
     return car.level === "COL" ? `Showcase game ${n} of ${se.feat}` : `Featured game ${n} of ${se.feat}`;
   }
   function boxes(rows) {
@@ -951,6 +958,10 @@
   // each card: [camera shot, small heading, big line, the words]
   const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
   function scenesFor(sc) {
+    if(sc.id==="chapter" && sc.key?.startsWith("oct")) {
+      const exit=sc.key==="octExit";
+      return [["locker","October",sc.title,sc.a],[exit?"locker":"celebrate",exit?"After the season":"After the game",sc.title,sc.b]];
+    }
     if(sc.id==="chapter" && sc.key?.startsWith("notebook")) {
       sc.at = [[ "clubhouse", "wide", "sit", {mlb:1}],["clubhouse","face","look",{mlb:1}]];
       return [["locker","Season journal",sc.title,sc.a],["locker","From the clubhouse",sc.title,sc.b]];
@@ -1050,6 +1061,10 @@
   }
   // where each card of a scene takes place: [set, view, what your player does, extras]. Anything not listed stays at the park
   const CHAPTER_AT = {
+    octExit: [["clubhouse","back","look",{mlb:1}],["clubhouse","close","sit",{mlb:1}]],
+    octAdvance: [["clubhouse","wide","party",{mlb:1,extra:"party",up:1}],["clubhouse","close","look",{mlb:1}]],
+    octDecider: [["clubhouse","wide","sit",{mlb:1}],["press","face","talk"]],
+    octAlive: [["clubhouse","wide","sit",{mlb:1}],["clubhouse","close","look",{mlb:1}]],
     captainNight: [["clubhouse","back","look",{yaw:Math.PI,mlb:1}],["press","photo","wave"]],
     rafters: [["numbers", "wide", "lookUp", { yaw: 2.75 }], ["numbers", "face", "cap"]],
     statue: [["statue", "wide", "lookUp", { yaw: 2.75 }], ["statue", "close", "look", { yaw: 0.35 }]],
