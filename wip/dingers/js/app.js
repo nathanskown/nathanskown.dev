@@ -497,7 +497,9 @@
       sc.kind = pitch ? S.PITCHES[pitch].short + " drill" : "practice pitcher";
       sc.startBehind = sc.them > sc.us;
     }
-    game = { mode: "practice", key, sc, gs: S.newState(sc), log: [], day: null };
+    if(sit==="zone") Object.assign(sc,{us:0,them:0,outs:0,runners:[0,0,0],count:[0,0],
+      goal:"Swing at strikes. Let balls go by. Each pitch starts at 0–0. Only your decision counts."});
+    game = { mode: "practice", zoneDrill:sit==="zone", key, sc, gs: S.newState(sc), log: [], day: null };
     setNo("Practice", S.parks.byId[pk].name);
     $("ptsNum").textContent = "0"; $("dots").innerHTML = ""; // don't flash the last game's points
     if (field) { field.setDay("PRACTICE"); field.jersey = String(jerseyNum()); }
@@ -1009,7 +1011,7 @@
     $("result").hidden = true; $("pauseBox").hidden = true; clearCall();
     cast(ab, game.key || "tutorial");
     renderSit(ab); renderControls(); renderDots();
-    $("abTag").textContent = tut ? `Lesson ${game.ti + 1} of 4` : isCareer() ? game.sc.tag : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
+    $("abTag").textContent = game.zoneDrill ? `Pitch ${game.log.length+1} of 10` : tut ? `Lesson ${game.ti + 1} of 4` : isCareer() ? game.sc.tag : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
     // a new game opens on its park, pitcher and first batter; each new batter after that gets a close look and a habit of their own
     const opens = store.pregame !== "fast" && !!stage && !!o.first && !o.quiet && !o.half && !showc && !tut && !cur.ab.top && !reduceMQ.matches;
     if (stage) {
@@ -1042,7 +1044,7 @@
     if (showc) $("coach").hidden = true;
     else if (o.half) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") inningCard(o.half); }, delay);
     else if (tut) setTimeout(() => { if (cur && cur.ab === ab && phase === "idle") coach(`Lesson ${game.ti + 1}`, TUT[game.ti].before, () => {}); }, delay);
-    else if (o.first) { const brief = () => { if (cur && cur.ab === ab && phase === "idle") coach(isCareer() ? game.label : game.sc.title, isCareer() ? game.sc.intro : `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, opens ? () => {} : moundShot, "Play ball"); }; if (opens) { $("coach").hidden = true; opener(ab, brief); renderControls(); } else setTimeout(brief, delay); }
+    else if (o.first) { const brief = () => { if (cur && cur.ab === ab && phase === "idle") coach(isCareer() ? game.label : game.sc.title, isCareer() ? game.sc.intro : game.zoneDrill ? game.sc.goal : `${game.mode === "practice" && game.sc.park ? `At ${S.parks.byId[game.sc.park].name}. ` : ""}${game.sc.goal}. On the mound: a ${game.sc.ph === "R" ? "right" : "left"}-handed ${game.sc.kind.toLowerCase()} throwing up to ${game.sc.velo + 1} mph. You bat until you win it or make the third out.`, opens ? () => {} : moundShot, "Play ball"); }; if (opens) { $("coach").hidden = true; opener(ab, brief); renderControls(); } else setTimeout(brief, delay); }
     else if (o.note) coach("Heads up", o.note, () => {});
     else $("coach").hidden = true;
     if (inSummer()) say(`Summer Derby. ${game.sc.tag}.`);
@@ -1112,6 +1114,12 @@
   }
   function renderDots() {
     renderStrip();
+    if(game.zoneDrill){
+      $("dots").innerHTML="";
+      $("ptsLbl").textContent="READS";
+      $("ptsNum").textContent=game.log.slice(0,revealed()).filter(correctRead).length;
+      return;
+    }
     if (game.mode === "tutorial") { $("dots").innerHTML = TUT.map((_, i) => `<li class="${i < game.ti ? "is-done" : i === game.ti ? "is-cur" : ""}"><span class="dg-sr">Lesson ${i + 1}</span></li>`).join(""); $("ptsNum").textContent = "0"; return; }
     const shown = game.log.slice(0, revealed());
     const pas = paOf(isInn() ? shown.filter((e) => e.ab.inning === "B" + game.gs.inn) : shown), done = pas.filter((pa) => pa[pa.length - 1].res.paEnd); // a whole game has too many batters for one row
@@ -1217,6 +1225,11 @@
   }
   function resolve() {
     const before = game.gs, out = game.mode === "showcase" ? showcaseOut() : rules().play(game.sc, game.gs, cur.ab, cur.input);
+    if(game.zoneDrill){
+      out.res.walkoff=false;
+      out.gs.over=false;
+      out.gs.end=null;
+    }
     cur.out = out;
     if (isDerby() && out.gs.outs>before.outs) (game.pace ||= [])[out.gs.outs-1]=out.gs.score;
     if (isDerby() && out.res.dist>0) {
@@ -1252,7 +1265,7 @@
   const ROOKIE = 0.75; // Rookie timing: how much of a swing's timing error counts
   const brokeBat = (e) => !!(e && e.inp && e.inp.action === "swing" && e.res.ev != null && e.res.ev < 74 && e.inp.dt > 15 && e.ab.pitch.x < 0.34 && e.res.kind !== "HR");
   /* ---------- the replay: a homer or a walk-off hit once more, slowly, from beside the plate ---------- */
-  const willReplay = () => store.autoReplay !== false && !store.shortReplay && !!stage && !cur.top && !cur.derby && !!cur.bb?.dur && (cur.out.res.kind === "HR" || !!cur.out.res.walkoff) && game.mode !== "tutorial" && game.mode !== "showcase" && !reduceMQ.matches;
+  const willReplay = () => !game?.zoneDrill && store.autoReplay !== false && !store.shortReplay && !!stage && !cur.top && !cur.derby && !!cur.bb?.dur && (cur.out.res.kind === "HR" || !!cur.out.res.walkoff) && game.mode !== "tutorial" && game.mode !== "showcase" && !reduceMQ.matches;
   function startReplay(now) {
     cur.canSkip=false;
     $("broadcast").hidden = true;
@@ -1315,6 +1328,12 @@
       else if (r.kind === "B") { call = "Let it go"; sub = "No out"; if (++game.idle >= 3) { game.auto = false; game.idle = 0; } }
       else { game.idle = 0; color = "#9aa6c4"; if (r.kind === "OUT") call = r.label; if (!r.dist) sub = r.timingWord; }
     }
+    if(game.zoneDrill){
+      const entry=game.log.at(-1);
+      call=zoneVerdict(entry);
+      color=correctRead(entry)?"#46cdb1":"#ffb000";
+      sub=S.isStrike(ab.pitch)?"In the zone":"Outside the zone";
+    }
     cur.call = { text: call, color, sub };
     const from = S.pitchPos(ab, 1);
     if (r.dist != null || r.kind === "F") {
@@ -1352,7 +1371,7 @@
       cur.boardPayload = r.paEnd || derby || top ? board : null;
     }
     // the batter tag shows the new out count as soon as the at-bat ends, not at the next pitch
-    if (!top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
+    if (!game.zoneDrill && !top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
     cur.deep = !top && !derby && cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
     if (cur.deep && !reduceMQ.matches) app.dataset.watch = "1"; // on a laptop the controls slide away so the whole screen follows the ball
     if (cur.bb?.dur && !cur.bb.ground && (r.ev || 0) >= 95) SND.play("echo", r.ev >= 103 ? 1.3 : 1);
@@ -1476,6 +1495,7 @@
       return;
     }
     renderSit(Object.assign({}, cur.ab, { us: cur.out.gs.us, them: cur.out.gs.them, outs: cur.out.gs.outs, runners: cur.out.gs.runners, count: S.countStr(cur.out.gs) }));
+    if(game.zoneDrill) return zoneFeedback();
     if (r.paEnd || cur.out.gs.over) return showResult();
     setPhase("result", true); renderDots();
     autoT = setTimeout(() => { if (phase === "result" && $("result").hidden) setupPitch({ quiet: true }); }, reduceMQ.matches ? 300 : 250);
@@ -1950,7 +1970,37 @@
   }
   // what won it, in words: a fly ball or a grounder can bring in the winning run too
   const walkoffBy = (r) => r.kind === "BB" ? "walk" : S.HIT[r.kind] ? S.HIT[r.kind].toLowerCase() : r.kind === "DP" ? "run, on a double play" : r.label === "Sacrifice fly" ? "sac fly" : "groundout";
+  const correctRead=e=>S.isStrike(e.ab.pitch)===(e.inp.action==="swing");
+  function zoneVerdict(entry){
+    const good=correctRead(entry);
+    return S.isStrike(entry.ab.pitch) ? (good?"Good swing decision":"Strike taken") : (good?"Good take":"Chased a ball");
+  }
+  function zoneFeedback(){
+    setPhase("result");
+    const log=game.log, last=log.at(-1), pitch=last.ab.pitch;
+    const strike=S.isStrike(pitch), correct=log.filter(correctRead).length;
+    const balls=log.filter(e=>!S.isStrike(e.ab.pitch)), chases=balls.filter(e=>!correctRead(e)).length;
+    const strikes=log.length-balls.length, missed=log.length-correct-chases;
+    const verdict=zoneVerdict(last);
+    const banner=$("rBanner"), done=log.length===10;
+    banner.textContent=done ? `${correct}/10 correct reads` : verdict;
+    banner.className="dg-r-banner"+(done||correctRead(last)?"":" is-bad");
+    $("rPts").parentElement.hidden=true;
+    $("rLine").textContent=`Pitch ${log.length}/10 · ${strike?"In the zone":"Outside the zone"} · ${where(pitch)}`;
+    $("rPitches").innerHTML=`<li><span class="pn">${pitch.mph} mph · ${esc(S.PITCHES[pitch.t].name)}</span><span class="pw">${verdict}</span></li>`;
+    $("filmCap").textContent=last.inp.action==="swing"?"Swing":"Take";
+    const tip=chases>missed?"Watch the edges and let pitches outside go.":missed?"Be ready to swing at strikes.":"You read every pitch correctly.";
+    $("rNote").textContent=[balls.length?`Chased ${chases} of ${balls.length} balls`:"No balls outside yet",
+      strikes?`Swung at ${strikes-missed} of ${strikes} strikes`:"No strikes yet"].join(" · ")+(done?". "+tip:"");
+    $("nextLbl").textContent=done?"Back to training":"Next pitch";
+    $("result").hidden=false;
+    renderDots();
+    film();
+    $("result").focus({preventScroll:true});
+    say([$("rLine").textContent,verdict,correct+" correct",$("rNote").textContent].join(". "));
+  }
   function showResult() {
+    $("rPts").parentElement.hidden=false;
     setPhase("result");
     const pas = paOf(game.log), pa = pas[pas.length - 1], last = pa[pa.length - 1], r = last.res, gs = game.gs;
     const pts = pa.reduce((a, e) => a + e.pts, 0);
@@ -1996,7 +2046,7 @@
     cancelAnimationFrame(filmT);
     if (!game || !game.log.length || $("result").hidden) return;
     const e = game.log[game.log.length - 1];
-    const history = paOf(game.log).at(-1).slice(0,-1).map(item => item.ab);
+    const history = game.zoneDrill ? [] : paOf(game.log).at(-1).slice(0,-1).map(item => item.ab);
     $("film").setAttribute("aria-label", "Pitch location history. Last pitch " + presentation.pitchRead(e.ab,e.inp));
     const rec = { history, action: e.inp.action, dt: e.inp.dt, touch: e.inp.touch, res: e.res, sitF: e.inp.action === "swing" ? S.winFactor(e.inp, e.ab.pitch.t, e.ab) : 1 };
     const start = performance.now(), dur = reduceMQ.matches ? 0 : 1100;
@@ -2011,6 +2061,16 @@
   function next() {
     if (phase !== "result" || $("result").hidden) return;
     cancelAnimationFrame(filmT);
+    if(game.zoneDrill){
+      if(game.log.length>=10){
+        goHome();
+        $("freeBtn").click();
+        return;
+      }
+      // Preserve the pitch sequence while clearing runners, score and count.
+      game.gs={...S.newState(game.sc),h:"read-"+game.log.length};
+      return setupPitch({quiet:true});
+    }
     if (isCareer() && game.gs.over) return self.DingersCareerUI.paDone(game);
     if (game.gs.over) return game.mode === "showcase" ? goHome() : showDay();
     if (game.gs.half === "done") { game.gs = I.nextInning(game.gs); return theirHalf({ half: true }); }

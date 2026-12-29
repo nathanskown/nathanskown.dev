@@ -137,6 +137,33 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
               const r=b.getBoundingClientRect(), x=r.x+r.width/2;
               return r.height>=40 && [6,r.height/2,r.height-6].every(y=>b.contains(document.elementFromPoint(x,r.y+y)));
             })"""), (width,height)
+        page.reload()
+        records="""()=>{const s=JSON.parse(localStorage['dingers.v2']);return [s.rounds,s.derby,s.days,s.innings,s.held]}"""
+        before=page.evaluate(records)
+        page.click("#freeBtn")
+        page.select_option("#trainSit","zone")
+        page.click('#training button[value="start"]')
+        page.click("#coachGo")
+        for i in range(10):
+            page.evaluate("(i)=>Object.assign(__dg.cur.ab.pitch,{x:i%2?0:1.4,z:.5})",i)
+            page.click("#pitchBtn")
+            page.evaluate("""i=>{const c=__dg.cur;
+              __dg.frame(c.releaseAt+1);
+              if(i<2){
+                const key=new KeyboardEvent("keydown",{key:" ",bubbles:true});
+                Object.defineProperty(key,"timeStamp",{value:c.releaseAt+1});
+                document.dispatchEvent(key);
+              }
+              __dg.frame(c.endAt+40);
+              __dg.frame(c.resultAt+40);
+            }""",i)
+            page.wait_for_selector("#nextBtn")
+            if i==9:
+                assert "5/10" in page.inner_text("#rBanner")
+                assert "Chased 1 of 5" in page.inner_text("#rNote")
+            page.click("#nextBtn")
+        page.wait_for_selector("#training")
+        assert page.evaluate(records)==before
         # Career must never carry its player, progress or pitch state into Daily.
         page.goto(f"http://127.0.0.1:{server.server_port}/?{'' if webgl else 'flat&'}debug&step=1")
         page.evaluate("()=>DingersCareerLoad()")
