@@ -693,7 +693,7 @@
     const gs = game.gs, a = I.armFor(game.sc, gs.inn), n = gs.inn, behind = gs.them - gs.us;
     const did = top.mercy ? `They score ${top.runs}. Seven runs is the limit, so their half ends there.` : top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "No runs, no hits. Nice inning.";
     const T = scouted(), booth = n === 1 ? (game.bat ? BOOTH.pregame(T, myTeam(), oppNow(), game.key, said) : "") : BOOTH.between(gs, I.INNINGS, myTeam(), oppNow(), said, game.key);
-    const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : "Their closer is in"}: ${(n === 1 ? T.starter : T.closer).name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
+    const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : T.starter.name+" exits. Their closer is in"}: ${(n === 1 ? T.starter : T.closer).name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
     const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." + tipOnce("clubs", innRec().w + innRec().l) : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
     coach(`Bottom ${ordinal(n)}`, (booth ? booth + " " : "") + did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
     lineScore($("coachLine"), gs);
@@ -879,10 +879,20 @@
     MO.emitAll([MO.make("GAME_END", Object.assign(moBase("end"), { significance: game.report?.recap.short || "", data: game.report ? Object.assign({}, game.report, { balls: game.report.balls.slice(0, 80) }) : null })), ...(game.rec && was.best ? [MO.make("DERBY_RECORD", Object.assign(moBase("best"), { significance: `${gs.score}, a new best round`, data: { what: "score", value: gs.score, was: was.best } }))] : [])]);
   }
   // the final card's extra lines: what this game did for the first time, and the story of it. Plain text in the card's own styles
+  function boxDetails(r){
+    const hitters=(title,players)=>players.length?`<h4>${esc(title)}</h4><ul class="dg-feats">${players.map(({who,line:l})=>
+      `<li><b>${esc(who.name)}</b> <span>${l.h} for ${l.ab} · ${l.hr} HR · ${l.rbi} RBI · ${l.bb} BB · ${l.k} K</span></li>`).join("")}</ul>`:"";
+    return `<details id="inningsBox"><summary>Full box score</summary>
+      ${hitters("Your hitters",r.bats)}
+      ${r.facts.mode==="bat"?"<p>Opponent batting was simulated. Only team totals are available.</p>":hitters("Opponent hitters",r.foes)}
+      <h4>Opponent pitching</h4>${r.arms.map(a=>`<p><b>${esc(a.name)}</b> · ${a.role}<br>${a.pitches} pitches · ${a.h} H · ${a.r} R · ${a.bb} BB · ${a.k} K</p>`).join("")}
+      <h4>Scoring plays</h4>${r.scoring.map(p=>`<p><b>${p.top?"Top":"Bottom"} ${p.inn}</b> · ${esc(p.text)} · ${p.runs} run${p.runs===1?"":"s"}</p>`).join("")||"<p>No runs scored.</p>"}
+    </details>`;
+  }
   function recapMore(R, news) {
     const el = $("more"); el.hidden = !R; if (!R) return;
     const items = (news || []).filter((x) => x.k !== "record").slice(0, 5);
-    el.innerHTML = `${items.length ? `<ul class="dg-news">${items.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul>` : ""}<details><summary>${isDerby() ? "How the round went" : "The full story"}</summary>${R.recap.full.map((t) => `<p>${esc(t)}</p>`).join("")}${R.recap.tip ? `<p>${esc(R.recap.tip)}</p>` : ""}</details>`;
+    el.innerHTML = `${isInn() && R.arms?boxDetails(R):""}${items.length ? `<ul class="dg-news">${items.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul>` : ""}<details><summary>${isDerby() ? "How the round went" : "The full story"}</summary>${R.recap.full.map((t) => `<p>${esc(t)}</p>`).join("")}${R.recap.tip ? `<p>${esc(R.recap.tip)}</p>` : ""}</details>`;
   }
   function derbyFinal() {
     const gs = game.gs, pk = game.sc.park, date = derbyDate(game.key);
@@ -2188,7 +2198,12 @@
     if(!plays.length) return;
     const tabs=$("dsClips");
     tabs.replaceChildren();
+    const slow=$("reelSlow");
+    slow.hidden=reduceMQ.matches;
+    slow.setAttribute("aria-pressed","false");
+    let selected=null;
     const run=(pick=null)=>{
+      selected=pick;
       const single=pick!==null;
 
       cancelAnimationFrame(filmT);
@@ -2196,7 +2211,7 @@
       let last=-1;
       const draw=now=>{
         if(app.dataset.screen!=="day" || box.hidden)return;
-        const time=Math.max(0,now-start);
+        const time=Math.max(0,now-start)*(slow.getAttribute("aria-pressed")==="true"?.5:1);
         const index=single?pick:Math.min(plays.length-1,Math.floor(time/duration));
         const {ab,inp,res}=plays[index];
         if(index!==last){
@@ -2204,7 +2219,7 @@
           Array.from(tabs.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
           $("reelLabel").textContent=[ab.inning,res.label,res.ev && Math.round(res.ev)+" MPH",res.dist && res.dist+" FT"].filter(Boolean).join(" · ");
         }
-        const u=Math.min(1,(time-index*duration)/1150);
+        const u=Math.min(1,(single?time:time-index*duration)/1150);
         F.drawFilm(cv,ab,{history:[],action:inp.action,dt:inp.dt,touch:inp.touch,res,sitF:inp.action==="swing"?S.winFactor(inp,ab.pitch.t,ab):1},u);
         if(!reduceMQ.matches && time<duration*(single?1:plays.length))filmT=requestAnimationFrame(draw);
       };
@@ -2215,6 +2230,10 @@
       const b=document.createElement("button");b.type="button";b.textContent=(i+1)+" · "+res.label;
       b.onclick=()=>run(i);tabs.append(b);
     });
+    slow.onclick=()=>{
+      slow.setAttribute("aria-pressed",String(slow.getAttribute("aria-pressed")!=="true"));
+      run(selected);
+    };
     $("reelAgain").onclick=()=>run();
     run();
   }

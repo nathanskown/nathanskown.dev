@@ -42,8 +42,29 @@
     const walkoff = won && ours.length > 0 && !!ours[ours.length - 1].res.walkoff, margin = Math.abs(gs.us - gs.them);
     const facts = { won, us: gs.us, them: gs.them, margin, innings: n, extra: n > 3, walkoff, comeback: won ? down : 0, blown: won ? 0 : led, shutout: won && gs.them === 0, blanked: !won && gs.us === 0, park: g.sc.park, opp: opp.id, mode: g.bat ? "bat" : "full" };
     const plays = highlights(g, { log, top, ours, us9, them9, me, opp, innOf, T, myArm });
-    const potg = star({ bats, foes, pitching, facts, plays, myArm, me, opp, T, ours, gs });
-    return { v: 1, key: g.key, facts, batting, pitching, bats: bats.filter((b) => b.line.pa), foes: foes.filter((b) => b.line.pa), plays, potg, recap: recap({ facts, plays, potg, me, opp, steps, batting, pitching, bats, T }), longest: ours.reduce((m, e) => (e.res.kind === "HR" ? Math.max(m, num(e.res.dist)) : m), 0) };
+    // The opponent changes arms before the third. Attribute each pitch to its actual role.
+    const staff=["starter","closer"].map(role=>({role,name:T[role].name,pitches:0,r:0,...batLine()}));
+    const scoring=[];
+    for(const e of log){
+      const inn=innOf(e), r=e.res;
+      if(!e.ab.top){
+        const arm=staff[inn>=3?1:0];
+        arm.pitches++;
+        if(r.paEnd) count(arm,r);
+        arm.r+=r.runs||0;
+      }
+      if(r.runs){
+        const who=(e.ab.top?them9:us9)[e.ab.bi%9];
+        scoring.push({inn,top:!!e.ab.top,runs:r.runs,text:who.name+" · "+(r.label||r.kind)});
+      }
+    }
+    if(g.bat) gs.line.them.forEach((runs,i)=>{
+      if(runs) scoring.push({inn:i+1,top:true,runs,text:"Simulated half"});
+    });
+    scoring.sort((a,b)=>a.inn-b.inn || Number(b.top)-Number(a.top));
+    const arms=staff.filter(a=>a.pitches);
+    const potg = star({ arms, bats, foes, pitching, facts, plays, myArm, me, opp, T, ours, gs });
+    return { v: 1, key: g.key, facts, batting, pitching, arms, scoring, bats: bats.filter((b) => b.line.pa), foes: foes.filter((b) => b.line.pa), plays, potg, recap: recap({ facts, plays, potg, me, opp, steps, batting, pitching, bats, T }), longest: ours.reduce((m, e) => (e.res.kind === "HR" ? Math.max(m, num(e.res.dist)) : m), 0) };
   }
 
   /* ---------- the best plays ----------
@@ -65,7 +86,7 @@
       if (w < 1) return;
       const last = who.name.split(" ").slice(1).join(" "), num0 = r.dist ? `${r.dist} feet` : "";
       if (r.walkoff) why = "Won the game"; else if (swing) why = top ? `Put ${c.opp.name} ahead` : "Put you ahead"; else if (tie) why = "Tied the game"; else if (hr && r.runs >= 4) why = "Cleared the bases"; else if (r.runs) why = `${s(r.runs, "run")} in`; else if (r.kind === "DP") why = "Two outs on one ball"; else if (k && on) why = `Left ${on} on base`; else why = top ? "Kept them off the board" : "Got it started";
-      const what = hr ? `${last} homers${num0 ? `, ${num0}` : ""}` : k ? `${top ? c.myArm.name.split(" ").slice(1).join(" ") : c.T.starter.name.split(" ").slice(1).join(" ")} strikes out ${last}` : r.kind === "DP" ? `Double play on ${last}` : HITS.includes(r.kind) ? `${last} ${r.kind === "1B" ? "singles" : r.kind === "2B" ? "doubles" : "triples"}` : r.kind === "BB" ? `${last} walks` : r.runs ? `${last} brings a run in` : `${last} is retired`;
+      const what = hr ? `${last} homers${num0 ? `, ${num0}` : ""}` : k ? `${top ? c.myArm.name.split(" ").slice(1).join(" ") : (inn>=3?c.T.closer:c.T.starter).name.split(" ").slice(1).join(" ")} strikes out ${last}` : r.kind === "DP" ? `Double play on ${last}` : HITS.includes(r.kind) ? `${last} ${r.kind === "1B" ? "singles" : r.kind === "2B" ? "doubles" : "triples"}` : r.kind === "BB" ? `${last} walks` : r.runs ? `${last} brings a run in` : `${last} is retired`;
       out.push({ log: i, weight: Math.round(w * 100) / 100, kind: r.kind, side: top ? "them" : "us", good: top ? !r.runs && !HITS.includes(r.kind) : true, inning: inn, half: top ? "top" : "bottom", text: what, why, who: who.name, score: [us, them], runs: r.runs || 0, dist: r.dist || null, walkoff: !!r.walkoff });
     });
     // the best five, shown in the order they happened
@@ -83,13 +104,14 @@
     }
     const p = c.pitching, ip = `${Math.floor(outs / 3)}`;
     if (p.played) all.push({ v: p.k * 0.8 + outs * 0.45 - p.r * 1.9 - p.h * 0.35 - p.bb * 0.35 + (F.won ? 1.5 : 0), side: "us", role: "arm", name: c.myArm.name, team: c.me.id, line: p });
-    // their starter, when he and the closer shut you down
-    if (!F.won && F.us <= 1) { const L = c.bats.reduce((a, b) => add(a, b.line), batLine()); all.push({ v: 3.4 + L.k * 0.5 - F.us * 1.5 - L.h * 0.3, side: "them", role: "arm", name: c.T.starter.name, team: c.opp.id, line: { k: L.k, h: L.h, r: F.us, bb: L.bb, outs: L.ab - L.h } }); }
+    if(!F.won && F.us<=1) for(const L of c.arms){
+      all.push({v:3.4*Math.min(1,L.pa/6)+L.k*.5-L.r*1.5-L.h*.3,side:"them",role:"arm",name:L.name,team:c.opp.id,line:L});
+    }
     all.sort((a, b) => b.v - a.v); const w = all[0]; if (!w) return null;
     const L = w.line, bits = [];
     if (w.role === "bat") {
       bits.push(`${L.h} for ${L.ab}`); if (L.hr) bits.push(L.hr > 1 ? `${L.hr} homers` : "a homer"); if (L.d + L.t) bits.push(s(L.d + L.t, `${L.hr ? "other " : ""}extra-base hit`)); if (L.rbi) bits.push(`${L.rbi} RBI`); if (L.bb) bits.push(s(L.bb, "walk"));
-    } else bits.push(w.side === "us" ? `${ip} ${ip === "1" ? "inning" : "innings"}` : "the start", s(L.r, "run"), s(L.h, "hit"), s(L.k, "strikeout"));
+    } else bits.push(w.side === "us" ? `${ip} ${ip === "1" ? "inning" : "innings"}` : L.role==="closer"?"in relief":"the start", s(L.r, "run"), s(L.h, "hit"), s(L.k, "strikeout"));
     const why = w.role === "bat" ? (w.big ? (decide.walkoff ? "Ended it with the last swing." : "Had the hit that decided it.") : L.rbi >= 2 ? (F.won === (w.side === "us") ? "Powered the winning lineup." : "A bright spot in the loss.") : L.h >= 2 ? "On base all night." : "The best at-bat of a quiet game.") : w.side === "us" ? (L.r === 0 ? "They never scored." : L.k >= 5 ? "Kept missing bats." : "Gave the lineup time to work.") : "Your bats never got going.";
     return { name: w.name, team: w.team, side: w.side, role: w.role, line: bits.join(", "), why, score: Math.round(w.v * 10) / 10 };
   }

@@ -933,6 +933,16 @@
       ${ui.retireAsk ? `<div class="cr-box is-gold"><p class="cr-lead">Retire now? Your career ends here, and the Hall of Fame vote follows. This can't be undone (your backup keeps the save as it was).</p><button type="button" class="dg-cta" data-a="retire">Yes, retire</button><button type="button" class="dg-btn" data-a="retireNo">Not yet</button></div>` : ""}`;
   }
   const tabBar = () => `<div class="dg-tabs cr-tabs" role="tablist" aria-label="Career">${TABS.map(([k, l]) => `<button type="button" role="tab" id="crTab-${k}" aria-controls="crPane" data-tab="${k}" aria-selected="${tab === k}"${tab === k ? "" : ' tabindex="-1"'}>${l}</button>`).join("")}</div>`;
+  function retrospective(){
+    const memories=car.book||[], first=memories.find(m=>m.id==="mlbHit") || memories.find(m=>m.id==="proHit");
+    const best=car.seasons.filter(se=>se.byLevel?.MLB?.g).sort((a,b)=>b.byLevel.MLB.hr-a.byLevel.MLB.hr)[0];
+    const title=memories.find(m=>m.kind==="champ"), last=car.last;
+    const rows=[first&&[first.title,first.head],best&&["Most MLB homers in a season",best.year+" · "+best.byLevel.MLB.hr+" HR · "+best.byLevel.MLB.rbi+" RBI"],
+      title&&[title.title,title.head],last?.line&&["Last featured game",last.opp+" · "+last.line.h+" for "+last.line.ab+" · "+last.us+"–"+last.them]];
+    return `<section class="cr-box is-gold"><h3 class="cr-h3">#${esc(car.p.num)} · ${esc(car.p.name)}</h3>
+      ${rows.filter(Boolean).map(([title,text])=>`<p class="cr-note"><b>${esc(title)}</b><br>${esc(text)}</p>`).join("")}
+      <button class="dg-btn" type="button" data-a="saveFile">Download this career</button></section>`;
+  }
   function renderRetired() {
     const R = car.retired, h = R.hof, m = car.mlb, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
     body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
@@ -945,7 +955,7 @@
         <ul class="cr-parts">${h.parts.map(([n, v, why]) => `<li><span>${esc(n)}<small>${esc(why)}</small></span><b>${v}</b></li>`).join("")}</ul></section>
       <button type="button" class="dg-btn" data-a="share" data-v="retire">Share your career</button>
       ${para("Career odometer · "+car.n+" featured games · "+(car.route?.miles||0).toLocaleString()+" recorded miles · "+Object.keys(car.visits||{}).length+" parks · "+(car.dailyDone||0)+" daily goals")}
-      ${routeLog()}${legacy()}
+      ${retrospective()}${routeLog()}${legacy()}
       <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-home">${P.stats(car, ui)}</div>
       <button type="button" class="dg-cta" data-a="newCareer">Start a new career</button>` : ""}
       ${tabBar()}
@@ -1157,7 +1167,12 @@
       return;
     }
     body().innerHTML = `${head("Pick your club", `Pick ${d.pick} · ${C.roundWord(d.round)}`)}
-      <p class="cr-lead">Choose the club that drafts you. You'll climb its real minor league teams.</p>
+      <p class="cr-lead">Pick a team below to guarantee your club, or leave the call to draft night.</p>
+      <details class="cr-box"><summary>Choose three finalists</summary>
+        <p class="cr-note">Each club has an equal chance. Your pick number and signing offer stay the same.</p>
+        ${[1,2,3].map(i=>`<label>Club ${i}<select class="cr-sel" data-finalist><option value="">Select a club</option>${C.CLUBS.map(id=>`<option value="${id}">${esc(P.clubFull(id))}</option>`).join("")}</select></label>`).join("")}
+        <button type="button" class="dg-btn" data-a="draftThree">Reveal my team</button><p id="draftError" role="status"></p>
+      </details>
       <div class="cr-row"><button type="button" class="dg-cta" data-a="draftLuck">Let the draft decide</button><small class="cr-note">${esc(C.draftClubs(car).map((id) => TM.byId[id] ? TM.byId[id].name : id).join(", "))} have called the most. One of them takes you.</small></div>
       <div class="dg-teams cr-clubs" role="group" aria-label="Clubs">${C.CLUBS.map((id) => { const t = TM.byId[id]; return `<button type="button" class="dg-team" data-a="club" data-v="${id}" style="--a:${A.fillOf(t.a)};--b:${t.b}" aria-label="${esc(`${t.city} ${t.name}`.trim())}"><b>${id}</b><small>${esc(t.name === "Diamondbacks" ? "D-backs" : t.name)}</small></button>`; }).join("")}</div>`;
   }
@@ -1364,6 +1379,11 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     if (a === "personBack") { const was = ui.person; ui.person = null; render(); const t = body().querySelector(`[data-a="person"][data-v="${CSS.escape(was || "")}"]`); if (t) t.focus({ preventScroll: true }); return; }
     if (a === "draftPick") { draftStep = 1; return render(); }
     if (a === "club") { C.drafted(car, v); draftStep = 0; save(); return render(); }
+    if(a==="draftThree"){
+      const picks=Array.from(body().querySelectorAll("[data-finalist]"),el=>el.value);
+      if(!C.draftReveal(car,picks)) return say("draftError","Select three different clubs.");
+      draftStep=0; save(); return render();
+    }
     if (a === "draftLuck") { C.draftReveal(car); draftStep = 0; save(); return render(); }
     if (a === "debut") return playScene({ id: "debut", after: () => { C.startDebut(car); const g = car.game, sc = C.moment(car, g); car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); } });
     if (a === "relive" && ["draft","retire","hof"].includes(v) && car.book.some(m => m.id === v)) {

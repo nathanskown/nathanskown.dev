@@ -1910,3 +1910,6 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-route button[aria-expanded=true] {box-shadow:inset 0 0 0 2px currentColor}
 .cr-box[hidden] {display:none}
 @media(max-width:370px){.cr-route li {flex-basis:21%}}
+
+#reelSlow {min-width:44px}
+#reelSlow[aria-pressed="true"] {background:#ffd784;color:#102038;border-radius:6px}

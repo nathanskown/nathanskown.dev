@@ -62,9 +62,12 @@
   function ready(car) {
     const R = C.readiness(car); if (!R) return "";
     const nxt = C.LV[R.next].name, P = R.parts, here = Math.max(R.games, car.season.games.filter((x) => x.lv === car.level && !x.post).length);
+    const wait=Math.max(0,R.min-R.games), line=C.slash(car.lvStats);
+    const review=wait?`First promotion check in ${wait} featured game${wait===1?"":"s"}.`:"Checked after each featured game.";
     const eta = R.pct >= 100 ? (R.games >= R.min ? "Ready. The call could come after any game." : `Ready, once you've played ${R.min} games here.`) : R.eta != null ? `About ${R.eta} more game${R.eta === 1 ? "" : "s"} at this pace.` : "Pick up the pace to get on the farm director's radar.";
     return `<section class="cr-box" aria-labelledby="crRdy"><h3 class="cr-h3" id="crRdy">Promotion readiness <small>${esc(nxt)}</small></h3>
       <div class="cr-ready">${meter(Math.min(R.pct, 100), 100, R.pct >= 100 ? "is-go" : "", `${Math.min(R.pct, 100)}% ready for ${nxt}`)}<b>${Math.min(R.pct, 100)}%</b></div>
+      <p class="cr-note"><b>${review}</b> OPS here · ${car.lvStats.ab?pct(line.ops):"—"} against a ${pct(C.READY[car.level].ops)} target. Simulated games affect your numbers. Only featured games advance the review count.</p>
       <p class="cr-note">${esc(eta)} ${here} featured game${here === 1 ? "" : "s"} here. Most players move up after ${R.min} to ${R.max}.</p>
       <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>Ceiling if you keep hitting: ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
       <h4 class="cr-h4">Objectives</h4><ul class="cr-checks">${R.objs.map((o) => `<li class="${o.done ? "is-done" : ""}"><span aria-hidden="true">${o.done ? "✓" : "○"}</span>${esc(o.t)}<span class="dg-sr">${o.done ? " (done)" : " (to do)"}</span></li>`).join("")}</ul>
@@ -429,7 +432,18 @@
       <p class="cr-note">${B.length} memories. Tap one to share it.</p>${roads(car)}<ul class="cr-book">${cut(B, ui, "book", 8).map((m) => `<li class="${m.gold ? "is-gold" : ""}"><button type="button" data-a="share" data-v="mem" data-id="${esc(m.id)}"><small>${m.y} · age ${m.age}${m.team ? ` · ${esc(m.team)}` : ""}</small><b>${esc(m.title)}</b><span>${esc(m.head)}</span><i>${esc(m.text || "")}</i>${m.stats ? `<em>${esc(m.stats)}</em>` : ""}</button></li>`).join("")}</ul>${rest(B, ui, "book", 8, "memories")}`;
   }
   function archive(car, ui) {
-    return `<ul class="cr-news">${cut(car.news.slice(0, 60), ui, "news", 12).map((n) => `<li class="is-${esc(n.kind || "x")}"><small>${n.y}</small> ${esc(n.t)}${n.by && L.REPORTERS[n.by] ? ` <small class="cr-by">${esc(L.REPORTERS[n.by].name)}</small>` : ""}</li>`).join("")}</ul>${rest(car.news.slice(0, 60), ui, "news", 12, "news")}`;
+    const filter=ui.sub.newsFilter||"all", seen=new Set();
+    const stories=car.news.filter(n=>{
+      const key=n.t.toLowerCase().trim();
+      if(seen.has(key)) return false;
+      seen.add(key);
+      if(filter==="all") return true;
+      if(filter==="rival") return [car.rival?.name,car.people?.ace?.name].some(name=>name&&n.t.includes(name));
+      if(filter==="team") return [car.p.name,car.season?.team,car.club&&TM.byId[car.club]?.name].some(name=>name&&n.t.includes(name));
+      return ["big","trophy"].includes(n.kind);
+    });
+    return sub("newsFilter",[["all","All"],["team","You & team"],["rival","Rivals"],["big","Big news"]],filter)+
+      (stories.length?`<ul class="cr-news">${cut(stories, ui, "news", 12).map((n) => `<li class="is-${esc(n.kind || "x")}"><small>${esc(n.y)}</small> ${esc(n.t)}${n.by && L.REPORTERS[n.by] ? ` <small class="cr-by">${esc(L.REPORTERS[n.by].name)}</small>` : ""}</li>`).join("")}</ul>${rest(stories, ui, "news", 12, "news")}`:'<p class="cr-note">No matching stories yet.</p>');
   }
   function hall(car, ui) {
     const H = ui.hall || [];

@@ -703,7 +703,9 @@
     if(id==="ls-trip"){H.chem(.2);H.news(car.crew.mate+" on the retreat: “First morning all year without an alarm.”","story");}
     if(id==="academy"||id.startsWith("lg-")) (car.projects||=[]).push({id,title:it.name,year:car.year+2});
     if(it.set||it.slot) memory(car,"gear"+id,{kind:"life",title:it.name,head:"First worn in "+car.year,text:K.teamFor(car,car.level).full+" · "+K.money(it.cost)});
-    if (id === "academy") { H.rep(3); H.fans(12); H.news(`${nm2} opened a free academy. First lesson today was how to hit a curve. Second was how to get a ball off the roof.`, "home"); }
+    if (id === "academy") {
+      K.J.scene(car,"academyOpen","Opening day","You unlock the gate before sunrise. A line of kids already stretches around the block.","The first pitch clears the fence. You hand the next hitter a bat and go looking for the ball.");
+      H.rep(3); H.fans(12); H.news(`${nm2} opened a free academy. First lesson today was how to hit a curve. Second was how to get a ball off the roof.`, "home"); }
     if (id === "chute") H.bump("spd", 1);
     if (id === "spread") { H.chem(1); H.news(`${nm2} bought the clubhouse a postgame spread. Somebody ate nine ribs. Nobody will say who.`, "fun"); }
     if (id === "truck") { H.fans(3); H.news(`${nm2} bought a very shiny truck. Teammates have asked for rides to places that are very close by.`, "fun"); }

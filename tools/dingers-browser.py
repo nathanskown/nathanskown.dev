@@ -9,7 +9,13 @@ from playwright.sync_api import sync_playwright
 
 webgl = "--webgl" in sys.argv
 root = Path(__file__).resolve().parents[1] / "wip" / "dingers"
-with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root))) as server, sync_playwright() as pw:
+class GameHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        if path.split("?")[0] == "/assets/highlights.js":
+            return str(root.parents[1] / "assets" / "highlights.js")
+        return super().translate_path(path)
+
+with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(root))) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     try:
         browser = pw.chromium.launch(executable_path=which("chromium"), args=["--enable-unsafe-swiftshader" if webgl else "--disable-webgl"])
@@ -57,6 +63,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
           Object.assign(__dg.game.gs,{inn:3,outs:2,us:9,them:0,s:2,b:0,line:{us:[4,5],them:[0,0,0]}});
           const ab={...__dg.cur.ab,inning:"B1",top:false};
           __dg.game.log.push({ab,inp:{action:"take"},pts:0,res:{kind:"KL",label:"Strike three",paEnd:true,runs:0}});
+          __dg.game.log.push({ab:{...ab,inning:"B2"},inp:{action:"take"},pts:0,res:{kind:"KL",label:"Second strikeout",paEnd:true,runs:0}});
           const P=DingersPitching, release=P.release;
           P.release=(...a)=>{ const r=release(...a); Object.assign(r.pitch,{x:0,z:.5}); return r; };
           P.bat=()=>({action:"take"});
@@ -65,9 +72,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
+        page.click("#inningsBox summary")
+        assert "Opponent pitching" in page.inner_text("#inningsBox")
+        page.click("#inningsBox summary")
         assert "pitch" not in page.inner_text("#stars").lower()
         assert "Your pitching" in page.inner_text("#teamPitching")
         assert "Strike three" in page.inner_text("#reelLabel")
+        assert page.is_hidden("#reelSlow")
+        page.evaluate("""()=>{ const draw=DingersField.drawFilm; window.progs=[];
+          DingersField.drawFilm=(...args)=>{progs.push(args[3]);return draw(...args)}; }""")
+        page.locator("#dsClips button").nth(1).click()
+        assert page.evaluate("progs.at(-1)===1")
         with page.expect_download() as result:
             page.click("#dsDownload")
         assert result.value.suggested_filename == "dingers-final.png"
@@ -387,6 +402,22 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         career("recover")
         assert page.evaluate("DingersCareerUI.car.p.name!=='Older Player'")
         assert page.evaluate("DingersCareerUI.car.game.pas.length === 1")
+        page.evaluate("""()=>{
+          const C=DingersCareer,c=C.newCareer({name:"Sky Test",seed:"choices",style:"power",num:24},Date.UTC(2026,11,17));
+          C.autopilot(c,x=>C.next(x).k==="draft");
+          c.scenes=[];localStorage.setItem("dingers.career.v1",JSON.stringify(c));
+        }""")
+        page.reload()
+        page.evaluate("()=>DingersCareerLoad()")
+        page.click("#careerBtn")
+        career("draftPick")
+        page.click("summary:has-text('Choose three finalists')")
+        career("draftThree")
+        assert "different clubs" in page.inner_text("#draftError")
+        for i,club in enumerate(["SEA","KC","ARI"]):
+            page.locator("[data-finalist]").nth(i).select_option(club)
+        career("draftThree")
+        assert page.evaluate("['SEA','KC','ARI'].includes(DingersCareerUI.car.club)")
         # Replaying a saved ceremony must never repeat the corresponding transaction.
         page.evaluate("""() => {
           const C=DingersCareer, c=C.newCareer({name:"Alex River",num:24,style:"power",seed:"night"},Date.UTC(2026,11,17));

@@ -29,6 +29,12 @@ ok("a report agrees with the game it came from", () => R.forEach((x, i) => {
   assert.equal(x.batting.h, G[i].log.filter((e) => !e.ab.top && e.res.hit).length); if (x.facts.shutout) assert.equal(gs.them, 0); if (x.facts.comeback) assert(x.facts.won);
   assert.equal(x.bats.reduce((a, b) => a + b.line.h, 0), x.batting.h); assert(x.batting.ab <= x.batting.pa);
 }));
+ok("pitcher splits and scoring plays reconcile with all 900 games",()=>R.forEach((x,i)=>{
+  const g=G[i];
+  assert.equal(x.arms.reduce((n,a)=>n+a.pitches,0),g.log.filter(e=>!e.ab.top).length);
+  for(const key of ["h","k","bb","pa"]) assert.equal(x.arms.reduce((n,a)=>n+a[key],0),x.batting[key]);
+  for(const top of [true,false]) assert.equal(x.scoring.filter(p=>p.top===top).reduce((n,p)=>n+p.runs,0),top?g.gs.them:g.gs.us);
+}));
 ok("making a report never changes the game", () => { const g = G[5], was = JSON.stringify(g); SB.report(g, me, foe(5)); assert.equal(JSON.stringify(g), was); });
 ok("every game has a Player of the Game with a reason, usually from the winners", () => { let win = 0; for (const x of R) { assert(x.potg && x.potg.name && x.potg.line && x.potg.why, "no reason"); assert(!/undefined|NaN/.test(JSON.stringify(x.potg) + x.recap.full.join())); if ((x.potg.side === "us") === x.facts.won) win++; } assert(win / R.length > 0.8, "winners " + win / R.length); assert(new Set(R.map((x) => x.potg.role)).size === 2); });
 ok("highlights are ranked, real, in order and at most five", () => { for (const [i, x] of R.entries()) { assert(x.plays.length <= 5); x.plays.forEach((p, j) => { assert(!j || p.log > x.plays[j - 1].log); const e = G[i].log[p.log]; assert.equal(e.res.kind, p.kind); assert.equal(!!e.res.walkoff, p.walkoff); }); const w = x.plays.find((p) => p.walkoff); if (x.facts.walkoff) assert(w && x.plays.filter((p) => p.weight > w.weight).length <= 1); } });

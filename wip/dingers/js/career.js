@@ -1315,7 +1315,15 @@
     return out;
   }
   // let the draft decide: one of the three takes you, mostly the most interested
-  function draftReveal(car) { const r = rnd(car.seed + "|reveal|" + car.year), cl = draftClubs(car), x = r(); const club = cl[x < 0.5 ? 0 : x < 0.8 ? 1 : 2]; drafted(car, club); car.draft.reveal = true; return club; }
+  function draftReveal(car,choices) {
+    if(car.stage!=="draft") return car.draft?.club;
+    if(choices && (choices.length!==3 || new Set(choices).size!==3 || !choices.every(id=>CLUBS.includes(id)))) return null;
+    const x=rnd(car.seed+"|reveal|"+car.year)();
+    const club=choices ? choices[Math.floor(x*3)] : draftClubs(car)[x<.5?0:x<.8?1:2];
+    drafted(car,club);
+    car.draft.reveal=true;
+    return club;
+  }
   // you choose the club that takes you, at your pick
   function drafted(car, club) {
     const d = car.draft, r = rnd(car.seed + "|club|" + club);
@@ -1825,6 +1833,10 @@
     if (!car.flags.relRetire) trophy(car, "farewell"); // a farewell tour is for going out on your own terms, not after a release
     news(car, `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.`, "big", "sunny");
     L.memory(car, "retire", { kind: "end", title: "Retirement", head: `${car.p.name} says goodbye`, text: "One last walk to home plate. The whole park on its feet. You tipped your cap to every section.", stats: `${car.mlb.h} H · ${car.mlb.hr} HR · ${f3(slash(car.mlb).avg)} in the majors`, gold: true });
+    if(car.projects?.some(job=>job.id==="academy")){
+      const player=ST.person(S.rng(car.seed+"academy"));
+      J.scene(car,"academyFarewell","One last lesson",player+" brings a battered glove to your last press conference.","“You told me my first hit would come. Now I get to tell the next class.”");
+    }
     if(car.awayName) J.scene(car,"lastTrip","The last road trip","Your last featured road trip was against the "+car.awayName+".","Your final featured line · "+(car.last?.line?.h||0)+" hits. You pack your cleats for good.");
     const loyal=car.seasons.filter(x=>x.byLevel?.MLB?.g&&x.team===teamFor(car,"MLB").full).length;
     if(loyal>=8&&(h.inducted||car.titles>=2)){

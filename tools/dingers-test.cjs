@@ -4,6 +4,21 @@ const S = require("../wip/dingers/js/sim.js");
 const I = require("../wip/dingers/js/innings.js");
 const Q = require("../wip/dingers/js/pitching.js");
 const D = require("../wip/dingers/js/presentation.js");
+// Archived rules are still used by old saves. These fixtures never touch browser storage.
+function archivedGame(day) {
+  const sc=S.challenge(day), pitches=[];
+  let gs=S.newState(sc);
+  while(!gs.over && pitches.length<100){
+    const ab=S.nextAB(sc,gs), p=ab.pitch;
+    const input=pitches.length%3===0?{action:"take"}:{action:"swing",dt:12,under:.2,side:0,power:true,sit:null,touch:false};
+    const out=S.play(sc,gs,ab,input);
+    pitches.push([p.t,+p.x.toFixed(4),+p.z.toFixed(4),out.res.kind,out.pts]);
+    gs=out.gs;
+  }
+  return [sc.v,gs.us,gs.them,gs.end,pitches];
+}
+for(const [day,expected] of Object.entries(require("./dingers-archive.json")))
+  assert.deepEqual(archivedGame(day),expected,day+" archived game changed");
 for (const mode of ["daily","innings","practice","tutorial"]) {
   const learn = ["practice","tutorial"].includes(mode);
   assert.equal(D.warning(mode,false,.6,false,false),learn);
@@ -422,6 +437,23 @@ for(const park of S.parks.PARKS) {
 // Career mode (career.js and its helpers): whole careers, college to retirement, for an excellent, an average and a
 // struggling hitter. No player ratings can modify a swing.
 { const C = require("../wip/dingers/js/career.js"), CL = require("../wip/dingers/js/career-life.js");
+  {
+    const c=C.newCareer({name:"Pat River",seed:"audit2"},Date.UTC(2026,11,17));
+    assert(C.autopilot(c,x=>x.stage==="draft"));
+    const picks=["SEA","KC","ARI"], clone=JSON.parse(JSON.stringify(c));
+    assert.equal(C.draftReveal(c,["SEA","SEA","KC"]),null);
+    const result=C.draftReveal(c,picks);
+    assert(picks.includes(result));
+    assert.equal(C.draftReveal(clone,picks),result);
+    assert.equal(C.draftReveal(c,picks),result);
+    assert.equal(c.teams.length,1);
+    assert(C.autopilot(c,x=>x.level==="MLB"));
+    c.cash=4000000;
+    assert(C.buy(c,"academy"));
+    assert(!C.buy(c,"academy"));
+    assert.equal(c.cash,2500000);
+    assert.equal(c.scenes.filter(s=>s.key==="academyOpen").length,1);
+  }
   {
     const c=C.newCareer({name:"Jo Stone",seed:"feed"});
     c.feed=[{id:"new",t:"That went 435 feet!",done:"like"},{id:"old",t:"THAT went 410 feet."}];

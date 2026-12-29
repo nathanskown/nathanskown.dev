@@ -246,6 +246,12 @@
         C.news(c,"Role review completed with "+c.crew.mgr+".","story");
       }
     }
+    const academy=c.projects?.find(job=>job.id==="academy");
+    if(academy && c.year>academy.year-2 && academy.reportYear!==c.year){
+      academy.reportYear=c.year;
+      const reports=["The youngest class played its first night game.","The first group of hitters is back as volunteer coaches.","The equipment drive filled every locker.","The new girls’ league booked both diamonds.","Every team sent a player to the summer showcase."];
+      C.news(c,"Academy report · "+c.year+" · "+reports[(c.year-academy.year+1)%reports.length],"story");
+    }
     for(const job of c.projects||[])if(!job.done&&job.year<=c.year){
       job.done=true;
       const prospect=ST.person(S.rng(c.seed+job.id));
