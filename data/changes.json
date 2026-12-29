@@ -1,6 +1,26 @@
 {
- "updated": "2026-12-29T02:29:09+00:00",
+ "updated": "2026-12-29T15:16:45+00:00",
  "items": [
+  {
+   "at": "2026-12-29T05:02:31+00:00",
+   "msg": "Keep normal receiving stance out of the Career throw-to-second scene"
+  },
+  {
+   "at": "2026-12-29T04:39:05+00:00",
+   "msg": "Add reversible Career cards, private exports and accurate homer snapshots"
+  },
+  {
+   "at": "2026-12-29T04:30:33+00:00",
+   "msg": "Group Career inbox by person and share pending replies with the feed"
+  },
+  {
+   "at": "2026-12-29T03:08:39+00:00",
+   "msg": "Separate featured and simulated Career stats and open level histories from the clubhouse"
+  },
+  {
+   "at": "2026-12-29T02:31:15+00:00",
+   "msg": "Filter Career batting lines by year and level and explain rate stats"
+  },
   {
    "at": "2026-12-29T02:28:47+00:00",
    "msg": "Add ten-pitch strike zone practice with decision feedback and chase totals"
@@ -60,26 +80,6 @@
   {
    "at": "2026-12-27T23:35:21+00:00",
    "msg": "Dingers: fit the deeper systems into the new clubhouse design"
-  },
-  {
-   "at": "2026-12-27T23:33:10+00:00",
-   "msg": "Dingers: handoff for the graphics work"
-  },
-  {
-   "at": "2026-12-27T23:33:10+00:00",
-   "msg": "Dingers Career: every earlier save version opens, from one shared list"
-  },
-  {
-   "at": "2026-12-27T23:33:10+00:00",
-   "msg": "Dingers: test the deeper Career systems over whole careers"
-  },
-  {
-   "at": "2026-12-27T23:33:10+00:00",
-   "msg": "Dingers Career: pages, commentary and hints for the deeper systems"
-  },
-  {
-   "at": "2026-12-27T23:33:04+00:00",
-   "msg": "Dingers Career: stories, relationships, rivalries, sponsors, specialties, a lasting league and a record of it all"
   }
  ]
 }
