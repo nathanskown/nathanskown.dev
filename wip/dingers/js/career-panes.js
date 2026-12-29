@@ -203,25 +203,43 @@
   /* ---------- Stats: seasons, splits, records, the game log, the league ---------- */
   function stats(car, ui) {
     const v = ui.sub.stats || "career";
-    return `${sub("stats", [["career", "Career"], ["season", "Season"], ["league", "League"]], v)}${v === "season" ? seasonStats(car) : v === "league" ? league(car) : careerStats(car)}`;
+    return `${sub("stats", [["career", "Career"], ["season", "Season"], ["league", "League"]], v)}${v === "season" ? seasonStats(car) : v === "league" ? league(car) : careerStats(car,ui)}`;
   }
-  const tr = (y, lv, s) => { const x = C.slash(s); return `<tr><th scope="row">${y}</th><td>${lv}</td><td>${s.g}</td><td>${s.h}</td><td>${s.hr}</td><td>${s.rbi}</td><td>${pct(x.avg)}</td><td>${pct(x.ops)}</td></tr>`; };
+  const tr = (y, lv, s) => { const x = C.slash(s); return `<tr><th scope="row">${y}</th><td>${lv}</td><td>${s.g}</td><td>${s.h}</td><td>${s.hr}</td><td>${s.rbi}</td><td>${s.ab?pct(x.avg):"—"}</td><td>${s.ab?pct(x.ops):"—"}</td></tr>`; };
   const thead = `<thead><tr><th scope="col">Year</th><th scope="col">Level</th><th scope="col">G</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">AVG</th><th scope="col">OPS</th></tr></thead>`;
-  function careerStats(car) {
-    const rows = [];
-    for (const se of car.seasons.concat(car.season && !car.seasons.some(s=>s.year===car.season.year && s.level===car.season.level) ? [car.season] : [])) for (const [lv, s] of Object.entries(se.byLevel || {})) if (s.pa) rows.push(tr(se.year, C.LV[lv].short, s));
+  function careerStats(car,ui) {
+    const seasons=car.seasons.slice();
+    if(car.season && !seasons.some(s=>s.year===car.season.year && s.level===car.season.level)) seasons.push(car.season);
+    const lines=seasons.flatMap(se=>Object.entries(se.byLevel||{}).filter(([lv,s])=>C.LV[lv] && s.pa).map(([lv,s])=>({year:String(se.year),lv,s})));
+    const years=[...new Set(lines.map(l=>l.year))].reverse(), levels=[...new Set(lines.map(l=>l.lv))];
+    const year=years.includes(ui.statYear)?ui.statYear:"", level=levels.includes(ui.statLevel)?ui.statLevel:"";
+    const pick=(id,label,options,value)=>`<select id="${id}" aria-label="${label}"><option value="">${label}</option>${options.map(k=>`<option value="${esc(k)}"${k===value?" selected":""}>${esc(id==="statLevel"?C.LV[k].name:k)}</option>`).join("")}</select>`;
+    const filters=lines.length?`<div class="dg-filters">${pick("statYear","All years",years,year)}${pick("statLevel","All levels",levels,level)}</div>`:"";
+    const filtered=year||level, total=C.blank(), rows=[];
+    for(const l of lines){
+      if((year && year!==l.year)||(level && level!==l.lv)) continue;
+      C.add(total,l.s);
+      rows.push(tr(esc(l.year),C.LV[l.lv].short,l.s));
+    }
     const m = car.mlb || C.blank(), ps = car.postStats || C.blank(), pr = car.pr || {};
     const rec = [pr.hGame && `Most hits in a game: ${pr.hGame.v} (${pr.hGame.y})`, pr.hrGame && `Most homers in a game: ${pr.hrGame.v} (${pr.hrGame.y})`, pr.rbiGame && `Most RBI in a game: ${pr.rbiGame.v} (${pr.rbiGame.y})`, pr.longHR && `Longest homer: ${pr.longHR.d} feet (${pr.longHR.y})`, pr.streak && pr.streak.v >= 3 && `Longest hitting streak: ${pr.streak.v} featured games`, pr.hrSeason && `Most homers in a big league season: ${pr.hrSeason}`].filter(Boolean);
-    return `<div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody>
-      <tfoot>${tr("Total", "All", car.career)}${m.pa ? tr("Majors", "MLB", m) : ""}${ps.pa ? tr("October", "Post", ps) : ""}</tfoot></table></div>
-      <p class="cr-note">${[[car.career.bb, "walk"], [car.career.k, "strikeout"], [car.career.sb, "steal"], [car.career.d, "double"], [car.career.t, "triple"]].map(([n, w]) => `${n} ${w}${n === 1 ? "" : "s"}`).join(", ")}. Featured games and the simulated games between them both count.</p>
-      ${splits(car)}${rec.length ? `<h3 class="cr-h3">Personal records</h3><ul class="cr-list-plain">${rec.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+    const totals=filtered ? (rows.length?tr("Selected",level?C.LV[level].short:"All",total):"") :
+      tr("Total","All",car.career)+(m.pa?tr("Majors","MLB",m):"")+(ps.pa?tr("October","Post",ps):"");
+    const line=filtered?total:car.career;
+    return `${filters}<p class="cr-note">Regular season · Featured and simulated games combined. October is separate.</p>
+      <div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
+      <tfoot>${totals}</tfoot></table></div>
+      ${rows.length?`<p class="cr-note">${line.bb} BB · ${line.k} K · ${line.sb} SB · ${line.d} doubles · ${line.t} triples</p>`:""}
+      <details><summary>Reading your stats</summary>
+      <p class="cr-note">G games · PA plate appearances · H hits · HR home runs · RBI runs batted in · BB walks · K strikeouts · SB stolen bases</p>
+      <p class="cr-note">AVG is hits per official at-bat. OPS adds on-base percentage and slugging percentage. A dash means no official at-bats yet.</p></details>
+      ${filtered?"":splits(car)}${!filtered && rec.length ? `<h3 class="cr-h3">Personal records</h3><ul class="cr-list-plain">${rec.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
   }
   function splits(car) {
     const sp = car.splits || {}, rows = [["vsR", "Vs. righties"], ["vsL", "Vs. lefties"], ["home", "Home"], ["away", "Road"], ["late", "Late and close"], ["post", "Postseason"]].filter(([k]) => sp[k] && sp[k].pa);
     if (!rows.length) return "";
     return `<h3 class="cr-h3">Splits <small>featured at-bats</small></h3><div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Split</th><th scope="col">PA</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">AVG</th><th scope="col">OPS</th></tr></thead>
-      <tbody>${rows.map(([k, n]) => { const s = sp[k], x = C.slash(s); return `<tr><th scope="row">${n}</th><td>${s.pa}</td><td>${s.h}</td><td>${s.hr}</td><td>${pct(x.avg)}</td><td>${pct(x.ops)}</td></tr>`; }).join("")}</tbody></table></div>`;
+      <tbody>${rows.map(([k, n]) => { const s = sp[k], x = C.slash(s); return `<tr><th scope="row">${n}</th><td>${s.pa}</td><td>${s.h}</td><td>${s.hr}</td><td>${s.ab?pct(x.avg):"—"}</td><td>${s.ab?pct(x.ops):"—"}</td></tr>`; }).join("")}</tbody></table></div>`;
   }
   // one season, one set of numbers: when it was split between levels, show each level and the total
   function lvRows(se) {
@@ -233,7 +251,7 @@
   function seasonStats(car) {
     const se = car.season, st = se.byLevel[car.level] || C.blank(), x = C.slash(st), G = se.games.slice(-12).reverse();
     const team = car.league ? W.byId(car.league,car.league.us) || se : se;
-    return `<p class="cr-season">${st.pa ? `${pct(x.avg)} / ${pct(x.obp)} / ${pct(x.slg)} · ${st.hr} HR · ${st.rbi} RBI · ${st.g} G` : "No games yet this season"}</p>
+    return `<p class="cr-season">${st.pa ? `${st.ab?pct(x.avg):"—"} / ${pct(x.obp)} / ${st.ab?pct(x.slg):"—"} · ${st.hr} HR · ${st.rbi} RBI · ${st.g} G` : "No games yet this season"}</p>
       <p class="cr-note">${esc(se.team)}, ${se.year}. Team record ${team.w}–${team.l}. Your ${C.LV[car.level].short} stats include simulated games.</p>
       ${lvRows(se)}
       <h3 class="cr-h3">Game log <small>featured games</small></h3>

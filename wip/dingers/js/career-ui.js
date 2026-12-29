@@ -212,6 +212,7 @@
     LSB = slotKey(id,"bak");
     car = load(); scene = result = null; playing = false; // nothing half-watched follows you into another career
     ui.feedLimit = 6;
+    ui.statYear=ui.statLevel="";
     form = offers = scene = shareView = null;
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
     Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
@@ -1567,6 +1568,14 @@
   addEventListener("online", () => Sync.sync());
 
   document.addEventListener("change", (e) => {
+    if(e.target.id==="statYear" || e.target.id==="statLevel"){
+      const id=e.target.id, y=body().scrollTop;
+      ui[id]=e.target.value;
+      render();
+      body().scrollTop=y;
+      $(id)?.focus({preventScroll:true});
+      return;
+    }
     if (e.target.id === "crEdition") {
       if (e.target.value==="retired") return share("retire");
       const m=car.book.find(x=>x.id===e.target.value);

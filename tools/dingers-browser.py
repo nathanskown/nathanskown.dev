@@ -169,6 +169,23 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.evaluate("()=>DingersCareerLoad()")
         if webgl:
             assert page.evaluate("!!__dg.stage")
+        # A split season needs weighted rates. No at-bats is different from no hits.
+        assert page.evaluate("""()=>{
+          const C=DingersCareer, p=DingersCareerPanes;
+          const a={...C.blank(),g:1,pa:1,ab:1,h:1}, b={...C.blank(),g:1,pa:3,ab:3};
+          const walk={...C.blank(),g:1,pa:1,bb:1};
+          const car={seasons:[{year:2027,byLevel:{AA:a,AAA:b}}],
+            season:{year:2028,byLevel:{MLB:walk}},career:C.add(C.add({...a},b),walk)};
+          const view=(statYear,statLevel)=>{
+            const d=document.createElement("div");
+            d.innerHTML=p.stats(car,{sub:{},statYear,statLevel});
+            return d;
+          };
+          return view("2027","").querySelector("tfoot").textContent.includes(".250")
+            && view("2028","MLB").querySelector("tbody").textContent.includes("——")
+            && view("2027","MLB").textContent.includes("No games at this level")
+            && view("","AAA").querySelectorAll("tbody tr").length===1;
+        }""")
         daily = page.evaluate("localStorage.getItem('dingers.v2')")
         page.click("#careerBtn")
         def career(action):
