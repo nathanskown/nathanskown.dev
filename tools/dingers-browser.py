@@ -116,6 +116,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")
         page.click("#derbyBtn")
+        page.click("#dkBook > details:first-child > summary")
+        assert "410 ft" in page.locator("#dkBook .dg-nums").first.inner_text()
+        page.select_option("#dkBook select:last-child","Custom")
+        assert "No recorded rounds" in page.locator("#dkBook").inner_text()
+        page.select_option("#dkBook select:last-child","Daily")
+        assert page.locator(".dg-bars span").count()==1
         assert "played · best" in page.locator("#dkParks .is-got").first.inner_text().lower()
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")

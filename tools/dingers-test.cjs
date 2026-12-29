@@ -621,6 +621,12 @@ for(const park of S.parks.PARKS) {
     const c=C.newCareer({name:"Test River",style:"balanced",seed:"audit2"},Date.UTC(2026,11,17));
     C.autopilot(c,x=>x.stage==="callup");
     assert(c.tx.some(x=>x.amt>0 && x.t.endsWith(" salary after taxes")), "missing salary transaction");
+    const deposit=c.tx.find(x=>x.t.endsWith(" salary after taxes"));
+    assert(Number.isInteger(deposit.balance) && deposit.gross>=deposit.amt);
+    assert(Math.abs(deposit.gross*.72-deposit.amt)<1);
+    assert.equal(c.tx[0].balance,c.cash);
+    assert.equal(c.statements[0].close,c.cash);
+    for(const r of c.statements) assert.equal(r.open+r.gross-r.tax+r.other-r.shop-r.fees,r.close);
     const g=C.startDebut(c);
     C.simPA(c,g);
     C.finishDebut(c);

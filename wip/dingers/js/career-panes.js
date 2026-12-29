@@ -303,11 +303,18 @@
       <p class="cr-note" id="crShopMsg" role="status">${esc(ui.shopMsg || "")}</p>`;
   }
   function bank(car) {
-    const tx = car.tx || [], T = tx.slice(0, 15);
-    const lastPay = tx.find(x => x.amt > 0 && typeof x.t === "string" && x.t.endsWith(" salary after taxes"));
+    const T = car.tx || [];
+    const statements=Array.isArray(car.statements)?car.statements:[];
+    const lastPay = T.find(x => x.amt > 0 && typeof x.t === "string" && x.t.endsWith(" salary after taxes"));
     const dollars = n => "$" + Math.abs(n).toLocaleString("en-US");
-    return `<p class="cr-big">${cash(car.cash)}</p><p class="cr-note">Game money. Your bonus, your salary after taxes, sponsors and bonuses come in; the shop goes out.</p>
+    return `<p class="cr-big">${cash(car.cash)}</p><p class="cr-note">Game money · Current balance</p>
       ${lastPay ? `<p class="cr-note">Last paycheck · ${esc(lastPay.y)} · ${esc(lastPay.t)} <b>${dollars(lastPay.amt)}</b></p>` : ""}
+      ${Number.isFinite(lastPay?.gross) ? `<p class="cr-note">Gross pay ${dollars(lastPay.gross)} · Tax withheld ${dollars(lastPay.gross-lastPay.amt)}</p>` : ""}
+      ${statements.length ? '<h3 class="cr-h3">Statements</h3><p class="cr-note">From the first tracked payment. Older receipts stay in Recent.</p>' : ""}
+      ${statements.map(r=>{
+        const rows=[["Opening balance",r.open],["Gross salary",r.gross],["Salary tax",-r.tax],["Other deposits",r.other],["Purchases",-r.shop],["Other spending",-r.fees],["Closing balance",r.close]];
+        return `<details><summary>${esc(r.year)} · ${dollars(r.close)}</summary><ul class="cr-tx">${rows.map(([name,value])=>`<li><span>${name}</span><b>${value<0?"−":""}${dollars(value)}</b></li>`).join("")}</ul></details>`;
+      }).join("")}
       ${R.sponsors(car)}
       <h3 class="cr-h3">Recent</h3><ul class="cr-tx">${T.map((x) => `<li><span>${esc(x.t)} <small>· ${esc(x.y)}</small></span> <b class="${x.amt < 0 ? "is-out" : "is-in"}">${x.amt < 0 ? "−" : "+"}${dollars(x.amt)}</b></li>`).join("") || "<li><span>Nothing yet</span></li>"}</ul>`;
   }

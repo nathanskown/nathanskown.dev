@@ -604,9 +604,26 @@
   }
 
   /* ---------- money: the bank, the shop, what you own ---------- */
-  function tx(car, t, amt) { const T = car.tx || (car.tx = []); T.unshift({ y: car.year, n: car.n, t, amt: Math.round(amt) }); if (T.length > 40) T.length = 40; }
-  function pay(car, amt, t) { if (!amt) return; if (amt > 0) car.earned = (car.earned || 0) + Math.round(amt); car.cash = Math.max(0, Math.round(car.cash + amt)); if (t) tx(car, t, amt);
-    const cut = X ? X.share(car, amt, t) : 0; if (cut) { car.cross.cut.paid += cut; car.cash = Math.max(0, car.cash - cut); tx(car, `Frontrow Futures, ${Math.round(car.cross.cut.pct * 100)}%`, -cut); } // the deal from career-crossroads.js
+  function tx(car,t,amt,gross) {
+    const T=car.tx||(car.tx=[]), balance=car.cash;
+    amt=Math.round(amt);
+    // Keep small year totals independently of the rolling 40-entry receipt list.
+    const years=car.statements||(car.statements=[]);
+    let row=years[0];
+    if(!row || row.year!==car.year || row.close!==balance-amt){
+      row={year:car.year,open:balance-amt,gross:0,tax:0,other:0,shop:0,fees:0};
+      years.unshift(row);
+    }
+    if(Number.isFinite(gross)){row.gross+=gross;row.tax+=gross-amt;}
+    else if(amt>=0) row.other+=amt;
+    else if(t.startsWith("Bought:")) row.shop-=amt;
+    else row.fees-=amt;
+    row.close=balance;
+    T.unshift({y:car.year,n:car.n,t,amt,balance,gross});
+    if(T.length>40) T.length=40;
+  }
+  function pay(car, amt, t, gross) { if (!amt) return; const before=car.cash; if (amt > 0) car.earned = (car.earned || 0) + Math.round(amt); car.cash = Math.max(0, Math.round(car.cash + amt)); if (t) tx(car, t, car.cash-before, gross);
+    const cut = X ? X.share(car, amt, t) : 0; if (cut) { const debit=Math.min(car.cash,cut); car.cross.cut.paid += cut; car.cash = Math.max(0, car.cash - cut); tx(car, `Frontrow Futures, ${Math.round(car.cross.cut.pct * 100)}%`, -debit); } // the deal from career-crossroads.js
     if (car.cash >= 1e6) trophy(car, "million"); }
   // level: the lowest level it's for sale at (0 college ... 6 big leagues). slot+v: gear it lets you wear
   const SHOP = [

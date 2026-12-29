@@ -897,7 +897,13 @@
   function salary(car) { return car.level === "MLB" && car.contract ? car.contract.salary : SALARY[car.level]; }
   function life(car, g, line, game) {
     const r = rnd(`${car.seed}|life|${car.n}`), lv = car.level, pro = lv !== "COL";
-    if (pro && !g.post) { car.proGames++; const pay = Math.round(salary(car) * 0.72 / (car.season.longYear && car.level === "MLB" ? MLB_FEAT : car.season.debut ? DEBUT_FEAT * 2 : car.season.feat)); car.salaryTotal=(car.salaryTotal||0)+pay; L.pay(car, pay, LV[car.level].name + " salary after taxes"); }
+    if (pro && !g.post) {
+      car.proGames++;
+      const periods=car.season.longYear && car.level==="MLB" ? MLB_FEAT : car.season.debut ? DEBUT_FEAT*2 : car.season.feat;
+      const annual=salary(car), pay=Math.round(annual*0.72/periods);
+      car.salaryTotal=(car.salaryTotal||0)+pay;
+      L.pay(car,pay,LV[car.level].name+" salary after taxes",Math.round(annual/periods));
+    }
     const df = (line.hr ? 2 : 0) + (line.h >= 3 ? 2 : 0) + (g.walkoff ? 5 : 0) + (g.post && line.h ? 2 : 0) - (line.h === 0 && line.k >= 3 ? 1 : 0);
     car.fans = clamp(car.fans + L.fanMove(car, df), 0, 100);
     // between big nights, the buzz settles toward what's normal at this level; never downward on a night you won or got a hit

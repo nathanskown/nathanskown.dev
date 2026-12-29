@@ -1897,3 +1897,9 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .cr-compare small {color:#ffe1a0}
 .cr-body [aria-label="Face shape"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #home button:focus-visible,.cr-body button:focus-visible,#settingsDlg :focus-visible {outline:3px solid #ffda7f;outline-offset:-3px}
+
+.dg-filters {display:flex; gap:8px; flex-wrap:wrap}
+.dg-filters select {flex:1 1 120px; max-width:100%; min-height:44px; border:1px solid var(--edge); border-radius:8px; background:#112236; color:white; font:inherit}
+.dg-bars {display:flex; align-items:end; gap:3px; height:120px; border-bottom:1px solid var(--edge); margin:8px 0}
+.dg-bars span {flex:1; max-width:38px; background:#46cdb1; border-radius:4px 4px 0 0; min-height:2px; position:relative}
+.dg-bars b {position:absolute; bottom:100%; width:100%; text-align:center; font-size:13px; line-height:22px; color:white}

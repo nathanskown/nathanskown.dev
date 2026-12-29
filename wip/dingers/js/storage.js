@@ -82,7 +82,7 @@
     if(Array.isArray(other.rounds)){
       const seen=new Set(store.rounds.map(e=>JSON.stringify(e)));
       store.rounds=[...store.rounds,...other.rounds.filter(e=>object(e) && !seen.has(JSON.stringify(e)))]
-        .sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,50);
+        .sort((a,b)=>(b.played||0)-(a.played||0)||String(b.date).localeCompare(String(a.date))).slice(0,50);
     }
   }
   function sync() { // true if another tab had saved something
@@ -97,8 +97,8 @@
     try { const text=JSON.stringify(store); localStorage.setItem(LS, text); last=text; document.getElementById("saveWarning").hidden = true; }
     catch (e) { document.getElementById("saveWarning").hidden = false; }
   }
-  function recordRound(date,park,gs) {
-    const entry={date,park,score:gs.score,hr:gs.hr,far:gs.far};
+  function recordRound(date,park,gs,mode) {
+    const entry={date,park,score:gs.score,hr:gs.hr,far:gs.far,mode,swings:gs.hr+gs.outs,streak:gs.bestRun,played:Date.now()};
     store.rounds=[entry,...(store.rounds||[])].slice(0,50);
   }
   function recordRank(date,record){

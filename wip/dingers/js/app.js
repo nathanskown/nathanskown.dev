@@ -625,10 +625,38 @@
       <details><summary>Ballpark challenges <small>${C} of ${SB.CHALLENGES.length}</small></summary><p class="dg-sub">${esc(BOOTH.TIPS.challenges[1])}</p>${feats(SB.CHALLENGES.map((c) => ({ id: c.id, t: c.t, park: c.park })), b.chal)}</details>
       <details><summary>Feats <small>${D} of ${SB.FEATS.length}</small></summary>${feats(SB.FEATS, b.done)}</details>`;
   }
+  function derbyTrends() {
+    const history=store.rounds.filter(r=>[r.score,r.hr,r.far].every(n=>Number.isSafeInteger(n)&&n>=0));
+    if(!history.length) return;
+    const panel=document.createElement("details");
+    panel.innerHTML=`<summary>Round trends <small>Last 10</small></summary>
+      <div class="dg-filters"><select aria-label="Filter by park"><option value="">All parks</option>${S.parks.PARKS.filter(p=>history.some(r=>r.park===p.id)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
+      <select aria-label="Round type"><option value="">All rounds</option><option>Daily</option><option>Custom</option></select></div>
+      <div aria-live="polite"></div>`;
+    const [park,mode]=panel.querySelectorAll("select"), out=panel.lastElementChild;
+    function draw(){
+      const rounds=history.filter(r=>(!park.value||r.park===park.value)&&(!mode.value||r.mode===mode.value)).slice(0,10).reverse();
+      if(!rounds.length){out.textContent="No recorded rounds for this combination.";return;}
+      const peak=Math.max(1,...rounds.map(r=>r.score));
+      const total=k=>rounds.reduce((sum,r)=>sum+r[k],0);
+      const swings=rounds.every(r=>Number.isSafeInteger(r.swings)&&r.swings>=r.hr)?total("swings"):0;
+      const streak=rounds.every(r=>Number.isSafeInteger(r.streak))?Math.max(...rounds.map(r=>r.streak)):"—";
+      out.innerHTML=`<h4>Points · oldest to newest</h4>
+        <div class="dg-bars" aria-hidden="true">${rounds.map(r=>`<span style="height:${74*r.score/peak}%"><b>${r.score}</b></span>`).join("")}</div>
+        ${cells([["Longest",Math.max(...rounds.map(r=>r.far))+" ft"],["HR / swing",swings?Math.round(100*total("hr")/swings)+"%":"—"],["Best streak",streak]])}
+        <p>Scores in order · ${rounds.map(r=>r.score).join(", ")}</p>
+        ${!swings||streak==="—"?"<p>Some older rounds lack swing or streak data.</p>":""}
+        <details><summary>Round details</summary>${rounds.map(r=>`<p>${esc(r.date)} · ${esc(S.parks.byId[r.park]?.name||"Derby")} · ${esc(r.mode||"Unclassified")}<br>${r.score} pts · ${r.hr} HR · ${r.far} ft</p>`).join("")}</details>`;
+    }
+    panel.addEventListener("change",draw);
+    $("dkBook").prepend(panel);
+    draw();
+  }
   function renderDerbyBook() {
     const b = SB.openDerby(store.dbook), D = Object.keys(b.done).length, row = (m, t) => (b[m].rounds ? `<h4>${t}</h4>${cells([["Rounds", b[m].rounds], ["Best", b[m].best], ["Homers", b[m].hr], ["Longest", b[m].far ? `${b[m].far} ft` : "–"], ["Average", b[m].hr ? `${Math.round(b[m].feet / b[m].hr)} ft` : "–"], ["In a row", b[m].run], ["Gold balls", b[m].golds]])}` : "");
     $("dkBook").innerHTML = `${SB.MODES.some((m) => b[m].rounds) ? `<details><summary>Your Derby numbers</summary>${row("daily", "Daily derby")}${row("casual", "Rounds of your own")}${b.prs.length ? `<h4>Records as you set them</h4><ul class="dg-feats">${b.prs.slice(-8).reverse().map((p) => `<li><b>${p.k === "far" ? `${p.v} ft` : p.k === "run" ? `${p.v} in a row` : `${p.v} point${p.v === 1 ? "" : "s"}`}</b> <span>${esc(S.parks.byId[p.park]?.name || "")}, ${esc(p.d)}</span></li>`).join("")}</ul>` : ""}</details>` : ""}
       <details><summary>Feats <small>${D} of ${SB.DERBY_FEATS.length}</small></summary>${feats(SB.DERBY_FEATS, b.done)}</details>`;
+    derbyTrends();
   }
   // the eight parks as buttons, each with its own outline
   const parkTiles = (f) => S.parks.PARKS.map((p) => { const o = f(p); return `<li><button type="button" data-park="${p.id}" class="${o.got ? "is-got" : ""}">${parkShape(p.id)}<b>${esc(p.name)}</b><span>${esc(o.line)}</span>${o.sr ? `<span class="dg-sr">, ${esc(o.sr)}</span>` : ""}</button></li>`; }).join("");
@@ -833,7 +861,7 @@
   function countDerby() {
     const gs = game.gs, was = derbyBest(), pk = game.sc.park, date = derbyDate(game.key);
     game.counted = true; game.was = was; game.rec = gs.score > was.best; game.recFar = gs.far > was.far;
-    recordRound(date || today(),pk,gs);
+    recordRound(date || today(),pk,gs,date ? "Daily" : "Custom");
     const at = (store.derbyParks || {})[pk] || { best: 0, far: 0 }; game.recPark = gs.score > at.best;
     game.priorMarker = at.marker;
     // Points through each out in the best round at this park.
