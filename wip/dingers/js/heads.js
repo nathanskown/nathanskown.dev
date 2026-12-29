@@ -77,6 +77,16 @@
     d -= 0.045 * E(0, 0.2, -0.56, 0.05); d += 0.085 * E(0, 0.2, -0.72, 0.11) - 0.012 * E(0, 0.025, -0.73, 0.06);
     // jaw corners
     out += 0.045 * hump(y, -0.5, 0.14) * sstep(0.45, 0.8, ax);
+    // Vary the cheek plane, jaw width and bridge below the cap. Keep lids,
+    // hairline and mouth corners aligned to the painted features.
+    if (e.profile) {
+      const wide = e.profile===1 ? 1 : e.profile===2 ? -.85 : .45;
+      out += wide*.049*E(.63,.31,-.47,.24);
+      d += (e.profile===3 ? .042 : -.018*wide)*E(.02,.095,-.17,.14);
+      d += .025*wide*E(.48,.21,-.11,.11);
+      d += (e.profile===2 ? .04 : -.016)*E(.07,.24,-.71,.12);
+      shade -= .025*E(.54,.23,-.22,.105);
+    }
     // expression
     if (e.smile) { const k = e.smile * hump(ax, 0.235, 0.1) * hump(y, MOUTH, 0.085); up += 0.052 * k; out += 0.05 * k; d += e.smile * (0.035 * E(0.43, 0.13, -0.18, 0.09) - 0.02 * E(0.29, 0.04, -0.36, 0.09)); }
     if (e.open) {

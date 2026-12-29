@@ -75,3 +75,16 @@ for(const reducedMotion of [false,true]) for(const base of [0,1,2,3]) {
   }
 }
 console.log("Nine batting stances, pitch releases and decisive play cameras passed");
+
+// Feedback reads completed plays only. Gold and distance records outrank streaks.
+{
+  const report = require("../wip/dingers/js/presentation.js");
+  const check = require("node:assert/strict");
+  check.equal(report.roundCall(480,true,4,420),"Gold! +2");
+  check.equal(report.roundCall(480,false,4,420),"New best!");
+  check.equal(report.roundCall(475,false,0,0),"Into orbit!");
+  check.equal(report.pitchingNotes([]),"");
+  const missed={ab:{top:true,b:0,s:0,pitch:{t:"FF"}},inp:{action:"swing"},res:{kind:"SW"}};
+  check.match(report.pitchingNotes([missed]),/1\/1 first-pitch strikes/);
+  check.equal(report.pitchingNotes([{...missed,ab:{...missed.ab,top:false}}]),"");
+}

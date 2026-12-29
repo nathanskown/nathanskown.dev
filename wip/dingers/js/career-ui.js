@@ -19,7 +19,7 @@
   let active = get(ACTIVE);
   if (!slots.includes(active)) active = "1";
   let LS = slotKey(active), LSB = slotKey(active,"bak"), observed = get(LS);
-  const put = (k, v) => { try { localStorage.setItem(k, v); if (k === LS) observed = v; return true; } catch (e) { return false; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); if (get(k) !== v) return false; if (k === LS) observed = v; return true; } catch (e) { return false; } };
   const json = (k, d) => { try { return JSON.parse(get(k)) || d; } catch (e) { return d; } };
   const DEV = /[?&]careerdev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   let KEY = LS, sandbox = false, loadNote = "";
@@ -34,6 +34,12 @@
           (c.live && (!c.game || !c.live.sc || !c.live.gs || !Array.isArray(c.live.log)))) return null;
       return C.migrate(c);
     } catch { return null; }
+  }
+  // The creation pair is stable across imports, promotions and name edits.
+  const careerId = c => JSON.stringify([c.seed,c.created]);
+  function rememberPlayer(c) {
+    const id=careerId(c);
+    if(get(LS+".player")!==id) put(LS+".player",id);
   }
   function load() {
     const raw = get(LS); observed = raw; loadNote = "";
@@ -51,13 +57,14 @@
       }
       put(LS,JSON.stringify(up));
     }
+    rememberPlayer(up);
     return up;
   }
   let car = load();
   // A background tab must never save stale pitch state over a newer career.
   window.addEventListener("storage", e => {
     if (!sandbox && e.key === LS && e.newValue !== get(KEY)) return;
-    if (!sandbox && e.key === LS) {
+    if (!sandbox && e.key === LS && !unsaved) {
       car = load();
       if (!$("career").hidden || A.inCareerPlay) {
         location.reload();
@@ -65,25 +72,39 @@
     }
   });
   const prefs = json(LSP, { scenes: "full" });
-  function save() {
+  let unsaved = false, retryTimer;
+  function warnSave(failed, retry = false) {
+    unsaved = failed;
+    $("crSaveWarn").hidden = !failed;
+    clearTimeout(retryTimer);
+    if (failed && retry) retryTimer = setTimeout(() => save(false), 4500);
+    paintSaved();
+  }
+  window.addEventListener("beforeunload", e => {
+    if (unsaved) { e.preventDefault(); e.returnValue = true; }
+  });
+  $("crRetry").onclick = () => save(false);
+  $("crEmergency").onclick = () => downloadSave();
+  function save(retry = true) {
     if (!car) return;
-    car.savedAt = Date.now();
+    const timestamp = Date.now();
     const previous = get(KEY);
-    if (!sandbox && previous !== observed) { location.reload(); return; }
+    if (!sandbox && previous !== observed) { warnSave(true); return; }
     const checkpoint = !sandbox && previous && car.n && car.n % 5 === 0 && json(KEY, {})?.n !== car.n;
-    const ok = put(KEY, JSON.stringify(car));
+    const ok = put(KEY, JSON.stringify({...car, savedAt:timestamp}));
+    if (ok) car.savedAt = timestamp;
     if (ok && checkpoint) {
       const slot = LS + ".checkpoint" + (Math.floor(car.n / 5) % 3);
       put(slot, previous);
     }
-    const w = $("crSaveWarn"); if (w) w.hidden = ok; homeBtn();
-    if (ok && !sandbox) { Sync.changed(); paintSaved(); }
+    warnSave(!ok, retry); homeBtn();
+    if (ok && !sandbox) { rememberPlayer(car); Sync.changed(); }
   }
   // the optional online backup (career-sync.js); its screens are further down
   const Sync = self.DingersCareerSync.make({
     key: () => (sandbox ? null : LS), get, put,
     del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* nothing to remove */ } },
-    ok: (raw) => !!decode(raw), busy: () => !!A.inCareerPlay,
+    ok: (raw) => !!decode(raw), busy: () => unsaved || !!A.inCareerPlay,
     took: () => { car = load(); view = null; result = null; dressedFor = ""; homeBtn(); if (!$("career").hidden) { dress(); render(); } },
     paint: () => { paintSaved(); if (Sync.clash() && !clashLater && !$("career").hidden && !scene) render(); },
   });
@@ -116,8 +137,26 @@
     alert("Could not save a backup. Export your career before starting over.");
     return false;
   }
-  function recovery() {
-    return decode(get(LSB)) || [0,1,2].map(i => decode(get(LS + ".checkpoint" + i))).filter(Boolean).sort((a,b) => b.n-a.n)[0];
+  function recoveries() {
+    const player=get(LS+".player");
+    return [LSB,...[0,1,2].map(i=>LS+".checkpoint"+i)]
+      .map(key=>({key,c:decode(get(key))})).filter(x=>x.c)
+      .sort((a,b)=>Number(careerId(b.c)===player)-Number(careerId(a.c)===player)||(b.c.savedAt||0)-(a.c.savedAt||0)||b.c.n-a.c.n);
+  }
+  function recoveryOptions() {
+    const player=get(LS+".player");
+    return recoveries().map(({key,c})=>`<button type="button" class="dg-btn" data-a="recover" data-v="${esc(key)}" data-version="${esc(JSON.stringify([c.seed,c.created,c.savedAt,c.n]))}">
+      Restore ${esc(c.p.name)} · ${esc(c.level)} · ${esc(c.year)} · ${esc(c.n)} games
+      ${c.savedAt ? " · "+esc(new Date(c.savedAt).toLocaleString()) : ""}
+      ${key===LSB?" · Backup":" · Checkpoint"}${player && careerId(c)!==player?" · Different career":""}</button>`).join("");
+  }
+  function downloadSave() {
+    if (!car) return;
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([C.exportCode(car)], {type:"text/plain"}));
+    link.href = url; link.download = "dingers-career-" + lastName(car.p.name).toLowerCase() + ".txt";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
 
   let result = null; // the last decision's outcome card (renderResult)
@@ -128,7 +167,7 @@
   /* ---------- the 3D player behind the clubhouse: your uniform and your look ---------- */
   const SKIN_HEX = ["#c79a7c", "#a87a5b", "#7f5638", "#573a25", "#dcb293", "#b88a6a"], HAIR_HEX = ["#3a2a1e", "#1a1512", "#7a4a26", "#4e3220", "#a8916e", "#5a3a22"];
   const lastName = (n) => String(n).trim().split(/\s+/).pop().slice(0, 12);
-  function lookP(p) { const l = p.look; return { face: { gray:car?.p===p?Math.min(5,Math.max(0,Math.floor((car.age-30)/2))):0, height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
+  function lookP(p) { const l = p.look; return { face: { profile:l.profile||"classic", gray:car?.p===p?Math.min(5,Math.max(0,Math.floor((car.age-30)/2))):0, height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
   let portrait = "full";
   function portraitShot() { A.shot("locker", { portrait }); }
   function dress(team) {
@@ -166,6 +205,7 @@
     Sync.sync();
   };
   function pickSlot(id) {
+    if (unsaved) return false;
     if (!put(ACTIVE,id)) { alert("This browser could not save the selection. Your current career is still open."); return false; }
     active = id;
     KEY = LS = slotKey(id);
@@ -246,7 +286,7 @@
     const H = json(LSH, []), d = draft();
     body().innerHTML = `${head("From campus to the majors", "Career mode")}
       ${loadNote ? `<p class="cr-warn">${esc(loadNote)}</p>` : ""}
-      ${loadNote && recovery() ? '<button type="button" class="dg-btn" data-a="recover">Restore last backup</button>' : ""}
+      ${loadNote ? recoveryOptions() : ""}
       <p class="cr-lead">Three college games to impress the scouts. Then climb to the majors, one at-bat at a time.</p>
       ${appNote()}
       <button type="button" class="dg-cta" data-a="create">${d && d.name ? `Keep building ${esc(d.name)}` : d ? "Finish your player" : "Create your player"}</button>
@@ -291,7 +331,7 @@
   // look and personality: for a new player (form) or your player (from Player)
   function renderLook() {
     const f = car ? car.p : form, LK = f.look, edit = !!car;
-    const seg = (k, opts, o) => `<div class="dg-seg" role="group"${o && o.lbl ? ` aria-label="${o.lbl}"` : ""}>${opts.map(([v, l]) => `<button type="button" data-lk="${k}" data-v="${v}" aria-pressed="${String((k.startsWith("look.") ? LK[k.slice(5)] : f[k])) === String(v)}">${esc(l)}</button>`).join("")}</div>`;
+    const seg = (k, opts, o) => `<div class="dg-seg" role="group"${o && o.lbl ? ` aria-label="${o.lbl}"` : ""}>${opts.map(([v, l]) => `<button type="button" data-lk="${k}" data-v="${v}" aria-pressed="${String((k.startsWith("look.") ? (LK[k.slice(5)] ?? (k==="look.profile"?"classic":"")) : f[k])) === String(v)}">${esc(l)}</button>`).join("")}</div>`;
     const sw = (k, hex, names) => `<div class="cr-sws" role="group">${hex.map((c, i) => `<button type="button" class="cr-swb" data-lk="look.${k}" data-v="${i}" aria-pressed="${LK[k] === i}" aria-label="${names ? names[i] : `Tone ${i + 1}`}" style="--c:${c}"></button>`).join("")}</div>`;
     $("career").classList.add("is-look");
     if (A.hasStage) portraitShot();
@@ -308,7 +348,8 @@
         ${edit ? "" : `<p class="cr-note">Lean: a step quicker. Stocky: a bit more pop, a step slower.</p>`}
         <p class="cr-lbl">Skin tone</p>${sw("skin", SKIN_HEX)}
         <p class="cr-lbl">Hair</p>${sw("hair", HAIR_HEX, ST.HAIR_NAMES)}
-        <p class="cr-lbl">Face</p>${seg("look.whiskers", ST.WHISKERS.map(([v, n]) => [v || "", n]))}
+        <p class="cr-lbl">Face shape</p>${seg("look.profile",[["classic","Oval"],["broad","Square"],["long","Long"],["high","High cheeks"]],{lbl:"Face shape"})}
+        <p class="cr-lbl">Facial hair</p>${seg("look.whiskers", ST.WHISKERS.map(([v, n]) => [v || "", n]))}
         ${seg("look.eyeBlack", [["true", "Eye black"], ["false", "No eye black"]])}
         ${P.fold("gear", "Gear and music", "", `<p class="cr-lbl">Bat</p>${seg("look.bat", gearOpts("bat"))}
         <p class="cr-lbl">Batting gloves</p>${seg("look.gloves", gearOpts("gloves"))}
@@ -352,6 +393,19 @@
       <div><strong>${esc(car.p.name)}</strong><small>${esc(car.p.pos)} · Age ${car.age} · ${L.devOverall(car)} OVR</small></div></div>
       <dl aria-label="${esc(C.LV[car.level].name)} this season">${items.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
     </section>`;
+  }
+  function careerBrief(){
+    const status=L.standing(car), tree=L.skillTree(car);
+    const phase=car.level!=="MLB"?C.LV[car.level].name:car.svc<1?"Rookie season":car.svc<3?"Finding your place":car.svc<6?"Established":car.svc<10?"Prime years":car.svc<14?"Veteran":"Legacy years";
+    const bond=Object.entries(car.bonds||{}).filter(([,x])=>x?.points>0).sort((a,b)=>b[1].points-a[1].points)[0];
+    const goal=tree.points>0?tree.points+" skill point"+(tree.points===1?"":"s")+" ready":tree.next?(tree.next-car.n)+" games to next point":"Development";
+    return `<section class="cr-brief"><h3 class="cr-h3">${esc(phase)}</h3>
+      <button type="button" class="dg-btn" data-a="skills">${esc(goal)} →</button>
+      <button type="button" class="dg-btn" data-a="guide">Career guide</button>
+      <details><summary>Manager ${status.trust}% · Clubhouse ${status.chem}%</summary>
+      <p>Trust helps your manager back you for a bigger role. Strong teammate relationships help when the clubhouse votes for captain.</p>
+      ${bond?`<p>Closest bond · ${esc(bond[0])} · ${bond[1].points} points</p>`:""}
+      <button type="button" class="dg-btn" data-a="goto" data-v="tab:club">Meet the clubhouse</button></details></section>`;
   }
   function nextLabel() {
     const se = car.season, n = se.played + 1;
@@ -427,10 +481,10 @@
         <button type="button" class="dg-cta" data-a="play">Play the game</button>
         <div class="cr-row2b"><button type="button" class="dg-btn" data-a="simGame">Sim this game</button>${col || post || !car.season.played || C.spotlight(car,g) ? "" : `<button type="button" class="dg-btn" data-a="simAhead">Sim to the next big moment</button>`}</div>
         <p class="cr-note">Simulating often lowers simulated results. Your own swings stay the same.</p>`}</section>
+      ${tab==="home"?careerBrief():""}
       ${backupAsk()}${sandbox ? "" : `<div class="cr-saved" id="crSaved">${savedLine()}</div>`}
       ${car.level==="MLB"?bigLeague():`<ol class="cr-route" aria-label="Path to the majors">${path}</ol>`}
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
-      <div class="cr-grid2"><button type="button" class="dg-btn" data-a="skills">Skill tree · ${L.skillTree(car).points} pts</button><button type="button" class="dg-btn" data-a="guide">Career guide</button></div>
       ${P.goals(car)}
       ${lineupCard()}
       ${chips()}
@@ -774,6 +828,15 @@
     $("crH").focus({ preventScroll: true });
   }
   const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
+  function compareOffers(list){
+    if(list.length<2) return "";
+    const total=o=>o.salary*o.years+(o.bonus||0);
+    const top=Math.max(...list.map(total)), annual=Math.max(...list.map(o=>o.salary));
+    return `<section class="cr-compare"><h3 class="cr-h3">Compare offers</h3>
+      <table><thead><tr><th>Club</th><th>Annual</th><th>Years</th><th>Total</th></tr></thead><tbody>
+      ${list.map(o=>`<tr><th scope="row">${esc(o.club)}</th><td>${o.salary===annual?"★ ":""}${C.money(o.salary)}</td><td>${esc(o.years)}</td><td>${total(o)===top?"★ ":""}${C.money(total(o))}</td></tr>`).join("")}
+      </tbody></table><small>★ Highest in this column. Totals include signing bonuses.</small></section>`;
+  }
   function offerCard(o, i) {
     const tot = o.salary * o.years + (o.bonus || 0);
     return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}${o.tag ? ` <small class="cr-tag">${esc(o.tag)}</small>` : ""}</p>
@@ -808,6 +871,7 @@
       <button type="button" class="cr-opt" data-a="offer" data-v="no"><b>Bet on yourself</b><small>Play it out and see what the market says</small></button></div>`);
     if (nx.kind === "fa") return void (body().innerHTML = `${head("Free agency", `${car.year} winter · ${nx.list.length} offers`)}
       <p class="cr-lead">You're a free agent. ${esc(ag)} has the offers lined up. Money, years, your role and a chance to win: you choose.</p>
+      ${compareOffers(nx.list)}
       <ul class="cr-deals">${nx.list.map((x, i) => offerCard(x, i)).join("")}</ul>`);
     if (nx.kind === "rel") return void (body().innerHTML = `${head("Released", `${car.year} · age ${car.age}`)}
       <p class="cr-lead">${WHY_OUT[o.why] || "The club needs the roster spot."} ${o.clubs.length ? `${esc(ag)} has found ${o.clubs.length === 1 ? "one club" : "two clubs"} willing to give you a minor league deal at ${esc(C.LV[o.level].name)}.` : "Nobody's calling."}</p>
@@ -887,6 +951,10 @@
   // each card: [camera shot, small heading, big line, the words]
   const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
   function scenesFor(sc) {
+    if(sc.id==="chapter" && sc.key?.startsWith("notebook")) {
+      sc.at = [[ "clubhouse", "wide", "sit", {mlb:1}],["clubhouse","face","look",{mlb:1}]];
+      return [["locker","Season journal",sc.title,sc.a],["locker","From the clubhouse",sc.title,sc.b]];
+    }
     if(sc.id==="chapter") return [["locker","Career",sc.title,sc.a],["celebrate","Afterward",sc.title,sc.b]];
     if (sc.id === "cross") return sc.cards;
     if (sc.id === "film") return sc.cards;
@@ -919,7 +987,13 @@
       ["celebrate", `${t.city}`, "Welcome to the minors", `${car.level === "R" ? "A back field at the complex, a few dozen folding chairs and a radar gun on every pitch." : "Dollar hot dogs. A mascot nobody can identify. A crowd that knows every player's name."} Yours is on the scoreboard, spelled right this time.`]];
     if (sc.id === "sponsor") return [
       ["locker", PP.agent.name, sc.raised ? "They met your price" : "Ink on the contract", `${sc.brand} just wired ${C.money(sc.pay)}. ${say(L.pv(car,{grinder:"Fit it in before batting practice.",quiet:"How many people are on this set?",showman:"Do I get my own trailer?",clown:"Tell them I do my own stunts."}))}`],
-      ["celebrate",sc.brand,"Take one",L.CAMPAIGNS[sc.key][1]]];
+      ["celebrate",sc.brand,"Take one",L.CAMPAIGNS[sc.key][1]],
+      ["locker",car.p.name,"Launch week",L.pv(car,{
+        grinder:"Four hits in five featured games. I wrote it across the top of the cage schedule.",
+        showman:"Four hits in five featured games? Tell them to leave the cameras here.",
+        quiet:"I tuck the call sheet into my bag. Four hits in five featured games.",
+        clown:"Four hits in five featured games. Does hitting the microphone count?"
+      })]];
     if (sc.id === "promo") {
       if (sc.to === "MLB") return [
         ["locker","The return ticket","Back to the big leagues",`${say("You know the way this time.")} The travel secretary slides a boarding pass across the desk.`],
@@ -989,7 +1063,7 @@
     bus: [["bus", "wide", "window", { wear: "plain" }], ["bus", "face", "listen", { wear: "plain" }], ["office", "wide", "listen"]],
     promo: [["office", "wide", "listen"], ["clubhouse", "back", "look", { yaw: Math.PI, bare: 1 }], null, ["clubhouse", "wide", "look"]],
     back: [["office", "wide", "listen"], ["clubhouse", "wide", "look", { mlb: 1 }]],
-    demote: [["office", "face", "listen"]], sponsor: [["office", "wide", "listen"], ["press", "photo", "wave"]], trade: [["clubhouse", "back", "look", { yaw: Math.PI }]],
+    demote: [["office", "face", "listen"]], sponsor: [["office", "wide", "listen"], ["press", "photo", "wave"], ["clubhouse","face","sit"]], trade: [["clubhouse", "back", "look", { yaw: Math.PI }]],
     fa: [["press", "wide", "talk"]], allstar: [["clubhouse", "wide", "sit"]], champ: [null, ["clubhouse", "wide", "party", { champ: 1, extra: "party", up: 1 }], null],
     retire: [null, ["press", "wide", "talk"], ["clubhouse", "wide", "sit"]], hof: [["hall", "wide", "wave"], ["hall", "face", "cap"]], chapter: [["clubhouse", "face", "sit"]],
     call: [["bedroom", "wide", "phone", { clock: "11:48", wear: "plain" }], ["bedroom", "face", "phone", { clock: "11:49", wear: "plain" }], ["bedroom", "wide", "party", { clock: "11:51", wear: "plain", extra: "mate", up: 1 }], ["bedroom", "window", "window", { clock: "12:04", wear: "plain" }], ["tunnel", "wide", "walk"], ["clubhouse", "back", "look", { yaw: Math.PI, mlb: 1 }]],
@@ -1153,13 +1227,18 @@
       const again = body().querySelector(`[data-lk="${k}"][data-v="${CSS.escape(v)}"]`); if (again) again.focus({ preventScroll: true });
       return;
     }
+    if (unsaved && ["wipe","newCareer","restore","swap","retire","import","backupOpen"].includes(a)) return alert("Download your progress and retry saving first.");
     if (a === "recover") {
-      const recovered = recovery();
-      if (!recovered || !put(LS + ".unreadable", get(LS)) || !put(LS, JSON.stringify(recovered))) {
+      const recovered = recoveries().find(x=>x.key===v)?.c;
+      if (!recovered || get(LS)!==observed || JSON.stringify([recovered.seed,recovered.created,recovered.savedAt,recovered.n])!==b.dataset.version) return location.reload();
+      const different=get(LS+".player") && careerId(recovered)!==get(LS+".player");
+      if(different && !confirm("Restore a different player in this slot? This will disconnect the current online backup.")) return;
+      if (!put(LS + ".unreadable", get(LS)) || !put(LS, JSON.stringify(recovered))) {
         loadNote = "Could not restore the backup. Your original save is unchanged.";
         return render();
       }
-      car = recovered;
+      if(different) Sync.drop();
+      car = recovered; rememberPlayer(car);
       loadNote = "";
       return open();
     }
@@ -1186,7 +1265,7 @@
     if (a === "toCollege") { readLook(); keepDraft(); view = "college"; return render(); }
     if (a === "college") {
       car = C.newCareer(Object.assign({}, form, { num: form.num === "" ? 27 : Number(form.num), college: v }));
-      Sync.drop(); save(); try { localStorage.removeItem(draftKey()); } catch (err) { /* keep going */ }
+      Sync.drop(); save(); try { if(!unsaved) localStorage.removeItem(draftKey()); } catch (err) { /* keep going */ }
       protect(); view = null; tab = "home"; offers = null; loadNote = ""; note = ""; dress(); return render();
     }
     if (!car) return;
@@ -1290,31 +1369,34 @@
     }
     if (a === "pref") { prefs[b.dataset.k] = v; put(LSP, JSON.stringify(prefs)); const y = body().scrollTop; render(); body().scrollTop = y; return; }
     if (a === "copyCode") { const code = C.exportCode(car); (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => say("crCodeMsg", "Copied. Keep it somewhere safe."), () => say("crCodeMsg", code)); return; }
-    if (a === "saveFile") { const bl = new Blob([C.exportCode(car)], { type: "text/plain" }), u = URL.createObjectURL(bl), l = document.createElement("a"); l.href = u; l.download = `dingers-career-${lastName(car.p.name).toLowerCase()}.txt`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); $("crCodeMsg").textContent = "Saved as a file."; return; }
+    if (a === "saveFile") return downloadSave();
     if (a === "restore") return restore($("crCodeIn").value);
     if (a === "undoBak" && !sandbox) {
       const raw = get(LSB), c = decode(raw);
       if (!c) { $("crCodeMsg").textContent = "The backup couldn't be read."; return; }
-      if (!confirm("Swap in the previous save? The current one becomes the backup.")) return;
+      if (!confirm("Swap in the previous save? The current one becomes the backup." + (Sync.link() && careerId(car)!==careerId(c) ? " Your private backup link will be disconnected. Keep a copy of the link." : ""))) return;
       const cur = get(LS);
       if (!cur || !put(LSB, cur) || !put(LS, JSON.stringify(c))) {
         put(LSB, raw);
         $("crCodeMsg").textContent = "Swap failed. Your current career is unchanged.";
         return;
       }
-      car = c; dressedFor = ""; dress(); Sync.changed(true); return render();
+      if(!sandbox && careerId(car)!==careerId(c)) Sync.drop();
+      car = c; if(!sandbox) rememberPlayer(car); dressedFor = ""; dress(); Sync.changed(true); return render();
     }
     if (a === "wipe") { if (!confirm(`Retire ${car.p.name}'s save and start over? The career goes to the Hall on this device, and a backup is kept.`)) return; if (!sandbox) { if (!archive()) return; Sync.drop(); try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } car = null; form = null; view = null; dress(); return render(); }
     if (a === "dev" && DEV) return devJump(v);
   });
   function restore(code) {
+    if (unsaved) return alert("Download your progress and retry saving first.");
     const imported = C.importCode(code), c = imported && decode(JSON.stringify(imported)); if (!c) { $("crCodeMsg").textContent = "That code didn't work. Check it was copied whole."; return; }
-    if (car && !confirm("Replace the career in this slot? The current one is kept as a backup.")) return;
+    if (car && !confirm("Replace the career in this slot? The current one is kept as a backup." + (Sync.link() && careerId(car)!==careerId(c) ? " Your private backup link will be disconnected. Keep a copy of the link." : ""))) return;
     if ((!sandbox && car && !put(LSB, get(LS))) || !put(KEY, JSON.stringify(c))) {
       $("crCodeMsg").textContent = "Could not save the import. Free up space and try again.";
       return;
     }
-    car = c; tab = "home"; dressedFor = ""; dress(); Sync.changed(true); render();
+    if(!sandbox && car && careerId(car)!==careerId(c)) Sync.drop();
+    car = c; if(!sandbox) rememberPlayer(car); tab = "home"; dressedFor = ""; dress(); Sync.changed(true); render();
   }
 
   /* ---------- saving: what's saved, the online backup, and a career opened from its private link ---------- */
@@ -1342,6 +1424,7 @@
     waiting: "A newer copy is online. It'll open when this at-bat is over.",
   };
   function savedLine() {
+    if (unsaved) return `<span><b>Progress not saved</b><small>${car?.savedAt ? "Last saved " + when(car.savedAt) : "Download a copy before leaving"}</small></span>`;
     const l = Sync.link(), s = Sync.status(), t = car && car.savedAt;
     const online = !l ? (s === "deleted" ? "The online copy was deleted" : "Only in this browser") : s === "clash" ? "Online backup paused" : s === "working" ? "Backing up…" : s && s !== "ok" ? "Online backup waiting" : `Backed up online${l.at ? ` ${when(l.at)}` : ""}`;
     return `<span><b>${t ? `Saved ${when(t)}` : "Saved"}</b><small>${online}</small></span>${!l && backupAsk() ? "" : `<button type="button" class="dg-btn" data-a="backupOpen">${l ? "Backup" : "Back up online"}</button>`}`;
@@ -1420,6 +1503,7 @@
       <p class="cr-note" id="crOnMsg" role="status"></p><button type="button" class="dg-btn" data-a="inviteNo">Not now</button>`;
   }
   async function putInvite(id, b) {
+    if(unsaved) return alert("Download your progress and retry saving first.");
     const v = invite, c = v.copy, k = slotKey(id), old = get(k), was = old && decode(old), same = was && was.seed === decode(c.raw).seed;
     if (old && !same) {
       const l = Sync.link(k);

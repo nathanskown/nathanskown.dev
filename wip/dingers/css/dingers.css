@@ -1874,3 +1874,26 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 
 /* No 3D park beside the Career desk (no WebGL): center the desk instead of leaving the left half empty */
 @media (min-width:900px) { .no-3d .dg-career { align-items:center; } }
+
+#crSaveWarn {position:fixed;z-index:9999;top:env(safe-area-inset-top,0px);left:0;right:0;padding:8px;background:#861e2e;color:white;text-align:center;font-weight:700}
+#crSaveWarn button {min-height:44px;padding:6px 12px;color:#fff;background:#45101a;border:1px solid currentColor;border-radius:6px}
+#settingsDlg fieldset, #settingsDlg label, #settingsDlg label span {min-width:0;overflow-wrap:anywhere}
+#settingsDlg select {min-width:0;max-width:100%}
+@media(max-width:400px) {
+  #settingsDlg label:has(select) {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  #settingsDlg label select {width:100%}
+}
+.cr-brief {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px;border:1px solid #ffffff24;border-radius:12px;background:linear-gradient(110deg,#152941,#0a1526)}
+.cr-brief :is(h3,details) {grid-column:1/-1;min-width:0}
+.cr-brief .dg-btn {white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.cr-brief summary {cursor:pointer;padding:12px 0;color:#c6daee;font-size:var(--fs-sm)}
+.cr-brief p {line-height:1.45}
+#skillTree progress {width:100%;height:8px;accent-color:#ffd17a}
+#dkEligibility {font-size:var(--fs-sm);color:#f4ce87}
+.cr-compare {background:#0c1d33;border:1px solid #a6ceff35;padding:12px;border-radius:10px}
+.cr-compare table {width:100%;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:var(--fs-sm);text-align:left}
+.cr-compare td,.cr-compare th {overflow-wrap:anywhere;padding:7px 0;border-bottom:1px solid #ffffff25}
+.cr-compare :is(th,td):nth-child(3){width:17%}
+.cr-compare small {color:#ffe1a0}
+.cr-body [aria-label="Face shape"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#home button:focus-visible,.cr-body button:focus-visible,#settingsDlg :focus-visible {outline:3px solid #ffda7f;outline-offset:-3px}

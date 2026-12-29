@@ -334,7 +334,10 @@
       beats[0] = { cam: "chalk", v: seed & 1, d: beats[0].d };
     }
     if (store.pregame === "broadcast") {
-      beats.unshift({cam:"chalk",v:seed&1,d:1.65});
+      const angles=derby?["diamond","lineRide","chalk"]:["hill","diamond","lineRide","chalk"];
+      let cam=angles[(seed>>>7)%angles.length];
+      if(cam===beats[0].cam)cam="lineRide";
+      beats.unshift({cam,v:seed&1,d:1.65});
       if (!derby) beats[beats.length-1]={...bat,act:actFor(ab)};
     }
     stage.shot("opener", { beats });
@@ -415,7 +418,7 @@
     $("jName").value = store.jname || ""; $("jNum").value = String(jerseyNum());
     $("teamSel").innerHTML = teamLine(mine);
     stats(); achMemo = null; // stats() keeps the best streak current; the feats are checked fresh each visit
-    $("lockerNote").textContent = "Gear is cosmetic. A count like \"7 wins\" means Three Innings wins or your best daily streak, whichever is higher. The rest open with Derby and ballpark milestones.";
+    $("lockerNote").textContent = "Gear is cosmetic. Win Three Innings games to unlock win rewards. Previous unlocks carry over. The rest open with Derby and ballpark milestones.";
     // without 3D the clubhouse view above is empty, so the gear gets a flat picture here instead
     $("lockerArt").hidden = !!stage; if (!stage) $("lockerArt").innerHTML = lockerArt();
     $("lockerList").innerHTML = Object.keys(GEAR).map((k) => `<div class="dg-lk"><h3>${GEAR_NAME[k]}</h3><div class="dg-lk-row">` +
@@ -509,7 +512,7 @@
     const gs = game.gs, m = game.mode;
     if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m, game.key); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
-    store.held = Object.assign({}, store.held, { [m]: { key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
+    store.held = Object.assign({}, store.held, { [m]: { key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
   // key: only that game (another tab may have left a different one here)
   function drop(m, key) {
@@ -532,7 +535,7 @@
   function pickUp(m) {
     const h = heldOf(m); if (!h) return renderHome();
     const derby = m === "derby", sc = derby ? PIT.derby.setup(h.key) : I.setup(h.key);
-    game = { drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
+    game = { pace:Array.isArray(h.pace)?h.pace.slice(0,10):[], drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
     setNo(derby ? (derbyDate(h.key) ? "Daily derby" : "Derby") : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
     if (field) { field.setDay(derby ? "DERBY" : "3 INNINGS"); field.jersey = String(jerseyNum()); }
     cur = null; show("play");
@@ -770,7 +773,7 @@
     o = o || {}; clearTimeout(autoT);
     hold();
     const gs = game.gs, ab = PIT.derby.nextAB(game.sc, gs), b = derbyBest();
-    cur = { ab, derby: true, sit: "", power: true, lift: true, input: null, out: null, sfx: {}, slow: 0.72 };
+    cur = { ab, previousFar: gs.far, derby: true, sit: "", power: true, lift: true, input: null, out: null, sfx: {}, slow: 0.72 };
     app.dataset.side = "derby"; setPhase("idle", !o.first); paused = null;
     $("result").hidden = true; $("pauseBox").hidden = true; $("coach").hidden = true; if (o.first) clearCall();
     cast(ab, game.key); renderDerby(); renderControls();
@@ -793,6 +796,11 @@
       const until=PIT.derby.GOLD-1-(gs.hr+gs.outs)%PIT.derby.GOLD;
       $("dbNote").textContent=(left===1?"Final out · ":gs.run>=2?gs.run+" straight · ":"")+
         (until===1?"Gold ball next":"Gold on swing "+(gs.hr+gs.outs+until+1));
+    }
+    const ghost=store.derbyParks?.[game.sc.park]?.pace;
+    if(!ab.gold && Array.isArray(ghost) && gs.outs && Number.isFinite(ghost[gs.outs-1])){
+      const delta=gs.score-ghost[gs.outs-1];
+      $("dbNote").textContent+=(delta===0?" · Level with best":delta>0?" · +"+delta+" vs best":" · "+delta+" vs best");
     }
     $("dbNote").classList.toggle("is-gold", !!ab.gold);
   }
@@ -818,7 +826,8 @@
       const color=d.hr?(d.gold?"#ffc445":"#6fffc9"):"#acb9d1";
       svg.innerHTML+='<path d="M130 126 L'+x+' '+y+'" stroke="'+color+'" opacity=".27"/><circle cx="'+x+'" cy="'+y+'" r="'+(d.hr?3.2:2)+'" fill="'+color+'"/>';
     }
-    chart.querySelector("figcaption").textContent=longest.length?"Longest homers · "+longest.map(d=>d.feet+" ft").join(" / "):"No home runs this round";
+    chart.querySelector("figcaption").textContent=(longest.length?"Longest homers · "+longest.map(d=>d.feet+" ft").join(" / "):"No home runs this round")+
+      (previous?" · Dashed ring = prior park best ("+previous.feet+" ft)":"");
   }
   // a finished derby goes into the records once, whether you reach the last card or leave just before it
   function countDerby() {
@@ -827,7 +836,9 @@
     recordRound(date || today(),pk,gs);
     const at = (store.derbyParks || {})[pk] || { best: 0, far: 0 }; game.recPark = gs.score > at.best;
     game.priorMarker = at.marker;
-    store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
+    // Points through each out in the best round at this park.
+    const pace = Array.from(game.pace||[]);
+    store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), pace: game.recPark ? (pace.length===PIT.derby.OUTS && pace.every(Number.isFinite) ? pace : null) : at.pace, far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
     if (date === today()) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
     store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) };
     try { // the Derby's own book. A round that was put down has its swings worked out again from its tape
@@ -868,6 +879,7 @@
   let matchKey = null, beat = null, boardTab = "today", boardData = null;
   const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}&round=${encodeURIComponent(game.key)}&dv=1`;
   function openDerby() {
+    $("dkEligibility").textContent = store.rookie ? "Assisted · Personal records only. Turn off Rookie timing in Settings to compete." : "Ranked · Post a positive score to compete today.";
     const date = today(), d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : null, pk = parkOf(PIT.derby.daily(date)), best = store.derbyParks || {};
     $("matchDerby").hidden = !matchKey;
     if (matchKey) $("matchDerby").textContent = "Play the same round · " + parkOf(matchKey).name;
@@ -907,7 +919,7 @@
     const gs = game.gs, date = derbyDate(game.key) === today() ? today() : null, rookie = usedRookie(), can = !!date && gs.score > 0 && !rookie && !game.posted;
     $("lbPost").hidden = !can; $("lbDone").hidden = !r && !(date && gs.score > 0 && rookie);
     if (can && !$("lbName").value) $("lbName").value = store.lbName || "";
-    if (r) $("lbDone").innerHTML = `<p><b>${r.rank ? `You're ${ordinal(r.rank)} today` : "Posted"}</b>${r.count ? ` of ${r.count}` : ""}.${r.kept ? ` Your ${r.best} from earlier still stands.` : ""}</p><ol class="dg-lb">${boardRows(r.top || [])}</ol>`;
+    if (r) $("lbDone").innerHTML = `<p><b>${r.rank ? `You're ${ordinal(r.rank)} today` : "Posted"}</b>${r.count ? ` of ${r.count}${r.rank && r.count>=10 ? " · Top "+Math.ceil(100*r.rank/r.count)+"%" : ""}` : ""}.${r.kept ? ` Your ${r.best} from earlier still stands.` : ""}</p><ol class="dg-lb">${boardRows(r.top || [])}</ol>`;
     else if (!$("lbDone").hidden) $("lbDone").innerHTML = "<p>Rounds with Rookie timing on don't go on the leaderboard.</p>";
   }
   async function postScore(e) {
@@ -1178,6 +1190,7 @@
   function resolve() {
     const before = game.gs, out = game.mode === "showcase" ? showcaseOut() : rules().play(game.sc, game.gs, cur.ab, cur.input);
     cur.out = out;
+    if (isDerby() && out.gs.outs>before.outs) (game.pace ||= [])[out.gs.outs-1]=out.gs.score;
     if (isDerby() && out.res.dist>0) {
       (game.drives ||= []).push({angle:out.res.spray*(cur.ab.bh==="L"?-1:1),feet:out.res.dist,hr:!!out.res.hit,gold:!!cur.ab.gold});
     }
@@ -1263,9 +1276,14 @@
     if (!top && !derby && !r.dist && game.mode !== "tutorial") sub += " · " + presentation.pitchRead(ab, cur.input);
     if (top) { // your pitch: what's good for the batter is bad for you
       color = S.HIT[r.kind] || r.kind === "BB" ? "#ff5f56" : r.kind === "B" ? "#9aa6c4" : r.kind === "F" ? "#ffb84d" : "#4ade80";
-      if (!r.dist) sub += ` · ${cur.rel.word}`;
+      if (!r.dist) {
+        const dx=ab.pitch.x*(ab.bh==="R"?1:-1)-game.aim.x, dz=ab.pitch.z-game.aim.z;
+        const miss=Math.max(Math.abs(dx),Math.abs(dz)*2);
+        const where=miss<.22?"On target":Math.abs(dx)>Math.abs(dz)*2?(dx>0?"Missed left":"Missed right"):(dz>0?"Missed high":"Missed low");
+        sub = ab.pitch.mph+" mph · "+cur.rel.word+" · "+where;
+      }
     } else if (derby) {
-      if (r.kind === "HR") { call = ab.gold ? "Gold! +2" : game.gs.run>=3 ? game.gs.run+" straight!" : r.dist >= 450 ? "Moonshot" : "Gone!"; game.idle = 0; }
+      if (r.kind === "HR") { call = presentation.roundCall(r.dist,ab.gold,game.gs.run,Math.max(derbyBest().far||0,cur.previousFar||0)); game.idle = 0; }
       else if (r.kind === "B") { call = "Let it go"; sub = "No out"; if (++game.idle >= 3) { game.auto = false; game.idle = 0; } }
       else { game.idle = 0; color = "#9aa6c4"; if (r.kind === "OUT") call = r.label; if (!r.dist) sub = r.timingWord; }
     }
@@ -2168,6 +2186,10 @@
         $("stars").textContent=G ? "Player of the Game · "+G.name+" ("+G.team+")\n"+G.line+". "+G.why : "";
         $("teamPitching").textContent=(game.bat?"Simulated pitching":"Your pitching")+" · "+gs.tn+(gs.tn===1?" pitch":" pitches")+" · "+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
+      if(inns && !game.bat) {
+        const notes=presentation.pitchingNotes(game.log);
+        if(notes) $("teamPitching").textContent+=" · "+notes;
+      }
       $("stars").hidden=!inns || !$("stars").textContent;
       $("teamPitching").hidden=!inns;
       if (inns && game.stop) { $("dStamp").hidden = false; $("dStamp").innerHTML = game.stop >= S.parks.PARKS.length ? "<b>Road trip complete.</b> You've won in all eight parks." : `Road trip: <b>${game.stop} of ${S.parks.PARKS.length}</b> parks won`; }
@@ -2288,7 +2310,7 @@
   }
   displaySettings();
   $("rookieIn").addEventListener("change", (e) => { store.rookie = !!e.target.checked; save(); });
-  function lagShow() { $("shortReplay").checked = !!store.shortReplay; $("autoReplay").checked = store.autoReplay !== false; $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
+  function lagShow() { $("shortReplay").checked = !!store.shortReplay; $("autoReplay").disabled = !!store.shortReplay; $("autoReplay").checked = !store.shortReplay && store.autoReplay !== false; $("rookieIn").checked = !!store.rookie; $("lagIn").value = store.lag || 0; $("lagOut").textContent = `${store.lag > 0 ? "+" : ""}${store.lag || 0} ms`; }
   $("lagIn").addEventListener("input", (e) => { store.lag = Math.max(-100, Math.min(100, Math.round(+e.target.value / 5) * 5)); save(); lagShow(); });
   let lagRun = null;
   for (const button of [$("lagCal"), $("drillStart")]) button.addEventListener("click", () => {
@@ -2334,7 +2356,7 @@
   $("tutBtn").addEventListener("click", () => startTutorial());
   $("practiceAgain").onclick = () => startPractice();
   $("timingDrill").onclick = () => { openSettings(); $("drillStart").focus(); };
-  $("shortReplay").onchange = e => { store.shortReplay = e.target.checked; save(); };
+  $("shortReplay").onchange = e => { store.shortReplay = e.target.checked; save(); lagShow(); };
   $("autoReplay").onchange = e => { store.autoReplay = e.target.checked; save(); };
   $("freeBtn").addEventListener("click", () => { $("training").returnValue = ""; $("training").showModal(); });
   $("innBtn").addEventListener("click", () => { renderInnDlg(); $("innDlg").showModal(); $("innH").focus({ preventScroll: true }); $("innDlg").scrollTop = 0; });

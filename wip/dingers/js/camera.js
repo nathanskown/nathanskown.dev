@@ -41,6 +41,19 @@
     // coming down the stairs to your seat, the field opening up over everybody's heads
     aisle(u, t, v, still) { const a = AISLE[v % 2], g = lerp(u, sm(u), 0.6), row = lerp(23, 9.5, g), bob = still ? 0 : Math.sin(t * 6.2) * 0.03 * (1 - sm((u - 0.8) / 0.2));
       return { eye: seat(a, row, 5.7 + bob), at: V.lerp(seat(a, row - 16, 5), P(0, 150, 14), sm((u - 0.05) / 0.6)), fov: 52 }; },
+    // Keep these on the field side of the rail, including in small parks.
+    lineRide(u,t,v,calm) {
+      const k=calm?.5:sm(u), side=v%2?1:-1;
+      return {eye:P(side*lerp(76,70,k),lerp(70,49,k),lerp(3.4,5,k)),at:P(side*lerp(53,14,k),lerp(55,29,k),3.4),fov:44};
+    },
+    hill(u,t,v,calm) {
+      const k=calm?.5:sm(u), side=v%2?1:-1;
+      return {eye:P(side*lerp(11,6,k),lerp(80,74,k),lerp(2.6,5,k)),at:P(0,58,4),fov:34};
+    },
+    diamond(u,t,v,calm) {
+      const k=calm?.5:sm(u), side=v%2?1:-1;
+      return {eye:P(side*lerp(52,24,k),lerp(170,148,k),lerp(65,43,k)),at:P(0,39,3),fov:46};
+    },
     // from the top of the outfield seats, sinking toward the grass
     crane(u, t, v) { const s = v % 2 ? 1 : -1, g = lerp(u, sm(u), 0.5);
       return { eye: V.lerp(P(s * 210, 330, 128), P(s * 120, 232, 46), g), at: V.lerp(P(0, 40, 10), P(0, 24, 6), g), fov: 46 }; },
@@ -62,6 +75,11 @@
     const raw = this.rawCam && !free(name) && !free(this.shotState ? this.shotState.name : "plate") ? this.rawCam : now;
     if (name === "plate" && this.shotState && V.len(V.sub(raw.eye, P(0, -18, 8))) > 60) { this.cutHome(); return; } // from out in the park, a clean cut: a glide would fly the length of the field
     if (name === "track") this.trackAt = null;
+    if (name==="bag" || name==="reaction" || name==="tag") {
+      this.cutCount ||= {};
+      this.cutCount[name]=((this.cutCount[name]??-1)+1)%3;
+      o={...o,angle:this.cutCount[name]-1};
+    }
     this.shotState = Object.assign({ delayLift: name === "track" && this.shotState?.name === "plate", name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
   };
   SP.cutHome = function () { this.shotState = { name: "plate", t0: this.time - 1, cut: true }; this.r.post.dof = 0.45; };
@@ -131,15 +149,15 @@
       at = P(0,60.5,3.98); fov = 23.7;
       if (t >= 2.2) this.shot("plate");
     } else if (s.name === "reaction") {
-      const p=this.pitcher.pos, k=sm(t/1.8);
-      eye=V.add(p,[lerp(-9,-6,k),3.8,14]);
+      const p=this.pitcher.pos, k=st.reducedMotion?0:sm(t/1.8), offset=st.reducedMotion?0:(s.angle||0);
+      eye=V.add(p,[lerp(-9,-6,k)+offset*2.4,3.8+.8*offset,14-k]);
       at=V.add(p,[0,s.act?4.5:3.9,0]); fov=s.act?29:26;
     } else if (s.name === "tag") {
       const runner=this.runners[(s.base||3)-1]?.pos || P(0,0,0);
       const left=Math.hypot(runner[0],runner[2]);
-      const k=sm(1-left/36);
+      const k=sm(1-left/36), follow=st.reducedMotion?0:(s.angle||0);
       at=V.lerp(V.add(runner,[0,2.8,0]),P(0,0,2.1),.1+.9*k);
-      eye=V.add(at,[-14,3+3*k,15]); fov=32;
+      eye=V.add(at,[-14+follow*2,3+3*k+follow,15-follow*k]); fov=32;
     } else if (s.name === "bag") {
       if(st.mode==="result"){ // the card is up: stay for the umpire's call, then drift off round the park
         s.card=(s.card||0)+dt; if(s.card>1.5 && s.then) this.shot("orbit",s.then);
@@ -147,7 +165,8 @@
       const [x,y]=BASES[s.base];
       // Settle at shoulder height for the call, with the bag still in frame.
       const push = st.reducedMotion ? 0 : sm(clamp(t / 2.25, 0, 1));
-      at=P(x,y,2.6); eye=P(x+(x>0?1:-1)*(17-3*push),y-19-push,7-2.6*push); fov=26+push;
+      const angle=st.reducedMotion?0:(s.angle||0);
+      at=P(x,y,2.6); eye=P(x+(x>0?1:-1)*(17-3*push+angle*2),y-19-push+angle,7-2.6*push+angle*1.7); fov=26+push;
     } else if (s.name === "relay") {
       const mound=P(0,60.5,4);
       at=V.lerp(st.ballW || mound,mound,.18);

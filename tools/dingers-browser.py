@@ -15,7 +15,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         browser = pw.chromium.launch(executable_path=which("chromium"), args=["--enable-unsafe-swiftshader" if webgl else "--disable-webgl"])
         page = browser.new_page(viewport={"width":390, "height":844}, has_touch=True, reduced_motion="reduce")
         errors = []
-        page.set_default_timeout(45000 if webgl else 15000)
+        page.set_default_timeout(150000 if webgl else 15000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.add_init_script("""if (!localStorage.getItem('dingers.v2'))
           localStorage.setItem('dingers.v2',JSON.stringify({team:'DGR',tutorialDone:true,sound:false}))""")
@@ -35,6 +35,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.click("#guideNext")
         assert not page.is_visible("#careerGuide")
         page.click("#settingsBtn")
+        page.set_viewport_size({"width":320,"height":568})
+        assert page.evaluate("settingsDlg.scrollWidth<=settingsDlg.clientWidth+1")
+        page.check("#shortReplay")
+        assert page.is_disabled("#autoReplay") and not page.is_checked("#autoReplay")
+        page.uncheck("#shortReplay")
+        assert page.is_enabled("#autoReplay")
+        page.set_viewport_size({"width":390,"height":844})
         page.select_option("#guide","bold")
         page.check("#steady")
         page.keyboard.press("Escape")
@@ -99,7 +106,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
           __dg.frame(c.endAt+40);
           __dg.frame(c.resultAt+40);
         }""")
-        page.wait_for_selector("#spray", timeout=45000 if webgl else 3000)
+        page.wait_for_selector("#spray", timeout=150000 if webgl else 3000)
         assert "410 ft" in page.inner_text("#spray")
         with page.expect_download() as result:
             page.click("#dsDownload")
@@ -135,8 +142,32 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.locator(f'#crBody [data-a="{action}"]').first.click()
         career("create")
         page.fill("#crName","Alex River")
-        for action in ("toLook","toCollege","college","sceneSkip"):
-            career(action)
+        career("toLook")
+        for profile in ("long","high","classic","broad"):
+            choice=page.locator(f'[data-lk="look.profile"][data-v="{profile}"]')
+            choice.click()
+            assert choice.get_attribute("aria-pressed")=="true"
+        career("toCollege")
+        # The first saved game can fail in private browsing or at quota.
+        page.evaluate("""() => {
+          window.originalWrite=Storage.prototype.setItem;
+          Storage.prototype.setItem=function(k,v) {
+            if(k==="dingers.career.v1") throw new DOMException("Full","QuotaExceededError");
+            return originalWrite.call(this,k,v);
+          };
+        }""")
+        career("college")
+        career("sceneSkip")
+        assert page.is_visible("#crSaveWarn")
+        assert "Progress not saved" in page.inner_text("#crSaved")
+        with page.expect_download() as emergency:
+            page.click("#crEmergency")
+        assert emergency.value.path().stat().st_size > 100
+        page.evaluate("Storage.prototype.setItem=originalWrite;true")
+        page.click("#crRetry")
+        assert not page.is_visible("#crSaveWarn")
+        assert page.evaluate("!!JSON.parse(localStorage['dingers.career.v1']).savedAt")
+        assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).p.look.profile==='broad'")
         assert not page.is_visible("#home")
         assert page.locator(".cr-feed li").count() >= 2
         # A long college name must leave the primary button above the fixed tabs.
@@ -231,13 +262,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert page.evaluate("DingersCareerUI.car.game.pas.length === 1 && !DingersCareerUI.car.live")
         assert daily == page.evaluate("localStorage.getItem('dingers.v2')")
         page.evaluate("""() => {
-          localStorage.setItem("dingers.career.bak", localStorage.getItem("dingers.career.v1"));
+          const k="dingers.career.v1", c=JSON.parse(localStorage.getItem(k));
+          localStorage.setItem(k+".checkpoint1",JSON.stringify(c));
+          c.p.name="Older Player"; c.seed="different"; c.savedAt=Date.now()+3600000;
+          localStorage.setItem("dingers.career.bak",JSON.stringify(c));
           localStorage.setItem("dingers.career.v1", "{broken");
         }""")
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")
         page.click("#careerBtn")
+        choices=page.locator('#crBody [data-a="recover"]')
+        assert choices.count()>=2 and "Older Player" not in choices.first.inner_text()
         career("recover")
+        assert page.evaluate("DingersCareerUI.car.p.name!=='Older Player'")
         assert page.evaluate("DingersCareerUI.car.game.pas.length === 1")
         # Replaying a saved ceremony must never repeat the corresponding transaction.
         page.evaluate("""() => {

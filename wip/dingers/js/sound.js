@@ -190,11 +190,14 @@
       rise(crowdGain, 1.55 * size, .7, .16, 1.3, size);
       rise(cheerGain, .48 * size, .72, .18, 1.2);
     },
-    cleat() { noise(.055, 880, .85, .075); tone(127, 60, .075, .035, "triangle"); },
+    cleat() { noise(.055, 800+Math.random()*160, .85, .075);
+      noise(.085,3300,.7,.022,"highpass",ctx.currentTime+.024); tone(127, 60, .075, .035, "triangle"); },
     seats(v=1) { noise(.05, 1500, 1.1, .16*v); tone(240, 120, .06, .07*v, "triangle"); }, // a home run coming down on something hard
     splash(v=1) { noise(.4, 900, .6, .16*v); },
-    catchBall() { noise(.08, 680, 1.3, .26); tone(205, 85, .11, .1, "triangle"); },
-    skid() { noise(.29, 2600, .6, .105, "bandpass"); },
+    catchBall() { noise(.08, 660+Math.random()*65, 1.3, .26);
+      noise(.042,1850,1.5,.08,"bandpass",ctx.currentTime+.012); tone(205, 85, .11, .1, "triangle"); },
+    skid() { noise(.29, 2600, .6, .105, "bandpass");
+      noise(.18,740,.9,.08,"bandpass",ctx.currentTime+.086); },
     click() { tone(1800, 1200, 0.03, 0.08, "square"); },
     roar(play) {
       if (play === true) swell(0.7, 3.5);

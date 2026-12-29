@@ -249,7 +249,16 @@
     for(const job of c.projects||[])if(!job.done&&job.year<=c.year){
       job.done=true;
       const prospect=ST.person(S.rng(c.seed+job.id));
-      scene(c,"visit"+job.id,job.title,prospect+" brings back a glove from the first clinic.","Two years later, the glove finally fits. You sign the webbing.");
+      const report={
+        "lg-travel":["A suitcase rolls through the tunnel.",prospect+" points up at the seats. Both parents made the trip for the first time."],
+        "lg-lights":["Six diamonds glow through the airplane window.","A text from "+prospect+" arrives at 9 PM. Still playing."],
+        "lg-lab":[prospect+" leaves a ball on your stool.","The first pitch after eleven months of rehab. The date is written across the seams."],
+        "lg-college":["The first scholarship class sends a group photo.",prospect+" taped a ticket from graduation to the back."],
+        "lg-complex":["The last cage light is still on.",prospect+" waves you in for one more round."],
+        "lg-found":["The board hands over the annual report.","You skip to the handwritten page from "+prospect+" and read it twice."]
+      }[job.id];
+      if(report) scene(c,"visit"+job.id,job.title,...report);
+      else scene(c,"visit"+job.id,job.title,prospect+" brings back a glove from the first clinic.","Two years later, the glove finally fits. You sign the webbing.");
       L.memory(c,"gift"+job.id,{kind:"life",title:job.title,head:prospect,text:"A return visit two years later."});
     }
     const once=c.once||(c.once={});
@@ -327,6 +336,37 @@
     extras(c,g,rc,mate);
     const check=c.tx?.find(x=>x.n===c.n&&x.t.endsWith("salary after taxes"));
     if(check) scene(c,"firstDeposit","The first paycheck",C.money(check.amt)+" after taxes.","You call home"+(c.p.town?" to "+c.p.town:"")+" from the bus. The first dinner is on you.");
+    if(ml && !c.pending.length && !c.scenes.length && !c.callback){
+      const years=c.svc||0, town=c.p.town||"home";
+      const pages=[
+        ["A spare key",mate+" slips a key into your locker.","It opens the cage before the lights come on. Tomorrow at six."],
+        ["Road whites","The jersey hanging in your hotel room still has the tags on.","You send a photo to "+town+" before peeling them off."],
+        ["The lineup card","The manager hands you a folded card with tonight’s date.","Your name is in ink. Nobody penciled in a replacement."],
+        ["A familiar broadcast","The radio from "+town+" is on in the equipment room.","You recognize the voice before the station ID."],
+        ["Film at midnight",mate+" rewinds a pitch from the "+rc.opp+" game.","The giveaway was the glove. Both of you reach for the pause button."],
+        ["An extra chair","The press room runs out of chairs before you arrive.","Someone from the grounds crew rolls one in. You take the questions standing."],
+        ["No cameras","A rookie waits until the room empties to ask about a bad week.","You show the page in your notebook you used to keep folded shut."],
+        ["Second copy","A scout sends the report from your college showcase.","You circle the word ‘maybe’ and pin it inside your locker."],
+        ["The long table",mate+" saves the middle seat at dinner.","A dozen prospects listen to the story about your first bus ride."],
+        ["The road kit","Your oldest pair of spikes finally splits at the toe.","The equipment staff stitches the date of your debut into the replacement pair."],
+        ["An early flight","The youngest player on the roster falls asleep with a scouting report open.","You dim the reading light and mark the page."],
+        ["The visitor","The coach who first watched you hit is down by the rail.","You flip a ball over. This time you ask for an autograph."],
+        ["Before the gates","The grounds crew lets you take a slow lap around the warning track.","At the foul pole you stop and call "+town+"."],
+        ["A nameplate","The clubhouse attendant opens a drawer of old nameplates.","You remember every locker on that wall. Some of the names are managers now."],
+        ["Passing it on","A kid in number "+c.p.num+" takes a practice swing behind the net.","It’s your stance, right down to the hitch. You ask for a photo."],
+        ["The spare key returns","A rookie finds you by the cages after midnight.","You slide the key across the bench. Tomorrow at six."]
+      ];
+      if(g.post && rc.walkoff) scene(c,"octWalk","Nobody leaves","The "+rc.opp+" dugout is empty. Your teammates are still at the plate.",mate+" points to the seats. The crowd is waiting for one more wave.");
+      else if(g.post && rc.won) scene(c,"octWin","One square closer","A fresh mark goes up on the postseason board.",mate+" hands you the marker. Keep it until tomorrow.");
+      else if(!g.post && s.played>=24 && !s.notebook){
+        const index=Math.min(pages.length-1,Math.max(0,Math.floor(years)));
+        if(!c.once?.["notebook"+index]){
+          scene(c,"notebook"+index,...pages[index]);
+          s.notebook=true;
+          L.memory(c,"notebook"+index,{kind:"life",title:pages[index][0],head:mate+" · "+c.year,text:pages[index].slice(1).join(" ")});
+        }
+      }
+    }
     if(!ml||g.post) return;
     if(c.league.day===1) scene(c,"opening","Opening Day","The tunnel goes quiet.","The field opens up. Number "+c.p.num+" gets the first introduction of spring.");
     scene(c,"telecast","The broadcast booth","The camera finds "+c.p.name+" in the dugout.",mate+" points out the red light. You wave at the wrong camera.");

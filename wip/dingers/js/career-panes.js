@@ -129,6 +129,7 @@
   function skills(car) {
     const tree = L.skillTree(car), first = tree.points ? tree.branches.findIndex((b) => b.nodes.some((n) => n.available)) : -1;
     return `<section class="cr-tree" id="skillTree"><h3 class="cr-h3">Skill tree · ${tree.points} available</h3>
+      <progress aria-label="Skill points earned" max="18" value="${tree.points+(car.skills||[]).length}"></progress>
       <p class="cr-note">${tree.next ? `Next point at ${tree.next} featured games. You’ve finished ${car.n}.` : "All 18 points earned."} Advanced paths open at 80 games. Spend up to 18 points across 30 skills. Ratings top out at 80 (Speed at your own ceiling), and a maxed skill can't take a point. Your live swing stays the same.</p>
       ${tree.branches.map((b,i)=>fold("skill"+i,b.title,b.nodes.filter(n=>n.done).length+" of "+b.nodes.length+" learned"+(tree.points&&b.nodes.some(n=>n.available)?" · ready":""),`<div class="cr-grid2">${b.nodes.map(n=>`<button class="cr-opt${n.locked && !n.done ? " is-locked" : ""}" data-a="learn" data-v="${n.id}" ${n.available ? "" : "disabled"}>
         <b>${n.name} · ${Math.round(n.value)}</b><small>${n.detail}</small>
@@ -187,6 +188,7 @@
     const opt = car.svc < 5 && car.level !== "COL" ? ` Minor league options left: ${car.options == null ? 3 : car.options} (each one lets the club send you down without losing you).` : "";
     if (!c) return car.level === "COL" ? "" : `<h3 class="cr-h3">Pay</h3><p class="cr-note">${car.mlDeal ? "Minor league deal" : "Minor league salary"}: ${cash(C.SALARY[car.level])} a season.${car.draft && car.draft.bonus && !car.mlDeal ? ` Signing bonus: ${C.money(car.draft.bonus)}.` : ""}${opt}</p>`;
     return `<h3 class="cr-h3">Contract</h3><dl class="cr-bio ds-contract"><div><dt>Club</dt><dd>${esc(clubFull(c.club))}</dd></div><div><dt>Salary</dt><dd>${C.money(c.salary)} a year</dd></div>
+      ${c.left>0 && c.salary>0?`<div><dt>Base pay · remaining seasons</dt><dd>${C.money(c.salary*c.left)} before tax, including this full season</dd></div>`:""}
       <div><dt>Years left</dt><dd>${c.left}${c.years > 1 ? ` of ${c.years}` : ""}</dd></div>${c.role ? `<div><dt>Role</dt><dd>${esc(c.role)}</dd></div>` : ""}
       ${(c.inc || []).length ? `<div><dt>Bonuses</dt><dd>${c.inc.map((x) => `${esc(x.t)}: ${C.money(x.pay)}`).join("; ")}</dd></div>` : ""}</dl>
       <p class="cr-note">${car.svc < 3 ? `Near the league minimum until arbitration, ${3 - car.svc} season${3 - car.svc === 1 ? "" : "s"} away.` : car.svc < 5 ? `Arbitration years. Free agency after ${5 - car.svc} more season${5 - car.svc === 1 ? "" : "s"}.` : "Free agency is open to you whenever a contract runs out."}${opt}</p>`;
@@ -396,7 +398,14 @@
       bg.addColorStop(0,"#091427"); bg.addColorStop(.6,ink); bg.addColorStop(1,"#091427");
       g.fillStyle=bg; g.fillRect(0,0,1080,1350);
       g.fillStyle="#05132688"; g.fillRect(0,0,1080,1350);
-      g.strokeStyle=trim; g.lineWidth=5; g.strokeRect(36,36,1008,1278);
+      const foil=g.createLinearGradient(0,0,1080,1350);
+      const palette=(m?.level||car.level)==="MLB"?["#af7029","#fff4b6","#d49539","#fff9de"]:["#6ca2cc","#ecffff","#80accb","#def5ff"];
+      palette.forEach((color,i)=>foil.addColorStop(i/3,color));
+      g.strokeStyle=foil; g.lineWidth=9; g.strokeRect(36,36,1008,1278);
+      g.lineWidth=2; g.strokeRect(51,51,978,1248);
+      for(const x of [72,1008]) for(const y of [72,1278]){
+        g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle=foil;g.fillRect(-9,-9,18,18);g.restore();
+      }
       line("D I N G E R S   /   "+(m?.y || car.year),125,40,trim);
       line((m?.title || C.LV[car.level].name).toUpperCase(),222,78);
       // A back-of-jersey illustration in the colors at the time of the milestone.

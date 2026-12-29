@@ -294,12 +294,18 @@
       return true;
     }).slice(0,64);
   }
-  function post(car, o) {
+  function post(car, o, fallback=false) {
     const F = car.feed || (car.feed = []);
     if (K) o = Object.assign({}, o, { t: K.tidy(o.t) });
     const key = wording(o.t);
     if (!key || F.some(p=>wording(p.t)===key || (o.template && o.template===p.template))) return false;
-    const p = Object.assign({ id: "post-"+(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o);
+    // Keep a bounded history beyond the visible feed. Don't discard decisions.
+    const history = Array.isArray(car.pressHistory) ? car.pressHistory : (car.pressHistory=[]);
+    const fingerprint = Math.floor(rng("copy|"+key)()*4294967296);
+    if (!fallback && !o.act && history.includes(fingerprint)) return false;
+    history.push(fingerprint);
+    if(history.length>640) history.shift();
+    const p = Object.assign({ id: "post-" +(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o);
     p.likes = Math.max(0, Math.round(Number(p.likes) || 0));
     F.unshift(p);
     if (F.length > 64) F.length = 64;
@@ -462,6 +468,53 @@
     if (g.ace && L.hr) reaction({ who: `@${P.ace.name.replace(/\s+/g, "")}`, kind: "rival", t: "Wind was blowing out. Everybody saw it.", likes: 120, act: [["embrace", "Embrace the rivalry", "Fire back"], ["ignore", "Leave it", "Let the bat talk"]] }, ["Fine. I watched the replay. Once.", "Already circled our next matchup.", "I’m muting every single one of you until tomorrow."]);
     if (P.roomie && r() < 0.18 && car.level !== "COL") reaction({ who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) }, ["We found the missing batting glove. In the freezer. No further questions.", "Lost the remote. We’re watching film on a phone balanced on two cleats.", "The scouting report is color coded. The laundry is all pink.", "Our room has two beds and six bats. Guess who gets the floor."]);
     if (r() < 0.08 && car.level !== "COL") post(car, { who: h("biz"), kind: "biz", t: `Anyone who hits a homer tonight eats free. ${nm(car)}, we're looking at you.`, likes: 25 });
+    // A local scorekeeper writes from the actual box when regular voices run dry.
+    if (!car.feed[1] || car.feed[1].n!==car.n) {
+      const facts = [
+        g.walkoff && "I was halfway down the aisle when the winning run crossed. I’m never leaving early again.",
+        L.hr && g.hrDist && `My tape measure stops at 25 feet. I’m going to need help with that ${g.hrDist}-footer.`,
+        L.hr && `I circled the homer in red. The rest of my scorebook is pencil.`,
+        L.h>=2 && `I ran out of space for the hits next to ${nm(car)}. I’m writing in the margins now.`,
+        L.h===0 && "No hits in that line. Still wore the jersey all the way home.",
+        L.k>=2 && "I could hear the catcher’s mitt from the last row. Tough night to hit.",
+        g.won ? "The whole train home knew the score before we got on." : "Stayed for the last out. That’s the deal.",
+        g.home ? "The usher knows my order now." : "Watching on the road feed feels like sitting at the wrong family reunion."
+      ].filter(Boolean);
+      const data = [`${nm(car)} against ${g.opp} · ${L.h} H, ${L.hr} HR.`,
+        `${g.us}–${g.them} against ${g.opp}. I kept the ticket.`,
+        `Game ${g.n??car.n} in the book. ${nm(car)} went ${L.h} for ${L.ab}.`,
+        `${g.opp} series, ${car.year}. I’ll remember that ${g.us}–${g.them} final.`];
+      const start=Math.floor(rng(car.seed+"|ink|"+car.n)()*facts.length);
+      for(let j=0;j<facts.length*data.length;j++){
+        const t=facts[(start+j)%facts.length]+" "+data[(car.n+Math.floor(j/facts.length))%data.length];
+        if(post(car,{who:"@PencilAndPaper",kind:"fan",t,likes:Math.round(12+car.fans)})) break;
+      }
+    }
+    // Analyst notes use scoring context and the season line, never invented plays.
+    if(car.feed[1]?.n!==car.n && car.season?.stats){
+      const stats=car.season.stats;
+      const notes=[
+        L.t && `A triple against ${g.opp}. That’s three bases on one swing.`,
+        L.d && `${L.d} double${L.d===1?"":"s"} against ${g.opp}. Gap power travels.`,
+        L.bb && `${nm(car)} took ${L.bb} walk${L.bb===1?"":"s"} against ${g.opp}. Keep an eye on the on-base column.`,
+        L.rbi && g.us && `${nm(car)} drove in ${L.rbi} of the team’s ${g.us} against ${g.opp}.`,
+        L.hr && stats.hr && `${stats.hr} homers this season for ${nm(car)} after today’s game against ${g.opp}.`,
+        L.h>=2 && `${g.opp} allowed ${L.h} hits to ${nm(car)} alone.`,
+        L.k===0 && L.pa>=3 && `${L.pa} plate appearances without a strikeout against ${g.opp}.`,
+        Math.abs(g.us-g.them)===1 && `One run separated these teams. ${nm(car)} reached on ${L.h} hits and ${L.bb} walks against ${g.opp}.`,
+        L.sb && `${nm(car)} stole ${L.sb} against ${g.opp}. The running game deserves a line too.`,
+        L.h && stats.h && `After facing ${g.opp}, ${nm(car)} has ${stats.h} hits in ${stats.ab} at-bats this season.`
+      ].filter(Boolean);
+      for(const t of notes) if(post(car,{who:"@DiamondLedger",kind:"analyst",t,likes:Math.round(23+car.fans)}))break;
+    }
+    if(car.feed[0]?.n!==car.n){
+      // Even a long run of identical box scores gets a reaction. Recycle only
+      // when all new candidates failed, keeping the visible feed unique.
+      for(let i=0;i<STANDS.length;i++){
+        const t=STANDS[(car.n+i)%STANDS.length];
+        if(post(car,{who:"@BackRow",kind:"fan",t,likes:18},true)) break;
+      }
+    }
     if (car.feed[0]?.n===car.n && !(car.feed.slice(0,12).some(x=>x.act && !x.done))) {
       const msg = car.feed.find(x=>x.n===car.n && x.kind==="fan" && !x.act);
       if (msg) msg.act = [["like","Like","Send a heart"],["thank","Say thanks","Acknowledge the fans"]];
@@ -605,6 +658,9 @@
     { id: "academy", cat: "comm", name: "Open a free youth academy", cost: 1500000, kind: "once", lv: 6, note: "Free coaching every summer. Fans and reputation rise." },
     { id: "cm-scholar", cat: "comm", name: "A scholarship program", cost: 400000, kind: "once", lv: 6, note: "Ten scholarships a year, for good. The Hall of Fame voters notice" },
     // legacy: what a big league fortune is for. Each one counts toward Leadership and the Hall of Fame
+    { id: "lg-travel", cat:"legacy", name:"Travel fund for minor league families",cost:1800000,kind:"once",lv:6,note:"Bring families to road games. +2 Leadership",dev:{lead:2}},
+    { id: "lg-lights", cat:"legacy", name:"Night baseball across the county",cost:8500000,kind:"once",lv:6,note:"Light six community diamonds. +3 Leadership",dev:{lead:3}},
+    { id: "lg-lab", cat:"legacy", name:"Regional sports medicine center",cost:18000000,kind:"once",lv:6,note:"Free rehab for injured prospects. +4 Leadership",dev:{lead:4}},
     { id: "lg-youth", cat: "legacy", name: "A youth field in your hometown", cost: 5000000, kind: "once", lv: 6, note: "Lights, a scoreboard, free leagues every summer. +3 Leadership", dev: { lead: 3 } },
     { id: "lg-college", cat: "legacy", name: "An endowed scholarship at your college", cost: 12000000, kind: "once", lv: 6, note: "Forty students a year, forever. +3 Leadership", dev: { lead: 3 } },
     { id: "lg-complex", cat: "legacy", name: "A training complex for your old club's prospects", cost: 25000000, kind: "once", lv: 6, note: "Cages, a weight room, a dorm with real mattresses. +4 Leadership", dev: { lead: 4 } },
@@ -652,7 +708,7 @@
     if (id === "cm-appear") { H.fans(3); H.form(-0.03); H.news(`${nm2} spent a morning at a school assembly, answered 41 questions, and was asked twice if they know the mascot personally.`, "home"); }
     if (id === "cm-field") { trophy(car, "donor"); H.fans(5); car.flags.field = 1; memory(car, "field", { kind: "life", title: "Your name on the gate", head: `${K.COL[car.college].name} unveils ${nm2} Field`, text: "New lights, new dugouts, and a plaque by the gate. The current team wore your old number in warm-ups.", gold: true }); H.news(`${K.COL[car.college].name} unveils its renovated ballpark. The sign over the gate has ${nm2}'s name on it.`, "big"); }
     if (id === "cm-scholar") { car.flags.scholar = 1; H.fans(5); H.news(`${nm2} has funded ten scholarships a year at ${K.COL[car.college].name}, for good. The first recipients are a catcher and a cellist.`, "big"); }
-    if (id.startsWith("lg-")) { const it2 = SHOP.find((x) => x.id === id), L2 = car.legacy || (car.legacy = []); L2.push(id); H.fans(4); trophy(car, "legacy"); memory(car, id, { kind: "life", title: it2.name.replace(/^An? /, "").replace(/^./, (c) => c.toUpperCase()), head: { "lg-youth": `${nm2} Field opens${car.p.town ? ` in ${car.p.town}` : ""}`, "lg-college": `The ${nm2} Scholars at ${K.COL[car.college].name}`, "lg-complex": `The ${nm2} Training Complex`, "lg-found": `The ${nm2} Foundation` }[id], text: { "lg-youth": "Opening day: four hundred kids, one ceremonial first pitch, and a very proud mother in the front row.", "lg-college": "The first class wrote you letters. You kept every one.", "lg-complex": "A cage named after your first hitting coach. A weight room named after nobody, because the strength coach insisted.", "lg-found": "A board, a mission, and a promise that it outlasts the career by a long way." }[id], gold: true }); H.news(`${nm2} announces ${it2.name.toLowerCase().replace(/^an? /, "a ")}: ${K.money(it2.cost)}.`, "big", "sunny"); }
+    if (id.startsWith("lg-")) { const it2 = SHOP.find((x) => x.id === id), L2 = car.legacy || (car.legacy = []); L2.push(id); H.fans(4); trophy(car, "legacy"); memory(car, id, { kind: "life", title: it2.name.replace(/^An? /, "").replace(/^./, (c) => c.toUpperCase()), head: { "lg-travel":"Seats behind the dugout","lg-lights":"Six first pitches","lg-lab":"Open to everyone", "lg-youth": `${nm2} Field opens${car.p.town ? ` in ${car.p.town}` : ""}`, "lg-college": `The ${nm2} Scholars at ${K.COL[car.college].name}`, "lg-complex": `The ${nm2} Training Complex`, "lg-found": `The ${nm2} Foundation` }[id], text: { "lg-travel":"The first flight lands in time for a debut.","lg-lights":"The timers click on at dusk. Nobody has to call the game for darkness.","lg-lab":"The first patient walks out carrying a throwing program and a bill for zero dollars.", "lg-youth": "Opening day: four hundred kids, one ceremonial first pitch, and a very proud mother in the front row.", "lg-college": "The first class wrote you letters. You kept every one.", "lg-complex": "A cage named after your first hitting coach. A weight room named after nobody, because the strength coach insisted.", "lg-found": "A board, a mission, and a promise that it outlasts the career by a long way." }[id], gold: true }); H.news(`${nm2} announces ${it2.name.toLowerCase().replace(/^an? /, "a ")}: ${K.money(it2.cost)}.`, "big", "sunny"); }
     if (id === "eq-signature") { car.flags.signature = 1; H.news(`${nm2}'s signature equipment line drops tomorrow. The batting gloves come in "${K.teamFor(car, car.level).name || "team"} colors" and "extremely gold."`, "story"); }
     return true;
   }

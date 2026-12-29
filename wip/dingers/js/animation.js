@@ -419,6 +419,14 @@
       q.tHand=V.add(q.tHand,[0,.16*gather,.06*gather]);
       q.footL[1]+=(stretch?.05:.21)*slot*lift;
       q.footL[0]+=.14*slot*lift;
+      // Six gathered deliveries. Differences vanish by foot strike.
+      const family=((ab?.velo||90)+(ab?.kind?.length||0)+(ab?.ph==="L"?3:0))%6;
+      const gatherStyle=lift*(1-sm((w-.53)/.20))*(stretch?.36:1);
+      const height=[.04,-.14,.23,.1,-.08,-.21][family]*gatherStyle;
+      q.footL[1]+=height;
+      q.fyL+=gatherStyle*[.08,-.04,.14,-.12,.02,.06][family];
+      const set=[0,height*.65,.06*gatherStyle];
+      q.gHand=V.add(q.gHand,set); q.tHand=V.add(q.tHand,set);
       q.gHand=V.add(q.gHand,[.11*slot*lift,.23*slot*lift,0]);
       q.chestYaw+=lift*(stretch?.28:style);
       q.head-=lift*(stretch?.28:style);
@@ -451,7 +459,13 @@
       const finish=sm((st.swing-.51)/.49);
       const loft=st.bb?.ground ? -.68 : st.bb?.hr ? .48 : st.hit ? .07 : -.33;
       q.hand=[q.hand[0],q.hand[1]+finish*loft,q.hand[2]];
-      q.el+=loft*finish*19; q.lean-=loft*finish*.18;
+      q.el+=loft*finish*19;
+      // The hitter extends through away pitches and turns sooner inside.
+      const location=clamp(ab.pitch?.x||0,-1,1)*(ab.bh==="L"?-1:1);
+      const turn=finish*(1-sm((st.swing-.85)/.15));
+      q.chestYaw+=turn*(location*.09+(st.hit?.03:-.06));
+      q.az+=turn*location*5;
+      q.tilt+=turn*(st.bb?.ground?.065:-.025); q.lean-=loft*finish*.18;
       // Keep eyes down through impact. Let the barrel trail the hands briefly
       // on contact, then recover before the finish, including in slow motion.
       q.nod=lerp(q.nod||0,-loft*.47,finish);

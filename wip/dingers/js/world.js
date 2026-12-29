@@ -172,6 +172,14 @@
     // a day game is lit by the sun, high and a little behind third, with a blue sky filling the shadows
     Object.assign(this.light, this.light0, { day: style === "day" ? 1 : 0 });
     if (style === "day") Object.assign(this.light, { dir: V.norm([-0.35, -0.9, 0.25]), col: [2.7, 2.55, 2.3], col2: [0.75, 0.88, 1.1], sky: [0.38, 0.5, 0.68], gnd: [0.2, 0.15, 0.09], fog: [0.5, 0.6, 0.72], fogD: 0.0004 });
+    if(style!=="day"){
+      // Colored light from the skyline, cool haze over water, clear desert air.
+      const lake=["harbor","bay","lakeside"].includes(id);
+      this.light.fogD*=lake?1.14:id==="canyon"?.83:1;
+      this.light.sky=V.lerp(this.light.sky,this.light.horizon,.085);
+      this.light.gnd=V.add(this.light.gnd,V.mul(this.light.horizon,.065));
+    }
+    this.seating=null;
     const old = new Set(this.outfield), gl = this.r.gl, keep = new Set(Object.values(this.m));
     this.items = this.items.filter((it) => !old.has(it));
     const textures = new Set();
@@ -1681,8 +1689,8 @@ return [o, V.cross(Y, Z), Y, Z];
     { const a = V.sub(neck, V.mul(u, 0.1)), b = V.add(V.add(head, V.mul(us, -0.2)), V.mul(hfs, -0.07)), Y = V.sub(b, a), d = V.norm(Y), z0 = V.norm(V.add(f, hfwd)), X = V.norm(V.cross(d, z0)), Z = V.cross(X, d);
       frame(this.neck, a, V.mul(X, 0.196), Y, V.mul(Z, 0.2)); } // it turns half as far as the head does
     // Keep the skull, hairline and ears together as proportions vary across the roster.
-    const width = this.look.faceWidth ?? 0.288;
-    const height = this.look.faceHeight ?? 0.45;
+    const width = (this.look.faceWidth ?? 0.288) * ([1,1.04,.97,1.01][this.look.profile]||1);
+    const height = (this.look.faceHeight ?? 0.45) * ([1,.982,1.018,.995][this.look.profile]||1);
     frame(this.head, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     if (this.hair) frame(this.hair, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.86 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
@@ -1936,7 +1944,8 @@ return [o, V.cross(Y, Z), Y, Z];
     this.homeWall = { wall: team.wall, ivy: team.ivy }; this.paintWall();
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
-    const mine = { build:c.face?.build, inches:c.face?.height, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0] }; // your own face and build, at bat or (c.you: which fielder) in the field
+    const profile = ["classic","broad","long","high"].indexOf(c.face?.profile);
+    const mine = { profile: profile<0?undefined:profile, build:c.face?.build, inches:c.face?.height, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0] }; // your own face and build, at bat or (c.you: which fielder) in the field
     this.batter = new Person(this, top ? this.lookFor(opp, false, {
       helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
     }) : this.lookFor(team, true, {
@@ -1988,9 +1997,10 @@ return [o, V.cross(Y, Z), Y, Z];
      until the catch). A runner who is put out goes to the next base and then leaves the field. */
   const {BASES, LEAD, along, roundBag, baseStride, dugout, planRuns}=root.DingersRunning;
   // the same head, smiling a little or shouting for joy: eight steps between the two, each made the first time it is needed
-  SP.joyHead = function (k) {
-    const n = Math.round(clamp(k, 0, 1) * 8); if (!n) return this.m.head;
-    const all = this.m.joy || (this.m.joy = []), v = n / 8; return all[n] || (all[n] = this.r.mesh(headGeo(132, 104, { smile: 0.14 + 0.86 * v, open: sm((v - 0.3) / 0.7) })));
+  SP.joyHead = function (k, profile=0) {
+    const n = Math.round(clamp(k, 0, 1) * 8); if (!n && !profile) return this.m.head;
+    const all = this.m.joy || (this.m.joy = []), v = n / 8; const index = profile*9+n;
+    return all[index] || (all[index] = this.r.mesh(headGeo(profile ? 88 : 132, profile ? 72 : 104, { profile, smile: 0.14 + 0.86 * v, open: sm((v - 0.3) / 0.7) })));
   };
   SP.placeRunners = function (on) {
     this.runPlan = null; this.runKey = null;
@@ -2532,14 +2542,18 @@ return [o, V.cross(Y, Z), Y, Z];
     F.on = !!C && !!name && name !== "plate" && name !== "pitch" && !st.noFans; if (!F.on) return F;
     // Use the existing low-poly fans farther into the wide shots, within the same vertex budget.
     const wide = name === "home" || name === "celebrate";
-    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : wide ? 10 : 15, budget: name === "fans" ? (this.eco ? 3.2e5 : 8.4e5) : (this.eco ? 2e5 : 4.2e5), fine: this.eco ? 0.5 : 1, last: F.key });
+    const W = Math.max(1, this.r.W), H = Math.max(1, this.r.H), pick = C.choose(this.seating ||= this.items.filter((it) => it.seats), this.cam, H, W / H, { from: this.eco ? 26 : wide ? 10 : 15, budget: name === "fans" ? (this.eco ? 3.2e5 : 8.4e5) : (this.eco ? 2e5 : 4.2e5), fine: this.eco ? 0.5 : 1, last: F.key });
     F.size = pick.size;
     const cut = !F.shot || F.shot !== this.shotState; F.shot = this.shotState; F.from = cut || !(F.from < 1e5) ? pick.from : Math.max(pick.from, lerp(F.from, pick.from, 0.12)); // when room runs out mid-move, sit them down gently
     if (F.key !== pick.key) { F.key = pick.key; F.lists = pick.lists; F.keys = [0, 1, 2].map((i) => pick.key + ":" + i); }
     F.look = ball || (st.mode === "play" ? P(0, 25, 4) : P(0, 120, 8));
     const s = this.shotState, calm = st.reducedMotion;
     const b = s.beats && s.beats[this.beat().i], ease = (v, to, k) => (calm ? 0 : cut || F.beatNo !== b ? to : lerp(v, to, k)); // a cut lands on people already on their feet
-    F.tense = ease(F.tense, (b && b.tense) || s.tense || 0, 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = this.homerFx?.reach || null; F.beatNo = b;
+    const ab=this.ab;
+    const close=ab && Math.abs(ab.us-ab.them)<=1;
+    const pressure=close && st.mode==="play" && !st.bb ?
+      (ab.s===2?.26:0)+(ab.b===3?.15:0)+(ab.runners?.[2]?.32:ab.runners?.[1]?.19:0) : 0;
+    F.tense = ease(F.tense, Math.max((b && b.tense) || s.tense || 0,pressure), 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = this.homerFx?.reach || null; F.beatNo = b;
     F.beat = this.time * 2; F.opp = this.oppA;
     // people with somewhere to be: the reserves along both dugout rails, and vendors working the stairs
     const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: this.railOn && !side ? 0 : 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
@@ -2921,7 +2935,7 @@ return [o, V.cross(Y, Z), Y, Z];
       }
       const near = distance * Math.tan(this.cam.fov * D2R / 2) < (st.quality < 1 ? 9 : 16); // how big he is on screen
       if (player.near !== near) { player.near = near; for (const it of player.drawables) { const m = it.fine || it.mesh; if (m.lo) { it.fine = m; it.mesh = near ? m : m.lo; } } }
-      player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.joyHead(distance < 34 ? player.head.mat.p?.[0] || 0 : 0);
+      player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.joyHead(distance < 34 ? player.head.mat.p?.[0] || 0 : 0, Math.abs(Math.round(player.look.profile ?? player.look.face ?? ((player.look.faceWidth ?? .288)*1000)))%4);
       // Keep hands and ball positions current. Only stagger distant cloth updates.
       if(distance<(this.eco?95:170) || this.play || player.fs?.vk>.01 || player.role!=="field" || !player.sculptSig ||
          ((this.clothFrame+this.people.indexOf(player))%2===0)) player.sculpt(player.joints);

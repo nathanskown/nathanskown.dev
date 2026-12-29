@@ -35,6 +35,12 @@
   // Two tabs open at once: before writing, take in anything another tab has saved since, so neither one's games are lost.
   // Finished days, records and streaks are kept from both; settings are whichever was changed last.
   const better=(a,b,k)=>!object(a) ? b : !object(b) || (a[k]||0)>=(b[k]||0) ? a : b;
+  // A high score and the longest ball can belong to different rounds.
+  function combineRecords(a,b) {
+    const points=better(a,b,"best"), distance=better(a,b,"far");
+    if(!object(points)||!object(distance)||points===distance) return points;
+    return {...points,far:distance.far,...(distance.marker||points.marker ? {marker:distance.marker} : {})};
+  }
   function absorb(other) {
     if(!object(other))return;
     if(object(other.days)) for(const [key,day] of Object.entries(other.days)){
@@ -42,8 +48,8 @@
       if(!store.days[key] || (day.done && !store.days[key].done))store.days[key]=day;
     }
     if(Number.isFinite(other.bestStreak))store.bestStreak=Math.max(store.bestStreak||0,other.bestStreak);
-    if(object(other.derbyParks)) for(const [id,b] of Object.entries(other.derbyParks))store.derbyParks[id]=better(store.derbyParks[id],b,"best");
-    if(object(other.derby))store.derby=better(store.derby,other.derby,"best");
+    if(object(other.derbyParks)) for(const [id,b] of Object.entries(other.derbyParks))store.derbyParks[id]=combineRecords(store.derbyParks[id],b);
+    if(object(other.derby))store.derby=combineRecords(store.derby,other.derby);
     if(object(other.derbyDay) && (!store.derbyDay || other.derbyDay.key>=store.derbyDay.key))
       store.derbyDay=store.derbyDay && store.derbyDay.key===other.derbyDay.key ? better(store.derbyDay,other.derbyDay,"best") : other.derbyDay;
     // each finished game adds one to the record, so the copy with more games is the later one

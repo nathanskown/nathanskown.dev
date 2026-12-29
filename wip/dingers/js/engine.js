@@ -839,6 +839,11 @@
       float folds=sin(vU.y*58.+sin(vU.x*18.)*1.8);
       float crease=.014+.035*exp(-abs(vU.y-.29)*15.)+.029*exp(-abs(vU.y-.7)*22.);
       base*=1.+folds*crease*(1.-smoothstep(.005,.04,fwidth(vU.y)));
+      // Offset rows of perforations disappear before they can alias.
+      vec2 knit=vU*vec2(132.,96.);
+      float meshFade=1.-smoothstep(.24,.76,length(fwidth(knit)));
+      knit.x+=.5*mod(floor(knit.y),2.);
+      base*=1.-.105*meshFade*(1.-smoothstep(.08,.28,length(fract(knit)-.5)));
       spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
@@ -903,6 +908,7 @@
       float fade=1.-smoothstep(.3,1.4,length(fwidth(pore)));
       float patina=vn(pore*.09);
       c*=vec3(1.,.95,.92)*(.86+.22*patina+.18*fade*(vn(pore)-.5));
+      c+=vec3(.05,.029,.012)*fade*smoothstep(.58,.84,patina);
       c+=vec3(.16,.092,.046)*pow(max(dot(N,H1),0.),32.)*(.4+patina);
     }
     if(uSurf==4){ vec3 T=normalize(vec3(0.,-1.,0.)+N*N.y); T=normalize(T+vec3(.25,0.,.25)*(vn(vU*vec2(260.,9.))-.5)); float th=dot(T,H1), tb=dot(T,H2); // each strand shines across its length, not at a point

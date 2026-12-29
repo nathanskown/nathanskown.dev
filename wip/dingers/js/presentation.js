@@ -74,7 +74,28 @@
     return { total, average:bombs.length?Math.round(total/bombs.length):0,
       gold:bombs.filter(d=>d.gold).length };
   }
-  const api = { highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
+  // Keep scoring separate from the stories told on the scorecard.
+  function roundCall(dist, gold, streak, best) {
+    if (gold) return "Gold! +2";
+    if (dist>best && best>0) return "New best!";
+    if (dist>=475) return "Into orbit!";
+    if (streak>=3) return streak+" straight!";
+    return dist>=450?"Moonshot":dist>=430?"Upper deck power":dist>=400?"Crushed!":"Gone!";
+  }
+  function pitchingNotes(log){
+    const pitches=log.filter(e=>e.ab?.top && e.ab.pitch && e.res);
+    if(!pitches.length) return "";
+    const swings=pitches.filter(e=>e.inp?.action==="swing");
+    const misses=swings.filter(e=>["SW","K"].includes(e.res.kind));
+    const opening=pitches.filter(e=>!e.ab.b&&!e.ab.s);
+    const first=opening.filter(e=>!["B","BB"].includes(e.res.kind)).length;
+    const hardest=pitches.reduce((n,e)=>Math.max(n,e.res.ev||0),0);
+    const mix=new Set(pitches.map(e=>e.ab.pitch.t));
+    const note=mix.size===1 && pitches.length>=5?"Try changing speeds the second time through.":opening.length>=3 && first*2<opening.length?"Try starting closer to the zone.":"";
+    return [opening.length && first+"/"+opening.length+" first-pitch strikes",swings.length && misses.length+" whiffs on "+swings.length+" swings",
+      hardest && "Hardest allowed "+Math.round(hardest)+" mph",note].filter(Boolean).join(" · ");
+  }
+  const api = { roundCall, pitchingNotes, highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
   if (typeof module !== "undefined") module.exports = api;
   else root.DingersPresentation = api;
 })(typeof self === "undefined" ? this : self);
