@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-30T05:52:39+00:00",
+ "updated": "2026-12-30T16:44:34+00:00",
  "items": [
+  {
+   "at": "2026-12-30T14:58:08+00:00",
+   "msg": "Add pitch practice and highlight cards, extend Career milestones, contracts and retrospectives"
+  },
   {
    "at": "2026-12-30T05:06:08+00:00",
    "msg": "Animate Dingers celebrations, ballpark staff, player signatures and sliding clay"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-28T01:06:07+00:00",
    "msg": "Dingers Career: newspaper lead skips story-card lines"
-  },
-  {
-   "at": "2026-12-28T00:29:03+00:00",
-   "msg": "Dingers Career: show STL/BOS for games already in progress too"
   }
  ]
 }
