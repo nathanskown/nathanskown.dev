@@ -183,7 +183,7 @@ export default {
     // private family archive (worker/family.js): every /family and /family-media answer, the login page and
     // redirects included, carries the no-index / no-store headers; nothing there is a static file
     const family = isFamilyPath(url.pathname);
-    // private quest tracker (worker/zombies.js): the same headers and the same rule
+    // quest tracker (worker/zombies.js): open but unlisted, so it carries the same no-index / no-store headers
     const quests = isZombiesPath(url.pathname);
 
     const moved = canonicalRedirect(url);

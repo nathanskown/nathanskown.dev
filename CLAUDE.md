@@ -51,8 +51,8 @@ The owner is not a programmer: explain changes in plain words, one sentence each
   begun: edit the jam list only by adding a new era that starts tomorrow (`JAM_ERAS` in `js/sim.js`).
   Career's optional online backup (`js/career-sync.js`, `worker/dingers-career.js`) follows the study sync's rule: the server only
   gets locked data, never the code, the key or a readable career. It shares `worker/study.js`, so run both tests after changing that.
-- **Exception: the private quest tracker (`/zombies/`, `worker/zombies.js`, `worker/zombies-page.js`)** is a locked page like the
-  family archive, with its own password. Never link or name it on a public page. Its quest list is `worker/zombies-quests.json`,
+- **Exception: the quest tracker (`/zombies/`, `worker/zombies.js`, `worker/zombies-page.js`)** is open to anyone with the link
+  (no password, owner's choice) but unlisted: noindex, and never linked or named on another page unless the owner asks. Its quest list is `worker/zombies-quests.json`,
   copied from the Call of Duty Wiki page named in that file, never from memory. Never change a quest's `id`: saved progress
   is tied to it. Progress stays in the visitor's browser, plus a cookie copy because Safari can clear the first after a week.
 - Classic Terminal only: black background, glowing monospace text: **IBM Plex Mono** for text, **VT323** for big numbers and headlines.

@@ -1,4 +1,4 @@
-// The quest tracker's pages (worker/zombies.js checks the login before sending PAGE). The quest list is
+// The quest tracker's page (sent by worker/zombies.js). The quest list is
 // zombies-quests.json; the script saves progress in the visitor's browser. No backticks inside PAGE.
 
 const HEAD = `<!doctype html>
@@ -7,9 +7,10 @@ const HEAD = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="A checklist of every Call of Duty Zombies main quest. Progress is saved in your own browser.">
 `;
 
-const NAV = `<div class="site-nav"><a href="/">← nathanskown.dev</a><form method="post" action="/zombies/logout"><button type="submit">Log out</button></form></div>`;
+const NAV = `<div class="site-nav"><a href="/">← nathanskown.dev</a></div>`;
 
 export const PAGE = String.raw`<title>Zombies Main Quest Tracker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -145,8 +146,7 @@ footer p { margin: 0; max-width: 70ch; }
   .quest-name { flex: 1 1 auto; padding: 10px 0; }
   .field input[type=date], .field input[type=text], .panel textarea { font-size: 16px; min-height: 44px; }
 }
-.site-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.site-nav form { margin: 0; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
 </style>
 
@@ -639,26 +639,4 @@ footer p { margin: 0; max-width: 70ch; }
 
 export function renderTracker() {
   return HEAD + `<meta name="qt-copy" content="/zombies/copy">\n` + PAGE.replace("</style>", "body { margin: 0; }\n</style>\n</head>\n<body>").replace("<!--SITE-NAV-->", NAV) + "\n</body>\n</html>";
-}
-
-// error is always one of the fixed sentences in worker/zombies.js
-export function renderLogin({ ready = true, error = "" } = {}) {
-  const css = /<style>[\s\S]*?<\/style>/.exec(PAGE)[0];
-  const form = ready
-    ? `<form method="post" action="/zombies/login" class="panel">
-<label for="pw">Password</label>
-<input id="pw" name="password" type="password" autocomplete="current-password" required autofocus${error ? ' aria-describedby="err"' : ""}>
-${error ? `<p class="notice" id="err" role="alert">${error}</p>` : ""}
-<button type="submit" class="primary">Continue</button>
-<p class="lede">You'll stay signed in on this device for 90 days.</p>
-</form>`
-    : `<p class="lede">Not available yet.</p>`;
-  return HEAD + `<title>Private</title>
-${css}
-<style>body{margin:0}main{max-width:380px;margin:12vh auto 0;display:grid;gap:18px}#pw{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:8px}main button{min-height:44px}</style>
-</head>
-<body>
-<main><a href="/">← nathanskown.dev</a><h1>Private</h1><p class="lede">Enter the password to continue.</p>${form}</main>
-</body>
-</html>`;
 }
