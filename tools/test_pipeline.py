@@ -663,10 +663,23 @@ def test_screen_year():
     check(d["period"][2] == 2025 and 2 not in d["rev"]["a"], "partial bank revenue is withheld")
 
 
+def test_quoted_premarket():
+    import check_freshness as cf
+    old = lambda story: cf.PREMARKET.findall(cf.REPORT_TIME.sub(" ", cf.own_words(story)))
+    title = "Stocks making the biggest moves premarket: Johnson & Johnson, Okta, NRG & more"
+    body = f'OKTA (Information Technology, +7.8%): "{title}" (CNBC). Also among the biggest moves: DDOG.'
+    check(not old({"body": body, "sources": [{"t": "CNBC: " + title}]}), "a quoted headline and its source may say premarket")
+    check(not old({"body": f'Megacaps rose. Roundup: "{title}".'}), "so may a quoted roundup")
+    check(old({"body": body + " Futures point lower."}), "the digest's own old wording beside a quote is still caught")
+    check(old({"lede": "Stocks are mixed in premarket trading."}) and old({"points": [{"lead": "What to know before the open"}]}),
+          "old wording in the digest's own writing is still caught")
+    check(old({"body": 'Traders call it "premarket" drift. OKTA: "Shares jump" (CNBC).'}), "a quoted word that isn't a headline is still caught")
+
+
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
     for t in (test_nasdaq_caps, test_screen_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
-              test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed):
+              test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed, test_quoted_premarket):
         t()
     print("all pipeline tests passed")

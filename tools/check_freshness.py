@@ -38,6 +38,9 @@ PREMARKET = re.compile(r"futures point|before the open|ahead of the open|pre-?ma
 # wording, so they're removed before PREMARKET is matched.
 REPORT_TIME = re.compile(r"\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+(?:before the open|after the close)|"
                          r"\breports?\s+(?:today\s+|tomorrow\s+)?(?:before the open|after the close)", re.I)
+# Headlines the digest quotes from the news (pipeline/jobs.py writes them as ': "Title" (Source)' or 'Roundup: "Title".').
+# They're someone else's words, so "premarket" in one doesn't make the digest's own writing out of date.
+QUOTED = re.compile(r': "[^\n]{1,130}?"(?= \([^)]+\)|\.)')
 PRIOR_LABEL = re.compile(r"""(>|['"])\s*prior close\s*(<|['"])""", re.I)
 FILLER = re.compile(r"no headline in our feed yet", re.I)
 
@@ -275,6 +278,15 @@ def check_quotes(clock, q, d, r):
                 "load live watchlist prices first, or label first paint 'prior close'")
 
 
+def own_words(v):
+    """The digest's own writing as one string: quoted news headlines and the source list are left out."""
+    if isinstance(v, dict):
+        return " | ".join(own_words(x) for k, x in v.items() if k != "sources")
+    if isinstance(v, list):
+        return " | ".join(own_words(x) for x in v)
+    return QUOTED.sub(": ", v) if isinstance(v, str) else ""
+
+
 def check_digest(clock, g, ed, d, src, r):
     page = "Digest"
     if "__error__" in g:
@@ -291,7 +303,7 @@ def check_digest(clock, g, ed, d, src, r):
         r.stale(page, f"Digest is dated {gdate}; today is {clock.today}", "check the digest job in refresh-finance")
 
     if clock.state in ("open", "post") and clock.minutes_since_open() > 75:
-        m = PREMARKET.findall(REPORT_TIME.sub(" ", words))
+        m = PREMARKET.findall(REPORT_TIME.sub(" ", own_words([story, auto.get("tone")])))
         if m:
             r.stale(page, f"auto story uses pre-market wording after the open: {', '.join(sorted(set(x.lower() for x in m)))} "
                           f"(written {fmt(upd)})",
