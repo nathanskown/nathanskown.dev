@@ -567,6 +567,63 @@
       for (const e of [a0, a1]) { const t = e * D2R; this.add(m.cube, this.dugRoof, M.trs(P(Math.sin(t) * 111.3, 55 + Math.cos(t) * 111.3, 3.05), -t, [0.5, 6.1, 13])); } // end walls
       for (let e = a0 + 3; e < a1; e += 3) { const t = e * D2R; this.add(m.tube, rail, segment(P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 0), P(Math.sin(t) * 105.6, 55 + Math.cos(t) * 105.6, 3.2), 0.12)); }
     }
+    // A fluted gold cup with a baseball finial. Both palms support the plinth.
+    const gold=[.94,.55,.105], rim=[1,.84,.42], onyx=[.036,.042,.069], cup=[];
+    const medal=(shape,x,y,z,color)=>cup.push(tint(xform(shape,M.trs([x,y,z],0,1)),color));
+    const cupBand=(lo,hi,y,h,color)=>medal(cyl(lo,hi,h,32,true),0,y-h*.5,0,color);
+    cupBand(.64,.6,.02,.19,onyx);
+    cupBand(.61,.61,.135,.055,rim);
+    cupBand(.45,.19,.27,.24,gold);
+    cupBand(.19,.18,.46,.18,rim);
+    cupBand(.19,.52,.72,.37,gold);
+    cupBand(.54,.54,.925,.055,rim);
+    medal(sphere(.29,20,14),0,1.11,0,rim);
+    for(let i=0;i<14;i++){
+      const a=i*TAU/14;
+      medal(cyl(.034,.021,.38,6),.48*Math.sin(a),.9,.48*Math.cos(a),gold);
+      medal(sphere(.045,7,5),.48*Math.sin(a),1.28,.48*Math.cos(a),rim);
+    }
+    this.prize=this.add(r.mesh(merge(cup)),mat({spec:.87,shin:48,emis:[.065,.032,.004]}),M.ident());
+    this.prize.hidden=true;
+    // Field-level media wells and a pair of relievers warming up in foul territory.
+    // Build each figure once. Only the camera head and throwing arm move.
+    this.sideline=[];
+    const ink=[.024,.032,.049], rigSteel=[.23,.27,.32], skin=[.55,.275,.15];
+    for(const [angle,job] of [[91,"tv"],[269,"photo"],[74,"arm"],[286,"arm"]]){
+      const a=angle*D2R, pos=P(102*Math.sin(a),55+102*Math.cos(a),0);
+      const arm=job==="arm", tv=job==="tv", y=arm?3:tv?2.98:1.9;
+      const yaw=Math.atan2(-pos[0],-pos[2]), base=[], moving=[];
+      const shirt=arm?[.64,.69,.74]:tv?ink:[.21,.28,.25];
+      const piece=(g,xyz,size,color,list=base)=>list.push(tint(xform(g,M.trs(xyz,0,size)),color));
+      const bar=(p,q,width,color,list=base)=>list.push(tint(xform(cyl(width,width,1,9,true),segment(p,q,1)),color));
+      piece(sphere(1,10,8),[0,y+.83,0],[.69,1.09,.44],shirt);
+      piece(sphere(1,9,8),[0,y+2.18,.1],[.34,.44,.36],skin);
+      piece(sphere(1,9,6),[0,y+2.47,.1],[.39,.22,.43],ink);
+      piece(box(1,1,1),[0,y+2.43,.53],[.59,.06,.34],ink);
+      for(const k of [-1,1]){
+        const knee=[k*.44,y*.5,tv?.16:arm?.28:1.32];
+        bar([k*.31,y+.18,0],knee,.255,arm?shirt:rigSteel);
+        bar(knee,[k*.52,.19,.1],.19,arm?shirt:rigSteel);
+        piece(box(1,1,1),[k*.52,.14,.28],[.43,.27,.83],ink);
+        if(!arm||k===1)bar([k*.48,y+1.51,0],[k*.32,y+1.75,.98],.155,shirt);
+      }
+      if(arm){
+        piece(sphere(1,9,7),[.32,y+1.75,1.06],[.33,.37,.2],[.19,.085,.041]);
+        bar([0,0,0],[0,-.55,.85],.16,shirt,moving);
+        bar([0,-.55,.85],[0,.23,1.52],.12,skin,moving);
+      }else{
+        if(tv)for(let k=0;k<3;k++)bar([0,y+1.65,1.25],[1.1*Math.sin(k*2.094),0,1.25+Math.cos(k*2.094)],.052,rigSteel);
+        piece(box(1,1,1),[0,0,0],tv?[.8,.76,1.23]:[.63,.43,.38],ink,moving);
+        bar([0,0,.16],[0,0,1.29],tv?.32:.218,tv?ink:[.82,.8,.71],moving);
+        bar([0,0,1.24],[0,0,1.37],tv?.34:.24,ink,moving);
+        bar([0,0,1.37],[0,0,1.39],tv?.27:.19,[.042,.16,.21],moving);
+        if(tv)piece(box(1,1,1),[0,.427,.18],[.19,.1,.16],[1,.03,.01],moving);
+      }
+      const body=this.add(r.mesh(merge(base)),mat({spec:.09}),M.trs(pos,yaw,1),true);
+      const rig=this.add(r.mesh(merge(moving)),mat({spec:.32}),M.ident());
+      const anchor=V.add(pos,arm?[-.51*Math.cos(yaw),y+1.5,.51*Math.sin(yaw)]:[Math.sin(yaw),y+2.11,Math.cos(yaw)]);
+      this.sideline.push({body,rig,anchor,yaw,arm});
+    }
     // Two rows of reserves lean over the rails. Batch each bench into a single draw.
     this.benches = [];
     for (const start of [94,239]) {
@@ -2081,6 +2138,7 @@ return [o, V.cross(Y, Z), Y, Z];
           r.slide = clamp(1 - remaining / 14, 0, 1);
           if (r.slide > .62 && !r.skid) {
             r.skid = true;
+            if(p.pantsS)p.pantsS.mat.p[3]=.25;
             this.dust(P(r.at[0],r.at[1],.12),18,{a:.4,size:1.5,speed:3,up:1.25,life:.48});
           }
         }
@@ -2226,6 +2284,16 @@ return [o, V.cross(Y, Z), Y, Z];
       const push=1-sm(d/7);
       stride.head+=(R?-.42:.42)*push;
     }
+    if(hr && !this.calm){
+      const style=(this.ab?.bi||0)%3, arc=sm((d-65)/12)*(1-sm((d-278)/14));
+      stride.lean*=1-arc*[.48,.25,.64][style];
+      stride.head+=arc*[.24,-.26,.12][style];
+      const salute=sm((d-249)/10)*(1-sm((d-273)/10));
+      stride.gHand=V.lerp(stride.gHand,[[1.25,5.84,.74],[.46,4.48,.83],[1.92,4.78,.55]][style],salute);
+      // Reach toward the waiting teammate on the foul side of third.
+      const five=this.welcoming?sm((d-345)/9)*(1-sm((d-357)/3)):0;
+      stride.tHand=V.lerp(stride.tHand,[-1.84,5.45,.33],five);
+    }
     if (cheer != null) {
       const lift = sm(cheer/.35), pump = sm((cheer-.36)/.25) - sm((cheer-.61)/.24);
       stride.tHand = V.lerp(stride.tHand, [-1.04,6.32-.95*pump,.52],lift);
@@ -2245,7 +2313,11 @@ return [o, V.cross(Y, Z), Y, Z];
         r.recover=(r.recover||0)+(d>=end ? (this.playDt||0) : 0);
         const up=clamp((r.recover-.03)/.5,0,1);
         if(skid>.62 && !r.dust){
-          r.dust=true; this.dust(P(at[0],at[1],.16),18,{a:.42,size:1.1,speed:3,up:1,life:.46});
+          r.dust=true;
+          if(B.pantsS)B.pantsS.mat.p[3]=.25;
+          const spray=P(Math.sin(r.yaw)*3,-Math.cos(r.yaw)*3,0);
+          for(let j=0;j<3;j++) this.dust(V.sub(P(at[0],at[1],.16),V.mul(spray,j*.53)),6,
+            {dir:spray,a:.46-j*.085,size:1.1+j*.22,speed:2.7,up:1.4-j*.3,life:.56});
         }
         if(skid>0 && up<1) return B.pose(up>0 ? outOfSlide(stride,up) : intoSlide(stride,skid));
       }
@@ -2258,6 +2330,7 @@ return [o, V.cross(Y, Z), Y, Z];
 
   // where the fielders stand: standard, a pull shift, the infield in, or no-doubles depth
   SP.setAB = function (ab) {
+    for(const p of [this.batter,...(this.runners||[])]) if(p?.pantsS) p.pantsS.mat.p[3]=.5;
     this.ab = ab; this.departure=null; this.bRun=null; this.batter.hide(false);
     const face = this.lineupFaces[(ab.bi || 0) % this.lineupFaces.length];
     const hitter = this.batter;
@@ -2500,7 +2573,13 @@ return [o, V.cross(Y, Z), Y, Z];
     const hand = salute ? [-.56, 5.45, .86] : quiet ? [-1.1, 3.32, .71] :
       [-1.23 + .23 * wave, cheer ? 6.17 : 5.74, .72];
     pose.tHand = V.lerp([-.96, 2.85, .33], hand, hold);
-    if (!salute && !quiet && !cheer) pose.palm = hold;
+    if(shot.ceremony==="cup"){
+      const lift=sm((t-.32)/1.28);
+      pose.head=pose.chestYaw=0;
+      pose.nod=-.16*lift;
+      pose.gHand=[.59,3.71+2.69*lift,1.62-.67*lift];
+      pose.tHand=[-.59,3.71+2.69*lift,1.62-.67*lift];
+    }else if (!salute && !quiet && !cheer) pose.palm = hold;
     return pose;
   }
 
@@ -2568,7 +2647,7 @@ return [o, V.cross(Y, Z), Y, Z];
     F.extra = new Float32Array(near.flat()); F.mates = !this.parkTier; return F;
   };
   // Teammates waiting at the plate for the end of a home run trot: the players who would otherwise be on base, bouncing with both arms up
-  const WELCOME = [[-7.4, -4.4, 0.3], [4.6, 2.6, 1.9], [6.4, -0.8, 3.4]];
+  const WELCOME = [[-5.65, 0, 0.3], [4.6, 2.6, 1.9], [6.4, -0.8, 3.4]];
   SP.welcome = function (on) {
     if (!on) { if (this.welcoming) { this.welcoming = false; this.runners.forEach((p) => p.hide(true)); } return; }
     const to = this.batter.pos;
@@ -2577,9 +2656,18 @@ return [o, V.cross(Y, Z), Y, Z];
       if (gap < 4) { x += px / gap * (4 - gap); y += py / gap * (4 - gap); } // step back as he comes through
       const at = P(x, y, 0), t = this.time * 7.4 + ph, hop = Math.max(0, Math.sin(t)), w = Math.sin(t * 0.5 + ph) * 0.18, q = readyPose(this.time, 0);
       if (!this.welcoming) p.hide(false);
-      p.place(P(x, y, 0.55 * hop), Math.atan2(to[0] - at[0], to[2] - at[2]), false);
+      p.place(P(x, y, i ? 0.38 * hop : 0), Math.atan2(to[0] - at[0], to[2] - at[2]), false);
       q.pelvis = [0, 3.02 + 0.12 * hop, 0]; q.lean = 0.02; q.nod = 0.1; q.kneeOut = 0.25; q.footL = [0.55, 0, 0.1 - 0.25 * hop]; q.footR = [-0.55, 0, -0.1 - 0.2 * hop];
-      q.gHand = [1.02 + w, 5.95, 0.62]; q.tHand = [-1.02 + w, 5.95, 0.62]; p.pose(q);
+      q.gHand = [1.02 + w, 5.95, 0.62]; q.tHand = [-1.02 + w, 5.95, 0.62];
+      if(!i){
+        const d=this.bRun?.d||0, reach=sm((d-343)/10)*(1-sm((d-357)/3));
+        q.gHand=V.lerp([.83,4.22,.81],[-.04,5.45,2.08],reach);
+        q.tHand=[-1.04,3.56,.56];
+      }else if(i===1){
+        const clap=.5+.5*Math.cos(t*2);
+        q.gHand=[.12+.72*clap,4.67,1.18]; q.tHand=[-.12-.72*clap,4.67,1.18];
+      }
+      p.pose(q);
     });
     this.welcoming = true;
   };
@@ -2645,7 +2733,19 @@ return [o, V.cross(Y, Z), Y, Z];
     this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
     if (this.fx) { const k = Math.exp(-dt * 2.6); this.fx = this.fx.map((v) => (v < 0.002 ? 0 : v * k)); }
     { const on = !st.reducedMotion && this.showT0 != null && this.time - this.showT0 < 11 && st.mode !== "home"; this.showK = lerp(this.showK || 0, on ? 1 : 0, 1 - Math.exp(-dt * 1.8)); } // the spotlights of a home run show, fading in and out
+    this.prize.hidden=true;
     this.railMates(st);
+    for(const {body,rig,anchor,yaw,arm} of this.sideline||[]){
+      body.hidden=rig.hidden=this.eco||!!this.parkTier||!!this.setNow;
+      if(body.hidden)continue;
+      const beat=st.reducedMotion?0:this.time+anchor[0];
+      if(arm){
+        const angle=st.reducedMotion?0:.56+.91*Math.sin(beat*2.1);
+        const axis=[Math.cos(yaw),0,-Math.sin(yaw)];
+        rig.model=M.basis(anchor,axis,V.rotY(V.rotX([0,1,0],-angle),yaw),
+          V.rotY(V.rotX([0,0,1],-angle),yaw),rig.model);
+      }else rig.model=M.trs(anchor,yaw+.19*Math.sin(beat*.65),1,rig.model);
+    }
     for (const [i,bench] of this.benches.entries()) {
       const roar=st.victory ? 1 : this.excite;
       const rise = st.reducedMotion ? 0 : roar * (st.victory?.44:.29) * (.5+.5*Math.sin(this.time*9+i*2));
@@ -2700,7 +2800,8 @@ return [o, V.cross(Y, Z), Y, Z];
           if (replaying) { B.hide(false); const R = ab.bh !== "L"; B.place(P(R ? -3.2 : 3.2, 0.4, 0), R ? Math.PI / 2 : -Math.PI / 2, !R); }
           (this.runners || []).forEach((p) => p.hide(replaying || !p.rs || !!p.rs.gone));
         }
-        this.welcome(!!st.trot && st.trot.leg === 3 && !st.reducedMotion, st);
+        const solo=fb?.bk==="HR" && !replaying && !fb.rb?.some(Boolean) && this.bRun?.d>=316;
+        if(!(solo || st.trot?.leg===3) || st.reducedMotion)this.welcome(false);
         if (st.swing == null) this.mendBat();
         if (fb && !this.bRun) this.bRun = { age: st.mode === "result" || fb.playTime > 1 ? 1 : 0, /* back from a replay the run is already under way: no beat of an empty bag */ d: 0, ph: 0, vk: 0, yaw: null, dropped: false };
         if (fb && this.bRun.age === 1 && this.bRun.off === undefined && this.bRun.leg == null) this.bRun.off = null; // likewise when he is picked up part-way
@@ -2712,13 +2813,19 @@ return [o, V.cross(Y, Z), Y, Z];
         const bdt = st.trot || this.playDt == null ? dt : this.playDt; if (this.bRun && fb) this.bRun.age = fb.walk ? fb.playTime : this.bRun.age+bdt;
         this.calm = !!st.reducedMotion;
         const away = this.playSet ? this.playSet(st) : false; // a career scene somewhere other than the park (sets.js)
-        const ceremony = this.shotState?.ceremony && !st.reducedMotion;
+        const cupShot=this.shotState?.ceremony==="cup";
+        const ceremony = cupShot || (this.shotState?.ceremony && !st.reducedMotion);
         if (this.inCeremony && !ceremony) this.batter.bat.hidden = false;
         this.inCeremony = !!ceremony;
         if (away) { /* posed by the set */ }
         else if (ceremony) {
           this.batter.bat.hidden = true;
-          this.batter.pose(ceremonyPose(this.shotState, this.time));
+          this.batter.pose(ceremonyPose(this.shotState, st.reducedMotion?this.shotState.t0+2:this.time));
+          if(cupShot){
+            const {L,R}=this.batter.handsW;
+            this.prize.model=M.trs(V.lerp(L,R,.5),0,1);
+            this.prize.hidden=false;
+          }
         } else if(st.retired && !st.reducedMotion){
           // On strike three clear the box instead of holding the swing indefinitely.
           const B=this.batter, x=ab.bh==="R"?-3.2:3.2;
@@ -2728,7 +2835,9 @@ return [o, V.cross(Y, Z), Y, Z];
           B.bat.hidden=true;
           B.pose(runPose(advanceGait(0,d,.36),.36));
           if(d>=100) B.hide(true);
-        } else if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt, st.cheer); }
+        } else if (fb && this.bRun && !st.replay && this.bRun.age > 0.32) { this.batterRun(fb, bdt, st.cheer);
+          if((solo || st.trot?.leg===3) && !st.reducedMotion)this.welcome(true);
+        }
         else {
         this.batter.look.flapSide = 1;
         // Stance fades during loading. Swing and contact targets remain common.
@@ -3079,6 +3188,14 @@ return [o, V.cross(Y, Z), Y, Z];
       scene.light={...this.light,horizon:V.add(this.light.horizon,V.mul([.095,.032,.016],this.dusk)),
         sky:V.add(this.light.sky,V.mul([.016,.006,.012],this.dusk))};
     }else this.dusk=null;
+    if(!this.setNow && !this.light.day && !st.reducedMotion){
+      // Passing cloud banks cool the fill lights gradually. Keep direct key light steady.
+      const phase=this.time*.038+this.light.horizon[0]*17;
+      scene.weather=sm(.5+.38*Math.sin(phase)+.12*Math.sin(phase*2.4));
+      const cover=scene.weather, L=scene.light;
+      scene.light={...L,col2:V.lerp(L.col2,V.mul(L.col2,.87),cover),
+        fog:V.lerp(L.fog,[.093,.115,.161],cover*.43)};
+    }
     return this.r.render(this.setNow ? this.setScene(scene, st) : scene);
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing

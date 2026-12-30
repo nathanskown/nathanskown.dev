@@ -178,3 +178,33 @@ for(const bh of ["L","R"]) for(const [clientWidth,clientHeight] of [[320,568],[7
   assert.equal(openings.size,6);
 }
 console.log("Six replay angles on both sides of the plate passed");
+// Match each greeting to the runner's location across display refresh rates.
+for(const fps of [30,60,120]){
+  const model=()=>({
+    pos:[0,0,0],look:{},hide(){},
+    place(p,yaw){this.pos=p;this.yaw=yaw;},
+    pose(q){this.q=q;},
+    hand(key){
+      const [x,y,z]=this.q[key],c=Math.cos(this.yaw),s=Math.sin(this.yaw);
+      return [this.pos[0]+x*c+z*s,y+this.pos[1],this.pos[2]+z*c-x*s];
+    }
+  });
+  const b=model(), mate=model(), s=Object.assign(Object.create(self.DingersStage.Stage.prototype),{
+    ab:{bi:1},batter:b,runners:[mate,model(),model()],time:0,
+    bRun:{leg:3,d:318,at:[-30,30],vk:.6,ph:0,yaw:null,dropped:true}
+  });
+  let gap=Infinity;
+  for(let frame=0;frame<fps*2 && s.bRun.d<360;frame++){
+    s.time+=1/fps;
+    s.batterRun({bk:"HR",reach:true},1/fps);
+    s.welcome(true);
+    const hand=mate.hand("gHand");
+    gap=Math.min(gap,Math.hypot(...b.hand("tHand").map((x,i)=>x-hand[i])));
+  }
+  assert(gap<.22,"high five missed at "+fps+" fps");
+}
+for(const ph of ["L","R"]){
+  const arm={ph,pitcher:"Riley Reed",runners:[]};
+  assert.deepEqual(motion.deliver(.43,0,arm,1,true),motion.deliver(.43,0,{...arm,kind:"CH",velo:81},1,true));
+  assert.deepEqual(motion.deliver(1,0,arm,1,true),motion.pitcherPose(1,0));
+}

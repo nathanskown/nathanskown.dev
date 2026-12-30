@@ -158,6 +158,13 @@
     L.hipYaw+=.055*stance;
     L.chestYaw+=.075*stance;
     L.head-=.075*stance;
+    // Wide crouch, upright closed setup, or an open front toe.
+    const setup=(1-ld)*(sw==null?1:1-sm(sw/.23));
+    const open=[0,1,-1][slot%3] || 0;
+    L.footL[0]+=.115*setup*open;
+    L.fyL=(L.fyL||0)+.16*setup*open;
+    L.pelvis[1]-=.07*setup*Math.max(0,open);
+    L.hand[2]+=.075*setup*open;
     if (sw == null) return L;
     const u = clamp(sw, 0, 1);
     // Contact is out in front of the lead hip. The body sets itself around the hands: the same arms' length from an inside
@@ -422,12 +429,17 @@
       q.footL[1]+=(stretch?.05:.21)*slot*lift;
       q.footL[0]+=.14*slot*lift;
       // Six gathered deliveries. Differences vanish by foot strike.
-      const family=((ab?.velo||90)+(ab?.kind?.length||0)+(ab?.ph==="L"?3:0))%6;
+      // Keep the same signature on every pitch by a named pitcher.
+      const identity=String(ab?.pitcher || ab?.velo || 90);
+      let family=ab?.ph==="L"?3:0;
+      for(let i=0;i<identity.length;i++) family=(family*5+identity.charCodeAt(i))%6;
       const gatherStyle=lift*(1-sm((w-.53)/.20))*(stretch?.36:1);
       const height=[.04,-.14,.23,.1,-.08,-.21][family]*gatherStyle;
       q.footL[1]+=height;
       q.fyL+=gatherStyle*[.08,-.04,.14,-.12,.02,.06][family];
-      const set=[0,height*.65,.06*gatherStyle];
+      const coil=[-.08,.12,-.035,.09,0,-.11][family]*gatherStyle;
+      q.chestYaw+=coil; q.head-=coil;
+      const set=[coil,height*.9,.06*gatherStyle];
       q.gHand=V.add(q.gHand,set); q.tHand=V.add(q.tHand,set);
       q.gHand=V.add(q.gHand,[.11*slot*lift,.23*slot*lift,0]);
       q.chestYaw+=lift*(stretch?.28:style);

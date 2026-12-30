@@ -62,7 +62,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
           }
         }""")
         for i,name in enumerate(args.shots):
-            elapsed=page.evaluate("([name,t])=>shoot(name,t)",[name,10+i*2])
+            if name=="cup":
+                elapsed=page.evaluate("""t=>shoot("locker",t,{portrait:"full",ceremony:"cup"})""",10+i*2)
+                assert page.evaluate("!__dg.stage.prize.hidden")
+            else:
+                elapsed=page.evaluate("([name,t])=>shoot(name,t)",[name,10+i*2])
+                assert page.evaluate("__dg.stage.prize.hidden")
             print(name,elapsed,flush=True)
             snap(name)
         if args.sets:

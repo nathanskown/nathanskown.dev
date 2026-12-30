@@ -763,6 +763,13 @@
       float st=line(fract(a*n)-.5,.045)*(1.-smoothstep(.15,.4,fwidth(vU.x*n)));
       float sd=leg<.5?9.:abs(fract(a-(leg<1.5?uP.z:uP2.w)+.5)-.5); // uP.z and uP2.w: where the outside of each leg is
       base=mix(base,uP2.rgb*vC,max(st*uP.x,line(sd,.011)*uP.y));
+      // Clay streaks follow the fabric around the outside knee, even as it bends.
+      if(uP.w<.4 && leg>.5){
+        vec2 cloth=vec2(sd*9.,vU.y);
+        float grit=vn(cloth*vec2(42.,15.));
+        float smear=length(vec2(sd*5.,(vU.y-(leg<1.5?.68:.46))*2.8));
+        base=mix(base,vec3(.39,.174,.073),(.35+.46*grit)*(1.-smoothstep(.24,.96,smear+.32*grit)));
+      }
     }
     else if(uMode==14){
       float panel=abs(fract(vU.x*6.)-.5);
@@ -1314,7 +1321,7 @@
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]); gl.uniform3fv(p.u("uFoul"), S.foul || [0, 0, 0]);
     gl.uniform1f(p.u("uDay"), L.day || 0);
-    gl.uniform1f(p.u("uWeather"),.5+.5*Math.sin(S.time*.033+L.horizon[0]*17));
+    gl.uniform1f(p.u("uWeather"),S.weather ?? (.5+.5*Math.sin(S.time*.033+L.horizon[0]*17)));
     gl.uniform1f(p.u("uEco"),S.eco?1:0); if (S.fans && S.fans.on) gl.uniform2f(p.u("uFan"), S.fans.size, S.fans.from); else gl.uniform2f(p.u("uFan"), 0, 1e9); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
     gl.uniform1f(p.u("uMow"), S.mow || 0); gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);

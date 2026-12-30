@@ -1144,7 +1144,7 @@
     const reveal = scene.id === "draft" && scene.i === 2;
     const farewell = scene.id === "retire", hall = scene.id === "hof";
     const victory = scene.id === "champ" || scene.id === "firstMLBHR" || scene.id === "firstProHR";
-    const ceremony = reveal ? "draft" : farewell || hall ? "salute" : victory ? "victory" : "";
+    const ceremony = scene.id==="champ" && scene.i===0 ? "cup" : reveal ? "draft" : farewell || hall ? "salute" : victory ? "victory" : "";
     const team = reveal && TM.byId[car.draft.club];
     if (scene.id === "debut" || (scene.id === "call" && scene.i >= 4)) {
       dress(TM.byId[car.club]);
@@ -1176,7 +1176,7 @@
       : farewell || hall ? `<dl class="cr-legacy">${[["MLB seasons",car.svc],["Hits",car.mlb.h],["Homers",car.mlb.hr],["Titles",car.titles || 0]].map(([label,n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl>` : "";
     body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party && scene.i === 0 ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(6)}</div>` : ""}
       <div class="cr-bug"><b>DN</b> ${scene.historic ? "Historic milestone" : scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
-      ${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
+      ${ceremony==="cup" && !A.hasStage ? `<svg viewBox="0 0 100 84" width="96" style="justify-self:center" role="img" aria-label="Championship trophy"><path fill="none" stroke="#ffd979" stroke-width="5" d="M30 14H10Q12 42 40 40M70 14H90Q88 42 60 40"/><path fill="#edb141" d="M22 6H78Q78 43 55 48V61L70 68H30L45 61V48Q22 43 22 6"/><path fill="#fff1ad" d="M30 10H39L44 41Q32 35 30 10M21 72H79V80H21"/></svg>` : ""}${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
       ${A.hasStage&&!sandbox&&["draft","promo","call","debut","champ","rings","firstMLBHR","hof","retire","mile"].includes(scene.id)&&(!car.photos||car.photos.length<3)?'<button type="button" class="dg-btn cr-photo" data-a="snapshot">Keep photo in museum</button>':""}
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;

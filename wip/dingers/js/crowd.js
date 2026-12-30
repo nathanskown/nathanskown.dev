@@ -50,10 +50,18 @@
       if(mate) A=vec3(.62+.1*h6,1.42,-.05); // forearms on the rail
       A=mix(A,vec3(.95,1.75,-.05-.42*beat),cl); A=mix(A,vec3(2.55+.18*wave,2.85+.25*wave,.28),up); A=mix(A,vec3(2.3,4.35,-.34),uSad*step(h3,.4)*(vendor?0.:1.));
       A=mix(A,vec3(1.7+.85*beat,2.75+.38*beat,.17),pump);
+      if(mate && home){
+        // Reserves nearest the action pump a fist first, others clap on their own beat.
+        float cheer=smoothstep(.38+.22*h6,.94,ex)*(1.-uSad);
+        float clap=.5+.5*cos(uTime*(12.+h5*3.)+h*13.);
+        vec3 salute=h4<.48 ? vec3(1.54,2.21,-.15-.19*clap)
+          : s>0. ? vec3(2.17+.64*clap,2.78,.11) : vec3(.82,1.45,-.05);
+        A=mix(A,salute,cheer);
+      }
       float a=t<.95?A.x:A.y; vec3 du=vec3(s*sin(A.z),-cos(A.x),sin(A.x)), df=vec3(s*sin(A.z*.6-.18*(1.-up)),-cos(A.y),sin(A.y));
       vec3 sh=mix(vec3(s*.66,2.86,-.22),vec3(s*.66,4.02,-.02),stand);
       vec3 ctr=sh+du*min(t,.95)+df*max(t-.95,0.); vec2 q=vec2(cos(a),sin(a));
-      bool phone_=h4>.93&&!extra, foam_=h4>.86&&!phone_; vec3 off=part==7?(phone_&&!vendor?vec3(aP.x*.42,aP.y*.45+.02,aP.z):vendor?vec3(aP.x*2.6,aP.z*6.,aP.y*1.3-.5):foam_?vec3(aP.x*1.25,aP.y*1.15,aP.z*2.4):aP):vec3(aP.x,0.,aP.z); off=vec3(off.x,off.y*q.x*-1.+off.z*q.y,off.y*q.y+off.z*q.x); n=vec3(aN.x,aN.y*-q.x+aN.z*q.y,aN.y*q.y+aN.z*q.x);
+      bool phone_=h4>.93&&!extra, foam_=h4>.86&&!phone_&&!extra; vec3 off=part==7?(phone_&&!vendor?vec3(aP.x*.42,aP.y*.45+.02,aP.z):vendor?vec3(aP.x*2.6,aP.z*6.,aP.y*1.3-.5):foam_?vec3(aP.x*1.25,aP.y*1.15,aP.z*2.4):aP):vec3(aP.x,0.,aP.z); off=vec3(off.x,off.y*q.x*-1.+off.z*q.y,off.y*q.y+off.z*q.x); n=vec3(aN.x,aN.y*-q.x+aN.z*q.y,aN.y*q.y+aN.z*q.x);
       p=ctr+off; armIt=t;
     }
     if(part==4) n=normalize(mix(aN,vec3((p.x-sign(p.x)*.3)*4.,.05,(p.z-.04)*4.),stand));

@@ -337,8 +337,9 @@
         const angle = (back ? Math.PI : profile*Math.PI/2) + (st.reducedMotion?0:(ease - .5) * .48);
         const dir = V.rotY(V.norm([face[0], 0, face[2]]), angle);
         const distance = (close ? 6 : 13) + (1 - ease) * 1.6;
-        at = V.add(h, [0, close ? -.56 : -2.15, 0]);
-        eye = V.add(at, V.add(V.mul(dir, distance), [0, close ? .32 : -.4, 0]));
+        const lift=s.ceremony==="cup";
+        at = V.add(h, [0, lift ? -.35 : close ? -.56 : -2.15, 0]);
+        eye = V.add(at, V.add(V.mul(dir, distance), [0, lift ? -1.65 : close ? .32 : -.4, 0]));
         fov = (close ? 27 : 34) / Math.min(1, Math.max(.72, aspect));
       }
       const k = s.portrait || st.reducedMotion ? 1 : clamp(t / 1, 0, 1);
