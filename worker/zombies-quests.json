@@ -1,0 +1,264 @@
+{
+  "source": {
+    "title": "Main Quest",
+    "site": "Call of Duty Wiki (Fandom)",
+    "url": "https://callofduty.fandom.com/wiki/Main_Quest",
+    "historyUrl": "https://callofduty.fandom.com/wiki/Main_Quest?action=history",
+    "revision": "2026-09-14",
+    "retrieved": "2026-12-29",
+    "license": "CC BY-SA",
+    "notes": "Quest and map names are copied as the source page writes them. Text in a quest's 'note' is the source's own bracketed label. 'mode' is set only where the source labels a quest Solo or Co-Op.",
+    "editing": "Never change or reuse a quest's 'id' once published: each visitor's saved progress is keyed to it, and an unknown id is dropped on load and import. Fix names freely; add new quests with new ids."
+  },
+  "games": [
+    {
+      "id": "waw",
+      "name": "World at War",
+      "maps": [
+        { "name": "Der Riese", "quests": [
+          { "id": "waw-fly-trap", "name": "Fly Trap" }
+        ]}
+      ]
+    },
+    {
+      "id": "bo1",
+      "name": "Black Ops",
+      "maps": [
+        { "name": "Ascension", "quests": [
+          { "id": "bo1-casimir-mechanism", "name": "Casimir Mechanism" }
+        ]},
+        { "name": "Call of The Dead", "quests": [
+          { "id": "bo1-stand-in", "name": "Stand-in", "mode": "solo", "note": "Solo" },
+          { "id": "bo1-ensemble-cast", "name": "Ensemble Cast", "mode": "coop", "note": "Co-Op" }
+        ]},
+        { "name": "Shangri La", "quests": [
+          { "id": "bo1-time-travel-will-tell", "name": "Time Travel Will Tell" }
+        ]},
+        { "name": "Moon", "quests": [
+          { "id": "bo1-richtofens-grand-scheme", "name": "Richtofen's Grand Scheme", "note": "Big Bang Theory" }
+        ]}
+      ]
+    },
+    {
+      "id": "bo2",
+      "name": "Black Ops II",
+      "maps": [
+        { "name": "TranZit", "quests": [
+          { "id": "bo2-tower-of-babble", "name": "Tower of Babble", "note": "Richtofen side & Maxis' side" }
+        ]},
+        { "name": "Die Rise", "quests": [
+          { "id": "bo2-high-maintenance", "name": "High Maintenance", "note": "Richtofen side & Maxis' side" }
+        ]},
+        { "name": "Mob of The Dead", "quests": [
+          { "id": "bo2-pop-goes-the-weasel", "name": "Pop Goes the Weasel" },
+          { "id": "bo2-no-one-escapes-alive", "name": "No One Escapes Alive", "note": "Fly Icarus" }
+        ]},
+        { "name": "Buried", "quests": [
+          { "id": "bo2-mined-games", "name": "Mined Games", "note": "Richtofen side & Maxis' side" },
+          { "id": "bo2-endgame", "name": "Richtofen's and Maxis' Endgame" }
+        ]},
+        { "name": "Origins", "quests": [
+          { "id": "bo2-little-lost-girl", "name": "Little Lost Girl" }
+        ]}
+      ]
+    },
+    {
+      "id": "aw",
+      "name": "Advanced Warfare",
+      "maps": [
+        { "name": "Outbreak", "quests": [
+          { "id": "aw-game-over-man", "name": "Game Over, Man!" }
+        ]},
+        { "name": "Infection", "quests": [
+          { "id": "aw-meat-is-murder", "name": "MEAT IS MURDER" }
+        ]},
+        { "name": "Carrier", "quests": [
+          { "id": "aw-flotsam-and-jetsam", "name": "Flotsam & Jetsam" }
+        ]},
+        { "name": "Descent", "quests": [
+          { "id": "aw-reunion", "name": "Reunion" },
+          { "id": "aw-double-tap", "name": "Double Tap" }
+        ]}
+      ]
+    },
+    {
+      "id": "bo3",
+      "name": "Black Ops III",
+      "maps": [
+        { "name": "Shadows of Evil", "quests": [
+          { "id": "bo3-apocalypse-averted", "name": "Apocalypse Averted" }
+        ]},
+        { "name": "The Giant", "quests": [
+          { "id": "bo3-paradoxical-prologue", "name": "Paradoxical Prologue" }
+        ]},
+        { "name": "Der Eisendrache", "quests": [
+          { "id": "bo3-my-brothers-keeper", "name": "My Brother's Keeper" }
+        ]},
+        { "name": "Zetsubou No Shima", "quests": [
+          { "id": "bo3-seeds-of-doubt", "name": "Seeds of Doubt" }
+        ]},
+        { "name": "Gorod Krovi", "quests": [
+          { "id": "bo3-love-and-war", "name": "Love and War" }
+        ]},
+        { "name": "Revelations", "quests": [
+          { "id": "bo3-for-the-good-of-all", "name": "For The Good Of All" },
+          { "id": "bo3-a-better-tomorrow", "name": "A Better Tomorrow", "note": "Special" }
+        ]}
+      ]
+    },
+    {
+      "id": "iw",
+      "name": "Infinite Warfare",
+      "maps": [
+        { "name": "Zombies in Spaceland", "quests": [
+          { "id": "iw-sooooul-key", "name": "Sooooul Key" }
+        ]},
+        { "name": "Rave in the Redwoods", "quests": [
+          { "id": "iw-locksmith", "name": "Locksmith" }
+        ]},
+        { "name": "Shaolin Shuffle", "quests": [
+          { "id": "iw-pest-control", "name": "Pest Control" }
+        ]},
+        { "name": "Attack of the Radioactive Thing", "quests": [
+          { "id": "iw-soul-less", "name": "Soul-Less" }
+        ]},
+        { "name": "The Beast From Beyond", "quests": [
+          { "id": "iw-the-end", "name": "The End?" }
+        ]}
+      ]
+    },
+    {
+      "id": "ww2",
+      "name": "WWII",
+      "maps": [
+        { "name": "The Final Reich", "quests": [
+          { "id": "ww2-fireworks", "name": "Fireworks" },
+          { "id": "ww2-dark-reunion", "name": "Dark Reunion" }
+        ]},
+        { "name": "The Darkest Shore", "quests": [
+          { "id": "ww2-black-winds", "name": "Black Winds to Darker Lands" },
+          { "id": "ww2-making-history", "name": "Making History" }
+        ]},
+        { "name": "The Shadowed Throne", "quests": [
+          { "id": "ww2-stadtjager-down", "name": "Stadtjäger Down" }
+        ]},
+        { "name": "The Tortured Path", "quests": [
+          { "id": "ww2-i-have-the-power", "name": "I Have the Power" }
+        ]},
+        { "name": "The Frozen Dawn", "quests": [
+          { "id": "ww2-kingfall", "name": "Kingfall" }
+        ]}
+      ]
+    },
+    {
+      "id": "bo4",
+      "name": "Black Ops 4",
+      "maps": [
+        { "name": "Blood of the Dead", "quests": [
+          { "id": "bo4-most-escape-alive", "name": "Most Escape Alive" }
+        ]},
+        { "name": "Voyage of Despair", "quests": [
+          { "id": "bo4-abandon-ship", "name": "Abandon Ship" }
+        ]},
+        { "name": "IX", "quests": [
+          { "id": "bo4-venerated-warrior", "name": "Venerated Warrior" }
+        ]},
+        { "name": "Dead of the Night", "quests": [
+          { "id": "bo4-trial-by-ordeal", "name": "Trial by Ordeal" }
+        ]},
+        { "name": "Ancient Evil", "quests": [
+          { "id": "bo4-greek-tragedy", "name": "Greek Tragedy" }
+        ]},
+        { "name": "Alpha Omega", "quests": [
+          { "id": "bo4-electromagnetic-awakening-party", "name": "Electromagnetic Awakening Party" }
+        ]},
+        { "name": "Tag der Toten", "quests": [
+          { "id": "bo4-salvation-lies-above", "name": "Salvation Lies Above" }
+        ]}
+      ]
+    },
+    {
+      "id": "cw",
+      "name": "Black Ops Cold War",
+      "maps": [
+        { "name": "Die Maschine", "quests": [
+          { "id": "cw-seal-the-deal", "name": "Seal the Deal" }
+        ]},
+        { "name": "Firebase Z", "quests": [
+          { "id": "cw-maxis-potential", "name": "Maxis Potential" }
+        ]},
+        { "name": "Outbreak", "quests": [
+          { "id": "cw-ravenov-implications", "name": "Ravenov Implications", "note": "Season Three Reloaded" },
+          { "id": "cw-entrapment", "name": "Entrapment", "note": "Season Four" },
+          { "id": "cw-the-pact", "name": "The Pact", "note": "Special" }
+        ]},
+        { "name": "Mauer der Toten", "quests": [
+          { "id": "cw-tin-man-heart", "name": "Tin Man Heart" }
+        ]},
+        { "name": "Forsaken", "quests": [
+          { "id": "cw-pyrrhic-victory", "name": "Pyrrhic Victory" }
+        ]}
+      ]
+    },
+    {
+      "id": "vg",
+      "name": "Vanguard",
+      "maps": [
+        { "name": "Shi No Numa", "quests": [
+          { "id": "vg-heads-up", "name": "Heads Up!" }
+        ]},
+        { "name": "The Archon", "quests": [
+          { "id": "vg-there-archon-be-only-one", "name": "There Archon Be Only One" }
+        ]}
+      ]
+    },
+    {
+      "id": "bo6",
+      "name": "Black Ops 6",
+      "maps": [
+        { "name": "Terminus", "quests": [
+          { "id": "bo6-no-mo-modi", "name": "No Mo' Modi" }
+        ]},
+        { "name": "Liberty Falls", "quests": [
+          { "id": "bo6-bye-bye-dark-aether", "name": "Bye-Bye, Dark Aether" }
+        ]},
+        { "name": "Citadelle des Morts", "quests": [
+          { "id": "bo6-citadelle-des-morts", "name": "Main Quest" }
+        ]},
+        { "name": "The Tomb", "quests": [
+          { "id": "bo6-the-tomb", "name": "Main Quest" }
+        ]},
+        { "name": "Shattered Veil", "quests": [
+          { "id": "bo6-shattered-veil", "name": "Main Quest" }
+        ]},
+        { "name": "Reckoning", "quests": [
+          { "id": "bo6-reckoning", "name": "Main Quest" }
+        ]}
+      ]
+    },
+    {
+      "id": "bo7",
+      "name": "Black Ops 7",
+      "maps": [
+        { "name": "Ashes of the Damned", "quests": [
+          { "id": "bo7-dust-to-dust", "name": "Dust To Dust" }
+        ]},
+        { "name": "Astra Malorum", "quests": [
+          { "id": "bo7-astra-malorum", "name": "Main Quest" }
+        ]},
+        { "name": "Paradox Junction", "quests": [
+          { "id": "bo7-paradox-junction", "name": "Main Quest" }
+        ]},
+        { "name": "Totenreich", "quests": [
+          { "id": "bo7-totenreich", "name": "Main Quest" }
+        ]},
+        { "name": "Kowakujō", "quests": [
+          { "id": "bo7-kowakujo", "name": "Main Quest" }
+        ]},
+        { "name": "Rex Infernus", "quests": [
+          { "id": "bo7-rex-infernus", "name": "Main Quest" }
+        ]}
+      ]
+    }
+  ]
+}

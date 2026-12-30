@@ -18,6 +18,7 @@ import { handleDingers, derbyPreview } from "./dingers.js";
 import { handleCareer } from "./dingers-career.js";
 import { isFamilyPath, handleFamily, familyHeaders } from "./family.js";
 import { checkFamilyLinks } from "./family-links.js";
+import { isZombiesPath, handleZombies } from "./zombies.js";
 
 export { MusicBoard, BreachBoard, StudySync };
 
@@ -182,11 +183,14 @@ export default {
     // private family archive (worker/family.js): every /family and /family-media answer, the login page and
     // redirects included, carries the no-index / no-store headers; nothing there is a static file
     const family = isFamilyPath(url.pathname);
+    // private quest tracker (worker/zombies.js): the same headers and the same rule
+    const quests = isZombiesPath(url.pathname);
 
     const moved = canonicalRedirect(url);
-    if (moved) return family ? familyHeaders(finish(moved, url)) : finish(moved, url);
+    if (moved) return family || quests ? familyHeaders(finish(moved, url)) : finish(moved, url);
 
     if (family) return familyHeaders(finish(await handleFamily(request, env, url), url));
+    if (quests) return familyHeaders(finish(await handleZombies(request, env, url), url));
 
     if (url.pathname.startsWith("/api/") && !(await allowRequest(request, env, url))) return finish(tooMany(), url);
 

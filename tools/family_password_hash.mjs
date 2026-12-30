@@ -5,6 +5,9 @@
 //   node tools/family_password_hash.mjs
 //   npx wrangler secret put FAMILY_PASSWORD_HASH      (paste the printed line)
 //
+// The quest tracker (worker/zombies.js) uses the same format, sent straight to Cloudflare:
+//   node tools/family_password_hash.mjs "Quest tracker" | npx wrangler secret put ZOMBIES_PASSWORD_HASH
+//
 // Format: pbkdf2_sha256$<rounds>$<salt>$<hash> (PBKDF2-SHA256, 16-byte random salt, 100,000 rounds: the most the
 // Workers runtime allows). Same code as hashPassword() in worker/family.js.
 import { webcrypto as crypto } from "node:crypto";
@@ -51,14 +54,14 @@ function askHidden(question) {
 }
 
 async function main() {
-  const pw = await askHidden("Family password (hidden): ");
+  const pw = await askHidden(`${process.argv[2] || "Family"} password (hidden): `);
   if (process.stdin.isTTY) {
     const again = await askHidden("Type it again: ");
     if (again !== pw) { console.error("The two did not match. Nothing was made."); process.exit(1); }
   }
   if (pw.length < 12) { console.error("Use at least 12 characters (a few random words works well). Nothing was made."); process.exit(1); }
   console.log(await makeHash(pw));
-  console.error("\nNext: npx wrangler secret put FAMILY_PASSWORD_HASH   and paste the line above. Don't save it in the repo.");
+  if (!process.argv[2]) console.error("\nNext: npx wrangler secret put FAMILY_PASSWORD_HASH   and paste the line above. Don't save it in the repo.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
