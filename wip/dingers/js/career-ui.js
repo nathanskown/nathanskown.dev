@@ -556,11 +556,9 @@
         <p class="cr-note">Simulating often lowers simulated results. Your own swings stay the same.</p>`}</section>
       ${tab==="home"?careerBrief():""}
       ${backupAsk()}${sandbox ? "" : `<div class="cr-saved" id="crSaved">${savedLine()}</div>`}
-      ${car.level==="MLB"?bigLeague()+`<details><summary>Path to the majors</summary>${P.route(car)}</details>`:P.route(car)}
+      ${car.level==="MLB"?bigLeague():P.route(car)}
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
-      ${focusGoal()}${P.goals(car)}${leagueWatch()}
-      ${lineupCard()}
-      ${chips()}
+      ${focusGoal()}${P.goals(car)}
       ${car.injury ? `<p class="cr-warn">${car.injury.rest ? `On the injured list (${esc(car.injury.part)}).` : `Playing through a sore ${esc(car.injury.part)}: reduced simulated power for about ${car.injury.games} more games.`}</p>` : ""}
 ` : ""}
       ${tabBar()}
@@ -618,8 +616,13 @@
     const awards=car.awards.concat(ST.TROPHIES.filter(([id])=>car.trophies[id]).map(([id,name])=>({y:car.trophies[id].y,name})));
     return Array.from(new Set(awards.map(x=>x.y))).sort().reverse().map(y=>fold(y+" · Trophy shelf",Array.from(new Set(awards.filter(x=>x.y===y).map(x=>x.name))).map(x=>para("★ "+x)).join(""))).join("")||para("Your first award will appear here.");
   }
-  function pane() { return hint(TIPS_FOR())+journey()+mainPane(); }
-  function mainPane(){return tab === "feed" ? P.feed(car,ui.feedLimit || 6)+P.paper(car,6) : tab === "player" ? P.player(car, ui) : tab === "stats" ? boxes(car.boxLog)+parkBook()+P.stats(car, ui) : tab === "club" ? P.club(car, ui) : tab === "more" ? P.more(car, ui)+legacy() : P.home(car, ui); }
+  // the tab itself comes first; the extras sit underneath it, folded
+  function pane() {
+    if (tab === "home") return hint(TIPS_FOR())+mainPane()+fold("More about your season", journey()+leagueWatch()+lineupCard()+chips());
+    if (tab === "stats") return hint(TIPS_FOR())+mainPane()+fold("Logs and splits", boxes(car.boxLog)+parkBook()+journey()+(car.level==="MLB"?`<h3 class="cr-h3">Path to the majors</h3>${P.route(car)}`:""));
+    return hint(TIPS_FOR())+mainPane()+(tab === "player" && ui.sub.player !== "skills" ? "" : journey());
+  }
+  function mainPane(){return tab === "feed" ? P.feed(car,ui.feedLimit || 6)+P.paper(car,6) : tab === "player" ? P.player(car, ui) : tab === "stats" ? P.stats(car, ui) : tab === "club" ? P.club(car, ui) : tab === "more" ? P.more(car, ui)+legacy() : P.home(car, ui); }
 
   /* ---------- game day ---------- */
   function renderGame() {
@@ -1028,17 +1031,18 @@
       <button class="dg-btn" type="button" data-a="saveFile">Download this career</button></section>`;
   }
   function renderRetired() {
-    const R = car.retired, h = R.hof, m = car.mlb, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
+    const R = car.retired, h = R.hof, m = car.debut ? car.mlb : car.career, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
+    const listed = teams.length > 1 ? `${teams.slice(0, -1).join(", the ")} and the ${teams[teams.length - 1]}` : teams[0] || "";
     body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
-      ${tab === "home" ? `<p class="cr-lead">${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(teams.join(", the "))}.</p>
-      <p class="cr-season">Majors: ${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
+      ${tab === "home" ? `<p class="cr-lead">${car.debut ? `${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(listed)}.` : `${car.seasons.length} professional season${car.seasons.length === 1 ? "" : "s"} in the ${esc(listed)} ${teams.length === 1 ? "system" : "systems"}. You climbed as high as ${esc(C.LV[C.topLevel(car)].name)}, further than nearly everyone who ever picked up a bat.`}</p>
+      <p class="cr-season">${car.debut ? "Majors" : "Pro career"}: ${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
       <p class="cr-note">${car.awards.length} award${car.awards.length === 1 ? "" : "s"}, ${car.titles || 0} title${car.titles === 1 ? "" : "s"}, ${ST.TROPHIES.filter(([k]) => car.trophies[k]).length} trophies, ${car.book.length} memories.</p>
-      <section class="cr-box${h.inducted ? " is-gold" : ""}"><h3 class="cr-h3">Hall of Fame <small>${h.score} of ${h.need} needed</small></h3>
+      ${!car.debut ? "" : `<section class="cr-box${h.inducted ? " is-gold" : ""}"><h3 class="cr-h3">Hall of Fame <small>${h.score} of ${h.need} needed</small></h3>
         <p class="cr-big">${h.inducted ? (h.first ? "Elected on the first ballot" : "Elected") : h.eligible ? "Not elected" : "Not eligible (it takes 10 big league seasons)"}</p>
         ${(h.ballot || []).length ? `<ol class="cr-list-plain cr-ballot">${h.ballot.map((b, i) => `<li>Ballot ${i + 1}${b.y ? `, ${b.y}` : ""}: <b>${b.pct}%</b>${b.pct >= 75 ? " · elected" : i === h.ballot.length - 1 && b.pct < 5 ? " · off the ballot" : ""}</li>`).join("")}</ol><p class="cr-note">75% of the writers' vote gets you in. Under 5% and you drop off. Ten tries at most.</p>` : ""}
-        <ul class="cr-parts">${h.parts.map(([n, v, why]) => `<li><span>${esc(n)}<small>${esc(why)}</small></span><b>${v}</b></li>`).join("")}</ul></section>
+        <ul class="cr-parts">${h.parts.map(([n, v, why]) => `<li><span>${esc(n)}<small>${esc(why)}</small></span><b>${v}</b></li>`).join("")}</ul></section>`}
       <button type="button" class="dg-btn" data-a="share" data-v="retire">Share your career</button>
-      ${para("Career odometer · "+car.n+" featured games · "+(car.route?.miles||0).toLocaleString()+" recorded miles · "+Object.keys(car.visits||{}).length+" parks · "+(car.dailyDone||0)+" daily goals")}
+      ${para("Career odometer · "+car.n+" featured games · "+(car.route?.miles||0).toLocaleString()+" recorded miles · "+Object.keys(car.visits||{}).length+" parks · "+(car.dailyDone||0)+" daily goal"+(car.dailyDone===1?"":"s"))}
       <button class="dg-btn" type="button" data-a="documentary">Watch your career film</button>
       ${h.ballot?.length?'<button class="dg-btn" type="button" data-a="ballot">Replay Hall voting year by year</button>':""}
       ${retrospective()}${routeLog()}${legacy()}
@@ -1127,8 +1131,9 @@
       ["celebrate", "An hour later", "The clubhouse", `Plastic over every locker. ${cr.mate ? "Everybody is soaked and nobody can hear a thing." : "Everybody is soaked."} The trophy goes around the room twice before it gets to you. It's heavier than it looks.`],
       ["celebrate", "The parade", sc.mvp ? "And the World Series MVP" : "A parade", `Confetti in your hair for a week. ${p.town ? `A banner over Main Street in ${p.town}.` : "A banner over Main Street back home."} ${PP.kid ? `${PP.kid.name} is on someone's shoulders, holding a sign with your number.` : ""}`]];
     if (sc.id === "retire") return [
+      !car.debut ? ["locker", "The last clubhouse", "Turning in the uniform", `No press conference, no farewell tour. You leave your spikes for the youngest player in the room, keep the cap, and shake every hand on the way out. You played this game for a living.`] :
       ["home", "One last time", "The farewell", `One last walk to home plate. The whole park on its feet. You tip your cap to every section, the way they taught you in rookie ball.`],
-      ["locker", "The press conference", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`], ...(C.X.taken(car).length > 1 ? [["locker", "The last one out", "The roads you took", C.X.taken(car).slice(-3).map((d) => `${d.t}: ${/[?.!”]$/.test(d.c) ? d.c : d.c + "."}`).join(" ") + " You'd do most of it again."]] : [])];
+      ["locker", car.debut ? "The press conference" : "The parking lot", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`], ...(C.X.taken(car).length > 1 ? [["locker", "The last one out", "The roads you took", C.X.taken(car).slice(-3).map((d) => `${d.t}: ${/[?.!”]$/.test(d.c) ? d.c : d.c + "."}`).join(" ") + " You'd do most of it again."]] : [])];
     if (sc.id === "hof") return [["locker","Acceptance speech","The first thank-you",say(`I still remember ${car.book.find(m=>m.id==="debut")?.head || "that first trip to the plate"}. ${PP.roomie?.name || PP.colMate.name}, thanks for keeping me laughing. ${PP.coach?.name || cr.coach}, thanks for opening the cage early.`)],["celebrate", `Class of ${car.retired ? car.retired.hofYear : car.year + 5}`, "The Hall of Fame", `A bronze plaque with your face on it. A speech you rewrote eleven times. A front row full of the people who got you here.`]];
     if (sc.id === "call") return [
       ["locker", "11:48 p.m.", "The phone rings", `A hotel room on the road. You're half asleep. It's the manager, and he never calls this late.`],
@@ -1449,9 +1454,9 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     }
     if (a === "guide") return showGuide();
     if (online(a, v, b)) return;
-    if (a === "goto") { if (v === "skills") { tab = "player"; render(); $("skillTree")?.scrollIntoView({ block: "center" }); return; } tab = v.split(":")[1]; if (tab === "more") ui.sub.more = "museum"; render(); body().scrollTop = 0; $(`crTab-${tab}`)?.focus({ preventScroll: true }); return; }
+    if (a === "goto") { if (v === "skills") { tab = "player"; ui.sub.player = "skills"; render(); $("skillTree")?.scrollIntoView({ block: "center" }); return; } tab = v.split(":")[1]; if (tab === "more") ui.sub.more = "museum"; if (tab === "player") ui.sub.player = "skills"; render(); body().scrollTop = 0; $(`crTab-${tab}`)?.focus({ preventScroll: true }); return; }
     if (a === "spec") { if (!C.DEEP.canSpec(car)) return; if (car.spec && !confirm(`Change your specialty to ${C.DEEP.SPECS[v].name}? It starts at level 1, and you can't change again this year.`)) return; if (C.DEEP.choose(car, v, C.helpers(car))) { const y = body().scrollTop; save(); render(); body().scrollTop = y; } return; }
-    if (a === "skills") { tab="player"; render(); $("skillTree")?.scrollIntoView({block:"center"}); return; }
+    if (a === "skills") { tab="player"; ui.sub.player="skills"; render(); $("skillTree")?.scrollIntoView({block:"center"}); return; }
     if (a === "learn") {
       const node=L.skillTree(car).branches.flatMap(b=>b.nodes).find(n=>n.id===v);
       if (!node?.available || !confirm(`Spend one point on ${node.name}? This choice is permanent.`)) return;

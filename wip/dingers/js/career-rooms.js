@@ -15,7 +15,7 @@
     if (car.stage === "retired") return "";
     const n = D.next(car), O = D.objectives(car), st = C.ARC.open(car).filter((x) => x.last), go = n.act !== "play";
     return `<section class="cr-box" aria-labelledby="crTodo"><h3 class="cr-h3" id="crTodo">What to do next</h3><p class="cr-next-tip"><b>${esc(n.t)}.</b> <small>${esc(n.why || "")}</small></p>${go ? `<button type="button" class="dg-btn" data-a="goto" data-v="${esc(n.act)}">Go there</button>` : ""}</section>
-      ${O.length ? fold("goals", "What you're working on", `${s(O.length, "goal")}`, list(O.map((o) => li(`${esc(o.kind)}: ${esc(o.t)}`, `${o.left ? esc(o.left) + " · " : ""}Worth: ${esc(o.pay.toLowerCase())}`, `${o.k === "ops" || (o.n < 2 && o.n > 0 && o.v % 1) ? C.f3(o.v) : num(o.v)}<small>&nbsp;of&nbsp;${o.n < 2 && o.n % 1 ? C.f3(o.n) : num(o.n)}</small>`))) + note("All optional. There's no clock but the season."), true) : ""}
+      ${O.length ? fold("goals", "What you're working on", `${s(O.length, "goal")}`, list(O.map((o) => li(`${esc(o.kind)}: ${esc(o.t)}`, `${o.left ? esc(o.left) + " · " : ""}Worth: ${esc(o.pay.toLowerCase())}`, `${o.k === "ops" || (o.n < 2 && o.n > 0 && o.v % 1) ? C.f3(o.v) : num(o.v)}<small>&nbsp;of&nbsp;${o.n < 2 && o.n % 1 ? C.f3(o.n) : num(o.n)}</small>`))) + note("All optional. There's no clock but the season.")) : ""}
       ${st.length ? fold("stories", "Stories still open", s(st.length, "story").replace("storys", "stories"), list(st.map((x) => li(esc(x.name), `Since ${x.since}. You said: ${esc(x.last.toLowerCase())}`)))) : ""}`;
   }
   // Clubhouse, People: rivals and the people you've left behind

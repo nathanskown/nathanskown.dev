@@ -52,6 +52,15 @@ const big = R.filter((x) => x.c.debut), avg = (f, a) => a.reduce((s, x) => s + f
 console.log(`    ${N} careers in ${((Date.now() - t0) / 1000).toFixed(1)}s: ${big.length} reached the majors, ${long.length} lasted 8+ seasons, ${avg((x) => x.c.svc, big).toFixed(1)} big league seasons on average, longest ${Math.max(...R.map((x) => x.c.svc))}`);
 for (let q = 0; q < 4; q++) { const a = R.filter((x) => (x.i * 7 + (x.i >> 2)) % 4 === q); console.log(`    skill ${q + 1}: ${avg((x) => x.c.svc, a).toFixed(1)} seasons, ${(avg((x) => x.c.mlb.h, a) / avg((x) => x.c.mlb.ab, a)).toFixed(3)}, ${avg((x) => x.c.mlb.hr, a).toFixed(0)} homers, Hall ${a.filter((x) => x.c.retired.hof.inducted).length} of ${a.length}, how it ended: ${a.map((x) => (x.c.retired.why || "").slice(0, 18)).slice(0, 4).join(", ")}`); }
 ok("every career reaches retirement, and most are long ones", () => { assert(R.every((x) => x.c.stage === "retired")); assert(big.length >= N * 0.9); assert(long.length >= big.length * 0.4); });
+ok("the majors are earned: good hitters get there, waiting around isn't enough", () => {
+  const sims = []; for (let i = 0; i < 16; i++) { const c = C.newCareer({ name: "Casey Rivers", seed: "wait" + i, personality: PE[i % 4], style: STY[(i >> 2) % 4], town: "Millbrook" }, NOW); C.autopilot(c, null, { max: 14000, retireAt: 38 }); sims.push(c); }
+  const up = sims.filter((c) => c.debut).length, never = sims.filter((c) => !c.debut); console.log(`    simulated from start to finish: ${up} of 16 reach the majors`);
+  assert(up >= 4 && up <= 15); for (const c of never) { assert.equal(c.stage, "retired"); assert(!/ 0 big league|0 homers in the majors/.test(c.news.map((x) => x.t).concat(c.book.map((m) => `${m.text} ${m.stats}`)).join(" "))); }
+  const c = C.newCareer({ name: "Casey Rivers", seed: "stall", town: "Millbrook" }, NOW); C.autopilot(c, (x) => x.level === "AA", { max: 6000 });
+  c.trust = 0; c.rep = 0; c.flags.bounce = null; c.lvObj.forEach((o) => { o.done = false; }); c.lvLog = []; c.lvGames = 200;
+  const line = (h, hr) => { c.lvStats = Object.assign(C.blank(), { pa: 400, ab: 370, h, d: 10, hr, bb: 30 }); return C.readiness(c); };
+  const weak = line(70, 4), good = line(105, 18); assert(weak.pct < 100 && weak.stalled, "a .189 hitter waited his way up"); assert(good.pct >= 100 && !good.stalled);
+});
 ok("the numbers are believable", () => {
   const seasons = big.flatMap((x) => x.c.seasons.map((s) => s.byLevel && s.byLevel.MLB).filter((s) => s && s.pa >= 450)), A0 = seasons.map((s) => s.h / s.ab), H = seasons.map((s) => s.hr);
   console.log(`    ${seasons.length} full seasons: average ${(A0.reduce((a, b) => a + b) / A0.length).toFixed(3)} (${Math.min(...A0).toFixed(3)} to ${Math.max(...A0).toFixed(3)}), homers ${(H.reduce((a, b) => a + b) / H.length).toFixed(1)} (up to ${Math.max(...H)}), steals up to ${Math.max(...seasons.map((s) => s.sb))}, most hits ${Math.max(...big.map((x) => x.c.mlb.h))}, most homers ${Math.max(...big.map((x) => x.c.mlb.hr))}`);

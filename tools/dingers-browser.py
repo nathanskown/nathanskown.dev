@@ -266,7 +266,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         assert page.evaluate("!!JSON.parse(localStorage['dingers.career.v1']).savedAt")
         assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).p.look.profile==='broad'")
         assert not page.is_visible("#home")
+        page.click("#crTab-feed")
         assert page.locator(".cr-feed li").count() >= 2
+        page.click("#crTab-home")
         page.get_by_text("Pin a career milestone",exact=True).first.click()
         page.click('button[data-a="focusGoal"][data-v="hr"]')
         assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).focusGoal.k==='hr'")
@@ -294,6 +296,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.set_viewport_size({"width":390,"height":844})
         career("skills")
         assert page.locator("#skillTree button").count()==6
+        page.click('[data-sub="player"][data-v="profile"]')
         career("share")
         page.select_option("#crEdition","commit")
         assert "?career=1" in page.inner_text("#crBody")

@@ -33,7 +33,7 @@ for (const id in X.away) for (const k in X.away[id]) {
 function fake(c) { const H = { nm: c.p.name, team: "x", news: (t) => words(t) }; for (const k of ["fans", "chem", "trust", "form", "bump", "cash", "flag", "trophy", "rep", "lead", "rel", "memory", "post"]) H[k] = (...a) => a.forEach((v) => assert(v === undefined || typeof v !== "number" || Number.isFinite(v))); return H; }
 
 // the futures deal takes its share of big league pay only, and only if you signed
-{ const c = copy(top), L = require("../wip/dingers/js/career-life.js"); c.cash = 0; c.cross = { done: {}, due: [] }; L.pay(c, 1000, "Majors salary after taxes"); assert.equal(c.cash, 1000);
+{ const c = copy(top), L = require("../wip/dingers/js/career-life.js"); c.level = "MLB"; c.cash = 0; c.cross = { done: {}, due: [] }; L.pay(c, 1000, "Majors salary after taxes"); assert.equal(c.cash, 1000);
   c.cross = { done: {}, due: [], cut: { pct: 0.1, paid: 0 } }; L.pay(c, 1000, "Majors salary after taxes"); assert.equal(c.cash, 1900); assert.equal(c.cross.cut.paid, 100);
   L.pay(c, -500, "New glove"); assert.equal(c.cash, 1400); c.level = "AA"; L.pay(c, 100, "Double-A salary after taxes"); assert.equal(c.cash, 1500); }
 

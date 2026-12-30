@@ -330,7 +330,7 @@
       if(g.post||rc.walkoff||r.w+r.l===1){
         const title=g.post?"October rematch":rc.walkoff?"Last word":"Draft class reunion";
         scene(c,"rivalGame"+c.n,title,c.rival.name+" waits by the dugout after the "+rc.us+"–"+rc.them+" finish.",
-          "Featured games against each other • "+r.w+" wins, "+r.l+" losses. "+(rc.won?"You get to pick the restaurant.":"Dinner is on you."));
+          "Featured games against each other • "+r.w+(r.w===1?" win, ":" wins, ")+r.l+(r.l===1?" loss. ":" losses. ")+(rc.won?"You get to pick the restaurant.":"Dinner is on you."));
         C.news(c,c.rival.name+" and "+c.p.name+" meet again. "+c.year+" · "+rc.us+"–"+rc.them+" · series "+r.w+"–"+r.l,"rival");
       }
     }

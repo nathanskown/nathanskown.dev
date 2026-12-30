@@ -150,7 +150,8 @@
   function arm(r, level, late, avoid, firsts) {
     const Lv = LV[level], a = late ? pick(r, [ARMS[0], ARMS[4], ARMS[5]]) : pick(r, ARMS.slice(0, 5)); // a closer never starts
     const velo = clamp(Math.round(Lv.velo[0] + r() * (Lv.velo[1] - Lv.velo[0]) + a.dv + (late ? 1 : 0)), 82, 99);
-    let name = nameOf(r); for (let t = 0; t < 8 && ((avoid && avoid.has(surname(name))) || (firsts && firsts.has(name.split(" ")[0]))); t++) name = nameOf(r); // no two recent opponents share a first name
+    let name = nameOf(r); const again = rnd(`${name}|${velo}|name`); // a new name comes from its own dice, so who you know never changes the pitching you see
+    for (let t = 0; t < 8 && ((avoid && avoid.has(surname(name))) || (firsts && firsts.has(name.split(" ")[0]))); t++) name = nameOf(again); // no two recent opponents share a first name
     return { name, kind: late ? a.kind.replace("starter", "reliever") : a.kind, mix: a.mix, velo, ph: r() < 0.7 ? "R" : "L" };
   }
   // your rival pitcher, at your level: the same arm he's always had, a tick faster each step up
@@ -1405,18 +1406,21 @@
     const pa = car.lvStats.pa, ratio = (best[1] * pa + 0.85 * 16) / (pa + 16); // a hot first week counts, but not like a month
     const perf = clamp((ratio - 0.75) / 0.3, 0, 1.25) * 60, trust = ((car.trust + 3) / 6) * 15, rep = ((car.rep || 0) / 100) * 15, obj = objs.filter((o) => o.done).length * 5 + (car.flags.tip ? 5 : 0);
     const comeback = car.flags.bounce && games >= R.min ? 25 : 0;
-    const patience = comeback + Math.max(0, games - R.min) * 5 + Math.max(0, games - R.max) * 12;
+    // time served helps a player who is close, but it can't carry a weak bat: the lighter the numbers, the less it counts
+    const served = Math.max(0, games - R.min) * 5 + Math.max(0, games - R.max) * 12, most = perf >= 36 ? Infinity : Math.round(10 + perf * 0.6);
+    const patience = comeback + Math.min(served, most), stalled = served > most;
     const pct = Math.round(clamp(perf + trust + rep + obj + patience, 0, 150));
     const why = [];
     if (perf < 45) why.push(`Your numbers: ${f3(s.ops)} OPS here. The farm director wants about ${f3(T)} (or a ${f3(T * 0.44)} on-base, a ${f3(T * 0.375)} average, or a ${f3(T * 0.56)} slugging)`);
     if (trust < 9) why.push("The manager isn't sold yet: own your mistakes, take the extra work");
     if (rep < 6) why.push("The scouts need to see more big games");
+    if (stalled) why.push("Time here only counts for so much. The next step has to come from your bat");
     const left = objs.filter((o) => !o.done); if (left.length) why.push(`${left.length} objective${left.length > 1 ? "s" : ""} to go`);
     if (games < R.min) why.push(`At least ${R.min - games} more game${R.min - games > 1 ? "s" : ""} here before any move`);
     const hist = car.ready && car.ready.level === lv ? car.ready.hist : [];
     const pace = hist.length >= 2 ? (pct - hist[Math.max(0, hist.length - 3)]) / Math.min(2, hist.length - 1) : 8;
     const eta = pct >= 100 ? Math.max(0, R.min - games) : pace > 0 ? Math.max(R.min - games, Math.ceil((100 - pct) / Math.max(pace, 4))) : null;
-    return { level: lv, next: nextLevel(lv), pct, games, min: R.min, max: R.max, objs, parts: { perf: Math.round(perf), trust: Math.round(trust), rep: Math.round(rep), obj, patience }, path: best[0], target:best[2], why, eta, hist };
+    return { level: lv, next: nextLevel(lv), pct, games, min: R.min, max: R.max, objs, stalled, parts: { perf: Math.round(perf), trust: Math.round(trust), rep: Math.round(rep), obj, patience }, path: best[0], target:best[2], why, eta, hist };
   }
   // after each featured game in the minors: promotion, a skip, a demotion, or keep going
   function progress(car) {
@@ -1832,6 +1836,7 @@
   // no more offers: 42, or 36 and up coming off a season that nobody wants to pay for
   const lastOps = (car) => { const s = car.seasons[car.seasons.length - 1]; const x = s && (s.byLevel && s.byLevel.MLB || s.stats); return x && x.pa >= 40 ? slash(x).ops : 1; };
   const mustRetire = (car) => !!car.flags.relRetire || car.stage === "winter" && !car.offers && (car.age >= 42 || (car.age >= 36 && (car.svc || 0) >= 3 && lastOps(car) < 0.62));
+  const topLevel = (car) => { let t = car.level === "COL" ? "R" : car.level; for (const s of car.seasons) for (const k of Object.keys(s.byLevel || {})) if (LV[k] && s.byLevel[k].g && LV[k].i > LV[t].i) t = k; return t; };
   function retire(car) {
     if (!canRetire(car) && !mustRetire(car)) return null;
     const h = L.ballot(car, L.hof(car));
@@ -1839,8 +1844,9 @@
     car.pending = []; car.ask = null; car.sgoal = null;
     car.stage = "retired"; car.retired = { year: car.year, age: car.age, hof: h, teams: Array.from(new Set(car.teams.map((t) => t.club))) };
     if (!car.flags.relRetire) trophy(car, "farewell"); // a farewell tour is for going out on your own terms, not after a release
-    news(car, `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.`, "big", "sunny");
-    L.memory(car, "retire", { kind: "end", title: "Retirement", head: `${car.p.name} says goodbye`, text: "One last walk to home plate. The whole park on its feet. You tipped your cap to every section.", stats: `${car.mlb.h} H · ${car.mlb.hr} HR · ${f3(slash(car.mlb).avg)} in the majors`, gold: true });
+    const top = topLevel(car); // not everybody gets there: a career that ended in the minors is told as one
+    news(car, car.debut ? `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.` : `${car.p.name} retires after ${car.seasons.length} professional season${car.seasons.length === 1 ? "" : "s"}, as high as ${LV[top].name}: ${car.career.h} hits, ${car.career.hr} homers.`, "big", "sunny");
+    L.memory(car, "retire", { kind: "end", title: "Retirement", head: `${car.p.name} says goodbye`, text: car.debut ? "One last walk to home plate. The whole park on its feet. You tipped your cap to every section." : "You turned in the uniform, kept the cap, and shook every hand on the way to the parking lot.", stats: car.debut ? `${car.mlb.h} H · ${car.mlb.hr} HR · ${f3(slash(car.mlb).avg)} in the majors` : `${car.career.h} H · ${car.career.hr} HR · reached ${LV[top].name}`, gold: true });
     if(car.projects?.some(job=>job.id==="academy")){
       const player=ST.person(S.rng(car.seed+"academy"));
       J.scene(car,"academyFarewell","One last lesson",player+" brings a battered glove to your last press conference.","“You told me my first hit would come. Now I get to tell the next class.”");
@@ -1853,7 +1859,7 @@
     }
     if(loyal>=10&&h.inducted)J.scene(car,"statue","Outside the gates","A bronze figure stands in your "+car.p.stance+" stance.","The inscription reads "+car.p.name+" · "+car.mlb.h+" hits.");
     car.scenes.push({ id: "retire" }); L.voice(car, "retire"); if (car.debut) TALE.beat(car, "after", { rookie: affiliate(car.club, "R").full });
-    DEEP.tell(car, "RETIREMENT", "retire", { significance: `Retires after ${car.svc || 0} big league seasons`, stats: { h: car.mlb.h, hr: car.mlb.hr, rbi: car.mlb.rbi }, data: { svc: car.svc || 0, titles: car.titles || 0, score: h.score } });
+    DEEP.tell(car, "RETIREMENT", "retire", { significance: car.debut ? `Retires after ${car.svc || 0} big league seasons` : `Retires having reached ${LV[top].name}`, stats: car.debut ? { h: car.mlb.h, hr: car.mlb.hr, rbi: car.mlb.rbi } : { h: car.career.h, hr: car.career.hr, rbi: car.career.rbi }, data: { svc: car.svc || 0, titles: car.titles || 0, score: h.score } });
     if (h.inducted) DEEP.tell(car, "HALL_OF_FAME", "hof", { significance: "Elected to the Hall of Fame", data: { score: h.score, first: h.first, ballot: h.ballot } });
     if (h.inducted) {
       const interview=car.seasons.flatMap(x=>x.decisions||[]).at(-1);
@@ -1931,6 +1937,8 @@
     car.year++; car.age++; offseason(car);
     L.sponsorSeason(car, helpers(car));
     startSeason(car);
+    // a new spring at the same level: last year still counts, but this year's bat counts for more
+    if (car.lvStats && car.lvStats.pa) for (const k of Object.keys(car.lvStats)) if (typeof car.lvStats[k] === "number") car.lvStats[k] = Math.round(car.lvStats[k] * 0.4);
     spring(car);
     if (!car.scenes.length) TALE.beat(car, "winterFarm");
     // a prospect who stalls: the organization lets go
@@ -2066,7 +2074,7 @@
 
   const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, READS, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
-    train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
+    train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, topLevel, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   DEEP.bind(api, L, W); L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
