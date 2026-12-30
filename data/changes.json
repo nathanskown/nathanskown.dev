@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-30T17:28:16+00:00",
+ "updated": "2026-12-30T17:34:03+00:00",
  "items": [
+  {
+   "at": "2026-12-30T17:33:18+00:00",
+   "msg": "Freshness check: ignore pre-market wording inside quoted news headlines"
+  },
   {
    "at": "2026-12-30T17:24:22+00:00",
    "msg": "Dingers: earned promotions, shorter Career tabs and home screen fixes"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-28T01:58:21+00:00",
    "msg": "Dingers: complex-league story scenes are daytime ballparks too"
-  },
-  {
-   "at": "2026-12-28T01:12:54+00:00",
-   "msg": "Dingers Career: every featured game gets a front-page headline"
   }
  ]
 }
