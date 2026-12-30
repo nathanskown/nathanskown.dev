@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-29T15:16:45+00:00",
+ "updated": "2026-12-30T04:53:41+00:00",
  "items": [
+  {
+   "at": "2026-12-30T04:47:46+00:00",
+   "msg": "Expand Dingers Career stories and collections, add replay controls and correct pitching totals"
+  },
   {
    "at": "2026-12-29T05:02:31+00:00",
    "msg": "Keep normal receiving stance out of the Career throw-to-second scene"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-27T23:35:21+00:00",
    "msg": "Dingers: test results in the handoff"
-  },
-  {
-   "at": "2026-12-27T23:35:21+00:00",
-   "msg": "Dingers: fit the deeper systems into the new clubhouse design"
   }
  ]
 }
