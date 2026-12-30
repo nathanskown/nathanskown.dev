@@ -246,12 +246,14 @@
   // where one ankle is (y, z) and how far its toe points down, for a hip at this height
   function footGait(ph,k,hipY,over) {
     const t=ph/TAU-Math.floor(ph/TAU), st=stanceOf(k), pl=plantOf(k), HEEL=.42;
-    const heel=(v)=>sm((v-.42)/.58)*lerp(.75,1,k);
+    // Hold the planted heel through midstance, then roll onto the studs.
+    const roll=.54-.14*k;
+    const heel=(v)=>sm((v-roll)/(1-roll))*lerp(.75,1,k);
     if(t<st) { const v=t/st, h=heel(v); return {y:.02+HEEL*h,z:over+pl.front-(pl.front+pl.back)*v,toe:1.02*h-.12*(1-sm(v/.18))}; }
     const v=(t-st)/(1-st), high=lerp(.5,1,k), bend=lerp(.68,1,k);
     const fk=(u)=>{ const [a,b]=keyed(SWING,u).a, q=(a>0?a*high:a*lerp(.8,1,k))*D2R, w=q-b*bend*D2R; return [hipY-THIGH*Math.cos(q)-SHIN*Math.cos(w)-.3,over+THIGH*Math.sin(q)+SHIN*Math.sin(w),w]; };
     const p=fk(v), p0=fk(0), p1=fk(1), a=1-sm(v/.45), b=sm((v-.55)/.45); // meet the ground exactly where the other half left off
-    const y=p[0]+a*(.02+HEEL*heel(1)-p0[0])+b*(.02-p1[0]), z=p[1]+a*(over-pl.back-p0[1])+b*(over+pl.front-p1[1]);
+    const y=.044*k*Math.sin(Math.PI*v)**2+p[0]+a*(.02+HEEL*heel(1)-p0[0])+b*(.02-p1[0]), z=p[1]+a*(over-pl.back-p0[1])+b*(over+pl.front-p1[1]);
     const flex=lerp(-p[2]+.3,-p[2]*.5-.12,sm((v-.55)/.4)), toe=lerp(lerp(1.02*heel(1),flex,sm(v/.2)),-.12,sm((v-.86)/.14));
     return {y:Math.max(.02,y),z,toe:clamp(toe,-.35,1.75)};
   }
@@ -265,7 +267,7 @@
     // the elbows stay bent about square: the hand comes up to the chin in front and back past the hip pocket
     const hand=(side,d)=>[side*(.88-.2*Math.max(0,d)-.06*d),3.86+.7*d+.22*d*d-.3*push,over+.52+.84*d-.1*d*d+.25*push];
     // Wrists trail the upper arm, most noticeably as direction reverses.
-    const lag = Math.cos(ph-lead-.115*k)*lerp(.55,1,k);
+    const lag = Math.cos(ph-lead-.115*k-.07*push)*lerp(.55,1,k);
     const wide=(p,x,y)=>[p[0]+x*bank,p[1]+y*bank,p[2]];
     return {pelvis:[.05*Math.sin(ph-Math.PI*st+Math.PI/2)*k+.62*bank,y,over], hipYaw:-.17*drive+.2*bank, chestYaw:.24*drive+.3*bank,
       lean:.07+.12*k+.34*push,tilt:.03*drive+.86*bank,footL:[.22-.62*bank,fL.y,fL.z],footR:[-.22-.62*bank,fR.y,fR.z],toeL:fL.toe,toeR:fR.toe,
@@ -437,6 +439,7 @@
       const drive=sm((w-.36)/.24)*(1-sm((w-.6)/.33))*(stretch?.64:1);
       q.pelvis=V.add(q.pelvis,[0,-.085*drive,.105*drive]);
       q.hipYaw+=.105*drive;
+      q.chestYaw-=.055*drive*(1-sm((w-.59)/.25));
       q.tilt-=.035*drive;
     }
     if(!f && !steady && w<.15){
@@ -446,6 +449,9 @@
       const lift=[.025*rock,.044*breath,.021*breath];
       q.gHand=V.add(q.gHand,lift); q.tHand=V.add(q.tHand,lift);
       q.nod=(q.nod||0)+.024*breath;
+      const check=stretch?a*sm((Math.sin(time*1.8)-.35)/.65):0;
+      q.head+=check*(ab.runners[0]?-.37:.29);
+      q.chestYaw+=.018*rock;
     }
     return q;
   }
@@ -457,6 +463,10 @@
       q.footL=[q.footL[0]+.13*offset,q.footL[1],q.footL[2]];
     } else {
       const finish=sm((st.swing-.51)/.49);
+      // Brace the front leg before contact. Fade back to the exact impact pose.
+      const brace=sm(st.swing/.21)*(1-sm((st.swing-.21)/.19));
+      q.pelvis=V.add(q.pelvis,[.06*brace,-.043*brace,0]);
+      q.hipYaw+=.055*brace;
       const loft=st.bb?.ground ? -.68 : st.bb?.hr ? .48 : st.hit ? .07 : -.33;
       q.hand=[q.hand[0],q.hand[1]+finish*loft,q.hand[2]];
       q.el+=loft*finish*19;

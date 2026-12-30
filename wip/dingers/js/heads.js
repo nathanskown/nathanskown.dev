@@ -224,7 +224,10 @@
     soft(0, 190, 260, 110, glow, 0.35); soft(0, -330, 230, 120, deep, 0.22);
     for (const s of [-1, 1]) {
       soft(s * 172, -72, 92, 74, warm, 0.36); soft(s * 180, -14, 66, 28, glow, 0.35); soft(s * 262, -190, 110, 190, deep, 0.24);
-      soft(s * 116, 26, 78, 44, deep, 0.5); soft(s * 112, -6, 60, 20, warm, 0.3); // round the eyes: dark enough to read as eyes from the outfield
+      soft(s * 116, 26, 78, 44, deep, 0.40);
+      soft(s*132,-29,57,11,glow,.16);
+      soft(s*176,-127,49,57,deep,.10+.026*(v%4));
+      soft(s*88,-187+(v%3)*4,14,9,deep,.23); soft(s * 112, -6, 60, 20, warm, 0.3); // round the eyes: dark enough to read as eyes from the outfield
       soft(s * 40, 24, 30, 44, deep, 0.26); soft(s * 78, -146, 14, 40, deep, 0.24);
     }
     soft(0, -88, 40, 34, warm, 0.34); soft(0, -126, 40, 14, deep, 0.4); soft(0, -244, 74, 20, deep, 0.3);
@@ -250,7 +253,7 @@
     const L = [Math.min(255, sk[0] * 0.95 | 0), sk[1] * 0.7 | 0, sk[2] * 0.69 | 0], U = L.map((c) => c * 0.84 | 0), q = 66 + (v % 3) * 3;
     x.fillStyle = `rgba(${U},.62)`; x.fill(new Path2D(`M${-q} -189 Q-34 -168 -12 -166 Q0 -171 12 -166 Q34 -168 ${q} -189 Q0 -196 ${-q} -189Z`));
     x.fillStyle = `rgba(${L},.5)`; x.fill(new Path2D(`M${-q + 4} -190 Q0 -186 ${q - 4} -190 Q36 -222 0 -222 Q-36 -222 ${-q + 4} -190Z`));
-    soft(-8, -204, 30, 8, [255, 220, 208], 0.26); x.strokeStyle = `rgba(${deep.map((c) => c * 0.55 | 0)},.85)`; x.lineWidth = 3.4; x.lineCap = "round"; x.beginPath(); x.moveTo(-q, -189); x.quadraticCurveTo(-20, -185, 0, -190); x.quadraticCurveTo(20, -185, q, -189); x.stroke();
+    soft(-8, -204, 30, 8, [255, 220, 208], 0.26); x.strokeStyle = `rgba(${deep.map((c) => c * 0.55 | 0)},.73)`; x.lineWidth = 3.1; x.lineCap = "round"; x.beginPath(); x.moveTo(-q, -189); x.quadraticCurveTo(-20, -185, 0, -190); x.quadraticCurveTo(20, -185, q, -189); x.stroke();
     // wrap into the head's texture: straight ahead in the middle, out to FACE_TH at the edge; linear colour. The corners hold the teeth
     const src = x.getImageData(0, 0, W, H).data, T = 720, out = canvas(T, T), ox = out.getContext("2d"), img = ox.createImageData(T, T), d = img.data, lin = new Float32Array(256);
     for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2) * 255;

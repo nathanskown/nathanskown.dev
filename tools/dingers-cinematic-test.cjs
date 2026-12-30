@@ -158,3 +158,23 @@ console.log("Fielding signals and postseason scenes passed");
   }
   console.log("Catcher holds the decision crouch at 30, 60 and 120 fps");
 }
+
+// Replaying from either rail must never put the camera underground or on the ball.
+for(const bh of ["L","R"]) for(const [clientWidth,clientHeight] of [[320,568],[740,360]]) {
+  const openings=new Set();
+  for(const replayView of ["side","reverse","high","first","third","dugout"]){
+    const stage=Object.assign(Object.create(self.DingersStage.Stage.prototype),{
+      shotState:{name:"replay",t0:0},cv:{clientWidth,clientHeight},r:{post:{}},cam:{},ab:{bh}
+    });
+    for(const since of [0,160,450,840,1230]){
+      stage.time=since/1000;
+      stage.direct(.016,{replayView,since,bb:{to:{x:70,y:390}},ballW:[since*.03,4+since*.05,-since*.2]});
+      const {eye,at,fov}=stage.cam;
+      assert([...eye,...at,fov].every(Number.isFinite));
+      assert(eye[1]>0 && fov>0 && Math.hypot(...eye.map((x,i)=>x-at[i]))>.1);
+      if(!since)openings.add(eye.join());
+    }
+  }
+  assert.equal(openings.size,6);
+}
+console.log("Six replay angles on both sides of the plate passed");

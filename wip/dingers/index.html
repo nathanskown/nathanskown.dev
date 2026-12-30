@@ -22,12 +22,20 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=4a163916">
+<link rel="stylesheet" href="css/dingers.css?v=2e0e6dfa">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
 <div role="alert" id="crash" class="dg-crash" hidden><span>Something went wrong. Reload to carry on from your last save.</span><button type="button" class="dg-btn" id="crashGo">Reload</button></div>
 <canvas class="dg-stage" id="stage" aria-hidden="true"></canvas>
+<dialog id="dsTheater" aria-label="Longest home run replay">
+  <form method="dialog">
+    <strong id="dsDistance"></strong>
+    <select aria-label="Replay angle" id="dsView"></select>
+    <button type="button" class="dg-btn" id="dsPause">Pause</button>
+    <button class="dg-btn" value="back">Back to recap</button>
+  </form>
+</dialog>
 <div class="dg-vignette" aria-hidden="true"></div>
 
 <div class="dg" id="app" data-screen="boot" data-phase="idle">
@@ -158,7 +166,7 @@
     <div id="broadcast" aria-hidden="true" hidden>
       <div class="dg-lower"><small id="cutTag"></small><strong id="cutTitle"></strong><span id="cutStats"></span></div>
     </div>
-    <div class="dg-replay" id="replay" hidden><span aria-hidden="true">Replay</span><button type="button" class="dg-btn" id="repSkip">Skip <kbd aria-hidden="true">Space</kbd></button></div>
+    <div class="dg-replay" id="replay" hidden><span aria-hidden="true">Replay</span><button type="button" class="dg-btn" id="repAngle" aria-label="Change replay angle and restart">Angle</button><button type="button" class="dg-btn" id="repSkip">Skip <kbd aria-hidden="true">Space</kbd></button></div>
     <div class="dg-ring" id="ring" aria-hidden="true"></div>
     <div class="dg-aim" id="aim" aria-hidden="true"></div>
 
@@ -265,6 +273,7 @@
         <p id="reelLabel" class="dg-film-cap"></p>
       </section>
       <p class="dg-day-like" id="dLike"></p>
+      <section id="dsFeature" hidden></section>
       <div class="dg-more" id="more" hidden></div>
       <p class="dg-day-pro" id="dPro"></p>
       <section id="recapCoach" hidden>
@@ -423,7 +432,7 @@
       <option value="broadcast">Broadcast · Full introductions</option>
     </select></label>
     <label>Batting camera<select id="camera"><option value="low">Low · Plate</option><option value="mid">Raised · Broadcast</option><option value="high">High · Field</option></select></label>
-    <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option></select></label>
+    <label>Replay camera<select id="replayView"><option value="side">Side · Chase</option><option value="high">Elevated</option><option value="reverse">Reverse angle</option><option value="first">First base</option><option value="third">Third base</option><option value="dugout">Dugout</option></select></label>
     <label>Graphics<select id="graphics"><option value="auto">Adaptive</option><option value="eco">Battery saver</option><option value="detail">Full detail</option></select></label>
     <label>Strike zone<select id="guide"><option value="box">Outline</option><option value="grid">Nine zones</option><option value="bold">High contrast</option></select></label>
     <label class="dg-rookie"><input type="checkbox" id="steady"> <span><b>Calmer picture</b> Less camera movement and fewer effects.</span></label>
@@ -453,34 +462,34 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=4a163916"></script>
-<script src="js/sim.js?v=4a163916"></script>
-<script src="js/pitching.js?v=4a163916"></script>
-<script src="js/innings.js?v=4a163916"></script>
-<script src="js/moments.js?v=4a163916"></script>
-<script src="js/clubhouse.js?v=4a163916"></script>
-<script src="js/scorebook.js?v=4a163916"></script>
-<script src="js/booth.js?v=4a163916"></script>
-<script src="js/teams.js?v=4a163916"></script>
-<script src="js/engine.js?v=4a163916"></script>
-<script src="js/crowd.js?v=4a163916"></script>
-<script src="js/heads.js?v=4a163916"></script>
-<script src="js/animation.js?v=4a163916"></script>
-<script src="js/baserunning.js?v=4a163916"></script>
-<script src="js/broadcast.js?v=4a163916"></script>
-<script src="js/fielding.js?v=4a163916"></script>
-<script src="js/camera.js?v=4a163916"></script>
-<script src="js/world.js?v=4a163916"></script>
-<script src="js/sets.js?v=4a163916"></script>
-<script src="js/field.js?v=4a163916"></script>
-<script src="js/crack.js?v=4a163916"></script>
-<script src="js/music.js?v=4a163916"></script>
-<script src="js/sound.js?v=4a163916"></script>
-<script src="js/presentation.js?v=4a163916"></script>
-<script src="js/storage.js?v=4a163916"></script>
+<script src="js/parks.js?v=2e0e6dfa"></script>
+<script src="js/sim.js?v=2e0e6dfa"></script>
+<script src="js/pitching.js?v=2e0e6dfa"></script>
+<script src="js/innings.js?v=2e0e6dfa"></script>
+<script src="js/moments.js?v=2e0e6dfa"></script>
+<script src="js/clubhouse.js?v=2e0e6dfa"></script>
+<script src="js/scorebook.js?v=2e0e6dfa"></script>
+<script src="js/booth.js?v=2e0e6dfa"></script>
+<script src="js/teams.js?v=2e0e6dfa"></script>
+<script src="js/engine.js?v=2e0e6dfa"></script>
+<script src="js/crowd.js?v=2e0e6dfa"></script>
+<script src="js/heads.js?v=2e0e6dfa"></script>
+<script src="js/animation.js?v=2e0e6dfa"></script>
+<script src="js/baserunning.js?v=2e0e6dfa"></script>
+<script src="js/broadcast.js?v=2e0e6dfa"></script>
+<script src="js/fielding.js?v=2e0e6dfa"></script>
+<script src="js/camera.js?v=2e0e6dfa"></script>
+<script src="js/world.js?v=2e0e6dfa"></script>
+<script src="js/sets.js?v=2e0e6dfa"></script>
+<script src="js/field.js?v=2e0e6dfa"></script>
+<script src="js/crack.js?v=2e0e6dfa"></script>
+<script src="js/music.js?v=2e0e6dfa"></script>
+<script src="js/sound.js?v=2e0e6dfa"></script>
+<script src="js/presentation.js?v=2e0e6dfa"></script>
+<script src="js/storage.js?v=2e0e6dfa"></script>
 <script src="/assets/highlights.js?v=009e3724"></script>
-<script src="js/app.js?v=4a163916"></script>
-<script src="js/career-load.js?v=4a163916"></script>
+<script src="js/app.js?v=2e0e6dfa"></script>
+<script src="js/career-load.js?v=2e0e6dfa"></script>
 <div id="crSaveWarn" role="alert" hidden>Unsaved progress. Check storage and other tabs before leaving.
 <button type="button" id="crRetry">Retry</button> <button type="button" id="crEmergency">Download save</button></div>
 </body>

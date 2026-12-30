@@ -268,11 +268,111 @@
   };
   const personaFits = (p, title) => (FITS[p] || FITS.grinder).test(title || "");
   // Keep career-specific arcs and draw a stable subset of standalone stories.
+  // Two linked decisions per route. A later season remembers the first answer.
+  const returns = {
+    film:["A VHS labeled 0 for 19","The local library wants to screen your worst college slump for a clinic.",
+      "Show every swing","Invite only the coaches","A second screening",
+      "A kid who watched all nineteen outs sends a first college hit on video.",
+      "A coach wants to publish the private notes from that screening.",
+      "Host a live breakdown","Give the tape to the team"],
+    mentor:["Late bus","Your young teammate missed the last shuttle after staying to hit.",
+      "Drive back for the rookie","Get the whole bus to turn around","Keys to the bus",
+      "That rookie kept the parking receipt. It is framed next to a first big league bat.",
+      "The bus driver retires today. The rookie has collected a signature from every passenger.",
+      "Tell the story on air","Keep the reunion private"],
+    spotlight:["Open microphone","Your old roommate catches a broadcaster rehearsing a spectacularly bad impression of your stance.",
+      "Join the impression","Teach the real stance","The blooper reel",
+      "The impression went viral. A charity game wants you both as captains.",
+      "The broadcaster has a new segment explaining how hitters get set.",
+      "Bring the cameras inside","Give the crew a day off"],
+    press:["The empty seat","The beat reporter who covered your first spring is retiring.",
+      "Read the first column aloud","Pass a signed scorebook around","Press box reunion",
+      "That column is hanging at your old college. A student wants the untold version.",
+      "The reporter sent the scorebook back. The last page is blank.",
+      "Write a guest column","Ask your bench to finish it"],
+    quiet:["Breakfast at six","A diner owner keeps the doors locked until your team has eaten in peace.",
+      "Leave a signed menu","Wash the last shift of dishes","The last short stack",
+      "The diner is closing. Your signed menu is up for auction.",
+      "The diner is closing. The dishwasher still has your apron.",
+      "Start a neighborhood benefit","Organize a team sendoff"],
+    tour:["A suitcase full of dirt","The grounds crew has saved a pinch of infield from every stop on your farewell tour.",
+      "Donate the collection","Carry it on the last trip","One last patch",
+      "A youth field is mixing your collection into the batter’s box.",
+      "You find the last envelope in your spring bag. The label says HOME.",
+      "Throw out the first pitch","Invite the grounds crew"]
+  };
+  for(const [route,lines] of Object.entries(returns)){
+    for(const part of [0,1]){
+      const id="return-"+route+part;
+      EVENTS.push({id,once:true,
+        when:c=>c.level==="MLB" && (part ? c.year>c.returnStories?.[route]?.year :
+          c.legacyDesk?.some(d=>d.k===route)),
+        make:c=>({title:lines[part?4:0],
+          text:part?lines[c.returnStories[route].first?5:6]:lines[1],
+          choices:[["public",lines[part?7:2],"Fans"],["team",lines[part?8:3],"Clubhouse chemistry"]]}),
+        pick:(k,H,c)=>{
+          if(!part)(c.returnStories||={})[route]={year:c.year,first:k==="public"};
+          if(k==="public")H.fans(1);else H.chem(.25);
+          H.news(H.nm+" · "+lines[part?4:0]+" · "+lines[(part?7:2)+(k==="team"?1:0)]+".","story");
+        }
+      });
+    }
+  }
+  // The same calendar slot can lead to a different off-field life. Keep baseball
+  // decisions (injury, contract, roster, playing time) out of these story pools.
+  const sideStories={
+    grinder:[
+      ["The last bucket","The batting cage motor quits with six teammates in line.","Hand toss until everyone hits","Organize an outdoor clinic"],
+      ["The blue pencil","The scorer penciled in a hit. You saw the shortstop block a bad hop.","Save the film for the shortstop","Explain the hop on the radio"],
+      ["Dawn patrol","A rookie keeps beating you to the field by exactly one minute.","Leave breakfast at the locker","Start an open sunrise workout"],
+      ["Two inches of tape","Your equipment manager has a blister from wrapping everyone’s handles.","Teach the room to tape a bat","Film a grip tutorial"],
+      ["The borrowed stopwatch","A coach finds your college stopwatch. The lap memory still works.","Run the old drill with the rookies","Post your slowest lap"],
+      ["No power in the video room","The visiting clubhouse has a whiteboard and one marker.","Sketch the scouting report","Teach pitch shapes at the gate"]
+    ],
+    clown:[
+      ["The backup mascot","The mascot loses a shoe in the warning track mud. A replacement is needed.","Send a cleat down the dugout rail","Finish the race in socks"],
+      ["Weather delay","The tarp crew is playing invisible baseball. You’re up.","Recruit a bullpen umpire","Take an invisible curtain call"],
+      ["The cheese incident","Someone is aging a wheel of cheddar in the bat fridge.","Host a clubhouse tasting","Name it after your longest slump"],
+      ["Traveling trophy","The team prank award is a bowling ball. Nobody wants to check it.","Carry it onto the bus","Hold a trophy parade at baggage claim"],
+      ["Bad autograph day","A child wants an autograph from the dugout water cooler.","Get the cooler its own locker","Stamp the lid with a giant X"],
+      ["The wrong bobblehead","Your giveaway has the manager’s face and your stance.","Swap heads with the manager","Trade one to a fan for a hot dog"]
+    ],
+    quiet:[
+      ["Lights in the library","The road hotel has a lending shelf full of old scorebooks.","Read one with your catcher","Leave a signed scorebook"],
+      ["The last ferry","The deck is empty except for a teammate on a difficult call.","Wait nearby with coffee","Join the fans downstairs"],
+      ["A better seat","The interpreter has been watching warmups from a stairwell.","Make room on the bench","Invite the interpreter to the broadcast"],
+      ["The blank postcard","Someone slipped an old stadium postcard into your glove.","Write to your first coach","Mail a thank-you to the bleachers"],
+      ["A Sunday off","A teammate needs someone to cover an afternoon appearance.","Take the whole shift","Lead a quiet hour at the ballpark"],
+      ["One folding chair","A groundskeeper watches every sunset from the same spot.","Bring a second chair","Frame the view for the concourse"]
+    ],
+    showman:[
+      ["Curtain call rehearsal","The youngest player practices tipping a cap in the elevator mirror.","Practice the timing together","Give the rookie the spotlight"],
+      ["One take","The club wants a single continuous walk through the entire stadium.","Put the staff in every shot","Let a fan direct"],
+      ["The wrong spotlight","The pregame spotlight lands on the bullpen cart instead of you.","Make the driver the star","Ride it to introductions"],
+      ["Newspaper shoes","A designer prints old headlines on your cleats. One says STRUCK OUT FOUR TIMES.","Let the pitchers sign it","Wear the bad headline proudly"],
+      ["Front row choreography","The front row copies every stretch you make.","Bring the bench into the routine","Conduct the whole section"],
+      ["The golden microphone","The announcer hands you the microphone for the lineup.","Introduce the training staff","Let the kids call the batting order"]
+    ]
+  };
+  for(const [style,events] of Object.entries(sideStories)){
+    events.forEach(([title,text,club,publicity],i)=>{
+      const id="persona-"+style+"-"+i;
+      EVENTS.push({id,once:true,when:c=>c.level==="MLB" && c.p.personality===style && (c.svc||0)>=i*2,
+        make:()=>({title,text,choices:[["club",club,"Clubhouse chemistry"],["public",publicity,"Fans"]]}),
+        pick:(k,H,c)=>{
+          if(k==="club")H.chem(.25);else H.fans(1);
+          H.news(H.nm+" · "+title+" · "+(k==="club"?club:publicity)+".","story");
+          (c.sideHistory||=[]).push({year:c.year,title,choice:k==="club"?club:publicity});
+        }});
+    });
+  }
+  const personalEvent=e=>e.id.startsWith("return-")||e.id.startsWith("persona-");
   function fits(c,e) {
+    if(personalEvent(e)) return true;
     if (/^(field|mentee|vet|lastYear|contractYear|coachOffer|deadline|rookie)/.test(e.id)) return true;
     let h=17;
     for (const ch of [e.id,c.p.pos,c.p.style,c.p.personality,c.seed].join("|")) h=Math.imul(h^ch.charCodeAt(0),16777619);
-    return (h>>>0)%100 < 60;
+    return (h>>>0)%100 < 45;
   }
   // an event whose condition can't be checked (a missing person, an old save) just doesn't happen
   function safe(e, car, x) { try { return !!e.when(car, x); } catch (err) { return false; } }
@@ -292,13 +392,13 @@
     const times = car.evN || (car.evN = {}), atLv = car.evLv || (car.evLv = {});
     const ok = EVENTS.filter((e) => (e.once ? !car.seen[e.id] : !(car.cool[e.id] > car.n)) && (times[e.id] || 0) < (e.max || (GAG.has(e.id) ? 1 : 2)) && !(e.perLevel && atLv[e.id] === car.level) && fits(car,e) && safe(e, car, x));
     if (!ok.length) return;
-    const special = ok.filter(e=>e.id.startsWith("field"));
+    const special = ok.filter(e=>e.id.startsWith("field")||personalEvent(e));
     const fresh = ok.filter((e) => !car.seen[e.id]), e = pick(r, special.length ? special : fresh.length && r() < 0.7 ? fresh : ok), m = e.make(car, r);
     car.cool.anyEvent = car.n + 1; // never two games in a row
     car.seen[e.id] = 1; car.cool[e.id] = car.n + (e.cd || 999); times[e.id] = (times[e.id] || 0) + 1; atLv[e.id] = car.level;
     const [label,detail] = replies[car.p.personality] || replies.grinder;
     // the personality answer shows only where it fits the moment (never at practice-field drills)
-    if (!e.id.startsWith("field") && personaFits(car.p.personality, m.title)) m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
+    if (!e.id.startsWith("field") && !personalEvent(e) && personaFits(car.p.personality, m.title)) m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
     car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
   }
   function resolve(car, ev, k, H, r) {

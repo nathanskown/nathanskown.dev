@@ -293,7 +293,12 @@
       const approach=st.reducedMotion?0:sm(clamp(t/.85,0,1));
       low[1]+=.48*(1-approach);
       eye = low; at = plate; fov = 29-2*approach;
-      if (st.replayView === "high") {
+      if (["first","third","dugout"].includes(st.replayView)) {
+        const near=st.replayView==="dugout", side=near?sd:st.replayView==="first"?1:-1;
+        const rail=P(side*(near?32:73),near?9:49,near?4.1:13);
+        for(let i=0;i<3;i++) low[i]=rail[i];
+        fov=(near?16:8)*(aspect<.75?1.22:1);
+      } else if (st.replayView === "high") {
         // Elevated replay looks down the barrel before the chase.
         low[1] += 4.5; low[2] += 3;
         fov = 31;
@@ -328,7 +333,8 @@
         const h = this.batter.headW, face = this.batter.faceDir || [0, 0, 1];
         const close = s.portrait === "face", back = s.portrait === "back";
         const ease = st.reducedMotion ? 1 : eio(clamp(t / 4, 0, 1));
-        const angle = (back ? Math.PI : 0) + (ease - .5) * .48;
+        const profile=s.portrait==="side"?-1:s.portrait==="other"?1:0;
+        const angle = (back ? Math.PI : profile*Math.PI/2) + (st.reducedMotion?0:(ease - .5) * .48);
         const dir = V.rotY(V.norm([face[0], 0, face[2]]), angle);
         const distance = (close ? 6 : 13) + (1 - ease) * 1.6;
         at = V.add(h, [0, close ? -.56 : -2.15, 0]);

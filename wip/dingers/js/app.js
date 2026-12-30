@@ -514,7 +514,7 @@
     const gs = game.gs, m = game.mode;
     if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m, game.key); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
-    store.held = Object.assign({}, store.held, { [m]: { key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
+    store.held = Object.assign({}, store.held, { [m]: { driveClip:game.driveClip, key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
   // key: only that game (another tab may have left a different one here)
   function drop(m, key) {
@@ -537,7 +537,7 @@
   function pickUp(m) {
     const h = heldOf(m); if (!h) return renderHome();
     const derby = m === "derby", sc = derby ? PIT.derby.setup(h.key) : I.setup(h.key);
-    game = { pace:Array.isArray(h.pace)?h.pace.slice(0,10):[], drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
+    game = { driveClip:h.driveClip, pace:Array.isArray(h.pace)?h.pace.slice(0,10):[], drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
     setNo(derby ? (derbyDate(h.key) ? "Daily derby" : "Derby") : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
     if (field) { field.setDay(derby ? "DERBY" : "3 INNINGS"); field.jersey = String(jerseyNum()); }
     cur = null; show("play");
@@ -669,11 +669,16 @@
     if (game.gs.over) { cur = null; return showDay(); }
     ourTurn();
   }
-  function startInnings(park) {
+  function startInnings(park,rematch) {
     sync(); if (heldLine("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
     if (!store.team) return openClub("uni", () => startInnings(park));
     const pin = park || new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : nextStop();
-    const key = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}@${pk}`, sc = I.setup(key);
+    const seed = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+    let key=seed+"@"+pk;
+    if(rematch && rematch!==myTeam().id && TM.byId[rematch] && !TM.byId[rematch].house){
+      for(let i=1;TM.opponent(myTeam().id,key).id!==rematch && i<2048;i++) key=seed+"-"+i.toString(36)+"@"+pk;
+    }
+    const sc=I.setup(key);
     game = { mode: "innings", key, sc, gs: I.newState(sc), log: [], day: null, bat: !!store.batOnly }; drop("innings");
     setNo("Three innings", S.parks.byId[pk].name);
     $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
@@ -695,7 +700,10 @@
     const T = scouted(), booth = n === 1 ? (game.bat ? BOOTH.pregame(T, myTeam(), oppNow(), game.key, said) : "") : BOOTH.between(gs, I.INNINGS, myTeam(), oppNow(), said, game.key);
     const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : T.starter.name+" exits. Their closer is in"}: ${(n === 1 ? T.starter : T.closer).name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
     const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." + tipOnce("clubs", innRec().w + innRec().l) : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
-    coach(`Bottom ${ordinal(n)}`, (booth ? booth + " " : "") + did + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
+    const outs=game.log.filter(e=>e.ab.top && e.ab.inning==="T"+n && e.res.paEnd && !e.res.hit && e.res.kind!=="BB");
+    const gem=outs.find(e=>e.res.kind==="DP")||outs.at(-1);
+    const defense=gem&&!top.mercy ? (gem.res.kind==="DP"?" Two for one on the infield.":gem.ab.runners?.some(Boolean)?" "+gem.res.label+" leaves "+gem.ab.runners.filter(Boolean).length+" stranded.":""):"";
+    coach(`Bottom ${ordinal(n)}`, (booth ? booth + " " : "") + did + defense + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
     lineScore($("coachLine"), gs);
   }
   function lineScore(el, gs) {
@@ -827,11 +835,13 @@
       $("dbNote").textContent=(left===1?"Final out · ":gs.run>=2?gs.run+" straight · ":"")+
         (until===1?"Gold ball next":"Gold on swing "+(gs.hr+gs.outs+until+1));
     }
-    const ghost=store.derbyParks?.[game.sc.park]?.pace;
-    if(!ab.gold && Array.isArray(ghost) && gs.outs && Number.isFinite(ghost[gs.outs-1])){
+    const best=store.derbyParks?.[game.sc.park], ghost=best?.pace;
+    const target=beat!=null&&(!matchKey||matchKey===game.key)?beat:null;
+    if(target!=null) $("dbNote").textContent+=" · Friend "+target+" pts";
+    if(Array.isArray(ghost) && gs.outs && Number.isFinite(ghost[gs.outs-1])){
       const delta=gs.score-ghost[gs.outs-1];
-      $("dbNote").textContent+=(delta===0?" · Level with best":delta>0?" · +"+delta+" vs best":" · "+delta+" vs best");
-    }
+      $("dbNote").textContent+=delta===0?" · On pace":(" · "+(delta>0?"+":"")+delta+" vs best pace");
+    }else if(best?.best) $("dbNote").textContent+=" · Park best "+best.best;
     $("dbNote").classList.toggle("is-gold", !!ab.gold);
   }
   function renderSpray(g){
@@ -882,10 +892,19 @@
   function boxDetails(r){
     const hitters=(title,players)=>players.length?`<h4>${esc(title)}</h4><ul class="dg-feats">${players.map(({who,line:l})=>
       `<li><b>${esc(who.name)}</b> <span>${l.h} for ${l.ab} · ${l.hr} HR · ${l.rbi} RBI · ${l.bb} BB · ${l.k} K</span></li>`).join("")}</ul>`:"";
+    const trips=[];
+    for(const {ab,res} of game.log){
+      if(!ab.top || !ab.pitch) continue;
+      if(!trips.length || trips.at(-1).done) trips.push({inn:ab.inning,seq:[]});
+      const trip=trips.at(-1), p=ab.pitch;
+      trip.seq.push(p.t+" "+Math.round(p.mph)+" · "+(p.z>.67?"high":p.z<.33?"low":"middle")+" "+(p.x<-.35?"left":p.x>.35?"right":"center"));
+      trip.done=res.paEnd; trip.label=res.label;
+    }
     return `<details id="inningsBox"><summary>Full box score</summary>
       ${hitters("Your hitters",r.bats)}
       ${r.facts.mode==="bat"?"<p>Opponent batting was simulated. Only team totals are available.</p>":hitters("Opponent hitters",r.foes)}
       <h4>Opponent pitching</h4>${r.arms.map(a=>`<p><b>${esc(a.name)}</b> · ${a.role}<br>${a.pitches} pitches · ${a.h} H · ${a.r} R · ${a.bb} BB · ${a.k} K</p>`).join("")}
+      ${trips.length?`<details><summary>Your pitch sequences</summary><small>Speed in mph · catcher’s view</small>${trips.map(t=>`<p><b>${esc(t.inn)} · ${esc(t.label)}</b><br>${esc(t.seq.join(" → "))}</p>`).join("")}</details>`:""}
       <h4>Scoring plays</h4>${r.scoring.map(p=>`<p><b>${p.top?"Top":"Bottom"} ${p.inn}</b> · ${esc(p.text)} · ${p.runs} run${p.runs===1?"":"s"}</p>`).join("")||"<p>No runs scored.</p>"}
     </details>`;
   }
@@ -893,6 +912,136 @@
     const el = $("more"); el.hidden = !R; if (!R) return;
     const items = (news || []).filter((x) => x.k !== "record").slice(0, 5);
     el.innerHTML = `${isInn() && R.arms?boxDetails(R):""}${items.length ? `<ul class="dg-news">${items.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul>` : ""}<details><summary>${isDerby() ? "How the round went" : "The full story"}</summary>${R.recap.full.map((t) => `<p>${esc(t)}</p>`).join("")}${R.recap.tip ? `<p>${esc(R.recap.tip)}</p>` : ""}</details>`;
+  }
+  // Postgame playback has its own clock. No game methods, record writes or pitch events.
+  let movie=null;
+  const theater=$("dsTheater");
+  function restartMovie(){
+    if(!movie||!stage)return;
+    movie.start=null; movie.done=false;
+    stage.setAB(movie.clip.ab);
+    stage.shot("replay");
+    $("dsPause").textContent="Pause";
+    movie.paused=false;
+  }
+  function openMovie(){
+    if(!stage||!game?.driveClip||app.dataset.screen!=="day")return;
+    movie={clip:game.driveClip,old:stage.ab};
+    $("dsView").value=store.replayView||"side";
+    if(!$("dsView").value)$("dsView").value="side";
+    $("dsDistance").textContent=movie.clip.dist+" FT";
+    cast(movie.clip.ab,game.key);
+    theater.showModal();
+    restartMovie();
+  }
+  function movieFrame(now){
+    // Keep the frozen frame visible when rotating a phone without running the clock.
+    if(movie.paused){
+      if(movie.width===innerWidth && movie.height===innerHeight)return;
+      now=movie.lastFrame;
+    }
+    movie.lastFrame=now;
+    movie.width=innerWidth;
+    movie.height=innerHeight;
+    const {clip}=movie;
+    movie.start??=now;
+    const {air,past,land,speed}=presentation.replayClock(now-movie.start,clip.bb.dur);
+    const st={mode:"play",replayView:$("dsView").value,wind:1,post:1,excite:1,
+      hit:true,slow:speed,since:air,quality:store.graphics==="eco"?.85:1,
+      swing:Math.max(0,Math.min(1,past<0?MEET*(1+past/clip.lead):MEET+past/SWING_MS))};
+    if(past<0) st.s=Math.max(0,1+past/clip.flight);
+    else st.bb={...clip.bb,u:Math.min(1,past/clip.bb.dur),foul:true,calm:true};
+    stage.setView({x:0,y:0,w:innerWidth,h:innerHeight},true);
+    stage.frame(now,st);
+    if(air>=land){ movie.paused=true; movie.done=true; $("dsPause").textContent="Replay"; }
+  }
+  $("dsView").innerHTML=$("replayView").innerHTML;
+  $("dsView").onchange=restartMovie;
+  $("dsPause").onclick=()=>{
+    if(!movie)return;
+    if(movie.done||movie.start==null){movie.done=false;return restartMovie();}
+    if(movie.paused)movie.start+=clock-movie.pauseAt;
+    else movie.pauseAt=clock;
+    movie.paused=!movie.paused;
+    $("dsPause").textContent=movie.paused?"Resume":"Pause";
+  };
+  theater.onclose=()=>{
+    const old=movie?.old;
+    movie=null;
+    if(stage&&app.dataset.screen==="day"){
+      cast(old,game.key);
+      stage.shot("celebrate",{sad:game.gs.end==="lose"?1:0});
+    }
+  };
+  // Render the longest drive from its saved angle, carry and wall crossing.
+  // This player owns no game state and never calls the pitch simulation.
+  function driveReel(panel,drives,park){
+    const d=drives?.filter(x=>x?.hr&&Number.isFinite(x.angle)&&Number.isFinite(x.feet)&&x.feet>0)
+      .sort((a,b)=>b.feet-a.feet)[0];
+    if(!d)return;
+    const fence=S.parks.simWall(park,d.angle), cross=Math.min(1,fence/d.feet);
+    const ball={from:{z:d.startZ??3},to:{x:0,y:d.feet,z:Math.max(22,S.parks.height(park,d.angle)+9)},uW:cross,h:d.height};
+    panel.hidden=false;
+    panel.insertAdjacentHTML("beforeend",`<div class="dg-drive">
+      <b>${d.feet>=500?"500-foot club":d.feet>=450?"Upper deck":"Longest homer"} · ${d.feet} ft</b>
+      <canvas width="880" height="380" aria-label="Flight of the longest home run. Fence at ${Math.round(fence)} feet."></canvas>
+      <button type="button" class="dg-btn">Replay drive</button>
+      <button type="button" class="dg-btn" aria-pressed="false">Overhead</button></div>`);
+    const el=panel.lastElementChild, cv=el.querySelector("canvas"), ctx=cv.getContext("2d");
+    const [play,angle]=el.querySelectorAll("button");
+    let above=false, raf=0;
+    function draw(u){
+      const sky=ctx.createLinearGradient(0,0,0,380);
+      sky.addColorStop(0,"#080f25"); sky.addColorStop(1,"#285070");
+      ctx.fillStyle=sky; ctx.fillRect(0,0,880,380);
+      const a=d.angle*Math.PI/180, scale=300/Math.max(445,d.feet), dx=760/d.feet;
+      const point=t=>above?[440+Math.sin(a)*scale*d.feet*t,340-Math.cos(a)*scale*d.feet*t]:
+        [50+t*760,303-2.03*self.DingersBroadcast.homerHeight(ball,t)];
+      ctx.fillStyle="#124339"; ctx.strokeStyle="#ffd379"; ctx.lineWidth=4;
+      if(above){
+        ctx.beginPath();ctx.moveTo(440,340);
+        for(let i=-45;i<=45;i++){
+          const dist=S.parks.simWall(park,i)*scale;
+          ctx.lineTo(440+dist*Math.sin(i*Math.PI/180),340-dist*Math.cos(i*Math.PI/180));
+        }
+        ctx.closePath();ctx.fill();ctx.stroke();
+      }else{
+        ctx.fillRect(0,304,880,76);
+        const fx=50+fence*dx;
+        ctx.fillStyle="#ffd379";ctx.fillRect(fx,303-S.parks.height(park,d.angle)*2,5,3+S.parks.height(park,d.angle)*2);
+        ctx.font="bold 21px system-ui"; ctx.textAlign="center";
+        for(let ft=100;ft<d.feet;ft+=100){
+          ctx.fillRect(50+ft*dx,305,2,10);ctx.fillText(ft+"′",50+ft*dx,343);
+        }
+      }
+      ctx.strokeStyle="#79e7cf";ctx.lineWidth=5;ctx.beginPath();
+      for(let i=0;i<=100;i++)ctx.lineTo(...point(u*i/100));
+      ctx.stroke();
+      ctx.fillStyle="white";ctx.beginPath();ctx.arc(...point(u),8,0,Math.PI*2);ctx.fill();
+      ctx.font="bold 24px system-ui";ctx.textAlign="left";ctx.fillText(Math.round(d.feet*u)+" FT",22,39);
+      ctx.textAlign="right";ctx.fillText("WALL "+Math.round(fence)+" FT",855,39);
+    }
+    function run(){
+      cancelAnimationFrame(raf);
+      if(reduceMQ.matches)return draw(1);
+      const start=performance.now();
+      const animate=now=>{
+        if(!cv.isConnected||app.dataset.screen!=="day")return;
+        const u=Math.max(0,Math.min(1,(now-start)/2700));
+        draw(u);
+        if(u<1)raf=requestAnimationFrame(animate);
+      };
+      raf=requestAnimationFrame(animate);
+    }
+    angle.onclick=()=>{above=!above;angle.setAttribute("aria-pressed",String(above));run();};
+    play.hidden=reduceMQ.matches;play.onclick=run;
+    if(stage && !reduceMQ.matches && game.driveClip?.dist===d.feet){
+      const btn=document.createElement("button");
+      btn.type="button";btn.className="dg-cta";btn.textContent="Watch in 3D";
+      btn.onclick=openMovie;
+      el.append(btn);
+    }
+    draw(1);
   }
   function derbyFinal() {
     const gs = game.gs, pk = game.sc.park, date = derbyDate(game.key);
@@ -905,6 +1054,7 @@
     renderPost();
     $("dLine").textContent = `${gs.hr} homer${gs.hr === 1 ? "" : "s"}${gs.hr ? ` · longest ${gs.far} ft · ${gs.bestRun} in a row` : ""}`;
     $("dLike").textContent = gs.score >= 20 ? "They're still finding baseballs in the parking lot." : gs.score >= 12 ? "That's a trophy round." : gs.score >= 6 ? "Good round. The gold balls are where it gets big." : "Warning track power tonight. Wait for the ball to reach the plate.";
+    driveReel($("dsFeature"),game.drives,pk);
     renderSpray(game); recapMore(game.report, game.bookNews); resultCard(true);
     if (game.recFar && gs.far) $("dLike").textContent += ` ${gs.far} ft is your longest yet.`;
     $("shareBtn").textContent = "Play again"; $("shareBtn").dataset.text = ""; $("shareMsg").textContent = ""; $("copyBtn").hidden = false; $("copyBtn").textContent = "Share";
@@ -1021,7 +1171,7 @@
     $("result").hidden = true; $("pauseBox").hidden = true; clearCall();
     cast(ab, game.key || "tutorial");
     renderSit(ab); renderControls(); renderDots();
-    $("abTag").textContent = game.zoneDrill ? `Pitch ${game.log.length+1} of 10` : tut ? `Lesson ${game.ti + 1} of 4` : isCareer() ? game.sc.tag : `Batter ${ab.bi + 1} · ${ab.outs} out${ab.outs === 1 ? "" : "s"}`;
+    $("abTag").textContent = game.zoneDrill ? `Pitch ${game.log.length+1} of 10` : tut ? `Lesson ${game.ti + 1} of 4` : isCareer() ? game.sc.tag : `Batter ${ab.bi + 1}`;
     // a new game opens on its park, pitcher and first batter; each new batter after that gets a close look and a habit of their own
     const opens = store.pregame !== "fast" && !!stage && !!o.first && !o.quiet && !o.half && !showc && !tut && !cur.ab.top && !reduceMQ.matches;
     if (stage) {
@@ -1079,7 +1229,8 @@
       requestAnimationFrame(() => node.classList.add("dg-flip"));
     }
     $("sitCount").textContent = ab.count; $("sitCount").setAttribute("aria-label", `Count ${ab.count}`);
-    $("sitHands").textContent = `${ab.ph}HP · ${ab.bh}HB` + (ab.shift !== "none" ? ` · ${S.SHIFTS[ab.shift]}` : ""); // broadcast shorthand: right-handed pitcher, left-handed batter
+    $("sitHands").textContent = `${ab.ph}HP · ${ab.bh}HB` +
+      (ab.shift!=="none"?" · "+(ab.shift==="deep"?"No doubles":S.SHIFTS[ab.shift]):"");
     $("sitHands").setAttribute("aria-label", `${ab.ph === "R" ? "Right" : "Left"}-handed pitcher, ${ab.top ? "the batter hits" : "you bat"} ${ab.bh === "R" ? "right" : "left"}` + (ab.shift !== "none" ? `, ${S.SHIFTS[ab.shift]}` : ""));
     const odds = Object.entries(ab.odds).sort((a, b) => b[1] - a[1]);
     $("odds").innerHTML = odds.map(([t, v]) => `<li style="color:${S.PITCHES[t].trail}"><span class="row"><span class="tr" aria-hidden="true"></span><span class="nm">${S.PITCHES[t].short}</span></span><span class="row2"><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}%</b></span></li>`).join("");
@@ -1281,6 +1432,7 @@
     $("broadcast").hidden = true;
     cur.rep = { t0: now, uW: stage.play && stage.play.uW }; $("call").classList.remove("is-on"); $("replay").hidden = false;
     const ev=cur.out.res.ev;
+    $("repAngle").textContent="Angle";
     $("replay").firstElementChild.textContent = Number.isFinite(ev) && innerWidth>=375 ? "Replay · "+Math.round(ev)+" mph" : "Replay";
     $("replay").animate?.([{opacity:0,filter:"brightness(3)"},{opacity:1,filter:"brightness(1)"}],{duration:320});
     stage.shot("replay"); say("Replay");
@@ -1334,7 +1486,9 @@
         sub = ab.pitch.mph+" mph · "+cur.rel.word+" · "+where;
       }
     } else if (derby) {
-      if (r.kind === "HR") { call = presentation.roundCall(r.dist,ab.gold,game.gs.run,Math.max(derbyBest().far||0,cur.previousFar||0)); game.idle = 0; }
+      if (r.kind === "HR") { call = presentation.roundCall(r.dist,ab.gold,game.gs.run,Math.max(derbyBest().far||0,cur.previousFar||0)); game.idle = 0;
+        if(r.dist>=450){call=(r.dist>=500?"500-foot club":"Upper deck")+(ab.gold?" · +2":"");sub=r.dist+" ft · "+r.ev+" mph";}
+      }
       else if (r.kind === "B") { call = "Let it go"; sub = "No out"; if (++game.idle >= 3) { game.auto = false; game.idle = 0; } }
       else { game.idle = 0; color = "#9aa6c4"; if (r.kind === "OUT") call = r.label; if (!r.dist) sub = r.timingWord; }
     }
@@ -1366,6 +1520,10 @@
       if(cur.bb.hr) {
         const fence=ab.park && S.parks ? S.parks.simWall(ab.park,ang) : S.wall(ang);
         cur.bb.uW=Math.min(1,fence/Math.max(1,dist));
+        if(!top && (isInn()||derby) && cur.bb.dur && r.dist>(game.driveClip?.dist||0)){
+          game.driveClip={dist:r.dist,ab:{...ab},bb:{...cur.bb},flight:cur.flight||420,lead:cur.lead||135};
+        }
+        if(derby&&game.drives?.length)Object.assign(game.drives.at(-1),{startZ:from.z,height:h});
       }
       if (cur.bb.trot && !reduceMQ.matches) cur.bb.dur = 4800;
     } else cur.bb = null;
@@ -1381,7 +1539,7 @@
       cur.boardPayload = r.paEnd || derby || top ? board : null;
     }
     // the batter tag shows the new out count as soon as the at-bat ends, not at the next pitch
-    if (!game.zoneDrill && !top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1} · ${cur.out.gs.outs} out${cur.out.gs.outs === 1 ? "" : "s"}`;
+    if (!game.zoneDrill && !top && !derby && !tut && !isCareer() && cur.out.res.paEnd && cur.out.gs.outs > (ab.outs || 0) && cur.out.gs.outs < 3) $("abTag").textContent = `Batter ${ab.bi + 1}`;
     cur.deep = !top && !derby && cur.bb?.dur && !cur.bb.ground && !cur.bb.foul && r.dist >= 235;
     if (cur.deep && !reduceMQ.matches) app.dataset.watch = "1"; // on a laptop the controls slide away so the whole screen follows the ball
     if (cur.bb?.dur && !cur.bb.ground && (r.ev || 0) >= 95) SND.play("echo", r.ev >= 103 ? 1.3 : 1);
@@ -1716,10 +1874,18 @@
 
   // The home crowd follows your next Three Innings road trip stop.
   let homePark;
+  let nextStill=null;
   function frame(now, manual) {
     if (!manual) { if (STEP) return; requestAnimationFrame(frame); if (document.hidden) return; }
     clock = now;
     const scr = app.dataset.screen;
+    if(movie && theater.open){
+      if(!stage||scr!=="day")theater.close();
+      else {
+        try{movieFrame(now);}catch(e){console.error(e);theater.close();}
+        return;
+      }
+    }
     if (!manual) atmosphere(now, scr);
     let st = { mode: scr === "day" ? "day" : scr === "club" ? "club" : "home" };
     if (scr === "play" && cur) {
@@ -1773,8 +1939,12 @@
       // Career attendance belongs to this frame only. Other modes keep the original bowl.
       if (scr === "play" && isCareer()) st.attendance = game.sc.atmos?.crowd;
       st.cinema = (featured() || (scr === "play" && isCareer())) && !reduceMQ.matches;
+      if(scr==="play" && game){
+        if(isInn()||isCareer()) st.dusk=Math.max(0,1-((game.gs.inn||game.sc.inn||1)-1)/(isInn()?2:7));
+        if(isDerby()) st.excite=Math.max(st.excite||0,Math.min(.82,(game.gs.run||0)*.155));
+      }
       st.camera = store.camera;
-      st.replayView = store.replayView;
+      st.replayView = cur?.rep?.angle||store.replayView;
       st.quality = store.graphics === "eco" ? .85 : store.graphics === "detail" ? 2 : quality;
       st.reducedMotion = reduceMQ.matches;
       let out;
@@ -1784,6 +1954,11 @@
         frame.bad = (frame.bad || 0) + 1;
         if (frame.bad >= 20) { frame.bad = 0; goFlat(); }
         return;
+      }
+      // Read the canvas before WebGL discards this frame. No readback during gameplay.
+      if(nextStill && scr==="career"){
+        const take=nextStill; nextStill=null;
+        take(stage.cv);
       }
       const feet=st.bb?.hr && !reduceMQ.matches ? presentation.flightFeet(st.ballW,cur?.out?.res?.dist,st.bb.u) : null;
       const badge=$("carryLive");
@@ -1798,7 +1973,7 @@
           }
           badge.dataset.feet=feet;
           badge.lastElementChild.textContent=feet;
-          badge.firstElementChild.textContent=feet>=450?"Deep drive":cur.ab.gold?"Gold ball":"Distance";
+          badge.firstElementChild.textContent=feet>=500?"500-foot club":feet>=450?"Deep drive":cur.ab.gold?"Gold ball":"Distance";
           badge.style.setProperty("--carry", Math.min(100,feet/5)+"%");
           badge.classList.toggle("ds-long",feet>=450);
         }
@@ -2257,6 +2432,8 @@
       $("lbPost").hidden = $("lbDone").hidden = true;
       setPhase("idle"); cur = null; clearTimeout(autoT); hold(); $("aim").style.opacity = $("ring").style.opacity = 0;
       $("dsRecap").hidden=true; $("dsDownload").onclick=null;
+      $("dsFeature").hidden=true;
+      $("dsFeature").replaceChildren();
       $("reel").hidden=$("teamPitching").hidden=$("stars").hidden=$("spray").hidden=true;
       pitchReview(isDerby() || game.mode === "tutorial" ? [] : game.log);
       if (isDerby()) return derbyFinal();
@@ -2290,10 +2467,23 @@
       $("dStamp").hidden = !stamp; if (stamp) $("dStamp").innerHTML = `New passport stamp: <b>${esc(S.parks.byId[pk].name)}</b>`;
       if(inns){
         const gs=game.gs, G=report().potg;
+        const o=oppNow(), series=store.book?.opp?.[o.id], panel=$("dsFeature");
+        const moment=report().plays.reduce((best,p)=>!best||p.weight>best.weight?p:best,null);
+        panel.hidden=false;
+        panel.innerHTML=`<b>${esc(o.name)} · ${series?series.w+"–"+series.l+" all time":"Matchup"}</b>
+          ${series?.form?.length>1?`<small>Recent results · ${esc(series.form.split("").join(" "))}</small>`:""}
+          ${moment?`<p>${moment.half==="top"?"Top":"Bottom"} ${moment.inning} · ${esc(moment.text)} · ${esc(moment.why)}</p>`:""}
+          <button type="button" class="dg-btn" id="runItBack">Rematch at ${esc(S.parks.byId[game.sc.park].name)}</button>`;
+        driveReel(panel,game.log.filter(e=>!e.ab.top&&e.res.kind==="HR").map(({ab,res})=>({
+          angle:res.spray*(ab.bh==="L"?-1:1),feet:res.dist,hr:true,height:res.dist*Math.tan(Math.min(60,res.la)*Math.PI/180)/3.2
+        })),game.sc.park);
+        $("runItBack").onclick=()=>startInnings(game.sc.park,o.id);
         $("stars").textContent=G ? "Player of the Game · "+G.name+" ("+G.team+")\n"+G.line+". "+G.why : "";
         $("teamPitching").textContent=(game.bat?"Simulated pitching":"Your pitching")+" · "+gs.tn+(gs.tn===1?" pitch":" pitches")+" · "+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
       if(inns && !game.bat) {
+        const outs=report().pitching.outs;
+        $("teamPitching").textContent+=" · "+Math.floor(outs/3)+"."+outs%3+" IP";
         const notes=presentation.pitchingNotes(game.log);
         if(notes) $("teamPitching").textContent+=" · "+notes;
       }
@@ -2339,7 +2529,7 @@
       document.querySelector(".dg-day-btns").classList.toggle("is-tut", tut); document.querySelector(".dg-day-btns").classList.toggle("is-two", !tut && prac);
       $("ptsNum").textContent = tut ? 0 : sum.pts;
       if (stage) {
-        stage.board({ big: tut ? "GRADUATED" : inns ? (sum.end === "win" ? "YOU WIN" : "YOU LOSE") : sum.headline.toUpperCase(), sub: tut ? "TUTORIAL" : inns ? `FINAL ${game.gs.us}-${game.gs.them}` : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
+        stage.board({ big: tut ? "GRADUATED" : inns ? (report().facts.walkoff?"WALK-OFF":sum.end === "win" ? "YOU WIN" : "YOU LOSE") : sum.headline.toUpperCase(), sub: tut ? "TUTORIAL" : inns ? `FINAL ${game.gs.us}-${game.gs.them}` : `${sum.pts} PTS · ${sum.rank.toUpperCase()}` });
         if ((tut || sum.end === "win") && !reduceMQ.matches) { stage.fireworks(); SND.play("boom"); SND.play("roar", !tut); }
         else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
       }
@@ -2534,6 +2724,15 @@
   $("pitchBtn").addEventListener("pointerdown", (e) => {
     if ((phase === "flight" || (phase === "windup" && cur && cur.top)) && (e.pointerType === "touch" || e.pointerType === "pen")) { e.preventDefault(); swing(stampOf(e), true, null); }
   });
+  $("repAngle").onclick=()=>{
+    if(!cur?.rep||!stage)return;
+    const views=["side","first","third","dugout","high","reverse"];
+    const rep=cur.rep;
+    rep.angle=views[(views.indexOf(rep.angle||store.replayView||"side")+1)%views.length];
+    rep.t0=clock;
+    stage.shot("replay");
+    $("replay").firstElementChild.textContent=rep.angle.toUpperCase();
+  };
   $("repSkip").addEventListener("click", skipCut);
   $("nextBtn").addEventListener("click", next);
   $("filmBtn").addEventListener("click", film);
@@ -2704,6 +2903,23 @@
     livePick(pick, onEnd) { const s = stage?.shotState; if (s && s.name === "live") { s.pick = pick; s.onEnd = onEnd; } },
     get inCareerPlay() { return app.dataset.screen === "play" && isCareer(); },
     get hasStage() { return !!stage; },
+    photo(){
+      return new Promise(resolve=>{
+        if(!stage||nextStill)return resolve(null);
+        const capture=cv=>{
+          try{
+            const scale=Math.min(1,270/Math.max(cv.width,cv.height));
+            const still=document.createElement("canvas");
+            still.width=Math.round(cv.width*scale);still.height=Math.round(cv.height*scale);
+            still.getContext("2d").drawImage(cv,0,0,still.width,still.height);
+            const jpeg=still.toDataURL("image/jpeg",.66);
+            resolve(jpeg.length<16500 && jpeg.startsWith("data:image/jpeg;base64,")?jpeg:null);
+          }catch{resolve(null);}
+        };
+        nextStill=capture;
+        setTimeout(()=>{if(nextStill===capture){nextStill=null;resolve(null);}},3500);
+      });
+    },
     shot(n, o) {
       if (!stage) return;
       if (reduceMQ.matches && n !== "locker" && n !== "set" && !o?.venueReveal) return;

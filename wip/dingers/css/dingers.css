@@ -1913,3 +1913,55 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 
 #reelSlow {min-width:44px}
 #reelSlow[aria-pressed="true"] {background:#ffd784;color:#102038;border-radius:6px}
+
+/* Let the whole page scroll on short screens instead of cropping either column. */
+@media (orientation:landscape) and (max-height:500px) {
+  #home {align-items:start;align-content:start;grid-auto-rows:max-content}
+  #home .dg-hero,#home .dg-menu {max-height:none;align-self:start;overflow:visible}
+  #home .dg-feature {flex-shrink:0;padding:10px}
+  #home #careerPitch,#home .hub-mast {display:none}
+  #home #careerHero {font-size:24px;margin:6px 0}
+  #home .dg-hero h1 {font-size:28px;margin:0 0 4px}
+}
+.cr-wall {display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:8px;margin-top:10px}
+.cr-wall button {background:#101f36;color:white;border:1px solid #415070;border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.cr-wall small {display:block;color:#ffd88b;margin-top:5px}
+.cr-wall .ds-jersey {display:block;position:static;width:100%;max-width:150px;height:auto;margin:auto}
+.dg-replay.is-live #repAngle {display:none}
+@media(max-width:440px){#replay span{display:none}}
+#dsFeature {padding:12px;background:#0c1b30;border:1px solid #80a4cf4a;border-radius:14px;text-align:center;margin:12px 0}
+.dg-drive {margin-top:12px;color:#ffd380}
+.dg-drive canvas {display:block;width:100%;border-radius:10px;margin:10px 0}
+.dg-drive button[aria-pressed=true]{outline:2px solid #ffd380}
+#dsFeature small {display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+.cr-banner {display:grid;gap:3px;text-align:center;padding:9px;border-block:2px solid #eebe61;background:linear-gradient(115deg,#13203d,#324769,#13203d);color:white}
+.cr-banner strong {color:#ffda83;text-transform:uppercase;font:900 1.2rem var(--display)}
+.cr-banner span {font-size:.84rem}
+@media(prefers-reduced-motion:no-preference){.cr-banner{animation:raiseBanner .5s ease-out both}}
+@keyframes raiseBanner {from{opacity:.25;transform:translateY(10px)}}
+/* Reserve independent space for the shift and the batter. Outs stay in the score bug. */
+@media(max-width:500px) {
+  #sitHands,#abTag {padding-inline:4px;letter-spacing:.015em}
+  #sitHands {max-width:60%}
+  #abTag {max-width:34%}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px) {
+  #sitHands,#abTag {padding-inline:4px;letter-spacing:0}
+  #sitHands {max-width:calc((100% - 345px)*.60)}
+  #abTag {max-width:calc((100% - 345px)*.39)}
+  [data-phase=result] #sitHands {max-width:calc((100% - 387px)*.60)}
+  [data-phase=result] #abTag {max-width:calc((100% - 387px)*.39)}
+}
+.cr-still {margin:14px 0;text-align:center}
+.cr-still img {display:block;max-width:100%;margin:auto;border:4px solid #f1ebdc}
+.cr-still figcaption {margin:8px 0}
+.cr-scene .cr-photo {display:block;margin:0 auto 10px;min-height:44px}
+#dsTheater {position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));margin:0 auto;max-width:95vw;padding:8px;background:#071222eb;color:white;border:1px solid #6083a6;border-radius:14px}
+#dsTheater::backdrop {background:transparent}
+#dsTheater form {display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#dsTheater strong {color:#ffda83}
+#dsView {background:#172b45;color:white;min-height:44px;border-radius:8px;padding:4px}
+body:has(#dsTheater[open]) #app {visibility:hidden}
+.dg-career.is-look {touch-action:pan-y pinch-zoom}
+.cr-angles button {min-width:0;padding-inline:4px}
+.cr-open-kit {display:block;width:100%;background:none;border:0;padding:0;cursor:pointer}

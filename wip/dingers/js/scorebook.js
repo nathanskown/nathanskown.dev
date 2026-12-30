@@ -33,7 +33,9 @@
     const bats = us9.map((p, i) => ({ side: "us", spot: i + 1, who: p, line: batLine() })), foes = them9.map((p, i) => ({ side: "them", spot: i + 1, who: p, line: batLine() }));
     for (const e of ours) if (e.res.paEnd) count(bats[e.ab.bi % 9].line, e.res);
     for (const e of top) if (e.res.paEnd) count(foes[e.ab.bi % 9].line, e.res);
-    const batting = bats.reduce((a, b) => add(a, b.line), batLine()), Y = gs.tally, outsGot = gs.line.them.length * 3;
+    const batting = bats.reduce((a, b) => add(a, b.line), batLine()), Y = gs.tally, // Seven runs can end a half with fewer than three outs.
+      outsGot = g.bat ? null : top.reduce((n,{res:r}) =>
+        n + (!r.paEnd || r.hit || r.kind === "BB" ? 0 : r.kind === "DP" ? 2 : 1), 0);
     const pitching = { bf: null, outs: outsGot, h: Y.h, r: gs.them, bb: Y.bb, k: Y.k, pitches: gs.tn, played: !g.bat };
     // the score after each half inning: how far behind you were, and who led when
     const steps = [], n = gs.line.them.length; let u = 0, t = 0;
@@ -102,7 +104,7 @@
       const big = decide && decide.who === b.who.name; if (big) v += decide.walkoff ? 3 : 1.5;
       all.push({ v, side: b.side, role: "bat", name: b.who.name, team: mine ? c.me.id : c.opp.id, line: L, big });
     }
-    const p = c.pitching, ip = `${Math.floor(outs / 3)}`;
+    const p = c.pitching, ip = `${Math.floor(outs / 3)}${outs%3 ? "."+outs%3 : ""}`;
     if (p.played) all.push({ v: p.k * 0.8 + outs * 0.45 - p.r * 1.9 - p.h * 0.35 - p.bb * 0.35 + (F.won ? 1.5 : 0), side: "us", role: "arm", name: c.myArm.name, team: c.me.id, line: p });
     if(!F.won && F.us<=1) for(const L of c.arms){
       all.push({v:3.4*Math.min(1,L.pa/6)+L.k*.5-L.r*1.5-L.h*.3,side:"them",role:"arm",name:L.name,team:c.opp.id,line:L});

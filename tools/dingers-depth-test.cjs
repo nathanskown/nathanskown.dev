@@ -31,6 +31,12 @@ ok("a report agrees with the game it came from", () => R.forEach((x, i) => {
 }));
 ok("pitcher splits and scoring plays reconcile with all 900 games",()=>R.forEach((x,i)=>{
   const g=G[i];
+  if(!g.bat){
+    const halves=new Map();
+    for(const {ab,res} of g.log) if(ab.top && res.paEnd)
+      halves.set(ab.inning,ab.outs+(res.hit||res.kind==="BB"?0:res.kind==="DP"?2:1));
+    assert.equal(x.pitching.outs,[...halves.values()].reduce((a,b)=>a+b,0));
+  }
   assert.equal(x.arms.reduce((n,a)=>n+a.pitches,0),g.log.filter(e=>!e.ab.top).length);
   for(const key of ["h","k","bb","pa"]) assert.equal(x.arms.reduce((n,a)=>n+a[key],0),x.batting[key]);
   for(const top of [true,false]) assert.equal(x.scoring.filter(p=>p.top===top).reduce((n,p)=>n+p.runs,0),top?g.gs.them:g.gs.us);

@@ -26,6 +26,9 @@
     if(k<= (extra?.01:.12+.68*h21(c+91.))||(part>0&&!here)||(part==0&&extra)){ gl_Position=vec4(2.,2.,2.,1.); vW=iP; vN=f; vC=vec3(0.); return; }
     float ex=mate&&!home?0.:uExcite, wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65)*(1.-uSad);
     // Nearby seats react together, with individual variation inside each group.
+    // A cheer travels around the bowl in sections, with a smaller delay up the rows.
+    float front=.5+.5*cos(c.x*.023+row*.11-uTime*4.2);
+    if(!extra) ex*=mix(.73+.27*front,1.,1.-smoothstep(.23,.84,ex));
     float threshold=.34*h2+.21*pocket;
     float keen=smoothstep(threshold,threshold+.25,ex), tense=uTense*step(h2,.72)*(1.-uSad);
     float near=uReach.y>-900.?smoothstep(15.,5.,length(iP-uReach)):0.;

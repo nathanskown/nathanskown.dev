@@ -92,6 +92,18 @@
     m=>"This week marks ten years in the organization for "+m+". Somebody should make a fuss."
   ];
   function resolve(c,e,k){
+    if(e.id==="legacyDesk"){
+      const h=C.helpers(c), person=e.person;
+      const choice=e.choices.find(a=>a[0]===k);
+      if(!choice) return true;
+      if(k==="mentor"||k==="quiet"||k==="film") h.chem(.25);
+      else h.fans(1);
+      const log=c.legacyDesk||=[];
+      log.push({year:c.year,club:c.club,person,k,title:choice[1],follow:e.follow?e.title:null});
+      if(k==="tour") c.tourYear=c.year;
+      C.news(c,c.p.name+" · "+choice[1]+". "+person+" kept the clubhouse photo.","story");
+      return true;
+    }
     if(e.id==="summer"){
       if(k!=="pass"){ start(c); if(k==="sim") settle(c,true); }
       return true;
@@ -290,8 +302,76 @@
       }
     }
   }
+  // Remember decisions across clubs. These scenes use a separate random stream.
+  function legacy(c,g,rc){
+    const past=c.legacyDesk||[], last=past[past.length-1];
+    const person=c.people?.roomie?.name||c.firstRoomie||c.crew.mate;
+    const reputation=c.reputationLog||={october:0,walkoffs:0};
+    if(rc.walkoff&&rc.won&&rc.line.rbi)reputation.walkoffs++;
+    if(g.post&&rc.won&&rc.gwrbi)reputation.october++;
+    if(g.opp.id===c.rival?.club && c.rival.level==="MLB" && c.club!==g.opp.id){
+      const r=c.rivalSeries||={w:0,l:0,hr:0,post:0};
+      r[rc.won?"w":"l"]++; r.hr+=rc.line.hr;
+      if(g.post) r.post++;
+      if(g.post||rc.walkoff||r.w+r.l===1){
+        const title=g.post?"October rematch":rc.walkoff?"Last word":"Draft class reunion";
+        scene(c,"rivalGame"+c.n,title,c.rival.name+" waits by the dugout after the "+rc.us+"–"+rc.them+" finish.",
+          "Featured games against each other • "+r.w+" wins, "+r.l+" losses. "+(rc.won?"You get to pick the restaurant.":"Dinner is on you."));
+        C.news(c,c.rival.name+" and "+c.p.name+" meet again. "+c.year+" · "+rc.us+"–"+rc.them+" · series "+r.w+"–"+r.l,"rival");
+      }
+    }
+    if(c.tourYear===c.year && !g.home){
+      scene(c,"tour"+c.year+g.opp.id,"One more stop",g.opp.full+" presents a framed scorecard before the game.",
+        rc.line.hr?"You leave a souvenir in the seats.":"You sign the other copy for the bat kid.");
+    }
+    if(g.post || c.season.legacyOpened) return;
+    c.season.legacyOpened=true;
+    if(last && last.year<c.year && !last.returned){
+      last.returned=true;
+      const note={mentor:"The rookie you taught to read a slide step just stole second against you.",
+        press:"That interview put the whole bench on television. The crew wants a reunion.",
+        quiet:"The clubhouse still keeps that last road table free for you.",
+        tour:"The framed scorecards are hanging above the clubhouse lockers.",
+        film:"Your old scouting notes are now required reading at spring training.",
+        spotlight:"The camera finds your old roommate holding a homemade press pass."};
+      if(last.follow)note[last.k]=last.person+" slips a clipping from “"+last.follow+"” into your locker. The whole team signed the back.";
+      scene(c,"deskReturn"+last.year,"A message from "+last.person,last.year+" • "+last.title,note[last.k]);
+      L.memory(c,"desk"+last.year,{title:last.title,head:last.person+" remembers "+last.year,text:note[last.k]});
+    }
+    const late=c.age>=35&&!c.tourYear;
+    if(!late && ![1,4,7,10,13,16].includes(c.svc))return;
+    if(late && past.some(d=>d.k==="quiet"))return;
+    const junior=ST.person(S.rng(c.seed+"|junior|"+c.year));
+    const coaching=last?.k==="mentor"||last?.k==="film"||(!last&&c.p.personality==="grinder");
+    const e=late?["The last lap?",person+" asks whether to tell the traveling secretary to plan a farewell season. Retirement stays your choice.",
+      ["tour","Accept a road tribute","Fans and a ceremony at each new road stop this year"],["quiet","Keep it in the room","Clubhouse chemistry"]]:
+      coaching?["A second pair of eyes",person+" is helping out at camp. "+junior+" keeps getting picked off first.",
+      ["mentor","Stay late with "+junior,"Clubhouse chemistry"],["press","Give the bench the mic","Fans"]]:
+      ["The room behind the camera",person+" brings a box of your old college tapes. A producer wants the outtakes.",
+      ["film","Turn the tapes into scouting notes","Clubhouse chemistry"],["spotlight","Invite "+person+" on air","Fans"]];
+    // Vary later invitations even when the same career path wins out.
+    const back=late?0:past.filter(d=>e.slice(2).some(opt=>opt[0]===d.k)).length;
+    if(back){
+      const alternatives=coaching?[
+        ["First road trip",junior+" is still sitting in the lobby in full uniform. The team bus left five minutes ago.","Split a cab to the park","Organize a rookie travel fund"],
+        ["One empty hook",person+" wants a retired number above the visiting lockers. "+junior+" still wears it.","Help pick a new number","Tell the crowd why it matters"],
+        ["The interview",junior+" is up for a coaching job and needs a reference.","Make a private call","Introduce the candidate at a clinic"],
+        ["The last fungo",person+" asks who should lead tomorrow’s infield practice.","Hand the bat to "+junior,"Invite the youth coaches"]
+      ]:[
+        ["Rain check",person+" finds the ticket from a rainout at your first college park.","Restore the old broadcast","Throw a reunion for the ticket holders"],
+        ["One camera left","The local station can cover your workout or a neighborhood championship.","Send your camera crew to the kids","Call the game with "+person],
+        ["The exhibit","The city museum has one display case left. "+person+" has a box of mementos.","Catalog the whole team's gear","Let fans vote on the display"],
+        ["Last edition","A sportswriter asks how you would tell the story of this clubhouse.","Record an oral history","Host a live audience Q&A"]
+      ];
+      const alt=alternatives[back-1];
+      if(!alt)return;
+      e[0]=alt[0];e[1]=alt[1];e[2][1]=alt[2];e[3][1]=alt[3];
+    }
+    c.pending.push({id:"legacyDesk",person,title:e[0],text:e[1],choices:e.slice(2),follow:!!back});
+  }
   function game(c,g,rc,mine){
     const s=c.season,ml=c.level==="MLB",team=C.lineup(c).filter(x=>!x.you);
+    if(ml) legacy(c,g,rc);
     const mate=team[c.n%team.length].name;
     c.bonds||={};
     for(const p of team) c.bonds[p.name]||={points:0,note:p.trait};

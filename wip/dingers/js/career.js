@@ -214,7 +214,9 @@
     .replace(/(^|[^\d.,–\/-])1 (hits|homers|runs|walks|doubles|triples|strikeouts|games|seasons|years|days|wins|fans)\b/gi, (m, pre, w, at, all) => { if (/No\. $/.test(all.slice(0, at + pre.length))) return m; const one = ONE[w.toLowerCase()]; return `${pre}1 ${w[0] === w[0].toLowerCase() ? one : one[0].toUpperCase() + one.slice(1)}`; })
     .replace(/\bCo\.\.(?!\.)/g, "Co.") // a sponsor's "Co." at the end of a sentence
     .replace(/\b([Aa]) (?=\$?(?:8\d{0,2}|11|18)(?!\d))/g, "$1n "));
-  function news(car, t, kind, by) { t = tidy(t); car.news.unshift({ t, kind: kind || "", y: car.year, n: car.n, by: by || undefined }); if (car.news.length > 80) car.news.length = 80; }
+  function news(car, t, kind, by) { t = tidy(t); const rival=kind==="rival" || [car.rival?.name,car.people?.ace?.name].some(n=>n&&t.includes(n));
+    const team=[car.p.name,car.season?.team,car.club&&clubName(car.club)].some(n=>n&&t.includes(n));
+    car.news.unshift({ rival, team, club:car.club, t, kind: kind || "", y: car.year, n: car.n, by: by || undefined }); if (car.news.length > 80) car.news.length = 80; }
 
   /* ---------- seasons ---------- */
   function teamFor(car, level) {
@@ -241,6 +243,7 @@
   function setCrew(car) {
     const t = teamFor(car, car.level), key = `${car.level}|${t.id}`;
     if (car.crewKey === key) return;
+    if(car.crew?.mate && car.crewKey && !car.firstRoomie) car.firstRoomie=car.crew.mate;
     TIES.leave(car); // the people here are remembered before the new ones arrive
     car.crewKey = key; car.crew = ST.crew(rnd(`${car.seed}|crew|${key}`));
     // a cast you can tell apart: the new manager, roommate and coach don't share a surname with anyone you already know
@@ -540,7 +543,7 @@
   function recordPA(car, sc, gs, log) {
     const g = car.game, res = log[log.length - 1].res, line = paLine(res);
     basePath(car, g, sc, res.kind, line, res.walkoff);
-    g.pas.push({ kind: res.kind, label: res.label, banner: res.walkoff ? "Walk-off " + res.banner.toLowerCase() : res.banner, runs: res.runs || 0, dist: res.dist || null, ev: res.ev || null, walkoff: !!res.walkoff, line, inn: sc.inn, arm: sc.inn >= 7 ? 1 : 0, ace: !!sc.ace });
+    g.pas.push({ started:sc.runners.map(Boolean), kind: res.kind, label: res.label, banner: res.walkoff ? "Walk-off " + res.banner.toLowerCase() : res.banner, runs: res.runs || 0, dist: res.dist || null, ev: res.ev || null, walkoff: !!res.walkoff, line, inn: sc.inn, arm: sc.inn >= 7 ? 1 : 0, ace: !!sc.ace });
     g.i++; g.mine += res.runs || 0;
     J.record(car,res);
     track(car, log);
@@ -607,7 +610,7 @@
     // say what kind of out or hit it was (its own dice, so the game itself plays out the same)
     const w = simWord(o, runs, rnd(`${g.key}|simWord|${g.i}`));
     const res = { kind: o, label: w, banner: walkoff ? "Walk-off " + w.toLowerCase() : w, runs, hit: ["1B", "2B", "3B", "HR"].includes(o), walkoff };
-    g.pas.push({ kind: o, label: w, banner: res.banner, runs, sim: true, line, inn: k, arm: k >= 7 ? 1 : 0, walkoff, ace: !!sc.ace });
+    g.pas.push({ started:sc.runners.map(Boolean), kind: o, label: w, banner: res.banner, runs, sim: true, line, inn: k, arm: k >= 7 ? 1 : 0, walkoff, ace: !!sc.ace });
     g.i++; if (walkoff) g.walkoff = true;
     car.simShare = (car.simShare || 0) * 0.97 + 0.03; // the sim played it: its share of your at-bats grows
     car.form = clamp(car.form * 0.9, -1, 1);
@@ -833,7 +836,12 @@
     if (car.level !== "COL" && car.league && !g.post) W.day(car.league, { won, opp: g.opp.id });
     if (g.town) (car.flags.townLevels ||= {})[car.level] = true;
     if (g.town && car.p.town) news(car, `Hometown night: a busload from ${car.p.town} came out to see ${car.p.name}${line.h ? ` and saw ${line.h} hit${line.h > 1 ? "s" : ""}` : ""}.`, "home");
-    L.cover(car, recap);
+    const cover=L.cover(car, recap);
+    if(cover && car.news[0]?.t===cover){
+      car.news[0].gameId=car.n;
+      car.news[0].team=true;
+      car.news[0].rival=!!g.ace || (car.level==="MLB" && g.opp.id===car.rival?.club && car.rival.level==="MLB");
+    }
     if (g.cele && line.hr && !(car.cool.cele > car.n)) { car.cool.cele = car.n + 14; const cl = celeLine(car, g); if (cl) news(car, cl, "fun"); }
     rivalTick(car);
     challengeCheck(car, line);
@@ -846,7 +854,7 @@
     L.daily(car); recap.daily = L.dailyTick(car, "game", { mine: mine.length ? { line: mineLine, won, aceH: mine.filter((p) => p.ace && ["1B", "2B", "3B", "HR"].includes(p.kind)).length } : null });
     DEEP.afterGame(car, g, recap, helpers(car));
     J.game(car,g,recap,mine);
-    logBoxes(car,[{opp:g.opp.full,won,line,session:g.session,score:us+"–"+them,day:g.post?null:car.league?.day}]);
+    logBoxes(car,[{gameId:car.n,opp:g.opp.full,won,line,session:g.session,score:us+"–"+them,day:g.post?null:car.league?.day}]);
     car.game = null;
     if (g.post) { postGame(car, won, recap); DEEP.dayDone(car, g, recap, helpers(car)); car.last = recap; return recap; }
     // between this game and the next: the games you don't play
@@ -1408,7 +1416,7 @@
     const hist = car.ready && car.ready.level === lv ? car.ready.hist : [];
     const pace = hist.length >= 2 ? (pct - hist[Math.max(0, hist.length - 3)]) / Math.min(2, hist.length - 1) : 8;
     const eta = pct >= 100 ? Math.max(0, R.min - games) : pace > 0 ? Math.max(R.min - games, Math.ceil((100 - pct) / Math.max(pace, 4))) : null;
-    return { level: lv, next: nextLevel(lv), pct, games, min: R.min, max: R.max, objs, parts: { perf: Math.round(perf), trust: Math.round(trust), rep: Math.round(rep), obj, patience }, path: best[0], why, eta, hist };
+    return { level: lv, next: nextLevel(lv), pct, games, min: R.min, max: R.max, objs, parts: { perf: Math.round(perf), trust: Math.round(trust), rep: Math.round(rep), obj, patience }, path: best[0], target:best[2], why, eta, hist };
   }
   // after each featured game in the minors: promotion, a skip, a demotion, or keep going
   function progress(car) {

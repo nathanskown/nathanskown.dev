@@ -99,6 +99,7 @@
     }
     warnSave(!ok, retry); homeBtn();
     if (ok && !sandbox) { rememberPlayer(car); Sync.changed(); }
+    return ok;
   }
   // the optional online backup (career-sync.js); its screens are further down
   const Sync = self.DingersCareerSync.make({
@@ -168,11 +169,30 @@
   const SKIN_HEX = ["#c79a7c", "#a87a5b", "#7f5638", "#573a25", "#dcb293", "#b88a6a"], HAIR_HEX = ["#3a2a1e", "#1a1512", "#7a4a26", "#4e3220", "#a8916e", "#5a3a22"];
   const lastName = (n) => String(n).trim().split(/\s+/).pop().slice(0, 12);
   function lookP(p) { const l = p.look; return { face: { profile:l.profile||"classic", gray:car?.p===p?Math.min(5,Math.max(0,Math.floor((car.age-30)/2))):0, height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
-  let portrait = "full";
+  let portrait = "full", previewLook=null, turnStart=null;
+  const outfit=()=>car?(view==="look"&&previewLook?previewLook:car.p):form;
+  const locker=$("career");
+  locker.addEventListener("pointerdown",e=>{
+    if(e.target!==locker||!A.hasStage||!e.isPrimary||e.button!==0)return;
+    if(view==="look"){
+      turnStart={id:e.pointerId,x:e.clientX,y:e.clientY};
+      locker.setPointerCapture(e.pointerId);
+    }
+  });
+  locker.addEventListener("pointercancel",()=>{turnStart=null;});
+  locker.addEventListener("pointerup",e=>{
+    if(!turnStart||e.pointerId!==turnStart.id)return;
+    const dx=e.clientX-turnStart.x,dy=e.clientY-turnStart.y;
+    turnStart=null;
+    if(view!=="look"||Math.abs(dx)<32||Math.abs(dx)<Math.abs(dy)*1.3)return;
+    const cycle=["full","side","back","other"];
+    const next=cycle[(Math.max(0,cycle.indexOf(portrait))+(dx>0?1:3))%4];
+    body().querySelector('[data-angle="'+next+'"]')?.click();
+  });
   function portraitShot() { A.shot("locker", { portrait }); }
   function dress(team) {
     if (!A.dress) return;
-    const p = car ? car.p : form && form.look ? form : null; if (!p) return A.dress(null);
+    const p = car ? outfit() : form && form.look ? form : null; if (!p) return A.dress(null);
     const t = team || (car ? P.lookOf(P.myTeam(car)) : TM.byId.DGR), LK = lookP(p);
     A.dress({ team: t, opp: TM.byId.DGR, name: car ? lastName(car.p.name) : lastName(form.name || ""), num: car ? car.p.num : form.num || 27, face: LK.face, gear: LK.gear });
     if ($("career").classList.contains("is-look")) portraitShot();
@@ -213,6 +233,7 @@
     car = load(); scene = result = null; playing = false; // nothing half-watched follows you into another career
     ui.feedLimit = 6;
     ui.statYear=ui.statLevel=ui.statSource="";
+    previewLook=turnStart=null;
     form = offers = scene = shareView = null;
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
     Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
@@ -331,13 +352,13 @@
   function gearOpts(k) { const base = ST.GEAR[k].slice(), own = car ? L.owned(car, k) : []; for (const v of own) if (!base.some(([x]) => x === v)) base.push([v, GEAR_NAME[v] || v.charAt(0).toUpperCase() + v.slice(1)]); return base; }
   // look and personality: for a new player (form) or your player (from Player)
   function renderLook() {
-    const f = car ? car.p : form, LK = f.look, edit = !!car;
+    const f = outfit(), LK = f.look, edit = !!car;
     const seg = (k, opts, o) => `<div class="dg-seg" role="group"${o && o.lbl ? ` aria-label="${o.lbl}"` : ""}>${opts.map(([v, l]) => `<button type="button" data-lk="${k}" data-v="${v}" aria-pressed="${String((k.startsWith("look.") ? (LK[k.slice(5)] ?? (k==="look.profile"?"classic":"")) : f[k])) === String(v)}">${esc(l)}</button>`).join("")}</div>`;
     const sw = (k, hex, names) => `<div class="cr-sws" role="group">${hex.map((c, i) => `<button type="button" class="cr-swb" data-lk="look.${k}" data-v="${i}" aria-pressed="${LK[k] === i}" aria-label="${names ? names[i] : `Tone ${i + 1}`}" style="--c:${c}"></button>`).join("")}</div>`;
     $("career").classList.add("is-look");
     if (A.hasStage) portraitShot();
     body().innerHTML = `${head("Look and personality", edit ? "Your player" : "Career")}
-      ${A.hasStage ? `<div class="dg-seg cr-angles" role="group" aria-label="Preview angle">${[["full","Uniform"],["face","Face"],["back","Back"]].map(([id,label]) => `<button type="button" data-angle="${id}" aria-pressed="${portrait === id}">${label}</button>`).join("")}</div>` : ""}
+      ${A.hasStage ? `<div class="dg-seg cr-angles" role="group" aria-label="Preview angle">${[["full","Front"],["side","Left"],["back","Back"],["other","Right"],["face","Face"]].map(([id,label]) => `<button type="button" data-angle="${id}" aria-pressed="${portrait === id}">${label}</button>`).join("")}</div>` : ""}
       <div class="cr-form">
         <p class="cr-lbl">Personality</p><div class="cr-grid2" role="group">${Object.entries(ST.PERSONALITY).map(([k, x]) => `<button type="button" class="cr-opt" data-lk="personality" data-v="${k}" aria-pressed="${f.personality === k}"${edit ? " disabled" : ""}><b>${x.name}</b><small>${x.note}</small></button>`).join("")}</div>
         ${edit ? `<p class="cr-note">Personality is set for the career.</p>` : ""}
@@ -360,11 +381,11 @@
         <button type="button" class="dg-btn" data-a="hearSong" id="crHear">Play this song</button>
         <label class="cr-lbl" for="crCele">Home run celebration</label><select id="crCele" class="cr-sel">${ST.CELEBRATIONS.map((x) => `<option${f.celebrate === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`)}
       </div>
-      <p class="cr-note">Looks are just for looks: only personality and build touch your ratings, and only a little.${edit ? " Gear from the shop shows up here once it's yours." : ""}</p>
-      ${edit ? `<button type="button" class="dg-cta" data-a="lookDone">Done</button>` : `<button type="button" class="dg-cta" data-a="toCollege">Next: pick a college</button><button type="button" class="dg-btn" data-a="create">Back</button>`}`;
+      <p class="cr-note">${A.hasStage?"Swipe across your player to turn. ":""}Looks are just for looks: only personality and build touch your ratings, and only a little.${edit ? " Gear from the shop shows up here once it's yours." : ""}</p>
+      ${edit ? `<button type="button" class="dg-cta" data-a="lookDone">Save look</button><button type="button" class="dg-btn" data-a="lookCancel">Cancel</button>` : `<button type="button" class="dg-cta" data-a="toCollege">Next: pick a college</button><button type="button" class="dg-btn" data-a="create">Back</button>`}`;
   }
   let hearT = 0;
-  function readLook() { const f = car ? car.p : form; if (!$("crNick")) return; f.nick = $("crNick").value.replace(/[<>"]/g, "").trim().slice(0, 18); f.song = $("crSong").value; f.celebrate = $("crCele").value; }
+  function readLook() { const f = outfit(); if (!$("crNick")) return; f.nick = $("crNick").value.replace(/[<>"]/g, "").trim().slice(0, 18); f.song = $("crSong").value; f.celebrate = $("crCele").value; }
   function readForm() { if (!$("crName")) return; form.name = $("crName").value.replace(/[^\p{L}\p{M}' .-]/gu, "").trim(); form.num = $("crNum").value.replace(/\D/g, "").slice(0, 2); form.town = $("crTown").value.replace(/[<>]/g, "").trim(); }
   function renderCollege() {
     if (!offers) { const r = S.rng("dingers-career-offers|" + Date.now()), by = (p) => { const a = C.COLLEGES.filter((c) => c.prestige === p); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, two = by(2); offers = [by(3)[0], two[0], two[1], by(1)[0]].filter((c, i, all) => c && all.indexOf(c) === i); } // shuffled once per tier, so no school is offered twice
@@ -680,6 +701,21 @@
     const reason = k === "spd" ? "Better steal odds and more triples" : note;
     return read(car).toFixed(2) + " → " + read(preview).toFixed(2) + " · " + reason;
   }
+  function runLedger(g){
+    const plays=(g.pas||[]).filter(p=>p.line);
+    if(!plays.length)return "";
+    const base={"1B":"First","2B":"Second","3B":"Third",BB:"First"};
+    return `<details class="cr-box"><summary>How the runs scored · ${g.line.r} R · ${g.line.rbi} RBI</summary>
+      ${plays.map(p=>{
+        const start=p.started?.map((on,i)=>on?["first","second","third"][i]:"").filter(Boolean);
+        const at=start?(start.length?"On "+start.join(" and "):"Bases empty"):p.extra?"Runner on second":"";
+        const path=base[p.kind]?[base[p.kind],p.line.sb?"Stole second":"",p.walkoff?"Game ended":p.line.r?"Scored later":"Did not score"].filter(Boolean).join(" → "):p.kind==="HR"?"Scored on the homer":"";
+        return `<p><b>Inning ${esc(p.inn)}${p.sim?" · Simulated":""}</b> · ${esc(at)}<br>
+          ${esc(p.banner||p.label)} · ${esc(p.runs||0)} runs · ${esc(p.line.rbi||0)} RBI
+          ${path?`<br>${esc(path)}`:""}</p>`;
+      }).join("")}
+      <small>Later runs come from the same inning’s simulated team scoring. A run on a double play gives no RBI.</small></details>`;
+  }
   function renderRecap() {
     const g = car.last, Ln = g.line, bt = g.between, bl = bt && bt.line.g ? bt.line : null, ser = g.series;
     const hl = car.news.find((n) => n.n === car.n && n.by), pr = g.promo;
@@ -696,6 +732,7 @@
       ${Ln.hr ? `<p class="cr-note">${esc(celeWord(car.p.celebrate,g.celeIndex))}</p>` : ""}
       ${(g.daily || []).map((d) => `<p class="cr-promo">Daily goal done: ${esc(d.t)} (${esc(d.rw.t)})</p>`).join("")}
       ${bl ? `<p class="cr-note">Over the next ${bl.g === 1 ? "game" : `${bl.g} games`} (simulated): ${esc(P.lineWord(bl))}. The team went ${bt.w}-${bt.l}.</p>` : ""}
+      ${runLedger(g)}
       ${boxes(car.boxLog?.slice(0,1+(bt?.boxes?.length || 0)))}
       ${promo ? `<p class="cr-promo">${esc(promo)}</p>` : ""}
       ${down ? `<p class="cr-warn">Sent down to ${esc(C.LV[down].name)} to get right. Promotion readiness starts fresh there.</p>` : ""}
@@ -847,7 +884,7 @@
     const tot = o.salary * o.years + (o.bonus || 0);
     return `<li class="cr-deal${o.rec ? " is-rec" : ""}"><p class="cr-deal-club">${esc(P.clubFull(o.club))}${o.home ? " <small>your club</small>" : ""}${o.tag ? ` <small class="cr-tag">${esc(o.tag)}</small>` : ""}</p>
       <p class="cr-deal-money">${C.money(o.salary)} a year · ${yrs(o.years)}</p>
-      <ul class="cr-list-plain"><li>Guaranteed · ${C.money(tot)}${o.bonus ? `, including a signing bonus of ${C.money(o.bonus)}` : ""}</li><li>Role review at your first featured MLB game under this deal</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
+      <ul class="cr-list-plain"><li>Guaranteed · ${C.money(tot)}${o.bonus ? `, including a signing bonus of ${C.money(o.bonus)}` : ""}</li>${i!=null?`<li>${o.big?"Large market · wider sponsor exposure":"Local market · community visibility"} · ${o.home?"Stay with your clubhouse":"New clubhouse"}</li>`:""}<li>Role review at your first featured MLB game under this deal</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
       ${L.clauses(o).length ? `<ul class="cr-list-plain">${L.clauses(o).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
       ${i != null ? `<button type="button" class="dg-cta" data-a="offer" data-v="${i}">Sign with the ${esc(TM.byId[o.club].name)}</button>` : ""}</li>`;
@@ -1135,11 +1172,13 @@
     $("career").classList.add("is-scene");
     const ribbon = reveal ? `<div class="cr-selection" style="--ink-team:${A.fillOf(team.a)};--trim-team:${team.b}">
       <b>#${esc(car.p.num)}</b><span>Selected by<strong>${esc(P.clubFull(car.draft.club))}</strong></span></div>`
+      : scene.id==="champ" || scene.id==="rings" ? `<div class="cr-banner"><b>${esc(P.clubFull(car.club))}</b><strong>${scene.id==="rings"?car.year-1:car.year} · Champions</strong><span>★ ${car.titles||1} career title${car.titles===1?"":"s"} ★</span></div>`
       : farewell || hall ? `<dl class="cr-legacy">${[["MLB seasons",car.svc],["Hits",car.mlb.h],["Homers",car.mlb.hr],["Titles",car.titles || 0]].map(([label,n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl>` : "";
     body().innerHTML = `<div class="cr-scene${party ? " is-party" : ""}" role="group" aria-roledescription="cutscene" aria-label="${esc(c[2])}">${party && scene.i === 0 ? `<div class="cr-confetti" aria-hidden="true">${"<i></i>".repeat(6)}</div>` : ""}
       <div class="cr-bug"><b>DN</b> ${scene.historic ? "Historic milestone" : scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
       ${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
+      ${A.hasStage&&!sandbox&&["draft","promo","call","debut","champ","rings","firstMLBHR","hof","retire","mile"].includes(scene.id)&&(!car.photos||car.photos.length<3)?'<button type="button" class="dg-btn cr-photo" data-a="snapshot">Keep photo in museum</button>':""}
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
     // no 3D ballpark behind the cutscene (flat mode, or no WebGL): a drawn scene fills the empty screen instead
     if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind0 = scene.art || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]), kind = car.level === "R" && kind0 === "city" ? "ballpark" : kind0;
@@ -1252,6 +1291,28 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
   document.addEventListener("click", (e) => {
     const b = e.target.closest("#career button"); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v;
+    if(a==="snapshot" && scene && car && !sandbox){
+      const subject=car, card=scene.cards[scene.i];
+      b.disabled=true;b.textContent="Capturing…";
+      A.photo().then(src=>{
+        if(!b.isConnected||car!==subject||scene?.cards[scene.i]!==card)return;
+        const album=car.photos||=[];
+        if(!src||!Array.isArray(album)||album.length>=3){b.textContent="Photo unavailable";return;}
+        album.push({src,year:car.year,title:card[2]});
+        if(save(false))b.textContent="Saved · "+album.length+" of 3";
+        else{album.pop();b.textContent="Photo could not be saved";}
+      });
+      return;
+    }
+    if(a==="removePhoto"&&Array.isArray(car.photos)&&car.photos[v]){
+      if(confirm("Remove this photo from your career?")){
+        const old=car.photos;
+        car.photos=old.filter((_,i)=>i!==Number(v));
+        if(!save(false))car.photos=old;
+        render();
+      }
+      return;
+    }
     if(a==="stop"){
       const opening=b.getAttribute("aria-expanded")!=="true";
       for(const button of b.closest(".cr-route").querySelectorAll("button")){
@@ -1271,11 +1332,11 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     if (b.dataset.sub) { const y = body().scrollTop; ui.sub[b.dataset.sub] = v; ui.buyAsk = null; ui.person = null; render(); body().scrollTop = y; return; }
     if (b.dataset.f) { if (form && $("crName")) readForm(); form[b.dataset.f] = v; if (form.throws === "L" && RH_ONLY.includes(form.pos)) form.pos = form.pos === "SS" || form.pos === "2B" ? "CF" : "1B"; keepDraft(); return renderCreate(); }
     if (b.dataset.lk) {
-      readLook(); const f = car ? car.p : form, k = b.dataset.lk, y = body().scrollTop;
+      readLook(); const f = outfit(), k = b.dataset.lk, y = body().scrollTop;
       if (k === "height") f.height = Math.max(66, Math.min(79, f.height + Number(v)));
       else if (k.startsWith("look.")) { const kk = k.slice(5); f.look[kk] = kk === "skin" || kk === "hair" ? Number(v) : kk === "eyeBlack" ? v === "true" : kk === "whiskers" ? v || null : v; }
       else f[k] = v;
-      renderLook(); body().scrollTop = y; dress(); if (car) save(); else keepDraft();
+      renderLook(); body().scrollTop = y; dress(); if (!car) keepDraft();
       const again = body().querySelector(`[data-lk="${k}"][data-v="${CSS.escape(v)}"]`); if (again) again.focus({ preventScroll: true });
       return;
     }
@@ -1406,13 +1467,23 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       if(tab==="club") body().querySelector('[data-sub="club"][data-v="inbox"]')?.focus({preventScroll:true});
       return;
     }
-    if (a === "look") { view = "look"; return render(); }
+    if (a === "look") {
+      previewLook={...car.p,look:{...car.p.look}};
+      view="look"; portrait="full"; return render();
+    }
+    if(a==="lookCancel"){
+      self.DingersSound?.hush(.4);previewLook=null;view=null;dress();A.shot("locker");return render();
+    }
     if (a === "hearSong") { const SND = self.DingersSound, M = self.DingersMusic; if (!SND || !M) return;
       if (M.playing) { SND.hush(0.3); b.textContent = "Play this song"; return; }
       if (!SND.on) { b.textContent = "Sound is off. Turn it on to listen"; return; }
       b.textContent = "Stop"; SND.unlock(); SND.walkup($("crSong").value, { secs: 14 }); clearTimeout(hearT); hearT = setTimeout(() => { if ($("crHear")) $("crHear").textContent = "Play this song"; }, 14500); return; }
     if (["lookDone", "toCollege", "create"].includes(a)) self.DingersSound?.hush(0.4);
-    if (a === "lookDone") { readLook(); save(); view = null; dress(); return render(); }
+    if (a === "lookDone") {
+      readLook();
+      if(previewLook)car.p=previewLook;
+      previewLook=null;save();view=null;dress();A.shot("locker");return render();
+    }
     if (a === "nextSeason") { C.endSeason(car); save(); return render(); }
     if (a === "postEnd") { C.postEnd(car); save(); return render(); }
     if (a === "newYear") { ui.retireAsk = false; C.newYear(car); save(); dressedFor = ""; return render(); }

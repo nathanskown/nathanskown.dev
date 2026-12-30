@@ -67,9 +67,9 @@
     const eta = R.pct >= 100 ? (R.games >= R.min ? "Ready. The call could come after any game." : `Ready, once you've played ${R.min} games here.`) : R.eta != null ? `About ${R.eta} more game${R.eta === 1 ? "" : "s"} at this pace.` : "Pick up the pace to get on the farm director's radar.";
     return `<section class="cr-box" aria-labelledby="crRdy"><h3 class="cr-h3" id="crRdy">Promotion readiness <small>${esc(nxt)}</small></h3>
       <div class="cr-ready">${meter(Math.min(R.pct, 100), 100, R.pct >= 100 ? "is-go" : "", `${Math.min(R.pct, 100)}% ready for ${nxt}`)}<b>${Math.min(R.pct, 100)}%</b></div>
-      <p class="cr-note"><b>${review}</b> OPS here · ${car.lvStats.ab?pct(line.ops):"—"} against a ${pct(C.READY[car.level].ops)} target. Simulated games affect your numbers. Only featured games advance the review count.</p>
+      <p class="cr-note"><b>${review}</b> ${car.lvStats.pa<6?"Your strongest hitting category appears after six plate appearances.":"Strongest route · "+esc(R.path)+" "+pct(line[({OPS:"ops","on-base":"obp",average:"avg",power:"slg"})[R.path]])+" against a "+R.target+" target."} Simulated games affect your numbers. Only featured games advance the review count.</p>
       <p class="cr-note">${esc(eta)} ${here} featured game${here === 1 ? "" : "s"} here. Most players move up after ${R.min} to ${R.max}.</p>
-      <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>Ceiling if you keep hitting: ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
+      <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>Best route · ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
       <h4 class="cr-h4">Objectives</h4><ul class="cr-checks">${R.objs.map((o) => `<li class="${o.done ? "is-done" : ""}"><span aria-hidden="true">${o.done ? "✓" : "○"}</span>${esc(o.t)}<span class="dg-sr">${o.done ? " (done)" : " (to do)"}</span></li>`).join("")}</ul>
       ${R.why.length && R.pct < 100 ? `<h4 class="cr-h4">What's holding you back</h4><ul class="cr-why">${R.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>`;
   }
@@ -141,6 +141,7 @@
   function player(car) {
     const D = L.devAll(car), Sd = L.standing(car);
     return `${card(car)}<button type="button" class="dg-btn" data-a="share" data-v="card">My cards · Preview &amp; share</button>
+      ${identity(car)}
       ${skills(car)}
       ${R.specialty(car)}
       <h3 class="cr-h3">Development <small>${L.devOverall(car)} overall</small></h3>
@@ -178,7 +179,7 @@
     const t = lookOf(myTeam(car)), p = car.p, col = A.fillOf(t.a), m = car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(m);
     const flip = m.pa ? `Career${car.mlb && car.mlb.pa ? " in the majors" : ""}: ${pct(cs.avg)} AVG · ${m.hr} HR · ${m.rbi} RBI` : "Rookie card";
     return `<figure class="cr-bcard" style="--a:${col};--b:${t.b}"><div class="cr-bc-top"><span class="cr-bc-pos">${p.pos}</span><span class="cr-bc-team">${esc(t.name || "")}</span></div>
-      <div class="cr-bc-mid">${jersey(p.num,p.pos)}<span class="dg-sr">Number ${esc(p.num)}</span></div>
+      <div class="cr-bc-mid">${car.stage==="retired"?jersey(p.num,p.pos):`<button type="button" class="cr-open-kit" data-a="look" aria-label="Preview uniform and gear">${jersey(p.num,p.pos)}</button>`}<span class="dg-sr">Number ${esc(p.num)}</span></div>
       <figcaption><b>${esc(p.name)}</b>${p.nick ? `<i>"${esc(p.nick)}"</i>` : ""}<small>${flip}</small></figcaption></figure>
       <dl class="cr-bio"><div><dt>Bats / Throws</dt><dd>${p.bats === "S" ? "Switch" : p.bats} / ${p.throws}</dd></div><div><dt>Height</dt><dd>${feet(p.height)}, ${ST.BUILDS[p.build].toLowerCase()}</dd></div>
       <div><dt>Hometown</dt><dd>${esc(p.town || "Somewhere")}</dd></div><div><dt>College</dt><dd>${esc(C.COL[car.college].name)}</dd></div>
@@ -424,26 +425,70 @@
     const D = C.X.taken(car); if (!D.length) return "";
     return `<h3 class="cr-h3">Crossroads</h3><ul class="cr-roads">${D.slice().reverse().map((d) => `<li><small>${d.y}</small><b>${esc(d.t)}</b><span>You chose: ${esc(d.c)}</span><i>${d.end ? `How it turned out: ${esc(d.end)}` : "Still to come"}</i></li>`).join("")}</ul><h3 class="cr-h3">Memories</h3>`;
   }
+  function identity(car){
+    const r=car.rivalSeries, choices=car.legacyDesk||[];
+    const leader=choices.filter(x=>["film","mentor","quiet"].includes(x.k)).length;
+    const label=car.reputationLog?.october>=2?"October hero":car.reputationLog?.walkoffs>=3?"Walk-off specialist":car.captain?"Captain":car.titles?"Champion":leader>choices.length/2?"Clubhouse anchor":
+      choices.length?"Media favorite":car.mlb?.hr>=100?"Power hitter":"Building a reputation";
+    return `<section class="cr-box"><h3 class="cr-h3">Reputation <small>${label}</small></h3>
+      ${choices.length?`<p>${esc(choices.at(-1).title)} · ${choices.at(-1).year}</p>`:""}
+      ${car.reputationLog?.october?`<p>${car.reputationLog.october} featured postseason wins with the go-ahead RBI</p>`:""}
+      ${r?`<p>Against ${esc(car.rival.name)} · ${r.w}–${r.l} in featured games · ${r.hr} HR · ${r.post} postseason meetings</p>`:""}
+      </section>`;
+  }
+  function collection(car,B){
+    const kits=new Set(), exhibits=[];
+    for(const m of B){
+      if(!m.card) continue;
+      const id=[m.team,m.num,m.level].join("|");
+      if(kits.has(id)) continue;
+      kits.add(id);
+      const t=m.level==="COL"?C.COL[m.card.college]:TM.byId[m.card.club];
+      exhibits.push(`<button type="button" data-a="share" data-v="stage" data-id="${esc(m.id)}" style="--a:${esc(t?.a||"#284475")};--b:${esc(t?.b||"#ffca68")}">${jersey(m.num,m.card.pos)}<b>${esc(m.team)}</b><small>${esc(m.title)} · ${m.y}</small></button>`);
+    }
+    const awards=(car.awards||[]).slice().reverse();
+    const photos=Array.isArray(car.photos)?car.photos.slice(0,3):[];
+    return `<h3 class="cr-h3">Career museum</h3>
+      ${car.sideHistory?.length?`<details class="cr-box"><summary>Away from the field</summary>${car.sideHistory.map(x=>`<p><b>${esc(x.year)} · ${esc(x.title)}</b><br>${esc(x.choice)}</p>`).join("")}</details>`:""}
+      ${photos.length?`<details class="cr-box"><summary>Photo album · ${photos.length} of 3</summary>
+        ${photos.map((p,i)=>typeof p?.src==="string"&&p.src.length<16500&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.src)?
+          `<figure class="cr-still"><img src="${p.src}" alt="${esc(p.title)}"><figcaption>${esc(p.year)} · ${esc(p.title)}</figcaption>
+          <a class="dg-btn" download="dingers-${i+1}.jpg" href="${p.src}">Download</a>
+          <button class="dg-btn" type="button" data-a="removePhoto" data-v="${i}">Remove</button></figure>`:"").join("")}</details>`:""}
+      ${exhibits.length?`<details class="cr-box"><summary>Jersey wall · ${kits.size}</summary><div class="cr-wall">${exhibits.join("")}</div></details>`:""}
+      ${awards.length?`<details class="cr-box"><summary>Award case · ${awards.length}</summary>${awards.map(a=>`<p>${a.y} · ${esc(a.name)}</p>`).join("")}</details>`:""}`;
+  }
   function book(car, ui) {
     const B = (car.book || []).slice().reverse();
     if (!B.length) return `<p class="cr-note">Your scrapbook fills up as you go: the draft, your first hit, every promotion, the call-up, the big nights.</p>`;
     const reels = [["draft","Draft night"],["retire","Farewell"],["hof","Induction"]].filter(([id]) => B.some(m => m.id === id) && (id !== "draft" || TM.byId[car.draft?.club]));
-    return `${reels.length ? `<h3 class="cr-h3">Watch again</h3><div class="cr-reels">${reels.map(([id,label]) => `<button class="dg-btn" type="button" data-a="relive" data-v="${id}">▶ ${label}</button>`).join("")}</div>` : ""}
+    return `${collection(car,B)}${reels.length ? `<h3 class="cr-h3">Watch again</h3><div class="cr-reels">${reels.map(([id,label]) => `<button class="dg-btn" type="button" data-a="relive" data-v="${id}">▶ ${label}</button>`).join("")}</div>` : ""}
       <p class="cr-note">${B.length} memories. Tap one to share it.</p>${roads(car)}<ul class="cr-book">${cut(B, ui, "book", 8).map((m) => `<li class="${m.gold ? "is-gold" : ""}"><button type="button" data-a="share" data-v="mem" data-id="${esc(m.id)}"><small>${m.y} · age ${m.age}${m.team ? ` · ${esc(m.team)}` : ""}</small><b>${esc(m.title)}</b><span>${esc(m.head)}</span><i>${esc(m.text || "")}</i>${m.stats ? `<em>${esc(m.stats)}</em>` : ""}</button></li>`).join("")}</ul>${rest(B, ui, "book", 8, "memories")}`;
   }
   function archive(car, ui) {
     const filter=ui.sub.newsFilter||"all", seen=new Set();
+    const games=new Map((car.boxLog||[]).filter(g=>g.gameId&&g.score).map(g=>[g.gameId,g]));
+    function related(n){
+      const g=games.get(n.gameId);
+      if(!g||g.year!==n.y||!g.line)return "";
+      return `<details><summary>${g.won?"Win":"Loss"} · ${esc(g.score)} vs ${esc(g.opp)}</summary>
+        <p>${esc(lineWord(g.line))} · ${esc(g.line.k)} K</p>
+        ${g.support?.length?`<p>Teammates · simulated</p>${g.support.map(x=>`<p>${esc(x.name)} · ${esc(x.h)} for ${esc(x.ab)} · ${esc(x.r)} R</p>`).join("")}`:""}</details>`;
+    }
     const stories=car.news.filter(n=>{
+
+      if(filter==="all") return true;
+      if(filter==="rival") return n.rival ?? [car.rival?.name,car.people?.ace?.name].some(name=>name&&n.t.includes(name));
+      if(filter==="team") return n.team ?? [car.p.name,car.season?.team,car.club&&TM.byId[car.club]?.name].some(name=>name&&n.t.includes(name));
+      return ["big","trophy"].includes(n.kind);
+    }).filter(n=>{
       const key=n.t.toLowerCase().trim();
       if(seen.has(key)) return false;
       seen.add(key);
-      if(filter==="all") return true;
-      if(filter==="rival") return [car.rival?.name,car.people?.ace?.name].some(name=>name&&n.t.includes(name));
-      if(filter==="team") return [car.p.name,car.season?.team,car.club&&TM.byId[car.club]?.name].some(name=>name&&n.t.includes(name));
-      return ["big","trophy"].includes(n.kind);
+      return true;
     });
     return sub("newsFilter",[["all","All"],["team","You & team"],["rival","Rivals"],["big","Big news"]],filter)+
-      (stories.length?`<ul class="cr-news">${cut(stories, ui, "news", 12).map((n) => `<li class="is-${esc(n.kind || "x")}"><small>${esc(n.y)}</small> ${esc(n.t)}${n.by && L.REPORTERS[n.by] ? ` <small class="cr-by">${esc(L.REPORTERS[n.by].name)}</small>` : ""}</li>`).join("")}</ul>${rest(stories, ui, "news", 12, "news")}`:'<p class="cr-note">No matching stories yet.</p>');
+      (stories.length?`<ul class="cr-news">${cut(stories, ui, "news", 12).map((n) => `<li class="is-${esc(n.kind || "x")}"><small>${esc(n.y)}</small> ${esc(n.t)}${n.by && L.REPORTERS[n.by] ? ` <small class="cr-by">${esc(L.REPORTERS[n.by].name)}</small>` : ""}${related(n)}</li>`).join("")}</ul>${rest(stories, ui, "news", 12, "news")}`:'<p class="cr-note">No matching stories yet.</p>');
   }
   function hall(car, ui) {
     const H = ui.hall || [];

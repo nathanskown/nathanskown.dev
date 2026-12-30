@@ -62,7 +62,10 @@
     function value(e) {
       const r=e.res, ab=e.ab;
       const leverage = Math.abs(ab.us-ab.them)<=1 && ab.outs===2;
-      return (r.walkoff?100:0) + (r.runs||0)*10 + (r.kind==="HR"?7:0) +
+      const on=(ab.runners||[]).filter(Boolean).length;
+      const stop=ab.top && !r.hit && r.kind!=="BB" && (ab.outs===2||r.kind==="DP"&&ab.outs===1);
+      const save=stop && on && !r.runs ? 9+on*4+(leverage?7:0) : 0;
+      return save+(r.walkoff?100:0) + (r.runs||0)*10 + (r.kind==="HR"?7:0) +
         (ab.top && ["K","KL","DP"].includes(r.kind)?6:0) + (leverage?4:0) + (e.pts||0)/100;
     }
     return log.filter(e=>e.res.paEnd && e.ab.pitch && e.inp)

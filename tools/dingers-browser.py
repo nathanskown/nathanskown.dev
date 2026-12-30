@@ -88,6 +88,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         assert result.value.suggested_filename == "dingers-final.png"
         assert result.value.path().read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         page.click("#reelAgain")
+        before_rematch=page.evaluate("""()=>[__dg.game.key,__dg.game.sc.park,__dg.game.report.facts.opp]""")
+        page.click("#runItBack")
+        assert page.evaluate("""([key,park,opp])=>__dg.game.key!==key && __dg.game.sc.park===park &&
+          DingersTeams.opponent('DGR',__dg.game.key).id===opp""",before_rematch)
         assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
         page.reload()
         page.evaluate("()=>DingersCareerLoad()")
@@ -95,9 +99,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.click("#statsBtn")
         assert "Wins" in page.inner_text("#statsGrid")
         page.keyboard.press("Escape")
-        for width,height in [(320,568),(390,844),(740,360),(768,1024),(1366,768)]:
+        for width,height in [(320,568),(390,844),(568,320),(667,375),(740,360),(812,375),(844,390),(915,412),(768,1024),(1366,768)]:
             page.set_viewport_size({"width":width,"height":height})
             assert page.evaluate("home.scrollWidth<=home.clientWidth+1")
+            assert page.evaluate("""()=>{const b=careerBtn.getBoundingClientRect(), p=careerBtn.closest('.dg-feature').getBoundingClientRect();
+              return b.height>=44 && b.bottom<=p.bottom+1 && innBtn.getBoundingClientRect().top>=home.getBoundingClientRect().top-1}""")
         assert not page.evaluate("Object.keys(JSON.parse(localStorage['dingers.v2']).days).length")
         page.set_viewport_size({"width":320,"height":568})
         page.route("**/api/dingers/**",lambda r:r.fulfill(json=dict(today=[],week=[],month=[],all=[])))
@@ -123,6 +129,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         }""")
         page.wait_for_selector("#spray", timeout=150000 if webgl else 3000)
         assert "410 ft" in page.inner_text("#spray")
+        assert "410 ft" in page.inner_text("#dsFeature")
+        page.click(".dg-drive button[aria-pressed]")
+        assert page.is_visible(".dg-drive button[aria-pressed=true]")
         with page.expect_download() as result:
             page.click("#dsDownload")
         assert result.value.suggested_filename == "dingers-derby.png"
@@ -148,6 +157,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         for width,height in [(667,375),(812,375),(844,390),(932,430),(320,568),(390,844)]:
             page.set_viewport_size({"width":width,"height":height})
             page.wait_for_timeout(300)
+            assert page.evaluate("""()=>{
+              const a=sitHands.getBoundingClientRect(), b=abTag.getBoundingClientRect();
+              return a.right<=b.left||a.bottom<=b.top||b.bottom<=a.top;
+            }"""), (width,height)
             assert page.evaluate("""()=>[...document.querySelectorAll("button[data-sit],#pitchBtn")].every(b=>{
               const r=b.getBoundingClientRect(), x=r.x+r.width/2;
               return r.height>=40 && [6,r.height/2,r.height-6].every(y=>b.contains(document.elementFromPoint(x,r.y+y)));
@@ -283,6 +296,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         career("maskCard")
         assert "Alex River" in page.get_attribute(".cr-share-img","alt")
         career("shareDone")
+        page.click("#crTab-player")
+        page.click(".cr-open-kit")
+        page.click('[data-lk="look.profile"][data-v="long"]')
+        assert page.evaluate("DingersCareerUI.car.p.look.profile==='broad'")
+        career("lookCancel")
+        assert page.evaluate("DingersCareerUI.car.p.look.profile==='broad'")
+        page.click(".cr-open-kit")
+        page.click('[data-lk="look.profile"][data-v="high"]')
+        career("lookDone")
+        assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).p.look.profile==='high'")
         for width,height in [(320,568),(375,812),(740,360),(390,844)]:
             page.set_viewport_size({"width":width,"height":height})
             for tab in ("player","stats","feed","club","more","home"):

@@ -1816,6 +1816,7 @@ return [o, V.cross(Y, Z), Y, Z];
       + 0.07 * (ab(a, Math.PI - 0.6, 0.45) + ab(a, Math.PI + 0.6, 0.45)) * bump(t, 0.73, 0.09) - 0.05 * ab(a, Math.PI, 0.14) * sstep(0.15, 0.3, t) * (1 - sstep(0.8, 0.9, t))
       + 0.06 * (ab(a, Math.PI / 2, 0.5) + ab(a, -Math.PI / 2, 0.5)) * bump(t, 0.5, 0.14) + 0.025 * ab(a, 0, 0.05) * (1 - sstep(0.85, 0.95, t))
       + 0.012 * Math.sin(a * 9) * bump(t, 0.07, 0.05) + 0.015 * Math.sin(a * 5 + t * 6) * bump(t, 0.3, 0.12)
+      + .011*Math.sin(8*a-18*t+twist*6)*bump(t,.44,.17)*(ab(a,1.4,.5)+ab(a,-1.4,.5))
       + (.014+.021*Math.abs(twist))*Math.sin(a*6+t*16+twist*4) * bump(t, 0.3, 0.13) * (1 - ab(a, 0, 0.3)),                        // diagonal drag folds above the belt
     (t, a) => 1 - 0.06 * Math.max(0, -Math.sin(a * 6 + t * 16)) * bump(t, 0.3, 0.13) * (1 - ab(a, 0, 0.3))
       - 0.16 * (ab(a, Math.PI / 2, 0.035) + ab(a, -Math.PI / 2, 0.035)) * sstep(0.1, 0.2, t) * (1 - sstep(0.85, 0.95, t)) // side seams
@@ -2761,7 +2762,10 @@ return [o, V.cross(Y, Z), Y, Z];
         if (!st.reducedMotion && st.swing == null && !(st.s > 0)) {
           // Settle both hands into the authored load before release.
           const idle = 1 - sm((st.wind || 0) / .84);
-          q.az += idle * (Math.sin(this.time * 2.2) * 6 + Math.sin(this.time * 3.7) * 1.4);
+          const rhythm=(ab.bi||0)%3, beat=this.time*(1.8+rhythm*.32);
+          q.az += idle * (Math.sin(beat)*(4+rhythm*2) + Math.sin(this.time * 3.7) * 1.4);
+          q.hand=V.add(q.hand,[0,idle*.045*Math.cos(beat),0]);
+          if(rhythm===1)q.nod=(q.nod||0)+idle*.09*Math.pow(Math.max(0,Math.sin(beat*.5)),4);
           q.el += idle * Math.sin(this.time * 1.7) * 3;
         }
         styleSwing(q,ab,st,load);
@@ -3069,6 +3073,12 @@ return [o, V.cross(Y, Z), Y, Z];
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
     const scene = { mow: this.mow || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB };
+    // Warm skyline at first pitch. Fade the horizon independently of field lighting.
+    if(!this.light.day && !this.setNow && this.light.horizon && st.dusk!=null){
+      this.dusk=lerp(this.dusk??st.dusk,st.dusk,st.reducedMotion?1:1-Math.exp(-dt*.55));
+      scene.light={...this.light,horizon:V.add(this.light.horizon,V.mul([.095,.032,.016],this.dusk)),
+        sky:V.add(this.light.sky,V.mul([.016,.006,.012],this.dusk))};
+    }else this.dusk=null;
     return this.r.render(this.setNow ? this.setScene(scene, st) : scene);
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
