@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/assets/app/icon-180.png">
 <link rel="manifest" href="/assets/app/manifest.json">
 <meta name="theme-color" content="#050813">
-<link rel="stylesheet" href="css/dingers.css?v=d7cfc44b">
+<link rel="stylesheet" href="css/dingers.css?v=d40a2107">
 </head>
 <body>
 <div role="status" id="saveWarning" hidden>Saving unavailable · Keep this tab open to retain progress.</div>
@@ -101,8 +101,7 @@
       </div>
       <h2 class="hub-label">Clubhouse</h2>
       <div class="dg-menu-3 dg-tools">
-        <button type="button" class="dg-btn dg-tool" id="tutBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.5 1.6 3 2.2 5 2.2s3.5-.6 5-2.2v-4.5"/></svg><span>Tutorial</span></button>
-        <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>How to play</span></button>
+        <button type="button" class="dg-btn dg-tool" id="howBtn" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6"/><circle cx="12" cy="17" r=".6" class="fill"/></svg><span>Help</span></button>
         <button type="button" class="dg-btn dg-tool" id="statsBtn" aria-label="Records" aria-haspopup="dialog"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V12M10 19V6M15 19v-9M20 19V9"/></svg><span>Records</span></button>
         <button type="button" class="dg-btn dg-tool" id="lockerBtn"><svg class="dg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 6.5 5.5 10 7 9.3V20h10V9.3l1.5.7L20 6.5 16 4c-.6 1.4-2.2 2.3-4 2.3S8.6 5.4 8 4z"/></svg><span>Locker</span></button>
       </div>
@@ -352,7 +351,8 @@
   </form>
 </dialog>
 <dialog class="dg-dialog" id="howDlg" aria-labelledby="howH">
-  <div class="dg-dlg-top"><h2 id="howH">How to play</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
+  <div class="dg-dlg-top"><h2 id="howH">Help</h2><form method="dialog"><button class="dg-x" aria-label="Close"></button></form></div>
+  <button type="button" class="dg-btn dg-how-tut" id="tutBtn"><b>Play the tutorial</b><small>A few practice pitches, one step at a time</small></button>
   <ul class="dg-how-sum">
     <li><b>Career</b> takes your hitter from the college showcase to the majors.</li>
     <li><b>Read</b> the pitch mix and guess fastball or off-speed if you like.</li>
@@ -478,34 +478,34 @@
 
 <p class="dg-sr" id="live" role="status" aria-live="polite"></p>
 </div>
-<script src="js/parks.js?v=d7cfc44b"></script>
-<script src="js/sim.js?v=d7cfc44b"></script>
-<script src="js/pitching.js?v=d7cfc44b"></script>
-<script src="js/innings.js?v=d7cfc44b"></script>
-<script src="js/moments.js?v=d7cfc44b"></script>
-<script src="js/clubhouse.js?v=d7cfc44b"></script>
-<script src="js/scorebook.js?v=d7cfc44b"></script>
-<script src="js/booth.js?v=d7cfc44b"></script>
-<script src="js/teams.js?v=d7cfc44b"></script>
-<script src="js/engine.js?v=d7cfc44b"></script>
-<script src="js/crowd.js?v=d7cfc44b"></script>
-<script src="js/heads.js?v=d7cfc44b"></script>
-<script src="js/animation.js?v=d7cfc44b"></script>
-<script src="js/baserunning.js?v=d7cfc44b"></script>
-<script src="js/broadcast.js?v=d7cfc44b"></script>
-<script src="js/fielding.js?v=d7cfc44b"></script>
-<script src="js/camera.js?v=d7cfc44b"></script>
-<script src="js/world.js?v=d7cfc44b"></script>
-<script src="js/sets.js?v=d7cfc44b"></script>
-<script src="js/field.js?v=d7cfc44b"></script>
-<script src="js/crack.js?v=d7cfc44b"></script>
-<script src="js/music.js?v=d7cfc44b"></script>
-<script src="js/sound.js?v=d7cfc44b"></script>
-<script src="js/presentation.js?v=d7cfc44b"></script>
-<script src="js/storage.js?v=d7cfc44b"></script>
+<script src="js/parks.js?v=d40a2107"></script>
+<script src="js/sim.js?v=d40a2107"></script>
+<script src="js/pitching.js?v=d40a2107"></script>
+<script src="js/innings.js?v=d40a2107"></script>
+<script src="js/moments.js?v=d40a2107"></script>
+<script src="js/clubhouse.js?v=d40a2107"></script>
+<script src="js/scorebook.js?v=d40a2107"></script>
+<script src="js/booth.js?v=d40a2107"></script>
+<script src="js/teams.js?v=d40a2107"></script>
+<script src="js/engine.js?v=d40a2107"></script>
+<script src="js/crowd.js?v=d40a2107"></script>
+<script src="js/heads.js?v=d40a2107"></script>
+<script src="js/animation.js?v=d40a2107"></script>
+<script src="js/baserunning.js?v=d40a2107"></script>
+<script src="js/broadcast.js?v=d40a2107"></script>
+<script src="js/fielding.js?v=d40a2107"></script>
+<script src="js/camera.js?v=d40a2107"></script>
+<script src="js/world.js?v=d40a2107"></script>
+<script src="js/sets.js?v=d40a2107"></script>
+<script src="js/field.js?v=d40a2107"></script>
+<script src="js/crack.js?v=d40a2107"></script>
+<script src="js/music.js?v=d40a2107"></script>
+<script src="js/sound.js?v=d40a2107"></script>
+<script src="js/presentation.js?v=d40a2107"></script>
+<script src="js/storage.js?v=d40a2107"></script>
 <script src="/assets/highlights.js?v=009e3724"></script>
-<script src="js/app.js?v=d7cfc44b"></script>
-<script src="js/career-load.js?v=d7cfc44b"></script>
+<script src="js/app.js?v=d40a2107"></script>
+<script src="js/career-load.js?v=d40a2107"></script>
 <div id="crSaveWarn" role="alert" hidden>Unsaved progress. Check storage and other tabs before leaving.
 <button type="button" id="crRetry">Retry</button> <button type="button" id="crEmergency">Download save</button></div>
 </body>

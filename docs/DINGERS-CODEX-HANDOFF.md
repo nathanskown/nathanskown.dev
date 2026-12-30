@@ -165,6 +165,7 @@ node tools/dingers-crossroads-test.cjs
 node tools/dingers-plays-test.cjs
 node tools/dingers-spacing-test.cjs
 node tools/dingers-graphics-test.cjs
+node tools/dingers-career-totals-test.cjs       level totals, strike-swinging counts, promotion goals
 node --test worker/test/*.test.mjs
 python3 tools/dingers-browser.py [--webgl]          needs Playwright and a server on port 8797
 python3 tools/dingers-journey-browser.py [--webgl]

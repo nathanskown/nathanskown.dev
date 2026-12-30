@@ -200,28 +200,28 @@
   // tall back leg; the hands part as the hips drift; the front foot lands with the throwing arm up at shoulder height; the hips
   // open while the chest stays shut; the forearm lays back as the chest comes round; release out in front over a firm front leg.
   const PK = [
-    [0, { pelvis: [0, 3.36, 0], hipYaw: 0, chestYaw: 0, lean: 0.08, tilt: 0, footL: [0.42, 0, -0.05], footR: [-0.42, 0, 0], fyL: 0.1, fyR: -0.1, gHand: [0.17, 4.31, 1.06], tHand: [-0.1, 4.3, 0.72], head: 0, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
-    [0.18, { pelvis: [-0.04, 3.36, 0], hipYaw: -0.4, chestYaw: -0.4, lean: 0.06, tilt: 0, footL: [0.22, 0.12, 0.2], footR: [-0.4, 0, -0.08], fyL: -0.5, fyR: -1.3, gHand: [-0.25, 4.4, 1.12], tHand: [-0.3, 4.4, 0.66], head: 0.4, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
-    [0.48, { pelvis: [-0.12, 3.44, -0.08], hipYaw: -1.42, chestYaw: -1.5, lean: 0.04, tilt: -0.03, footL: [-1.12, 1.86, 0.38], footR: [-0.35, 0, -0.1], fyL: -1.3, fyR: -1.5, gHand: [-1.2, 4.46, 0.18], tHand: [-0.84, 4.45, -0.1], head: 1.42, nod: 0, kneeOut: 0.2, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
-    [0.61, { pelvis: [-0.12, 3.22, 0.42], hipYaw: -1.42, chestYaw: -1.52, lean: 0.06, tilt: -0.05, footL: [-0.62, 0.92, 1.5], footR: [-0.38, 0, -0.08], fyL: -1.25, fyR: -1.5, gHand: [-1.02, 4.1, 1.12], tHand: [-0.82, 3.5, -0.08], head: 1.45, nod: 0, kneeOut: 0.25, poleL: [0.8, -1.1, 0.1], poleR: [-0.9, -1, -0.2] }],
-    [0.72, { pelvis: [-0.06, 3.0, 1.45], hipYaw: -1.2, chestYaw: -1.46, lean: 0.05, tilt: -0.04, footL: [0.05, 0.36, 3.75], footR: [-0.42, 0, 0], fyL: -0.8, fyR: -1.48, gHand: [-0.44, 4.62, 3.15], tHand: [-0.7, 3.5, -0.62], head: 1.4, nod: 0, kneeOut: 0.35, poleL: [0.6, -1, -0.3], poleR: [-1, 0.2, -0.8] }],
-    [0.82, { pelvis: [0, 2.86, 2.42], hipYaw: -0.62, chestYaw: -1.28, lean: 0.04, tilt: -0.02, footL: [0.3, 0, 5.1], footR: [-0.45, 0.02, 0.12], fyL: -0.12, fyR: -1.35, gHand: [0.42, 4.72, 3.95], tHand: [-0.98, 5.3, 0.58], head: 1.22, nod: 0, kneeOut: 0.35, poleL: [0.8, -1.1, 0.2], poleR: [-1.6, 0.1, -0.3] }],
-    [0.905, { pelvis: [-0.1, 2.88, 2.98], hipYaw: -0.02, chestYaw: -0.42, lean: 0.12, tilt: 0.1, footL: [0.3, 0, 5.1], footR: [-0.5, 0.16, 0.42], fyL: 0, fyR: -1, gHand: [0.84, 4.08, 4.2], tHand: [-1.82, 5.02, 1.9], head: 0.42, nod: 0, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.6] }],
-    [0.955, { pelvis: [-0.22, 2.94, 3.22], hipYaw: 0.1, chestYaw: -0.02, lean: 0.34, tilt: 0.22, footL: [0.3, 0, 5.1], footR: [-0.52, 0.32, 0.7], fyL: 0.05, fyR: -0.8, gHand: [0.88, 3.92, 4.45], tHand: [-1.72, 5.72, 3.72], head: 0.06, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.7] }],
-    [1, { pelvis: [-0.35, 3.0, 3.42], hipYaw: 0.18, chestYaw: 0.32, lean: 0.6, tilt: 0.3, footL: [0.3, 0, 5.1], footR: [-0.55, 0.55, 1.05], fyL: 0.1, fyR: -0.6, gHand: [0.98, 3.64, 4.8], tHand: [-1.3, 5.9, 5.4], head: -0.24, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.3], poleR: [-1.6, 0.1, 0.2] }],
+    [0, { pelvis: [0, 3.36, 0], hipYaw: 0, chestYaw: 0, lean: 0.08, tilt: 0, footL: [0.42, 0, -0.05], footR: [-0.42, 0, 0], fyL: 0.1, fyR: -0.1, gHand: [0.17, 3.98, 1.08], tHand: [-0.1, 3.98, 0.74], head: 0, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
+    [0.18, { pelvis: [-0.04, 3.36, 0], hipYaw: -0.4, chestYaw: -0.4, lean: 0.06, tilt: 0, footL: [0.22, 0.12, 0.2], footR: [-0.4, 0, -0.08], fyL: -0.5, fyR: -1.3, gHand: [-0.25, 4.02, 1.14], tHand: [-0.3, 4.03, 0.68], head: 0.4, nod: 0, kneeOut: 0.3, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
+    [0.48, { pelvis: [-0.12, 3.44, -0.08], hipYaw: -1.42, chestYaw: -1.5, lean: 0.04, tilt: -0.03, footL: [-1.12, 1.86, 0.38], footR: [-0.35, 0, -0.1], fyL: -1.3, fyR: -1.5, gHand: [-1.2, 4.08, 0.2], tHand: [-0.84, 4.08, -0.08], head: 1.42, nod: 0, kneeOut: 0.2, poleL: [0.9, -1.2, -0.1], poleR: [-0.9, -1.2, -0.1] }],
+    [0.61, { pelvis: [-0.12, 3.22, 0.42], hipYaw: -1.42, chestYaw: -1.52, lean: 0.06, tilt: -0.05, footL: [-0.62, 0.92, 1.5], footR: [-0.38, 0, -0.08], fyL: -1.25, fyR: -1.5, gHand: [-1.0, 3.86, 1.14], tHand: [-0.82, 3.44, -0.08], head: 1.45, nod: 0, kneeOut: 0.25, poleL: [0.8, -1.1, 0.1], poleR: [-0.9, -1, -0.2] }],
+    [0.72, { pelvis: [-0.06, 3.0, 1.45], hipYaw: -1.2, chestYaw: -1.46, lean: 0.05, tilt: -0.04, footL: [0.05, 0.36, 3.75], footR: [-0.42, 0, 0], fyL: -0.8, fyR: -1.48, gHand: [-0.4, 4.2, 3.12], tHand: [-0.7, 3.5, -0.62], head: 1.4, nod: 0, kneeOut: 0.35, poleL: [0.6, -1, -0.3], poleR: [-1, 0.2, -0.8] }],
+    [0.82, { pelvis: [0, 2.86, 2.42], hipYaw: -0.62, chestYaw: -1.28, lean: 0.04, tilt: -0.02, footL: [0.3, 0, 5.1], footR: [-0.45, 0.02, 0.12], fyL: -0.12, fyR: -1.35, gHand: [0.5, 4.16, 3.9], tHand: [-0.98, 5.3, 0.58], head: 1.22, nod: 0, kneeOut: 0.35, poleL: [0.8, -1.1, 0.2], poleR: [-1.6, 0.1, -0.3] }],
+    [0.905, { pelvis: [-0.1, 2.88, 2.98], hipYaw: -0.02, chestYaw: -0.42, lean: 0.12, tilt: 0.1, footL: [0.3, 0, 5.1], footR: [-0.5, 0.16, 0.42], fyL: 0, fyR: -1, gHand: [0.98, 3.68, 4.0], tHand: [-1.82, 5.02, 1.9], head: 0.42, nod: 0, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.6] }],
+    [0.955, { pelvis: [-0.22, 2.94, 3.22], hipYaw: 0.1, chestYaw: -0.02, lean: 0.34, tilt: 0.22, footL: [0.3, 0, 5.1], footR: [-0.52, 0.32, 0.7], fyL: 0.05, fyR: -0.8, gHand: [1.04, 3.42, 4.12], tHand: [-1.72, 5.72, 3.72], head: 0.06, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.7] }],
+    [1, { pelvis: [-0.35, 3.0, 3.42], hipYaw: 0.18, chestYaw: 0.32, lean: 0.6, tilt: 0.3, footL: [0.3, 0, 5.1], footR: [-0.55, 0.55, 1.05], fyL: 0.1, fyR: -0.6, gHand: [1.12, 3.14, 4.34], tHand: [-1.3, 5.9, 5.4], head: -0.24, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.3], poleR: [-1.6, 0.1, 0.2] }],
   ];
   // the arm slows down across the body, over a bent-over trunk and a front leg that holds; the back leg swings up behind
   const PF = [
     [0, PK[PK.length - 1][1]],
     [.13,{pelvis:[-.3,2.98,3.66],hipYaw:.36,chestYaw:.68,lean:.86,tilt:.26,
       footL:[.3,0,5.1],footR:[-.62,1.32,1.4],fyL:.12,fyR:-.35,
-      gHand:[1.24,3.4,4.86],tHand:[-.2,4.05,6.5],head:-.5,nod:-.12,kneeOut:.3,poleL:[.8,-1.1,-.3],poleR:[-1.4,.1,-.3]}],
+      gHand:[1.34,2.96,4.36],tHand:[-.2,4.05,6.5],head:-.5,nod:-.12,kneeOut:.3,poleL:[.8,-1.1,-.3],poleR:[-1.4,.1,-.3]}],
     [.3,{pelvis:[-.22,2.97,3.86],hipYaw:.55,chestYaw:.98,lean:1.04,tilt:.16,
       footL:[.3,0,5.1],footR:[-.62,2.3,1.75],fyL:.16,fyR:0,
-      gHand:[1.72,3.1,4.42],tHand:[1.12,2.72,5.96],head:-.72,nod:-.24,kneeOut:.3,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
+      gHand:[1.72,2.8,4.1],tHand:[1.12,2.72,5.96],head:-.72,nod:-.24,kneeOut:.3,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
     [.5,{pelvis:[-.12,2.95,4],hipYaw:.6,chestYaw:1.02,lean:.98,tilt:.08,
       footL:[.32,0,5.1],footR:[-.62,2.15,2.45],fyL:.2,fyR:.1,
-      gHand:[1.7,3.05,4.55],tHand:[1.34,2.5,5.62],head:-.76,nod:-.2,kneeOut:.32,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
+      gHand:[1.72,2.8,4.28],tHand:[1.34,2.5,5.62],head:-.76,nod:-.2,kneeOut:.32,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
     // the bare hand comes back round in front of the glove, not through it
     [.76,{pelvis:[-.08,2.96,4.16],hipYaw:.26,chestYaw:.46,lean:.68,tilt:.03,
       footL:[.54,0,5.05],footR:[-.76,.75,3.7],fyL:.2,fyR:-.06,
@@ -233,6 +233,20 @@
   function pitcherPose(w, f) {
     const q=keyed(delivery, f>0 ? 1+f*.48 : w);
     return {...q, pelvis:q.pelvis.slice()}; // his breathing is added on top: never write to the key itself
+  }
+  // how far the clay has dropped below the rubber, this many feet from it (the same profile world.js builds the mound from)
+  const MOUND = [[1.8, 0], [3, 0.09], [6, 0.51], [9, 0.79], [9.6, 0.83]];
+  function moundDrop(d) {
+    if (d <= 1.8) return 0;
+    for (let i = 1; i < MOUND.length; i++) if (d <= MOUND[i][0]) return lerp(MOUND[i - 1][1], MOUND[i][1], (d - MOUND[i - 1][0]) / (MOUND[i][0] - MOUND[i - 1][0]));
+    return 0.83;
+  }
+  // w and f: how far into the windup and the finish. Through release the hips stay tall over a firm front leg, so the hand lets go
+  // from exactly the spot the pitch starts at; after it, he settles down the slope, hands and all
+  function onMound(q, w = 0, f = 0) {
+    const L = moundDrop(Math.hypot(q.footL[0], q.footL[2])), R = moundDrop(Math.hypot(q.footR[0], q.footR[2])), after = sm((f - 0.05) / 0.4);
+    const p = moundDrop(Math.hypot(q.pelvis[0], q.pelvis[2])) * (1 - 0.8 * sm((w - 0.86) / 0.1) * (1 - after)), low = (h) => V.add(h, [0, -p * after, 0]);
+    return { ...q, footL: V.add(q.footL, [0, -L, 0]), footR: V.add(q.footR, [0, -R, 0]), pelvis: V.add(q.pelvis, [0, -p, 0]), gHand: low(q.gHand), tHand: low(q.tHand), floorL: -L, floorR: -R };
   }
   function readyPose(t, crouch) { // infielders and outfielders
     const b = Math.sin(t * 1.7) * 0.04, c = crouch || 0;
@@ -439,9 +453,9 @@
       q.fyL+=gatherStyle*[.08,-.04,.14,-.12,.02,.06][family];
       const coil=[-.08,.12,-.035,.09,0,-.11][family]*gatherStyle;
       q.chestYaw+=coil; q.head-=coil;
-      const set=[coil,height*.9,.06*gatherStyle];
+      const set=[coil,height*.5,.06*gatherStyle];
       q.gHand=V.add(q.gHand,set); q.tHand=V.add(q.tHand,set);
-      q.gHand=V.add(q.gHand,[.11*slot*lift,.23*slot*lift,0]);
+      q.gHand=V.add(q.gHand,[.11*slot*lift,.06*slot*lift,0]);
       q.chestYaw+=lift*(stretch?.28:style);
       q.head-=lift*(stretch?.28:style);
       q.lean+=lift*(stretch?.12:.035);
@@ -632,7 +646,7 @@
       [1.6,A({tHand:[-.95,2.95,.3],gHand:[.12,4.35,.72],nod:.12,smile:.3})],[1.85,A({tHand:[-.95,2.95,.3],gHand:[.2,4.3,.95],nod:.1,smile:.3})],[2.05,A({tHand:[-.95,2.95,.3],gHand:[.12,4.35,.72],nod:.05,smile:.3})],[2.6,A({smile:.2})]],
     // tugs the bill of the cap down
     cap: [[0,A({tHand:[-.6,3.9,.7]})],[.5,A({tHand:[-.2,5.74,.74],nod:.05})],[.8,A({tHand:[-.2,5.58,.78],nod:.2,brow:.6})],[1.05,A({tHand:[-.22,5.5,.78],nod:.16,brow:.9,squint:.3})],
-      [1.6,A({brow:1.1,squint:.4,smile:.3})],[2.2,A({brow:1.1,squint:.4,smile:.35})]],
+      [1.6,A({brow:1.1,squint:.4,smile:-.2})],[2.2,A({brow:1.1,squint:.4,smile:-.3})]],
   };
   // the walk in from the on-deck circle: bat on the lead shoulder, the free arm swinging
   function strollPose(ph) {
@@ -642,5 +656,5 @@
       tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
   }
   const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
-  root.DingersMotion={BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, underAt, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
+  root.DingersMotion={onMound, moundDrop, BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, underAt, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
 })(self);

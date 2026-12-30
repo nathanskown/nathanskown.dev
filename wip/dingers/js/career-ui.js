@@ -517,10 +517,7 @@
       cards.push([m.kind==="champ"?"celebrate":"home",String(m.y||""),m.title,m.head]);
       seen.add(m.level);
     }
-    const best=car.seasons.filter(s=>s.byLevel?.MLB?.g).sort((a,b)=>b.byLevel.MLB.hr-a.byLevel.MLB.hr)[0];
-    if(best)cards.push(["celebrate","Peak season",String(best.year),best.byLevel.MLB.hr+" homers · "+best.byLevel.MLB.rbi+" RBI"]);
-    cards.push(["locker","Final credits",car.svc+" MLB seasons",car.mlb.h+" hits · "+car.mlb.hr+" home runs · "+(car.titles||0)+" titles"]);
-    return cards;
+    return cards.concat(C.filmEnd(car));
   }
   function bigLeague() {
     const day=car.league.day, hits=car.mlb.h;
@@ -541,7 +538,7 @@
     body().style.setProperty("--club-trim", colors.b);
     ui.hall = json(LSH, []); ui.hasBackup = !sandbox && !!get(LSB); ui.sandbox = sandbox; ui.online = onlineBox();
     body().innerHTML = `${head(P.teamName(t), `${car.year} · ${lv.name}${col ? "" : ` · ${record.w}-${record.l}`}`)}
-      ${tab === "home" ? clubhouseStrip() : `<div class="cr-me"><span class="cr-num">#${esc(car.p.num)}</span><span><b>${esc(car.p.name)}</b><small>${car.p.nick ? `"${esc(car.p.nick)}" · ` : ""}${C.POS_NAME[car.p.pos]} · Age ${car.age} · ${L.devOverall(car)} overall</small></span></div>`}
+      ${tab === "home" ? clubhouseStrip() : `<div class="cr-me"><span class="cr-num">#${esc(car.p.num)}</span><span><b>${esc(car.p.name)}</b><small>${tab === "player" && car.p.nick ? `"${esc(car.p.nick)}" · ` : ""}${esc(car.p.pos)} · Age ${car.age} · ${L.devOverall(car)} overall</small></span></div>`}
       ${note ? `<p class="cr-promo" role="status">${esc(note)}</p>` : ""}
       ${Sync.clash() ? `<section class="cr-box is-gold"><p class="cr-note">There are two versions of this career. Online backup is paused until you pick one.</p><button type="button" class="dg-btn" data-a="clashOpen">Compare them</button></section>` : ""}
       ${tab === "home" ? `
@@ -606,7 +603,7 @@
   function legacy(){
     return fold("Compare careers · this device only",slots.map(i=>{
       const c=decode(get(slotKey(i))); if(!c)return para("Slot "+i+" · Empty");
-      const m=c.mlb,best=c.seasons.map(x=>x.byLevel?.MLB?.hr||0);
+      const m=C.tally(c).line,best=c.seasons.map(x=>(c.debut?x.byLevel?.MLB:x.stats)?.hr||0);
       return para(i+" · "+c.p.name+" · "+(m.ab>=130?C.f3(C.slash(m).avg):"Under 130 AB")+" · "+m.hr+" HR · "+(c.titles||0)+" titles · "+C.money(c.salaryTotal||0)+" recorded salary · "+Math.max(0,...best)+" best season HR · "+(c.book.find(x=>x.id==="debut")?.n??"—")+" games to debut · Hall "+L.hof(c).score);
     }).join(""))+fold("Season honors",cAwards())+
       fold("Share up to five years",para("Choose one snapshot per year. Only the name, year, card title, stats and game link are included.")+
@@ -1031,7 +1028,7 @@
       <button class="dg-btn" type="button" data-a="saveFile">Download this career</button></section>`;
   }
   function renderRetired() {
-    const R = car.retired, h = R.hof, m = car.debut ? car.mlb : car.career, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
+    const R = car.retired, h = R.hof, m = C.tally(car).line, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
     const listed = teams.length > 1 ? `${teams.slice(0, -1).join(", the ")} and the ${teams[teams.length - 1]}` : teams[0] || "";
     body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
       ${tab === "home" ? `<p class="cr-lead">${car.debut ? `${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(listed)}.` : `${car.seasons.length} professional season${car.seasons.length === 1 ? "" : "s"} in the ${esc(listed)} ${teams.length === 1 ? "system" : "systems"}. You climbed as high as ${esc(C.LV[C.topLevel(car)].name)}, further than nearly everyone who ever picked up a bat.`}</p>

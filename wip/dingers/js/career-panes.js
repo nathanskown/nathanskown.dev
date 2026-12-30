@@ -64,13 +64,14 @@
     const nxt = C.LV[R.next].name, P = R.parts, here = Math.max(R.games, car.season.games.filter((x) => x.lv === car.level && !x.post).length);
     const wait=Math.max(0,R.min-R.games), line=C.slash(car.lvStats);
     const review=wait?`First promotion check in ${wait} featured game${wait===1?"":"s"}.`:"Checked after each featured game.";
-    const eta = R.pct >= 100 ? (R.games >= R.min ? "Ready. The call could come after any game." : `Ready, once you've played ${R.min} games here.`) : R.eta != null ? `About ${R.eta} more game${R.eta === 1 ? "" : "s"} at this pace.` : R.stalled ? "On hold until the numbers improve." : "Pick up the pace to get on the farm director's radar.";
+    const eta = R.pct >= 100 ? (R.games >= R.min ? "Ready. The call could come after any game." : `Ready, once you've played ${R.min} games here.`) : R.eta != null ? `About ${R.eta} more game${R.eta === 1 ? "" : "s"} at this pace.` : R.stalled ? "On hold. More games alone won't bring the call." : "Pick up the pace to get on the farm director's radar.";
     return `<section class="cr-box" aria-labelledby="crRdy"><h3 class="cr-h3" id="crRdy">Promotion readiness <small>${esc(nxt)}</small></h3>
       <div class="cr-ready">${meter(Math.min(R.pct, 100), 100, R.pct >= 100 ? "is-go" : "", `${Math.min(R.pct, 100)}% ready for ${nxt}`)}<b>${Math.min(R.pct, 100)}%</b></div>
       <p class="cr-note"><b>${review}</b> ${car.lvStats.pa<6?"Your strongest hitting category appears after six plate appearances.":"Strongest route · "+esc(R.path)+" "+pct(line[({OPS:"ops","on-base":"obp",average:"avg",power:"slg"})[R.path]])+" against a "+R.target+" target."} Simulated games affect your numbers. Only featured games advance the review count.</p>
       <p class="cr-note">${esc(eta)} ${here} featured game${here === 1 ? "" : "s"} here. Players who hit usually move up after ${R.min} to ${R.max}.</p>
       <ul class="cr-parts"><li><span>Performance ${R.games ? `<small>Best route · ${esc(R.path)}</small>` : "<small>after your first game here</small>"}</span><b>${P.perf}</b></li><li><span>Manager trust</span><b>${P.trust}</b></li><li><span>Scout reputation</span><b>${P.rep}</b></li><li><span>Objectives</span><b>${P.obj}</b></li>${P.patience ? `<li><span>Experience</span><b>${P.patience}</b></li>` : ""}</ul>
       <h4 class="cr-h4">Objectives</h4><ul class="cr-checks">${R.objs.map((o) => `<li class="${o.done ? "is-done" : ""}"><span aria-hidden="true">${o.done ? "✓" : "○"}</span>${esc(o.t)}<span class="dg-sr">${o.done ? " (done)" : " (to do)"}</span></li>`).join("")}</ul>
+      ${R.goal ? `<div class="cr-target"><h4 class="cr-h4">What gets you moving again</h4><p class="cr-note"><b>Get your average here up to ${pct(R.goal.target)}.</b> It is ${pct(R.goal.avg)} now. ${R.goal.hits ? `${R.goal.hits} hits in your next ${R.goal.ab} at-bats would do it.` : "It won't come back in a week. Next spring this year's numbers count for less, so a hot start will move you quickly."} Extra-base hits and walks help too: the review uses whichever of your numbers is strongest.</p><p class="cr-note">Every objective below adds to your score, and training lifts how you hit in simulated games.</p></div>` : ""}
       ${R.why.length && R.pct < 100 ? `<h4 class="cr-h4">What's holding you back</h4><ul class="cr-why">${R.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>`;
   }
   function race(car) {
@@ -258,7 +259,8 @@
     const sourcePicker=`<select id="statSource" aria-label="Game type"><option value="">All games</option>
       <option value="featured"${source==="featured"?" selected":""}>Featured games</option>
       <option value="between"${source==="between"?" selected":""}>Simulated between games</option></select>`;
-    const filters=lines.length?`<div class="dg-filters">${pick("statYear","All years",years,year)}${pick("statLevel","All levels",levels,level)}${sourcePicker}</div>`:"";
+    const shown=[year||"All years",level?C.LV[level].name:"All levels",source==="featured"?"Featured games":source==="between"?"Simulated games":"All games"].join(" · ");
+    const filters=lines.length?`<details class="cr-filter"${year||level||source?" open":""}><summary>Filter: ${esc(shown)}</summary><div class="dg-filters">${pick("statYear","All years",years,year)}${pick("statLevel","All levels",levels,level)}${sourcePicker}</div></details>`:"";
     const filtered=year||level||source, total=C.blank(), rows=[];
     let missing=0;
     for(const l of lines){
@@ -276,11 +278,11 @@
     const line=filtered?total:car.career;
     const description=source==="featured"?"Featured games include any at-bats you skipped.":
       source==="between"?"Only games simulated between featured games.":"Featured and simulated games combined.";
-    return `${filters}<p class="cr-note">Regular season · ${description} October is separate.</p>
-      ${missing?`<p class="cr-note">${missing} older ${missing===1?"game is":"games are"} available only under All games.</p>`:""}
+    return `${missing?`<p class="cr-note">${missing} older ${missing===1?"game is":"games are"} available only under All games.</p>`:""}
       <div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${source?"No tracked games for these filters":filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
       <tfoot>${totals}</tfoot></table></div>
       ${rows.length?`<p class="cr-note">${line.bb} BB · ${line.k} K · ${line.sb} SB · ${line.d} doubles · ${line.t} triples</p>`:""}
+      ${filters}<p class="cr-note">Regular season · ${description} October is separate.</p>
       <details><summary>Reading your stats</summary>
       <p class="cr-note">G games · PA plate appearances · H hits · HR home runs · RBI runs batted in · BB walks · K strikeouts · SB stolen bases</p>
       <p class="cr-note">AVG is hits per official at-bat. OPS adds on-base percentage and slugging percentage. A dash means no official at-bats yet.</p></details>

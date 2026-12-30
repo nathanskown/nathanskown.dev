@@ -1395,6 +1395,13 @@
     if (lv !== "MLB" && first) L.memory(car, `lv${lv}`, { kind: "level", title: "First pro team", head: `${car.p.name} reports to the ${affiliate(car.club, lv).full}`, text: "A 5:40 a.m. bus. The seat next to the bathroom. Welcome to pro ball.", team: affiliate(car.club, lv).full, level: lv });
     car.rep = Math.round((car.rep || 0) * 0.85); // the scouts at the new level want to see it again
   }
+  // What really happened at one level, over every season spent there. (car.lvStats is a scouting number: last year
+  // counts for less in it, so it must never be read out as a total.)
+  function levelTotal(car, lv) {
+    const t = blank();
+    for (const s of car.seasons.concat(car.season || [])) { const x = s.byLevel ? s.byLevel[lv] : s.level === lv ? s.stats : null; if (x) add(t, x); }
+    return t;
+  }
   // where you stand with the farm director, 0 to 150%
   function readiness(car, commit) {
     const lv = car.level, R = READY[lv]; if (!R) return null;
@@ -1419,8 +1426,14 @@
     if (games < R.min) why.push(`At least ${R.min - games} more game${R.min - games > 1 ? "s" : ""} here before any move`);
     const hist = car.ready && car.ready.level === lv ? car.ready.hist : [];
     const pace = hist.length >= 2 ? (pct - hist[Math.max(0, hist.length - 3)]) / Math.min(2, hist.length - 1) : 8;
-    const eta = pct >= 100 ? Math.max(0, R.min - games) : pace > 0 ? Math.max(R.min - games, Math.ceil((100 - pct) / Math.max(pace, 4))) : null;
-    return { level: lv, next: nextLevel(lv), pct, games, min: R.min, max: R.max, objs, stalled, parts: { perf: Math.round(perf), trust: Math.round(trust), rep: Math.round(rep), obj, patience }, path: best[0], target:best[2], why, eta, hist };
+    // While the review is on hold there is no date to promise. What there is: the number that starts it moving again
+    let goal = null;
+    if (stalled && pct < 100) {
+      const x = car.lvStats, tgt = Math.ceil(T * 0.375 * (0.93 + 1.28 / Math.max(20, x.pa)) * 1000) / 1000, ab = 40, h = Math.max(1, Math.ceil(tgt * (x.ab + ab) - x.h));
+      goal = { avg: s.avg, target: tgt, ab, hits: h <= 18 ? h : null };
+    }
+    const eta = pct >= 100 ? Math.max(0, R.min - games) : stalled ? null : pace > 0 ? Math.max(R.min - games, Math.ceil((100 - pct) / Math.max(pace, 4))) : null;
+    return { level: lv, next: nextLevel(lv), pct, games, min: R.min, max: R.max, objs, stalled, parts: { perf: Math.round(perf), trust: Math.round(trust), rep: Math.round(rep), obj, patience }, path: best[0], target:best[2], why, eta, goal, hist };
   }
   // after each featured game in the minors: promotion, a skip, a demotion, or keep going
   function progress(car) {
@@ -1442,7 +1455,7 @@
       let to = nextLevel(lv), skip = false;
       if (["R", "A", "A+"].includes(lv) && R.pct >= 115 && R.parts.perf >= 70 && R.games <= R.min + 1) { to = nextLevel(to); skip = true; }
       if (to === "MLB") return car.debut ? recall(car, lv) : callUp(car, lv);
-      const from = lv, mentor = car.crew.mgr, hits = car.lvStats.h; move(car, to); arrive(car, to);
+      const from = lv, mentor = car.crew.mgr, hits = levelTotal(car, lv).h; move(car, to); arrive(car, to);
       if (skip) { trophy(car, "skip"); news(car, `${car.p.name} skips ${LV[nextLevel(from)].name} entirely: straight from ${LV[from].name} to ${LV[to].name}.`, "big", "sunny"); }
       if (car.flags.bounce && LV[to].i >= LV[car.flags.bounce].i) { trophy(car, "bounce"); car.flags.bounce = null; }
       car.scenes.push({ id: "promo", from, to, skip, mentor, hits });
@@ -1837,6 +1850,19 @@
   const lastOps = (car) => { const s = car.seasons[car.seasons.length - 1]; const x = s && (s.byLevel && s.byLevel.MLB || s.stats); return x && x.pa >= 40 ? slash(x).ops : 1; };
   const mustRetire = (car) => !!car.flags.relRetire || car.stage === "winter" && !car.offers && (car.age >= 42 || (car.age >= 36 && (car.svc || 0) >= 3 && lastOps(car) < 0.62));
   const topLevel = (car) => { let t = car.level === "COL" ? "R" : car.level; for (const s of car.seasons) for (const k of Object.keys(s.byLevel || {})) if (LV[k] && s.byLevel[k].g && LV[k].i > LV[t].i) t = k; return t; };
+  // One set of career totals for every goodbye: the retirement page, the film, the shared card. The majors if there
+  // were any, otherwise the whole pro career and how high it climbed
+  const tally = (car) => ({ big: !!car.debut, line: car.debut ? car.mlb : car.career, seasons: car.debut ? car.svc || 0 : car.seasons.length, top: topLevel(car), titles: car.titles || 0 });
+  // the last two cards of the career film. Nothing is listed that never happened
+  function filmEnd(car) {
+    const t = tally(car), n = (k, one, many) => `${k.toLocaleString("en-US")} ${k === 1 ? one : many || one + "s"}`, out = [];
+    const rows = car.seasons.flatMap((s) => (t.big ? [["MLB", s.byLevel && s.byLevel.MLB]] : Object.entries(s.byLevel || {}).filter(([k]) => k !== "COL")).map(([lv, x]) => ({ y: s.year, lv, x }))).filter((r) => LV[r.lv] && r.x && r.x.pa);
+    const best = rows.sort((a, b) => b.x.hr - a.x.hr || b.x.h - a.x.h)[0], bits = (x) => [x.h && n(x.h, "hit"), x.hr && n(x.hr, "home run"), x.rbi && `${x.rbi.toLocaleString("en-US")} RBI`].filter(Boolean);
+    if (best && bits(best.x).length) out.push(["celebrate", t.big ? "Peak season" : `Best season · ${LV[best.lv].name}`, String(best.y), (t.big && best.x.hr ? [n(best.x.hr, "home run"), best.x.rbi && `${best.x.rbi} RBI`].filter(Boolean) : bits(best.x)).join(" · ")]);
+    const last = bits(t.line).concat(t.titles ? n(t.titles, "title") : [], !t.big && car.awards.length ? n(car.awards.length, "award") : []);
+    out.push(["locker", "Final credits", t.big ? n(t.seasons, "MLB season") : `Reached ${LV[t.top].name}`, (t.big ? last : [n(t.seasons, "professional season"), ...last]).join(" · ") || car.p.name]);
+    return out;
+  }
   function retire(car) {
     if (!canRetire(car) && !mustRetire(car)) return null;
     const h = L.ballot(car, L.hof(car));
@@ -2074,7 +2100,7 @@
 
   const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, READS, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
     newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
-    train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, topLevel, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
+    train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, topLevel, tally, filmEnd, levelTotal, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   DEEP.bind(api, L, W); L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });
   if (typeof module !== "undefined" && module.exports) module.exports = api;

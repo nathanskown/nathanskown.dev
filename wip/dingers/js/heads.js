@@ -76,7 +76,8 @@
     d += 0.05 * lip * hump(y, -0.4, 0.026) + 0.062 * lip * hump(y, -0.468, 0.034) - 0.05 * Math.pow(lip, 0.4) * hump(y, MOUTH, 0.012);
     d -= 0.045 * E(0, 0.2, -0.56, 0.05); d += 0.085 * E(0, 0.2, -0.72, 0.11) - 0.012 * E(0, 0.025, -0.73, 0.06);
     // jaw corners
-    out += 0.045 * hump(y, -0.5, 0.14) * sstep(0.45, 0.8, ax);
+    out += 0.04 * hump(y, -0.5, 0.13) * sstep(0.45, 0.8, ax) - 0.034 * hump(y, -0.27, 0.15) * sstep(0.62, 0.9, ax) - 0.018 * hump(y, 0.16, 0.1) * sstep(0.6, 0.85, ax);
+    shade -= 0.1 * hump(y, -0.3, 0.13) * hump(ax, 0.74, 0.2) - 0.045 * hump(y, -0.55, 0.06) * sstep(0.35, 0.7, ax);
     // Vary the cheek plane, jaw width and bridge below the cap. Keep lids,
     // hairline and mouth corners aligned to the painted features.
     if (e.profile) {
@@ -108,13 +109,13 @@
     const F = spread(cols, -Math.PI, Math.PI, (a) => 1 + (fine ? 2.6 : 1.2) * hump(a, 0, 0.85));
     const g = grid(cols, rows, (u, v) => {
       const t = T[Math.round(v * rows)], a = F[Math.round(u * cols)], y = Math.sin(t), c = Math.cos(t), x = Math.sin(a) * c, z = Math.cos(a) * c;
-      const q = skull(x, y, z), s = features(x, y, z, q, e), under = 1 - 0.2 * sstep(-0.62, -0.95, y);
+      const q = skull(x, y, z), s = features(x, y, z, q, e), under = 1 - 0.32 * sstep(-0.6, -0.86, y);
       const th = Math.acos(clamp(z, -1, 1)), d = Math.hypot(x, y), r = Math.min(th / FACE_TH, 1);
       return [q[0], q[1], q[2], Array.isArray(s) ? s : (s ?? 1) * under, 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5, 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5];
     });
     if (!e.open || !fine) return g;
     // teeth: a curved strip behind each lip. Their paint is the white corner of the face texture
-    const teeth = (y0, y1, zz, c) => grid(24, 3, (u, v) => { const k = (u * 2 - 1) * 0.155, y = y0 + (y1 - y0) * v, gap = Math.abs(((u * 8) % 1) - 0.5) > 0.44 ? 0.72 : 1; return [k * 1.05, y + 0.05 * e.smile * (k / 0.2) ** 2, zz - 2.2 * k * k, c * gap, 0.012, 0.988]; });
+    const teeth = (y0, y1, zz, c) => grid(24, 3, (u, v) => { const k = (u * 2 - 1) * 0.155, y = y0 + (y1 - y0) * v, gap = Math.abs(((u * 8) % 1) - 0.5) > 0.44 ? 0.72 : 1; return [k * 1.05, y + 0.05 * e.smile * (k / 0.2) ** 2, zz - 2.2 * k * k, c * gap * (0.86 - 0.5 * (Math.abs(k) / 0.155) ** 2) * (0.8 + 0.2 * v), 0.012, 0.988]; }); // in the shade of the lip, darker toward the corners
     return join([g, teeth(-0.45, -0.395, 0.9, 1), teeth(-0.52 - 0.03 * e.open, -0.482 - 0.03 * e.open, 0.87, 0.7)]);
   }
 
@@ -138,7 +139,7 @@
       const u = (px + 0.5) / W, v = 1 - (py + 0.5) / H, t = -Math.PI / 2 + Math.PI * v, r = Math.cos(t), X = r * Math.cos(u * TAU), Y = Math.sin(t), Z = r * Math.sin(u * TAU);
       const back = sstep(0.05, -0.3, Z), lean = u + 0.02 * back * (v - 0.4) * Math.sin(v * 9 + u * 25); // the strands fall, but not dead straight
       const fine = noise(lean * 420, v * 46, 420), lock = noise(lean * 74, v * 13 + 40, 74), short = noise(u * 512, v * 190 + 90, 512);
-      const burn = Math.abs(X) > 0.6 ? 0.3 * sstep(0.09, 0.15, Z) * (1 - sstep(0.24, 0.36, Z)) : 0; // sideburns, ahead of the ears
+      const burn = Math.abs(X) > 0.6 ? (0.185 + 0.05 * noise(u * 140, 3, 140)) * sstep(0.03, 0.12, Z) * (1 - sstep(0.15, 0.36, Z)) : 0; // sideburns, ahead of the ears
       const round = 0.07 * hump(Z, -0.04, 0.14) * sstep(0.5, 0.8, Math.abs(X));                      // cut round the ears
       const h = Y - (hairLine(Z) - burn + round) + 0.03 * back * (noise(u * 60, 7, 60) - 0.5), wide = lerp(0.05, 0.4, back); // behind, a barber's taper: thin at the edge, thick higher up
       const thick = sstep(-0.012, wide, h), a = clamp((lerp(1.25, 9, back) * thick - lerp(fine, short, 0.6 * back) * 0.8 - 0.02) * 4 + 0.5, 0, 1) * (h > -0.012 ? 1 : 0);
@@ -154,8 +155,9 @@
     return grid(30, 12, (u, v) => {
       const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), R = 1 - 0.2 * sstep(0, -1, sa) + 0.06 * Math.max(0, sa) * -ca, r = v, lobe = sstep(-0.45, -0.95, r * sa);
       const h = rise(r) * (1 - lobe) + 0.5 * lobe * (1 - r * r * 0.7), front = sstep(0.45, 1, r * ca);
-      const y = sa * r * R, z = ca * r * R * (0.86 + 0.14 * sa) - 0.12 * y;
-      return [h * (1 - 0.7 * front) - 0.42 * z + 0.05, y, z, 1 - 0.34 * hump(r, 0.12, 0.3) - 0.2 * hump(r, 0.78, 0.07) * (1 - lobe)];
+      const y = sa * r * R, z = ca * r * R * (0.76 + 0.17 * sa) - 0.16 * y; // broad at the top, narrow at the lobe, leaning back
+      const tragus = 0.5 * hump(r, 0.62, 0.2) * hump(ca, 1, 0.22) * hump(sa, -0.1, 0.3), helix = (1 - front) * hump(r, 0.9, 0.08);
+      return [h * (1 - 0.93 * front) + tragus - 0.5 * z + 0.02 + 0.08 * helix, y, z, 1 - 0.5 * hump(r, 0.14, 0.3) * (1 - lobe) - 0.34 * hump(r, 0.76, 0.075) * (1 - lobe) * (1 - front) + 0.05 * helix];
     }, true);
   }
   // the neck, from under the collar to under the jaw: x across, y up (0 to 1), z ahead. Two cords run from behind the ears to the
@@ -246,7 +248,11 @@
       const mid = (t) => [44 + t * 152, (t < 0.62 ? 70 + arch * 0.4 + (t / 0.62) * (26 + arch * 0.6) : 96 + arch - Math.pow((t - 0.62) / 0.38, 1.5) * 30)];
       x.strokeStyle = `rgba(${hs},.62)`; for (let k = 0; k < 24; k++) { const t = k / 23, m = mid(t), h = (13 - 9.5 * t) * thick; x.lineWidth = h; if (k) { const p = mid((k - 1) / 23); x.beginPath(); x.moveTo(...p); x.lineTo(...m); x.stroke(); } }
       for (let k = 0; k < 170; k++) { const t = rnd() ** 1.15, m = mid(t), h = (12 - 8 * t) * thick, off = (rnd() * 2 - 1) * h, dir = 1.15 - 1.25 * t; x.strokeStyle = `rgba(${hs},.8)`; x.lineWidth = 2.2; x.beginPath(); x.moveTo(m[0], m[1] + off); x.lineTo(m[0] + Math.cos(dir) * 12, m[1] + off + Math.sin(dir) * 9); x.stroke(); }
-      if (o.eyeBlack) { x.fillStyle = "rgba(20,19,28,.94)"; x.beginPath(); x.moveTo(72, -30); x.quadraticCurveTo(130, -22, 196, -14); x.quadraticCurveTo(200, -34, 192, -42); x.quadraticCurveTo(130, -56, 78, -52); x.closePath(); x.fill(); }
+      if (o.eyeBlack) { // grease, put on with a finger: solid in the middle, thinning out at every edge
+        const smear = (k, al) => { x.fillStyle = `rgba(24,21,25,${al})`; x.beginPath(); x.moveTo(82 - 9 * k, -33 + 5 * k); x.quadraticCurveTo(130, -26 + 6 * k, 184 + 11 * k, -20 + 6 * k); x.quadraticCurveTo(190 + 11 * k, -33, 183 + 10 * k, -40 - 5 * k); x.quadraticCurveTo(130, -49 - 6 * k, 84 - 9 * k, -47 - 5 * k); x.quadraticCurveTo(77 - 10 * k, -40, 82 - 9 * k, -33 + 5 * k); x.fill(); };
+        for (let k = 9; k >= 0; k--) smear(k / 9, 0.24);
+        for (let k = 0; k < 130; k++) { const a = 72 + rnd() * 126, e = rnd() * 2 - 1; x.fillStyle = `rgba(${sk},${0.05 + 0.2 * Math.abs(e)})`; x.beginPath(); x.arc(a, -35 + (a - 130) * 0.05 + e * 13, 0.8 + rnd() * 1.5, 0, TAU); x.fill(); } // skin showing through
+      }
       soft(23, -118, 13, 8, [38, 14, 12], 0.9); // nostril
       x.restore(); }
     // lips

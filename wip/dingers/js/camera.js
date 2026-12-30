@@ -146,7 +146,7 @@
       const side = this.ab?.ph === "L" ? -1 : 1;
       const u = sm(t/2.2);
       eye = P(side*lerp(9,5,u),lerp(43,45,u),lerp(3,4.1,u));
-      at = P(0,60.5,3.98); fov = 23.7;
+      at = P(0,59.6,3.72); fov = 26.5; // the whole man, from the landing foot to the hand at the top
       if (t >= 2.2) this.shot("plate");
     } else if (s.name === "reaction") {
       const p=this.pitcher.pos, k=st.reducedMotion?0:sm(t/1.8), offset=st.reducedMotion?0:(s.angle||0);
@@ -383,6 +383,14 @@
     const widen = s.name === "mug" ? 1 : k; // a face close-up stays tight; every other shot fills the open part of the screen
     this.cam.fov = (2 * Math.atan(Math.tan((fov * D2R) / 2) * widen)) / D2R;
     this.cam.shift = [((vw.x + vw.w / 2) / W) * 2 - 1, 1 - ((vw.y + vw.h / 2) / H) * 2];
+    // The batting view on a tall phone cuts off the bat. Slide the finished picture over, like the shift on a view camera: nothing
+    // changes size or angle, so the pitch looks exactly the same, and the zone moves with it. It settles between pitches only
+    const lens = this.lens ||= [0, 0], still = st.reducedMotion || s.cut || s.name !== "plate";
+    if (st.s == null || s.name !== "plate") {
+      const go = s.name === "plate" && this.ab ? [(this.ab.bh === "L" ? -1 : 1) * 0.15 * clamp((0.95 - aspect) / 0.2, 0, 1), 0.045 * clamp((0.95 - aspect) / 0.2, 0, 1)] : [0, 0], e = still ? 1 : 1 - Math.exp(-dt * 7);
+      lens[0] = lerp(lens[0], go[0], e); lens[1] = lerp(lens[1], go[1], e);
+    }
+    if (s.name === "plate") { this.cam.shift[0] += lens[0] * vw.w / W; this.cam.shift[1] += lens[1] * vw.h / H; }
   };
   // At the plate, keep the whole pitcher (glove up in his delivery) inside the open part of the screen with a little
   // room above him, and the batter's feet inside at the bottom: tilt the camera, and only if both can't fit, widen it.

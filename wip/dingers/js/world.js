@@ -16,7 +16,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const DISPLAY = "'Bahnschrift','DIN Alternate','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif";
 
-  const {actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, slidePose, popPose, catcherPose, umpPose, deliver, styleSwing}=root.DingersMotion;
+  const {actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, slidePose, popPose, catcherPose, umpPose, deliver, onMound, styleSwing}=root.DingersMotion;
   if (/[?&]debug\b/.test(location.search)) self.__poses = { Person, shed: (...a) => shed(...a), runPose, batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   /* ---------- canvases for decals, the jumbotron and the ribbon board ---------- */
@@ -154,6 +154,7 @@
     if (id === (this.park || null) && tier === (this.parkTier || 0) && style===(this.venueStyle||"")) return;
     this.venueStyle=style;
     this.parkTier = tier;
+    this.fieldWear = [0, 0.95, 0.35, 0.65, 0.5, 0.3, 0.14][tier]; // a small park's grass and dirt show their age; the majors' never do
     for (const it of this.proBowl) it.hidden = !!tier;
     for (const it of this.proBoard) it.hidden = !!tier && tier < 5;
     this.park = id;
@@ -329,8 +330,9 @@
     }
     this.add(r.mesh(wallG), this.wallMat, M.ident());
     // distance markers
-    for (const [a, t] of (this.park ? S.parks.markers(this.park).map(([q, d]) => [clamp(q, -44, 44), String(d)]) : [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]])) {
-      const k = Math.min(1, hgtAt(a) / 10), R = wallAt(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
+    for (const [a0, t] of (this.park ? S.parks.markers(this.park).map(([q, d]) => [clamp(q, -44, 44), String(d)]) : [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]])) {
+      // the centre-field number stands beside the dark batter's eye, not on top of the pitcher's head in the batting view
+      const a = Math.abs(a0) < 4 ? 8 : a0, k = Math.min(1, hgtAt(a) / 10), R = wallAt(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
       this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0, emis: [0.12, 0.12, 0.11] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2 * k), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12 * k), [0, 5.9 * k, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
     }
     // signs on the wall pads between the distance markers: made-up ballpark notices in plain lettering (no real brands)
@@ -465,7 +467,7 @@
           bowl(0,0,a,b,x=>wallAt(x)+12,depth,seatAt,x=>seatAt(x)+depth*.42,0);
         if (tier < 5) {
           this.add(m.cube, towerMat, M.trs(P(0,470,58),0,[58,28,4]));
-          this.add(m.quad, mat({mode:6,tex:this.boardTex,emis:[1.7,0,0]}), M.basis(P(0,467.8,58),[54,0,0],[0,24,0],[0,0,1]));
+          this.add(m.quad, this.boardMat = mat({mode:6,tex:this.boardTex,emis:[1.7,0,0]}), M.basis(P(0,467.8,58),[54,0,0],[0,24,0],[0,0,1]));
           for (const x of [-19,19]) this.add(m.tube,towerMat,segment(P(x,470,0),P(x,470,45),1));
         }
       }
@@ -703,7 +705,7 @@
     // jumbotron above the batter's eye
     this.boardCv = canvas(512, 224); this.boardTex = r.texture(this.boardCv, true); this.boardKey = "";
     this.add(m.cube, mat({ col: [0.03, 0.03, 0.05], spec: 0.5 }), M.trs(P(0, 470, 70), 0, [104, 50, 5]));
-    this.add(m.quad, mat({ mode: 6, tex: this.boardTex, emis: [1.7, 0, 0] }), M.basis(P(0, 467.4, 70), [96, 0, 0], [0, 42, 0], [0, 0, 1]));
+    this.add(m.quad, this.boardMat = mat({ mode: 6, tex: this.boardTex, emis: [1.7, 0, 0] }), M.basis(P(0, 467.4, 70), [96, 0, 0], [0, 42, 0], [0, 0, 1]));
     for (const s of [-1, 1]) this.add(m.tube, towerMat, segment(P(s * 34, 471, 0), P(s * 34, 471, 46), 1.8));
     // Scoreboard catwalk, lattice and illuminated trim, batched by material.
     this.add(r.mesh(merge(braces)),towerMat,M.ident());
@@ -1622,7 +1624,7 @@
     const hipL = V.add(pel, V.add(V.mul(hl, 0.42), [0, -0.14, 0])), hipR = V.add(pel, V.add(V.mul(hl, -0.42), [0, -0.14, 0]));
     const ankL = V.add(Q.footL, [0, 0.3, 0]), ankR = V.add(Q.footR, [0, 0.3, 0]);
     // Keep cubic interpolation from pulling a planted cleat below the dirt.
-    for(const ankle of [ankL,ankR]) ankle[1]=Math.max(.3,ankle[1]);
+    ankL[1]=Math.max(.3+(Q.floorL||0),ankL[1]); ankR[1]=Math.max(.3+(Q.floorR||0),ankR[1]);
     let kpL = V.add(hipL, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyL || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, Q.kneeOut || 0.3)));
     let kpR = V.add(hipR, V.add(V.mul(V.rotY([0, 0, 1], (Q.fyR || 0) * 0.5 + Q.hipYaw * 0.5), 3), V.mul(hl, -(Q.kneeOut || 0.3))));
     if (Q.tuck) { kpL = V.lerp(kpL, V.add(hipL, [0.4, 3, 0.4]), Q.tuck); kpR = V.lerp(kpR, V.add(hipR, [-3, 0.5, 0.9]), Q.tuck); }
@@ -1740,7 +1742,7 @@ return [o, V.cross(Y, Z), Y, Z];
     for (const [s, hip, knee, ank, fy] of [["L", hipL, kneeL, ankL, Q.fyL || 0], ["R", hipR, kneeR, ankR, Q.fyR || 0]]) {
       const fd = V.rotY([0, 0, 1], fy), fl = V.rotY([1, 0, 0], fy);
       // Rock onto the spikes as the heel rises, then point the toe in recovery.
-      const rock=Math.min(.93-.59*sm((ank[2]+.1)/.85),Math.max(0,ank[1]-.3)*1.19), pitch=Q["toe"+s]==null ? rock : lerp(rock,Q["toe"+s],Q.stride||0); // a runner's stride says exactly how his foot turns
+      const rock=Math.min(.93-.59*sm((ank[2]+.1)/.85),Math.max(0,ank[1]-.3-(Q["floor"+s]||0))*1.19)+(Q["floor"+s] ? .13*sm(-Q["floor"+s]/.12) : 0), pitch=Q["toe"+s]==null ? rock : lerp(rock,Q["toe"+s],Q.stride||0); // a runner's stride says exactly how his foot turns
       const fore=V.add(V.mul(fd,Math.cos(pitch)),[0,-Math.sin(pitch),0]);
       const top=V.add(V.mul(fd,Math.sin(pitch)),[0,Math.cos(pitch),0]);
       frame(this["foot"+s], V.add(V.sub(ank,V.mul(top,.18)),V.mul(fore,.22)),
@@ -1753,22 +1755,23 @@ return [o, V.cross(Y, Z), Y, Z];
     const height = (this.look.faceHeight ?? 0.45) * ([1,.982,1.018,.995][this.look.profile]||1);
     frame(this.head, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
     if (this.hair) frame(this.hair, head, V.mul(hl2s, width), V.mul(us, height), V.mul(hfs, 0.4));
-    frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.75 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.86 : 0.88), V.mul(hfs, this.look.helmet ? 0.95 : 1.06));
+    frame(this.lid, V.add(V.add(head, V.mul(us, this.look.helmet ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, this.look.helmet ? 0.72 : Math.max(0.79, width * 2.55)), V.mul(us, this.look.helmet ? 0.86 : 0.88), V.mul(hfs, this.look.helmet ? 0.915 : 1.06));
     if (this.capMark) { // the letters on the cap's front panel, tipped back with the crown
       const h = this.look.helmet; // sewn to the crown: the same frame as the cap itself
-      frame(this.capMark, V.add(V.add(head, V.mul(us, h ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, (h ? 0.75 : Math.max(0.79, width * 2.55)) * (this.mirror ? -1 : 1)), V.mul(us, h ? 0.86 : 0.88), V.mul(hfs, h ? 0.95 : 1.06));
+      frame(this.capMark, V.add(V.add(head, V.mul(us, h ? 0.275 : 0.196)), V.mul(hfs, -0.01)), V.mul(hl2s, (h ? 0.72 : Math.max(0.79, width * 2.55)) * (this.mirror ? -1 : 1)), V.mul(us, h ? 0.86 : 0.88), V.mul(hfs, h ? 0.915 : 1.06));
     }
-    const brimFwd = this.look.helmet ? 0.45 : 0.435;
+    const brimFwd = this.look.helmet ? 0.436 : 0.435;
     const turned = this.role === "catcher" ? -1 : 1; // a catcher wears his helmet back to front, under the mask
     frame(this.brim, V.add(V.add(head, V.mul(hfs, brimFwd * turned)), V.mul(us, 0.215)), V.mul(hl2s, 0.55 * turned), V.mul(us, 0.03), V.mul(hfs, 0.27 * turned));
     if (this.flap) { // ear flap on the side facing the pitcher (the batter's front side)
       const side = this.look.flapSide || 1;
-      frame(this.flap, V.add(V.add(head, V.mul(us, 0.275)), V.mul(hfs, -0.01)), V.mul(hl2s, 0.75 * side), V.mul(us, 0.86), V.mul(hfs, 0.95)); // the helmet's own frame, so it grows out of the rim
+      frame(this.flap, V.add(V.add(head, V.mul(us, 0.275)), V.mul(hfs, -0.01)), V.mul(hl2s, 0.72 * side), V.mul(us, 0.86), V.mul(hfs, 0.915)); // the helmet's own frame, so it grows out of the rim
     }
     if (this.earL) { // ears (the rest of the face is painted on)
       const at = (fx, fy, fz) => V.add(V.add(V.add(head, V.mul(hl2s, fx)), V.mul(us, fy)), V.mul(hfs, fz));
       for (const [sd, k] of [["L", 1], ["R", -1]]) {
-        frame(this["ear" + sd], at(width * .955 * k, -.03, -.02), V.mul(hl2s, .062 * k), V.mul(us, .108), V.mul(hfs, .07));
+        const under = this.flap && k === (this.look.flapSide || 1) ? .35 : 1; // pressed flat inside the ear flap
+        frame(this["ear" + sd], at(width * .955 * k, -.03, -.02), V.mul(hl2s, .062 * under * k), V.mul(us, .108), V.mul(hfs, .07));
       }
     }
     if (this.mask) frame(this.mask, V.add(V.add(head, V.mul(hfs, 0.38)), V.mul(us, -0.03)), V.mul(hl2s, 1.05), V.mul(us, 1.0), V.mul(hfs, 1.05));
@@ -1800,7 +1803,7 @@ return [o, V.cross(Y, Z), Y, Z];
       this.gloveW = W(o); // the pocket, so a catch can put the ball in the glove instead of beside it
     }
     if (this.bat && bat) { this.batEnds = [W(V.sub(bat.grip, V.mul(bat.dir, 0.12))), W(V.add(bat.grip, V.mul(bat.dir, 0.88)))]; set(this.bat, segment(this.batEnds[0], this.batEnds[1], 1)); }
-    this.joints = { pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] };
+    this.joints = { wide: shoulder, pel, spine, u, f, l, hf, hl, neck, legs: [[hipL, kneeL, ankL], [hipR, kneeR, ankR]], arms: [[shL, elL, hL, 1], [shR, elR, hR, -1]] };
     this.held = { q: asked, hL, hR, pos: this.pos, yaw: this.yaw, mirror: this.mirror, t: this.st.time };
     this.handsW = { L: W(hL), R: W(hR) };
     this.headW = W(head);
@@ -1841,7 +1844,7 @@ return [o, V.cross(Y, Z), Y, Z];
       let bend = bent;
       const calf = (x) => 0.21 + 0.05 * bump(x, 0.66, 0.08) - 0.08 * sstep(0.78, 0.97, x), over = (x) => sstep(0.52, 0.62, x), calves = (x, a) => 0.12 * (ab(a, Math.PI - 0.5, 0.45) + ab(a, Math.PI + 0.5, 0.45)) * bump(x, 0.67, 0.06);
       P.sweep(1 + k, (t) => path(t * pantEnd), () => ref, (t) => {
-        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.08 * sstep(0.08, 0.45, x) - 0.03 * sstep(0.42, 0.52, x) + 0.04 * bump(x, 0.62, 0.05) - 0.01 * sstep(0.64, 0.68, x)) * 1.05, q = lerp(r, Math.max(r, calf(x) + 0.035), over(x)) * (t > 0.99 ? 0.94 : 1); // over the calf the cloth hangs outside the sock; the last ring turns in under the hem
+        const x = t * pantEnd, r = (0.37 - 0.1 * (1 - sstep(0, 0.12, x)) - 0.105 * sstep(0.08, 0.44, x) - 0.028 * sstep(0.42, 0.53, x) + 0.02 * bump(x, 0.62, 0.05) - 0.012 * sstep(0.64, 0.68, x)) * 1.03, q = lerp(r, Math.max(r, calf(x) + 0.026), over(x)) * (t > 0.99 ? 0.95 : 1); // over the calf the cloth hangs outside the sock; the last ring turns in under the hem
         return [q * 0.97, q, 0.02 * bump(x, 0.52, 0.04) - 0.03 * bump(x, 0.15, 0.12) - 0.05 * bump(x, 0.66, 0.08) * over(x), 0, 2, 1 - 0.3 * bump(x, 0, 0.06)];
       }, (t, a) => { const x = t * pantEnd;
         return 0.09 * ab(a, 0, 0.7) * bump(x, 0.24, 0.12) + 0.08 * ab(a, Math.PI, 0.8) * bump(x, 0.27, 0.12) + 0.05 * ab(a, Math.PI / 2, 0.5) * bump(x, 0.2, 0.1)
@@ -1888,7 +1891,7 @@ return [o, V.cross(Y, Z), Y, Z];
       Ar.sweep(k, path, () => ref, (t) => {
         const r = 0.108 + 0.084 * sstep(0.27, 0.42, t) - 0.015 * bump(t, 0.42, 0.06) - 0.06 * sstep(0.48, 0.58, t) + 0.036 * bump(t, 0.68, 0.09) - (this.look.bareArms ? 0.043 : 0.032) * sstep(0.72, 0.94, t) + 0.007 * bump(t, 0.96, 0.025); // a long sleeve ends in a cuff over the wrist
         const elbow = 0.016 * bump(t, 0.565, 0.052);
-        const q = lerp(0.045, r + elbow, sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
+        const q = lerp(0.045, (r + elbow) * (0.84 + 0.16 * sstep(0.4, 0.475, t)), sstep(0.24, 0.38, t)); // slim where the sleeve hides it, so it can't poke through at the shoulder
         return [q, q * (0.92 - 0.09 * sstep(0.77, 0.96, t)), 0.02 * bump(t, 0.3, 0.08) + elbow * 0.55, 0, 2, 1 - 0.25 * bump(t, 0.12, 0.06)];
       }, (t, a) => 0.1 * ab(a, 0, 0.8) * bump(t, 0.34, 0.09) + 0.14 * ab(a, Math.PI, 0.7) * bump(t, 0.37, 0.07) + 0.08 * ab(a, 0, 0.5) * bump(t, 0.575, 0.035)
         + 0.12 * ab(a, Math.PI * 0.65, 0.6) * bump(t, 0.66, 0.06) + 0.08 * ab(a, -Math.PI * 0.4, 0.6) * bump(t, 0.68, 0.07)
@@ -1898,14 +1901,22 @@ return [o, V.cross(Y, Z), Y, Z];
       // shoulder used to turn adjacent fabric rings inside out.
       const axis = V.norm(V.sub(pts[2],pts[1]));
       const hang = Math.max(0, -V.dot(axis, u)); // with the arm down, the sleeve slopes off the shoulder instead of standing up like a ball
-      const cap = V.add(V.sub(pts[1],V.mul(axis,.165-.075*hang)),V.mul(l,-(.035+.16*hang)*side)), cuff = V.lerp(pts[1],pts[2],.71);
-      Je.grids[1 + k].poleNormal = V.mul(axis,-1);
-      Je.sweep(1 + k, (t) => V.lerp(cap,cuff,t), () => ref, (t) => {
-        const h = Math.max(0,1-t/(.31+.34*hang)); // a hanging arm's sleeve widens gradually from the neck, not in a puff
-        const r = .236 * Math.sqrt(1-h*h) - .012 * sstep(.3,.75,t) + .012 * sstep(.82,1,t); return [r, r * 0.95, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
-        (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t, (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t, true);
+      const cuff = V.lerp(pts[1],pts[2],.73);
+      // Where the arm would hang from. When an arm reaches across the chest its shoulder rolls forward (pose): the sleeve still
+      // starts back here, inside the shirt, so the deltoid grows out of the chest instead of sitting in front of it like a ball
+      const root = W(V.add(V.add(J.spine, V.mul(J.u, 1.6)), V.add(V.mul(J.l, side * (J.wide - .2)), V.mul(J.f, -.03))));
+      const from = V.lerp(root, V.add(V.sub(pts[1],V.mul(axis,.15-.075*hang)),V.mul(l,-(.045+.16*hang)*side)), .45 + .55 * hang), knee = V.sub(pts[1], V.mul(axis, -.02));
+      // one bend at the joint, and from there on it lies exactly along the arm inside it
+      const at = V.lerp(pts[1], cuff, .5), over = .5 + .5 * clamp(V.dot(V.norm(V.sub(knee, from)), axis) + .35, 0, 1), turnAt = V.lerp(V.lerp(from, at, .5), knee, over);
+      const line = (t) => t < .55 ? bez(from, turnAt, at, t / .55) : V.lerp(at, cuff, (t - .55) / .45);
+      Je.grids[1 + k].poleNormal = V.mul(V.norm(V.sub(line(.02), from)),-1);
+      Je.sweep(1 + k, line, () => ref, (t) => {
+        const h = Math.max(0,1-t/(.34+.31*hang)); // it widens gradually from the neck, not in a puff
+        const r = .226 * Math.sqrt(1-h*h) - .014 * sstep(.3,.72,t) + .013 * sstep(.8,1,t) - .02 * sstep(.965,1,t); return [r, r * 0.93, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
+        // cloth over a deltoid: fuller outside, drawn in under the arm, with two drag folds that run to the cuff
+        (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t + 0.03 * Math.sin(a * 2 + t * 15) * bump(t, .62, .2), (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t - .13 * Math.max(0, -Math.sin(a * 2 + t * 15)) * bump(t, .62, .2) - .3 * sstep(.975, 1, t), true);
       if (k === 0 && this.look.shirt && !far) { // the sleeve patch stays on the outside of the arm however the elbow turns
-        const ax = V.norm(V.sub(cuff, cap)), out = V.add(V.mul(l, side), V.mul(u, 0.35));
+        const ax = V.norm(V.sub(cuff, line(.5))), out = V.add(V.mul(l, side), V.mul(u, 0.35));
         const N = V.norm(V.sub(ref, V.mul(ax, V.dot(ref, ax)))), B = V.cross(ax, N);
         this.jerseyS.mat.p2[3] = ((Math.atan2(V.dot(out, B), V.dot(out, N)) / TAU) + 1) % 1;
       }
@@ -2057,11 +2068,11 @@ return [o, V.cross(Y, Z), Y, Z];
      leans in with each pitch; on a ball in play everyone runs to where the rules put them (a fly ball out holds them
      until the catch). A runner who is put out goes to the next base and then leaves the field. */
   const {BASES, LEAD, along, roundBag, baseStride, dugout, planRuns}=root.DingersRunning;
-  // the same head, smiling a little or shouting for joy: eight steps between the two, each made the first time it is needed
+  // the same head, smiling a little (lips together up to halfway) or shouting for joy: eight steps between the two, each made the first time it is needed
   SP.joyHead = function (k, profile=0) {
     const n = Math.round(clamp(k, 0, 1) * 8); if (!n && !profile) return this.m.head;
     const all = this.m.joy || (this.m.joy = []), v = n / 8; const index = profile*9+n;
-    return all[index] || (all[index] = this.r.mesh(headGeo(profile ? 88 : 132, profile ? 72 : 104, { profile, smile: 0.14 + 0.86 * v, open: sm((v - 0.3) / 0.7) })));
+    return all[index] || (all[index] = this.r.mesh(headGeo(profile ? 88 : 132, profile ? 72 : 104, { profile, smile: 0.14 + 0.86 * v, open: sm((v - 0.5) / 0.5) })));
   };
   SP.placeRunners = function (on) {
     this.runPlan = null; this.runKey = null;
@@ -2730,7 +2741,7 @@ return [o, V.cross(Y, Z), Y, Z];
     const t = now / 1000, dt = this.last ? clamp(t - this.last, 0, 0.05) : 0.016; this.last = t; this.time += dt;
     st = st || {};
     this.eco=st.quality<1;
-    this.excite = Math.max(st.excite || 0, this.excite - dt * 0.12);
+    this.excite = Math.max(st.excite || 0, this.excite - dt * (this.shotState?.name === "fans" && this.shotState.sad ? 1.1 : 0.12)); // hopes dashed: arms come down at once
     if (this.fx) { const k = Math.exp(-dt * 2.6); this.fx = this.fx.map((v) => (v < 0.002 ? 0 : v * k)); }
     { const on = !st.reducedMotion && this.showT0 != null && this.time - this.showT0 < 11 && st.mode !== "home"; this.showK = lerp(this.showK || 0, on ? 1 : 0, 1 - Math.exp(-dt * 1.8)); } // the spotlights of a home run show, fading in and out
     this.prize.hidden=true;
@@ -2770,7 +2781,7 @@ return [o, V.cross(Y, Z), Y, Z];
         }
         const rs = this.shotState;
         if (rs?.name === "reaction" && rs.act && !st.reducedMotion) motion = lerpPose({ nod: 0, ...motion }, actPose("arm", rs.act, this.time - rs.t0), sm((this.time - rs.t0) / 0.22));
-        this.pitcher.pose(motion);
+        this.pitcher.pose(onMound(motion, w, f));
       } // once a ball is in play he's a fielder (fieldPlay)
       // fielders get set as the pitcher delivers
       const crouch = sm((w - 0.6) / 0.4) * (1 - sm((f - 0.6) / 0.4));
@@ -2982,6 +2993,8 @@ return [o, V.cross(Y, Z), Y, Z];
       if (!st.bb) this.tracer = [];
     }
     st.ballW = ballW;
+    // the big board turns itself down while a pitch is on its way, so the ball is the brightest thing out there
+    if (this.boardMat) { const hush = ab && st.mode === "play" && !st.bb && (st.wind > 0 || st.s != null) ? 1 : 0; this.boardHush = st.reducedMotion ? hush : lerp(this.boardHush || 0, hush, 1 - Math.exp(-dt * 6)); this.boardMat.emis[0] = 1.7 - 0.75 * this.boardHush; }
     for (const {flag,mast,a} of this.pennants || []) {
       const wave = st.reducedMotion ? 0 : Math.sin(this.time*2.3+a*.15);
       const yaw = -.2 + .16*wave + (st.reducedMotion?0:.29*Math.sin(this.time*.43));
@@ -3083,11 +3096,14 @@ return [o, V.cross(Y, Z), Y, Z];
       // drawn about twice life size (a real ball is 0.12 ft across the radius) so it can be tracked on a phone
       const held = !st.slow && !st.bb && st.s == null; // in the pitcher's hand it is nearer its real size
       const out = held ? sm(((st.wind || 0) - 0.86) / 0.14) : 1; // full size and full glow by the moment it leaves his fingers
-      const r = st.slow ? 0.14 : st.bb ? 0.18 : 0.14 + 0.12 * out, c = Math.cos(spin), s2 = Math.sin(spin);
+      // In play the ball is drawn big and bright, always the same way, so it can be read. In a close-up (never while a pitch is
+      // live) it is the size and the white of a real one
+      const lens = this.shotState && this.shotState.name, play = !lens || lens === "plate" || lens === "pitch" || !!this.live, close = play || st.slow ? 0 : 1 - sm((V.len(V.sub(ballW, this.cam.eye)) - 22) / 60);
+      const r = lerp(st.slow ? 0.14 : st.bb ? 0.18 : 0.14 + 0.12 * out, 0.124, close), c = Math.cos(spin), s2 = Math.sin(spin);
       this.ballItem.model = M.basis(ballW, [c * r, s2 * r, 0], [-s2 * r, c * r, 0], [0, 0, r]); this.ballItem.nm = null;
       // Keep the ball round and preserve seam rotation. The fading trail carries the motion.
       const offPlate = st.outside && !st.bb;
-      n = this.point(n, ballW, offPlate ? [1, 0.3, 0.24] : goldBall ? [1, 0.7, 0.15] : [1, 1, 1], st.slow ? 0.2 : st.bb ? 0.6 : 0.55, st.bb || st.slow ? 0.5 : 0.25 + 0.65 * out);
+      n = this.point(n, ballW, offPlate ? [1, 0.3, 0.24] : goldBall ? [1, 0.7, 0.15] : [1, 1, 1], (st.slow ? 0.2 : st.bb ? 0.6 : 0.55) * (1 - 0.5 * close), (st.bb || st.slow ? 0.5 : 0.25 + 0.65 * out) * (1 - 0.88 * close));
       if (!st.bb && st.s != null && st.s >= 0) {
         // the read: a solid ribbon in the pitch's colour streams behind the ball for the first third, then pulls in
         const T = S.PITCHES[ab.pitch.t], col = lin(TM.hex(goldBall ? "#ffb000" : T.trail));
@@ -3181,7 +3197,7 @@ return [o, V.cross(Y, Z), Y, Z];
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
-    const scene = { mow: this.mow || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB };
+    const scene = { mow: this.mow || 0, fieldWear: this.fieldWear || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB };
     // Warm skyline at first pitch. Fade the horizon independently of field lighting.
     if(!this.light.day && !this.setNow && this.light.horizon && st.dusk!=null){
       this.dusk=lerp(this.dusk??st.dusk,st.dusk,st.reducedMotion?1:1-Math.exp(-dt*.55));

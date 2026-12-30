@@ -1327,7 +1327,7 @@
     cur.coachPaused = false; cur.sfx = {};
     $("broadcast").hidden = true;
     $("wipe").classList.remove("is-on");
-    setPhase("windup");
+    clearCall(); setPhase("windup");
 
     renderControls();
     if (stage) stage.shot(cur.top ? "pitch" : "plate");
@@ -1616,15 +1616,16 @@
     setTimeout(() => { if (cur === pitch && !document.hidden && !paused) SND.play(name); }, delay);
   }
   // the call fades out after 2 s; its words go too, so "Strike three" isn't left in the page for the next batter
+  let callH = 0, boothW = 0; // measured once as the call goes up, never per frame
   function clearCall() { const el = $("call"); el.classList.remove("is-on"); $("callTxt").textContent = ""; $("callSub").textContent = ""; $("booth").classList.remove("is-on"); $("booth").textContent = ""; }
   $("call").addEventListener("animationend", (e) => { if (e.target === $("call")) clearCall(); });
   function showCall(c, delay) {
     const el = $("call"), pitch = cur;
     setTimeout(() => {
-      if (cur !== pitch || app.dataset.screen !== "play") return;
+      if (cur !== pitch || app.dataset.screen !== "play" || phase === "windup") return; // never over the next pitch
       $("callTxt").textContent = c.text; $("callSub").textContent = c.sub || ""; $("booth").textContent = cur?.booth || ""; $("booth").classList.toggle("is-on", !!cur?.booth);
       el.style.setProperty("--cc", c.color);
-      el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
+      el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on"); callH = el.offsetHeight; boothW = $("booth").offsetWidth;
     }, delay || 0);
   }
   // the ball has landed: next pitch, the batter's card, or the lesson's feedback
@@ -1921,6 +1922,10 @@
       const following=stage?.shotState?.name==="follow" || $("call").firstElementChild?.textContent==="Replay"; // small and up top, so the card never covers the batter
       $("call").classList.toggle("on-base",following);
       call.top = v.y - m.top + v.h * (following ? .045 : cur?.boardUp ? .58 : .26) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
+      if (callH && $("booth").classList.contains("is-on")) { // the booth's line sits right under the call, over the picture, wherever the call has gone
+        const b = $("booth").style;
+        b.top = Math.min(parseFloat(call.top) + callH + 8, v.y - m.top + v.h - 44) + "px"; b.left = v.x - m.left + 8 + "px"; b.right = "auto"; b.width = "fit-content"; b.maxWidth = Math.min(320, v.w - 16) + "px"; b.marginLeft = Math.max(0, (v.w - 16 - boothW) / 2) + "px";
+      }
       if (cur && (cur.rep || cur.canSkip)) {
         const el=$("replay"), compact=!cur.rep;
         el.classList.toggle("is-live",compact);
@@ -2112,7 +2117,7 @@
     resume();
     const rel = performance.now() + 550; // the last part of the delivery, then the same pitch again
     cur.releaseAt = rel; cur.t0 = rel - WINDUP; cur.idealAt = rel + cur.flight; cur.endAt = rel + cur.flight * 1.12;
-    setPhase("windup"); renderControls();
+    clearCall(); setPhase("windup"); renderControls();
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pause("hidden"); SND.pause(); } else SND.resume(); });
 
@@ -2742,7 +2747,7 @@
   function say(t) { const el = $("live"); el.textContent = ""; setTimeout(() => (el.textContent = t), 30); }
 
   /* ---------- wiring ---------- */
-  $("tutBtn").addEventListener("click", () => startTutorial());
+  $("tutBtn").addEventListener("click", () => { $("howDlg").close(); startTutorial(); });
   $("practiceAgain").onclick = () => startPractice();
   $("timingDrill").onclick = () => { openSettings(); $("drillStart").focus(); };
   $("shortReplay").onchange = e => { store.shortReplay = e.target.checked; save(); lagShow(); };

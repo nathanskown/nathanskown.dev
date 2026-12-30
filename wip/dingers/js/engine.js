@@ -176,7 +176,7 @@
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
   uniform vec3 uHorizon;
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
-  uniform float uWeather, uEco, uMow, uDay; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
+  uniform float uWeather, uEco, uMow, uWear, uDay; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
   uniform int uMode, uUseTex, uUnlit, uSurf; uniform sampler2D uTex; uniform SHADOW_T uShadow, uShadowN; uniform mat4 uLVP, uLVN; uniform float uNear; uniform int uTaps;
   out vec4 o;
@@ -254,7 +254,7 @@
     else wvv=sin(3.14159*(q.x*.94+q.y*.34)/22.)*sin(3.14159*(q.y*.94-q.x*.34)/11.)*1.8;                                // long bricks
     float ck=.5-.5*clamp(wvv*ke*.45,-1.,1.);
     float m = fair ? (r>132. ? ck : st) : st*.6; // foul ground mowed in straight stripes, like the infield
-    vec3 g1=vec3(.014,.047,.017), g2=vec3(.030,.077,.026); // real turf under lights is a deep, slightly yellow green, never neon
+    vec3 g1=vec3(.0175,.0445,.0190), g2=vec3(.0365,.0745,.0305); g1=mix(g1,g1*.6+g2*.4,uWear*.8); // real turf under lights is a deep, slightly yellow green, never neon
     // mowed stripes flip light and dark with the viewing direction, like real turf
     vec2 vd=normalize(vec2(vW.x-uCam.x,-(vW.z-uCam.z))+1e-4); float flip=smoothstep(-.4,.4,dot(vd,vec2(0.,1.))); gFlip=mix(1.-m,m,flip);
     vec3 grass=mix(mix(g2,g1,m),mix(g1,g2,m),.35+.65*flip);
@@ -262,7 +262,7 @@
     float n4=mix(vn(q*vec2(1.6,2.4)+7.),.5,smoothstep(.3,.8,fq)); // clumps a foot or so across: the grain you see from a few strides away
     float n5=mix(vn(q*vec2(.55,.8)+31.),.5,smoothstep(1.,2.6,fq)); // yard-wide mottling that still shows from the plate
     grass*= .8+.32*n+.2*n2+.15*n3+.34*(n4-.5)+.3*(n5-.5);
-    grass=mix(grass,grass*vec3(1.2,1.03,.72),smoothstep(.52,.85,n5*.6+n4*.4)*.4); // drier, yellower tufts among the green
+    grass=mix(grass,grass*vec3(1.2,1.03,.72),smoothstep(.52-.12*uWear,.85-.12*uWear,n5*.6+n4*.4)*(.4+.35*uWear)); // drier, yellower tufts among the green
     gBlade=0.;
     if(uEco<.5){ // blades up close, with real depth: walk down the line of sight through the top inch and a half of the turf, layer by
       // layer, and stop at the first blade in the way. Roots sit in shade, tips catch the light, all leaning the way they were mown
@@ -274,7 +274,8 @@
           if(length(k*vec2(1.25,.85))<.46*sqrt(max(1.-h/tall,0.))+.02){ hit=h; tone=b; break; } }
         gBlade=wb; float lit=mix(.34,1.5,hit*hit*.55+hit*.45)*(.82+.36*tone);
         grass=mix(grass,grass*lit*mix(vec3(.9,1.,.85),vec3(1.12,1.05,.95),hit*tone),wb*.85); } }
-    grass=mix(grass, grass*vec3(1.08,.95,.7), smoothstep(.55,.9,fbm(q*.08+5.))*.35); // worn patches
+    grass=mix(grass, grass*vec3(1.08,.95,.7), smoothstep(.55-.16*uWear,.9-.2*uWear,fbm(q*.08+5.))*(.35+.45*uWear)); // worn patches: a few in the majors, plenty in a small park
+    grass*=mix(vec3(1.),vec3(1.12,1.,.86),uWear*.6);
     // where fielders stand all game the grass is trampled thin
     for(int k=0;k<3;k++){ vec2 fp=k==0?vec2(-70.,150.):k==1?vec2(70.,150.):vec2(0.,215.); grass=mix(grass,grass*vec3(1.1,.98,.75),smoothstep(14.,2.,length(q-fp))*.35); }
     vec2 mc=vec2(0.,60.5);
@@ -299,7 +300,7 @@
       float line_=dot(p-uFoul.xy,vec2(-t.y,t.x)); gap=mix(117.7-length(q-vec2(0.,55.)),line_,smoothstep(uFoul.y-12.,uFoul.y+12.,q.y));
       if(abs(ang)<50.) gap=min(gap,wallR-r+(abs(ang)>47.?14.:0.)); }
     float track = fair ? soft(r-(wallR-15.),aw)*soft(wallR+2.-r,aw) : uFoul.x>0. ? soft(15.-gap,aw) : 0.;
-    vec3 clay=vec3(.154,.062,.033)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
+    vec3 clay=mix(vec3(.140,.0635,.0385),vec3(.158,.086,.054),uWear*.8)*(.8+.32*fbm(q*.5+3.)+.12*vn(q*7.)+.08*n3); // ballpark clay: reddish brown, not beach sand
     clay*=1.-.06*(.5+.5*sin(dot(q,vec2(.6,.8))*7.+fbm(q*.4)*5.))*(1.-smoothstep(.04,.12,fq)); // rake marks
     clay=mix(clay, clay*.72, smoothstep(9.,4.,length(q))*.6); // watered around the plate
     clay=mix(clay, clay*.8, smoothstep(9.,6.,dm)*.4);
@@ -685,7 +686,7 @@
         base*=1.-.18*line(y-.855,.007);
         base*=1.-.22*line(y-.873,.004)*step(.36,fract(vU.x*44.))*(1.-smoothstep(.004,.02,fwidth(vU.x)));
         if(vU.x<3.5 && uP2.w>=0.){ // a round patch on one sleeve: the club's colour, a cream ring and a plain stitched baseball
-          vec2 q=vec2((fract(vU.x-uP2.w+.5)-.5)*1.48,(y-.56)*.92)/.17; float r=length(q), aa=max(fwidth(r),.01);
+          vec2 q=vec2((fract(vU.x-uP2.w+.5)-.5)*1.36,(y-.685)*.86)/.15; float r=length(q), aa=max(fwidth(r),.01);
           float on=1.-smoothstep(1.-aa,1.+aa,r);
           vec3 pc=mix(vec3(.74,.71,.64),uP2.rgb,smoothstep(.66-aa,.66+aa,r));
           pc=mix(pc,vec3(.74,.71,.64),line(r-.9,.035));
@@ -741,8 +742,8 @@
         vec2 bulb=q*vec2(33.,28.);
         float cells=(1.-smoothstep(.23,.48,length(fract(bulb)-.5)))*(1.-smoothstep(.35,1.,length(fwidth(bulb))));
         strip+=(.73+.85*cells)*step(0.,f)*(1.-smoothstep(.13,.25,q.x))*(1.-smoothstep(.06,.13,q.y))*(k<2?.62:.3); }
-      em+=vec3(.9,1.,1.15)*strip;
-      if(uEco<.5){ float hz=refl.y; vec3 env=mix(vec3(.03,.07,.015),vec3(.02,.025,.06),smoothstep(-.05,.02,hz)); // turf below, stands around, sky above
+      em+=vec3(.9,1.,1.15)*strip*.55;
+      if(uEco<.5){ float hz=refl.y; vec3 env=mix(vec3(.022,.034,.014),vec3(.02,.025,.06),smoothstep(-.05,.02,hz)); // turf below, stands around, sky above
         float bowl=smoothstep(0.,.04,hz)*(1.-smoothstep(.2,.3,hz)); env+=bowl*uTA*.12*(.5+vn(vec2(atan(refl.x,refl.z)*22.,hz*60.)));
         env+=uHorizon*.4*exp(-abs(hz-.3)*9.); em+=env*(.35+1.4*pow(1.-max(dot(N,normalize(uCam-vW)),0.),4.)); }
       { float a=atan(vL.x,-vL.z), aa=fwidth(vL.y)+.004; // air vents round the back and crown, and the rolled edge of the shell
@@ -762,7 +763,7 @@
       float leg=floor(vU.x*.5+.01), n=leg<.5?20.:12., a=fract(vU.x);
       float st=line(fract(a*n)-.5,.045)*(1.-smoothstep(.15,.4,fwidth(vU.x*n)));
       float sd=leg<.5?9.:abs(fract(a-(leg<1.5?uP.z:uP2.w)+.5)-.5); // uP.z and uP2.w: where the outside of each leg is
-      base=mix(base,uP2.rgb*vC,max(st*uP.x,line(sd,.011)*uP.y));
+      base=mix(base,uP2.rgb*vC,max(st*uP.x,line(sd,.011)*uP.y*smoothstep(.02,.22,abs(dot(normalize(vN),normalize(uCam-vW))))));
       // Clay streaks follow the fabric around the outside knee, even as it bends.
       if(uP.w<.4 && leg>.5){
         vec2 cloth=vec2(sd*9.,vU.y);
@@ -857,6 +858,7 @@
       spec*=.35; shin=6.; }
     vec3 H1=normalize(-uL1D+Vd), H2=normalize(-uL2D+Vd);
     float fr=pow(1.-max(dot(N,Vd),0.),5.);
+    if(uMode==13){ spec*=.42; shin*=1.5; } // a clear coat: the lamps show as small panels (above), not as one white patch
     float s1=pow(max(dot(N,H1),0.),shin)*(spec+fr*spec*2.), s2=pow(max(dot(N,H2),0.),shin)*spec;
     vec3 amb=mix(uGnd,uSky,N.y*.5+.5);
     if(uEco<.5 && uMode!=1 && vW.y<14.){ // light bouncing up off whatever is underfoot: green over grass, warm over dirt, fading with height
@@ -897,7 +899,7 @@
     if(uMode==13){
       vec3 refl=reflect(-Vd,N);
       float bank=pow(max(dot(refl,normalize(vec3(.55,.56,-.63))),0.),88.);
-      c+=vec3(.55,.71,.96)*bank*.39+uSky*.18*smoothstep(.05,.8,refl.y);
+      c+=vec3(.55,.71,.96)*bank*.24+uSky*.16*smoothstep(.05,.8,refl.y);
     }
     if(uMode==8) c+=base*.32;
     if(uMode==22){
@@ -1040,9 +1042,9 @@
     vec4 s0=texture(uT,vU), near_=texture(uAO,vU); vec3 c=s0.rgb*uIn; vec2 mv=streak(s0.a);
     if(uDof>.01){ // focus blur: only what lies behind the focus distance softens, and sharp things in front never smear onto it
       float coc=uDof*clamp((s0.a-uFocus)/.22,0.,1.);
-      if(coc>.02){ float r=coc*7.*uRes.y/900.; vec3 acc=c; float wsum=1.; float rot=h(vU*uRes)*6.283;
-        for(int i=0;i<10;i++){ float fi=float(i), a=fi*2.39996+rot, rr=r*sqrt((fi+.5)/10.); vec2 uv=vU+vec2(cos(a),sin(a))*rr/uRes+mv*(fi*.1-.45);
-          vec4 t=texture(uT,uv); float w=step(uFocus,t.a); acc+=t.rgb*uIn*w; wsum+=w; }
+      if(coc>.02){ float r=coc*7.*uRes.y/900.; vec3 acc=c; float wsum=1.; float rot=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283; // an even dither, not random specks
+        for(int i=0;i<14;i++){ float fi=float(i), a=fi*2.39996+rot, rr=r*sqrt((fi+.5)/14.); vec2 uv=vU+vec2(cos(a),sin(a))*rr/uRes+mv*(fi*.071-.46);
+          vec4 t=texture(uT,uv); float w=smoothstep(uFocus-.02,uFocus+.03,t.a); acc+=t.rgb*uIn*w; wsum+=w; }
         c=acc/wsum; } }
     else if(length(mv*uRes)>1.2){ vec3 acc=c; float ws=1., j=h(vU*uRes)-.5; for(int i=0;i<9;i++){ vec4 t=texture(uT,vU+mv*((float(i)+.5+j)/9.-.5)); float w=step(s0.a*.9,t.a); acc+=t.rgb*uIn*w; ws+=w; } c=acc/ws; }
     else { vec2 k=1./uRes; vec3 q=(texture(uT,vU+vec2(k.x,0.)).rgb+texture(uT,vU-vec2(k.x,0.)).rgb+texture(uT,vU+vec2(0.,k.y)).rgb+texture(uT,vU-vec2(0.,k.y)).rgb)*.25*uIn;
@@ -1158,6 +1160,28 @@
     this.post = { exp: 1.05, flash: 0, bars: 0, sat: 1.08, fade: 1 };
   }
   const RP = Renderer.prototype;
+  // the ball a shape fits inside: center and radius, in the shape's own space
+  function boundOf(p) {
+    let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9], r2 = 0;
+    for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { const v = p[i + k]; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v; }
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    for (let i = 0; i < p.length; i += 3) { const x = p[i] - c[0], y = p[i + 1] - c[1], z = p[i + 2] - c[2]; r2 = Math.max(r2, x * x + y * y + z * z); }
+    return [c[0], c[1], c[2], Math.sqrt(r2) * 1.02 + 0.05];
+  }
+  // the edges of what a camera (or a lamp's shadow picture) can see, as five or four planes; and whether a shape is wholly outside one
+  const planes = new Float32Array(20);
+  function setPlanes(m, n) { // left, right, bottom, top, and (n = 5) near
+    for (let i = 0; i < n; i++) { const k = i >> 1, s = i & 1 ? -1 : 1, o = i * 4; let L = 0;
+      for (let j = 0; j < 4; j++) { planes[o + j] = m[3 + j * 4] + s * m[k + j * 4]; if (j < 3) L += planes[o + j] * planes[o + j]; }
+      L = Math.sqrt(L) || 1; for (let j = 0; j < 4; j++) planes[o + j] /= L; }
+  }
+  function outside(it, n) {
+    const b = it.mesh.bound; if (!b) return false; // a body reshaped every frame: always drawn (players are culled as a whole in world.js)
+    const m = it.model, x = m[0] * b[0] + m[4] * b[1] + m[8] * b[2] + m[12], y = m[1] * b[0] + m[5] * b[1] + m[9] * b[2] + m[13], z = m[2] * b[0] + m[6] * b[1] + m[10] * b[2] + m[14];
+    const R = b[3] * Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2] + m[4] * m[4] + m[5] * m[5] + m[6] * m[6] + m[8] * m[8] + m[9] * m[9] + m[10] * m[10]); // never too small, whatever the stretch or slant
+    for (let i = 0; i < n * 4; i += 4) if (planes[i] * x + planes[i + 1] * y + planes[i + 2] * z + planes[i + 3] < -R) return true;
+    return false;
+  }
   RP.mesh = function (g) {
     const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     const buffers = [];
@@ -1167,7 +1191,7 @@
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(g.i) : new Uint16Array(g.i), gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     const src = this.keepSrc && { p: new Float32Array(g.p), i: big ? new Uint32Array(g.i) : new Uint16Array(g.i) }; // the ballpark's own shapes, so a home run can land on them
-    return { src, vao, dispose() { gl.deleteVertexArray(vao); for (const b of buffers) gl.deleteBuffer(b); gl.deleteBuffer(ib); }, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+    return { src, vao, bound: boundOf(g.p), dispose() { gl.deleteVertexArray(vao); for (const b of buffers) gl.deleteBuffer(b); gl.deleteBuffer(ib); }, n: g.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
   };
   // a mesh whose positions, normals and shading are rewritten every frame (the players' bodies)
   RP.dynMesh = function (nv, u, idx) {
@@ -1298,11 +1322,12 @@
     gl.useProgram(this.depth); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.viewport(0, 0, this.shadowSize, this.shadowSize);
     for (const fine of near ? [false, true] : [false]) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fine ? this.shadowFbN : this.shadowFb); gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.uniformMatrix4fv(this.depth.u("uLVP"), false, fine ? lvn : lvp); gl.polygonOffset(fine ? 2.5 : 2, 4);
+      setPlanes(fine ? lvn : lvp, 4); gl.uniformMatrix4fv(this.depth.u("uLVP"), false, fine ? lvn : lvp); gl.polygonOffset(fine ? 2.5 : 2, 4);
       for (const it of S.items) {
         if (it.hidden || it.culled || !it.shadow) continue;
         if (fine && it.who && Math.hypot(it.who.pos[0] - nc[0], it.who.pos[2] - nc[2]) > near * 1.5 + 9) continue; // too far off to throw anything into this square
         if (!fine && it.who && Math.hypot(it.who.pos[0] - c[0], it.who.pos[2] - c[2]) > e * 1.45) continue; // an outfielder is outside the wide picture
+        if (outside(it, 4)) continue; // nothing of it falls in this picture
         const mesh = fine ? it.mesh : it.mesh.lo || it.mesh; // the wide one never needs the fine detail
         gl.uniformMatrix4fv(this.depth.u("uModel"), false, it.model);
         gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, mesh.type, 0);
@@ -1323,7 +1348,7 @@
     gl.uniform1f(p.u("uDay"), L.day || 0);
     gl.uniform1f(p.u("uWeather"),S.weather ?? (.5+.5*Math.sin(S.time*.033+L.horizon[0]*17)));
     gl.uniform1f(p.u("uEco"),S.eco?1:0); if (S.fans && S.fans.on) gl.uniform2f(p.u("uFan"), S.fans.size, S.fans.from); else gl.uniform2f(p.u("uFan"), 0, 1e9); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
-    gl.uniform1f(p.u("uMow"), S.mow || 0); gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
+    gl.uniform1f(p.u("uMow"), S.mow || 0); gl.uniform1f(p.u("uWear"), S.fieldWear || 0); gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
     gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
@@ -1362,8 +1387,9 @@
       for (const it of fading) { const k = 1 - it.diss; gl.blendColor(0, 0, 0, k); gl.blendFuncSeparate(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA, k > 0.5 ? gl.ONE : gl.ZERO, k > 0.5 ? gl.ZERO : gl.ONE); draw(it); } // alpha is a distance: it's taken whole from whichever shows more
       gl.disable(gl.BLEND); ghost = false; fading.length = 0; lastMat = null;
     };
+    setPlanes(vp, 5);
     for (const it of S.items) {
-      if (it.hidden || it.culled) continue;
+      if (it.hidden || it.culled || outside(it, 5)) continue;
       if (it.mat.blend) { if (sky) {draw(sky);sky=null;} drawFading(); } // the net hangs in front of everyone
       if (it.diss > 0) fading.push(it); else draw(it);
     }

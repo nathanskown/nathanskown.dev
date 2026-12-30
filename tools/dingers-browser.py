@@ -166,9 +166,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.evaluate("()=>DingersCareerLoad()")
         page.click("#freeBtn")
         page.click('#training button[value="start"]')
-        page.wait_for_timeout(500)
-        if page.is_visible("#coachGo"):
-            page.click("#coachGo")
+        # the situation card opens once the walk-up ends, later on a busy machine; the buttons are only meant to be clear after it
+        page.wait_for_selector("#coachGo",state="visible",timeout=15000)
+        page.click("#coachGo")
+        page.wait_for_selector("#coachGo",state="hidden")
         for width,height in [(667,375),(812,375),(844,390),(932,430),(320,568),(390,844)]:
             page.set_viewport_size({"width":width,"height":height})
             page.wait_for_timeout(300)
@@ -340,8 +341,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
             assert page.eval_on_selector("#crBody","""el=>{
               el.scrollTop=el.scrollHeight;
               const tabs=el.querySelector(".cr-tabs").getBoundingClientRect();
-              return Math.abs(tabs.bottom-innerHeight)<3 &&
-                el.querySelector(".cr-tx").getBoundingClientRect().bottom<=tabs.top;
+              const last=el.querySelector(".cr-tx").getBoundingClientRect();
+              // sideways phones stand the tabs down the left side; everything else has them along the bottom
+              return innerWidth>innerHeight && innerHeight<=520 ? tabs.right<=last.left && tabs.bottom<=innerHeight && last.bottom<=innerHeight :
+                Math.abs(tabs.bottom-innerHeight)<3 && last.bottom<=tabs.top;
             }"""), (width,height)
             page.click("#crTab-home")
         # Group related notes, persist read state and resolve a shared feed decision once.
