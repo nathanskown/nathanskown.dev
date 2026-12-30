@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-30T16:44:34+00:00",
+ "updated": "2026-12-30T17:28:16+00:00",
  "items": [
+  {
+   "at": "2026-12-30T17:24:22+00:00",
+   "msg": "Dingers: earned promotions, shorter Career tabs and home screen fixes"
+  },
   {
    "at": "2026-12-30T14:58:08+00:00",
    "msg": "Add pitch practice and highlight cards, extend Career milestones, contracts and retrospectives"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-28T01:12:54+00:00",
    "msg": "Dingers Career: every featured game gets a front-page headline"
-  },
-  {
-   "at": "2026-12-28T01:06:07+00:00",
-   "msg": "Dingers Career: newspaper lead skips story-card lines"
   }
  ]
 }
