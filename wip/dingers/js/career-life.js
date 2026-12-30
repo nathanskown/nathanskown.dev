@@ -629,6 +629,8 @@
   // level: the lowest level it's for sale at (0 college ... 6 big leagues). slot+v: gear it lets you wear
   const SHOP = [
     // equipment
+    { id:"eq-merch",cat:"equip",name:"Hometown jersey run",cost:18000,kind:"once",lv:4,note:"Print your name and number for local fans. Unlock a limited edition player card and gain fans." },
+    { id:"eq-bus",cat:"equip",name:"Bring the whole clubhouse",cost:3200,kind:"season",lv:2,note:"Cover the team road dinner. Improve chemistry once this season." },
     { id: "eq-goldbat", cat: "equip", name: "Gold-leaf bat finish", cost: 25000, kind: "once", lv: 3, slot: "bat", v: "gold", note: "A bat that looks like a trophy. Wear it from your locker" },
     { id: "eq-chrome", cat: "equip", name: "Chrome helmet", cost: 8000, kind: "once", lv: 2, slot: "helmet", v: "chrome", note: "You can see your reflection. So can the pitcher" },
     { id: "eq-goldgl", cat: "equip", name: "Gold batting gloves", cost: 6000, kind: "once", lv: 2, slot: "gloves", v: "gold", note: "Bold. Very bold" },
@@ -729,6 +731,12 @@
     if (id === "cm-field") { trophy(car, "donor"); H.fans(5); car.flags.field = 1; memory(car, "field", { kind: "life", title: "Your name on the gate", head: `${K.COL[car.college].name} unveils ${nm2} Field`, text: "New lights, new dugouts, and a plaque by the gate. The current team wore your old number in warm-ups.", gold: true }); H.news(`${K.COL[car.college].name} unveils its renovated ballpark. The sign over the gate has ${nm2}'s name on it.`, "big"); }
     if (id === "cm-scholar") { car.flags.scholar = 1; H.fans(5); H.news(`${nm2} has funded ten scholarships a year at ${K.COL[car.college].name}, for good. The first recipients are a catcher and a cellist.`, "big"); }
     if (id.startsWith("lg-")) { const it2 = SHOP.find((x) => x.id === id), L2 = car.legacy || (car.legacy = []); L2.push(id); H.fans(4); trophy(car, "legacy"); memory(car, id, { kind: "life", title: it2.name.replace(/^An? /, "").replace(/^./, (c) => c.toUpperCase()), head: { "lg-travel":"Seats behind the dugout","lg-lights":"Six first pitches","lg-lab":"Open to everyone", "lg-youth": `${nm2} Field opens${car.p.town ? ` in ${car.p.town}` : ""}`, "lg-college": `The ${nm2} Scholars at ${K.COL[car.college].name}`, "lg-complex": `The ${nm2} Training Complex`, "lg-found": `The ${nm2} Foundation` }[id], text: { "lg-travel":"The first flight lands in time for a debut.","lg-lights":"The timers click on at dusk. Nobody has to call the game for darkness.","lg-lab":"The first patient walks out carrying a throwing program and a bill for zero dollars.", "lg-youth": "Opening day: four hundred kids, one ceremonial first pitch, and a very proud mother in the front row.", "lg-college": "The first class wrote you letters. You kept every one.", "lg-complex": "A cage named after your first hitting coach. A weight room named after nobody, because the strength coach insisted.", "lg-found": "A board, a mission, and a promise that it outlasts the career by a long way." }[id], gold: true }); H.news(`${nm2} announces ${it2.name.toLowerCase().replace(/^an? /, "a ")}: ${K.money(it2.cost)}.`, "big", "sunny"); }
+    if(id==="eq-merch"){
+      H.fans(6);
+      car.merch={year:car.year,number:car.p.num,club:car.club};
+      post(car,{who:"@TheFirstRow",kind:"fan",t:"The line for "+nm2+" jerseys curled around the block twice. Finally got #"+car.p.num+" in my size.",likes:car.fans*3});
+    }
+    if(id==="eq-bus"){H.chem(.35);H.news(nm2+" picked up the dinner check. The bullpen ordered a second dessert.","story");}
     if (id === "eq-signature") { car.flags.signature = 1; H.news(`${nm2}'s signature equipment line drops tomorrow. The batting gloves come in "${K.teamFor(car, car.level).name || "team"} colors" and "extremely gold."`, "story"); }
     return true;
   }

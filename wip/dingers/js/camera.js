@@ -166,7 +166,10 @@
       // Settle at shoulder height for the call, with the bag still in frame.
       const push = st.reducedMotion ? 0 : sm(clamp(t / 2.25, 0, 1));
       const angle=st.reducedMotion?0:(s.angle||0);
-      at=P(x,y,2.6); eye=P(x+(x>0?1:-1)*(17-3*push+angle*2),y-19-push+angle,7-2.6*push+angle*1.7); fov=26+push;
+      const close=s.decisive && !st.reducedMotion ? sm(clamp(t/.65,0,1)) : 0;
+      at=P(x,y,2.6-.62*close);
+      eye=P(x+(x>0?1:-1)*(17-3*push+angle*2),y-19-push+angle,7-2.6*push+angle*1.7-1.6*close);
+      fov=26+push-2*close;
     } else if (s.name === "relay") {
       const mound=P(0,60.5,4);
       at=V.lerp(st.ballW || mound,mound,.18);

@@ -477,6 +477,51 @@
     const rows=Object.entries(car.visits || {}).sort((a,b)=>b[1].h-a[1].h || b[1].hr-a[1].hr);
     return rows.length ? `<details class="cr-box cr-journal"><summary>Park log · ${rows.length} venue${rows.length === 1 ? "" : "s"}</summary><p>Most featured hits · ${esc(rows[0][0])}</p>${rows.map(([name,b])=>`<p>${esc(name)} · ${esc(b.g)} G · ${esc(b.h)} H · ${esc(b.hr)} HR · ${esc(b.w)} W<br>${esc(b.note||"")}</p>${action("favorite",name,car.favorite===name?"★ Favorite":"Mark favorite")}`).join("")}</details>` : "";
   }
+  const tracks={h:["hits",25],hr:["home runs",10],rbi:["RBI",25],sb:["steals",10]};
+  function focusGoal(){
+    const pin=car.focusGoal, stat=pin&&Object.hasOwn(tracks,pin.k)&&tracks[pin.k];
+    if(!stat)return fold("Pin a career milestone",Object.entries(tracks).map(([k,[name,step]])=>
+      `<button class="dg-btn" data-a="focusGoal" data-v="${k}">Next ${step-(car.career[k]||0)%step} ${name}</button>`).join(""));
+    const v=car.career[pin.k]||0, left=Math.max(0,pin.n-v);
+    return `<section class="cr-box"><h3 class="cr-h3">${pin.n} career ${stat[0]} · ${left?left+" to go":"Reached"}</h3>
+      <progress aria-label="Career milestone" max="${pin.n}" value="${Math.min(pin.n,v)}"></progress>
+      <p>${v} so far across all levels</p><button class="dg-btn" data-a="focusGoal">${left?"Unpin":"Choose another goal"}</button></section>`;
+  }
+  function rematchNote(g){
+    if(!g?.opp?.mlb || g.opp.id!==car.rival?.club)return "";
+    const series=car.rivalSeries, last=series?.[g.post?"octoberLast":"regularLast"];
+    if(!last || last.club!==g.opp.id)return "";
+    const log=car.boxLog?.find(b=>b.gameId===last.id);
+    return `<div class="cr-box"><b>${esc(car.rival.name)} · Last ${g.post?"postseason":"regular-season"} meeting</b>
+      <p>${last.year} · ${esc(last.score)}${log && last.play?" · "+esc(last.play):""}</p>${log?boxes([log]):""}</div>`;
+  }
+  function leagueWatch(){
+    const lg=self.DingersCareerLeague;
+    if(!lg || car.level!=="MLB")return "";
+    const moves=lg.comings(car.seed,car.year-1);
+    const news=[...moves.out.slice(0,2).map(p=>p.name+" retired with "+p.tot.h+" hits"),
+      ...moves.moved.slice(0,3).map(p=>p.name+" · "+P.clubFull(p.was)+" → "+P.clubFull(p.club)),
+      ...moves.inn.slice(0,2).map(p=>p.name+" · Rookie at "+P.clubFull(p.club))];
+    const here=C.DEEP.clubLine(car,car.club), marks=lg.clubRecords(car.seed,car.club).career;
+    const chase=["h","hr","rbi"].map(k=>para(tracks[k][0]+" · "+here[k]+" for this club · "+marks[k].name+" set the benchmark at "+marks[k].v));
+    return fold("Around the league · "+car.year,news.map(t=>para(t)).join("")+
+      `<h3>Club records · ${esc(P.clubFull(car.club))}</h3>`+chase.join("")+
+      (car.book.some(m=>m.id==="rafters")?para("#"+car.p.num+" · Retired in your honor"):""));
+  }
+  function careerFilm(){
+    const cards=[["locker","From the archive",car.p.name,"Number "+car.p.num+" · "+(car.p.town||"The journey begins")]];
+    const seen=new Set();
+    for(const m of car.book){
+      if(!m.head||seen.has(m.level)&&!["champ","rafters","mlbHR","debut"].includes(m.id))continue;
+      if(cards.length>=10)break;
+      cards.push([m.kind==="champ"?"celebrate":"home",String(m.y||""),m.title,m.head]);
+      seen.add(m.level);
+    }
+    const best=car.seasons.filter(s=>s.byLevel?.MLB?.g).sort((a,b)=>b.byLevel.MLB.hr-a.byLevel.MLB.hr)[0];
+    if(best)cards.push(["celebrate","Peak season",String(best.year),best.byLevel.MLB.hr+" homers · "+best.byLevel.MLB.rbi+" RBI"]);
+    cards.push(["locker","Final credits",car.svc+" MLB seasons",car.mlb.h+" hits · "+car.mlb.hr+" home runs · "+(car.titles||0)+" titles"]);
+    return cards;
+  }
   function bigLeague() {
     const day=car.league.day, hits=car.mlb.h;
     const chapter=car.titles && hits>=1500?"Champion":car.svc>=10?"Veteran":car.captain?"Captain":car.awards.some(a=>a.id==="allstarMLB" || /^(AL|NL) All-Star/.test(a.name))?"All-Star":car.svc?"Established":"Rookie";
@@ -503,6 +548,7 @@
       <section class="cr-next${post ? " is-gold" : ""}" aria-labelledby="crNextH">${post ? P.octoberArt(car, C.W ? C.W.mine(car.post, car.club) : self.DingersCareerWorld.mine(car.post, car.club)) : ""}<h3 id="crNextH">${esc(nextLabel())}</h3>
         <p class="cr-sub">${esc(opp)}${g?.session?" · "+esc(g.session):""}${g ? ` · ${(g.crowd || 0).toLocaleString("en-US")} ${car.level === "R" ? "in the stands, mostly scouts and family" : "expected"}` : ""}</p>
         ${C.spotlight(car,g) && C.spotlight(car,g).replace(/\W+/g," ").toLowerCase() !== nextLabel().replace(/\W+/g," ").toLowerCase()?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
+        ${rematchNote(g)}
         ${arm ? (g.ace ? rivalCard(arm) : `<div class="cr-arm"><b>Starter · ${arm.ph}HP</b><strong>${esc(arm.name)}</strong><small>${esc(arm.kind)} · up to ${arm.velo + 1} mph</small></div>`) : ""}
         ${car.game ? `<button type="button" class="dg-cta" data-a="play">${car.game.i >= C.PAS ? "See the final" : "Resume game"}</button>` : `<p class="cr-sub">${col ? "Scouts in the stands. Four at-bats." : post ? "Every pitch matters now. Four at-bats." : "Four at-bats. The games in between are simulated from how you've been hitting."}</p>
         <button type="button" class="dg-cta" data-a="play">Play the game</button>
@@ -512,7 +558,7 @@
       ${backupAsk()}${sandbox ? "" : `<div class="cr-saved" id="crSaved">${savedLine()}</div>`}
       ${car.level==="MLB"?bigLeague()+`<details><summary>Path to the majors</summary>${P.route(car)}</details>`:P.route(car)}
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
-      ${P.goals(car)}
+      ${focusGoal()}${P.goals(car)}${leagueWatch()}
       ${lineupCard()}
       ${chips()}
       ${car.injury ? `<p class="cr-warn">${car.injury.rest ? `On the injured list (${esc(car.injury.part)}).` : `Playing through a sore ${esc(car.injury.part)}: reduced simulated power for about ${car.injury.games} more games.`}</p>` : ""}
@@ -887,6 +933,7 @@
       <ul class="cr-list-plain"><li>Guaranteed · ${C.money(tot)}${o.bonus ? `, including a signing bonus of ${C.money(o.bonus)}` : ""}</li>${i!=null?`<li>${o.big?"Large market · wider sponsor exposure":"Local market · community visibility"} · ${o.home?"Stay with your clubhouse":"New clubhouse"}</li>`:""}<li>Role review at your first featured MLB game under this deal</li>${o.role ? `<li>Role: ${esc(o.role)}</li>` : ""}${o.comp ? `<li>Chances to win: ${esc(o.comp)}</li>` : ""}${(o.inc || []).length ? `<li>Bonuses: ${o.inc.map((x) => `${esc(x.t)} ${C.money(x.pay)}`).join(", ")}</li>` : ""}</ul>
       ${L.clauses(o).length ? `<ul class="cr-list-plain">${L.clauses(o).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${o.rec ? `<p class="cr-quote">${esc(L.people(car).agent.name)}: "${esc(o.rec)}"</p>` : ""}
+      ${o.counter?para("Revised offer · Signing bonus converted to salary"):i!=null&&o.kind==="fa"&&o.bonus>0&&!car.offers?.some(x=>x.counter)?`<button type="button" class="dg-btn" data-a="counterFA" data-v="${i}">Counter · ${C.money(Math.round(o.salary*1.05))}/year, no bonus</button>`:""}
       ${i != null ? `<button type="button" class="dg-cta" data-a="offer" data-v="${i}">Sign with the ${esc(TM.byId[o.club].name)}</button>` : ""}</li>`;
   }
   const WHY_OUT = { mlb: "The hits stopped coming, and the club needs the roster spot.", aaa: "A quiet year in Triple-A, and the club is moving on.", minors: "The climb has stalled, and the club wants to look at younger players." }; // career.js, releaseCheck
@@ -992,6 +1039,8 @@
         <ul class="cr-parts">${h.parts.map(([n, v, why]) => `<li><span>${esc(n)}<small>${esc(why)}</small></span><b>${v}</b></li>`).join("")}</ul></section>
       <button type="button" class="dg-btn" data-a="share" data-v="retire">Share your career</button>
       ${para("Career odometer · "+car.n+" featured games · "+(car.route?.miles||0).toLocaleString()+" recorded miles · "+Object.keys(car.visits||{}).length+" parks · "+(car.dailyDone||0)+" daily goals")}
+      <button class="dg-btn" type="button" data-a="documentary">Watch your career film</button>
+      ${h.ballot?.length?'<button class="dg-btn" type="button" data-a="ballot">Replay Hall voting year by year</button>':""}
       ${retrospective()}${routeLog()}${legacy()}
       <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-home">${P.stats(car, ui)}</div>
       <button type="button" class="dg-cta" data-a="newCareer">Start a new career</button>` : ""}
@@ -1096,7 +1145,7 @@
     return [];
   }
   function playScene(sc) {
-    if (prefs.scenes === "short" && !BIG.includes(sc.id) && !(sc.id === "cross" && !sc.after)) return sc.after ? sc.after() : render();
+    if (!sc.explicit && prefs.scenes === "short" && !BIG.includes(sc.id) && !(sc.id === "cross" && !sc.after)) return sc.after ? sc.after() : render();
     const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
     scene = { cards, i: 0, historic: sc.id==="mile" && sc.n >= (sc.stat==="hr"?500:3000), after: sc.after, id: sc.id, at: sc.at || (sc.id === "chapter" ? CHAPTER_AT[sc.key] : null), art: sc.art };
     if (sc.id === "mile") { A.board({ big: sc.n.toLocaleString("en-US"), sub: sc.stat === "hr" ? "CAREER HOME RUNS" : "CAREER HITS" }); A.celebrate(true); }
@@ -1178,7 +1227,7 @@
       <div class="cr-bug"><b>DN</b> ${scene.historic ? "Historic milestone" : scene.id === "draft" ? `${car.draft.year} draft · R${car.draft.round} · Pick ${car.draft.pick}` : `Dingers Network · ${car.year}`}<span>${scene.i+1} / ${scene.cards.length}</span></div>
       ${ceremony==="cup" && !A.hasStage ? `<svg viewBox="0 0 100 84" width="96" style="justify-self:center" role="img" aria-label="Championship trophy"><path fill="none" stroke="#ffd979" stroke-width="5" d="M30 14H10Q12 42 40 40M70 14H90Q88 42 60 40"/><path fill="#edb141" d="M22 6H78Q78 43 55 48V61L70 68H30L45 61V48Q22 43 22 6"/><path fill="#fff1ad" d="M30 10H39L44 41Q32 35 30 10M21 72H79V80H21"/></svg>` : ""}${ribbon}${c[1] ? `<p class="cr-scene-kick">${esc(c[1])}</p>` : ""}<h2 class="cr-scene-big" id="crH">${esc(c[2])}</h2><p class="cr-scene-txt">${esc(c[3])}</p>
       <p class="cr-scene-dots" aria-hidden="true">${scene.cards.map((x, i) => `<i class="${i === scene.i ? "is-on" : ""}"></i>`).join("")}</p>
-      ${A.hasStage&&!sandbox&&["draft","promo","call","debut","champ","rings","firstMLBHR","hof","retire","mile"].includes(scene.id)&&(!car.photos||car.photos.length<3)?'<button type="button" class="dg-btn cr-photo" data-a="snapshot">Keep photo in museum</button>':""}
+      ${A.hasStage&&!sandbox&&["draft","promo","call","debut","champ","rings","firstMLBHR","hof","retire","mile"].includes(scene.id)?`<button type="button" class="dg-btn cr-photo" data-a="snapshot">${car.photos?.length>=3?"Review oldest photo":"Keep photo · "+(3-(car.photos?.length||0))+" slots left"}</button>`:""}
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
     // no 3D ballpark behind the cutscene (flat mode, or no WebGL): a drawn scene fills the empty screen instead
     if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind0 = scene.art || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]), kind = car.level === "R" && kind0 === "city" ? "ballpark" : kind0;
@@ -1291,16 +1340,59 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
   document.addEventListener("click", (e) => {
     const b = e.target.closest("#career button"); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v;
+    if(a==="focusGoal"){
+      const old=car.focusGoal;
+      if(!v)delete car.focusGoal;
+      else if(Object.hasOwn(tracks,v)){
+        const step=tracks[v][1], n=car.career[v]||0;
+        car.focusGoal={k:v,n:n+step-n%step};
+      }
+      if(!sandbox&&!save(false))car.focusGoal=old;
+      return render();
+    }
+    if(a==="documentary")return playScene({id:"film",cards:careerFilm(),explicit:true});
+    if(a==="ballot"){
+      const results=car.retired.hof.ballot;
+      return playScene({id:"film",explicit:true,cards:results.map((x,i)=>[
+        x.pct>=75?"celebrate":"locker","Ballot "+(i+1)+" · "+x.y,x.pct+"% of the vote",
+        x.pct>=75?"The phone rings. Welcome to the Hall of Fame.":x.pct<5?"Under 5%. This is the last ballot.":i===results.length-1?"The final vote falls short.":(75-x.pct).toFixed(1)+" points short. Another vote next year."])});
+    }
+    if(a==="counterFA"){
+      const o=car.offers?.[Number(v)];
+      if(o?.kind!=="fa" || car.offers.some(x=>x.counter))return;
+      const old=car.offers;
+      const change=(Math.round(o.salary*1.05)-o.salary)*o.years-o.bonus;
+      if(!confirm("One counter per winter. Exchange the signing bonus for 5% more salary? Total guarantee "+(change===0?"stays the same":(change>0?"increases by ":"drops by ")+C.money(Math.abs(change)))+"."))return;
+      car.offers=old.map(item=>{
+        const revised={...item};
+        if(item===o)Object.assign(revised,{counter:true,salary:Math.round(o.salary*1.05),bonus:0});
+        if(revised.tag==="Most money")delete revised.tag;
+        delete revised.rec;
+        return revised;
+      });
+      const total=item=>item.salary*item.years+(item.bonus||0);
+      const best=car.offers.reduce((a,b)=>total(a)>=total(b)?a:b);
+      best.tag="Most money";
+      if(!sandbox&&!save(false))car.offers=old;
+      return render();
+    }
     if(a==="snapshot" && scene && car && !sandbox){
+      if(car.photos?.length>=3 && !b.dataset.review){
+        const photo=car.photos[0], img=document.createElement("img");
+        if(!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(photo.src))return;
+        img.src=photo.src;img.alt=photo.title;img.style.maxWidth="100%";
+        b.before(img);b.dataset.review="1";b.textContent="Replace "+photo.title+" · "+photo.year;
+        return;
+      }
       const subject=car, card=scene.cards[scene.i];
       b.disabled=true;b.textContent="Capturing…";
       A.photo().then(src=>{
         if(!b.isConnected||car!==subject||scene?.cards[scene.i]!==card)return;
         const album=car.photos||=[];
-        if(!src||!Array.isArray(album)||album.length>=3){b.textContent="Photo unavailable";return;}
-        album.push({src,year:car.year,title:card[2]});
-        if(save(false))b.textContent="Saved · "+album.length+" of 3";
-        else{album.pop();b.textContent="Photo could not be saved";}
+        if(!src||!Array.isArray(album)){b.textContent="Photo unavailable";return;}
+        car.photos=[...album.slice(-2),{src,year:car.year,title:card[2]}];
+        if(save(false))b.textContent="Saved · "+car.photos.length+" of 3";
+        else{car.photos=album;b.textContent="Not saved · Original album kept";}
       });
       return;
     }

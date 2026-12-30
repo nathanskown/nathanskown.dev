@@ -72,6 +72,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
         page.wait_for_selector("#day")
         assert "X" in page.inner_text("#dBox")
+        before_drill=page.evaluate("JSON.stringify([__dg.game.gs,__dg.game.log])")
+        page.click("#pitchReview summary")
+        page.click("#pitchMap button")
+        page.select_option("#labPick",index=0)
+        for attempt in range(3):
+            page.click("#labGo")
+            page.click("#labGo")
+        assert page.is_disabled("#labGo")
+        page.click("#pitchLab form button")
+        assert page.evaluate("JSON.stringify([__dg.game.gs,__dg.game.log])")==before_drill
+        page.click("#pitchReview summary")
+        with page.expect_download() as highlight:
+            page.click("#savePlay")
+        assert highlight.value.suggested_filename=="dingers-highlight.png"
+        assert highlight.value.path().stat().st_size>10000
         page.click("#inningsBox summary")
         assert "Opponent pitching" in page.inner_text("#inningsBox")
         page.click("#inningsBox summary")
@@ -252,6 +267,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).p.look.profile==='broad'")
         assert not page.is_visible("#home")
         assert page.locator(".cr-feed li").count() >= 2
+        page.get_by_text("Pin a career milestone",exact=True).first.click()
+        page.click('button[data-a="focusGoal"][data-v="hr"]')
+        assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).focusGoal.k==='hr'")
+        page.click('button[data-a="focusGoal"]:not([data-v])')
+        assert page.evaluate("!JSON.parse(localStorage['dingers.career.v1']).focusGoal")
         page.click('.cr-route button[data-v="A+"]')
         assert page.locator('[id="crStop-A+"]').is_visible()
         page.click('.cr-route button[data-v="COL"]')

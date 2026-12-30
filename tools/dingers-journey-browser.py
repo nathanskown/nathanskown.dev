@@ -59,6 +59,47 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert page.evaluate('DingersCareerUI.car.summer.pitches===1')
             page.click('[data-a=summerSim]')
             assert page.evaluate('DingersCareerUI.car.summer.results.length===7')
+            # Generate a free-agent winter for an expired contract, revise one deal and reload before signing.
+            page.evaluate("""()=>{
+              const C=DingersCareer,c=DingersCareerUI.car;
+              sessionStorage.beforeWinter=JSON.stringify(c);
+              c.svc=6;c.contract=null;c.summer=null;c.scenes=[];c.pending=[];c.stage="winter";
+              if(DingersCareerLife.winter(c,()=>.55)!=="fa")throw Error("no free agency");
+              localStorage.setItem("dingers.career.v1",JSON.stringify(c));
+            }""")
+            page.reload()
+            page.evaluate("()=>DingersCareerLoad()")
+            page.click("#careerBtn")
+            counter=page.locator("[data-a=counterFA]").first
+            index=int(counter.get_attribute("data-v"))
+            salary=page.evaluate("i=>DingersCareerUI.car.offers[i].salary",index)
+            page.once("dialog",lambda d:d.accept())
+            counter.click()
+            page.reload()
+            page.evaluate("()=>DingersCareerLoad()")
+            page.click("#careerBtn")
+            assert page.locator("[data-a=counterFA]").count()==0
+            revised=page.evaluate("i=>DingersCareerUI.car.offers[i]",index)
+            assert revised["salary"]==round(salary*1.05) and revised["bonus"]==0
+            # Simulate through retirement and verify optional films are read-only.
+            page.evaluate("""()=>{
+              const C=DingersCareer,c=JSON.parse(sessionStorage.beforeWinter);
+              C.autopilot(c,null,{retireAt:38});
+              if(!c.retired)throw Error("retirement fixture failed");
+              localStorage.setItem("dingers.career.v1",JSON.stringify(c));
+            }""")
+            page.reload()
+            page.evaluate("()=>DingersCareerLoad()")
+            page.click("#careerBtn")
+            before=page.evaluate("JSON.stringify(DingersCareerUI.car.retired)")
+            page.click("[data-a=documentary]")
+            page.click("[data-a=sceneNext]")
+            page.click("[data-a=sceneSkip]")
+            if page.is_visible("[data-a=ballot]"):
+                page.click("[data-a=ballot]")
+                assert "vote" in page.inner_text("#crBody")
+                page.click("[data-a=sceneNext]")
+            assert page.evaluate("JSON.stringify(DingersCareerUI.car.retired)")==before
             assert not errors,errors
             print('OK')
         finally:

@@ -180,7 +180,7 @@
     const flip = m.pa ? `Career${car.mlb && car.mlb.pa ? " in the majors" : ""}: ${pct(cs.avg)} AVG · ${m.hr} HR · ${m.rbi} RBI` : "Rookie card";
     return `<figure class="cr-bcard" style="--a:${col};--b:${t.b}"><div class="cr-bc-top"><span class="cr-bc-pos">${p.pos}</span><span class="cr-bc-team">${esc(t.name || "")}</span></div>
       <div class="cr-bc-mid">${car.stage==="retired"?jersey(p.num,p.pos):`<button type="button" class="cr-open-kit" data-a="look" aria-label="Preview uniform and gear">${jersey(p.num,p.pos)}</button>`}<span class="dg-sr">Number ${esc(p.num)}</span></div>
-      <figcaption><b>${esc(p.name)}</b>${p.nick ? `<i>"${esc(p.nick)}"</i>` : ""}<small>${flip}</small></figcaption></figure>
+      <figcaption>${car.merch?`<small>Hometown edition · ${esc(car.merch.year)} · #${esc(car.merch.number)}</small>`:""}<b>${esc(p.name)}</b>${p.nick ? `<i>"${esc(p.nick)}"</i>` : ""}<small>${flip}</small></figcaption></figure>
       <dl class="cr-bio"><div><dt>Bats / Throws</dt><dd>${p.bats === "S" ? "Switch" : p.bats} / ${p.throws}</dd></div><div><dt>Height</dt><dd>${feet(p.height)}, ${ST.BUILDS[p.build].toLowerCase()}</dd></div>
       <div><dt>Hometown</dt><dd>${esc(p.town || "Somewhere")}</dd></div><div><dt>College</dt><dd>${esc(C.COL[car.college].name)}</dd></div>
       <div><dt>Personality</dt><dd>${ST.PERSONALITY[p.personality].name}</dd></div><div><dt>Age</dt><dd>${car.age}</dd></div>
@@ -594,6 +594,7 @@
 
       line(stats.ab ? `${scope}    ${pct(stats.h/stats.ab)} AVG    ${stats.hr} HR    ${stats.rbi} RBI` : "THE JOURNEY BEGINS",1090,46);
       }
+      if(car.merch && kind==="card" && !back)line("HOMETOWN EDITION   /   "+car.merch.year,1154,31,trim);
       line("Build your own career",1210,44,trim);
       line("nathanskown.dev/wip/dingers/?career=1",1268,34);
       return cv;

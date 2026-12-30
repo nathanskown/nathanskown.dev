@@ -369,7 +369,7 @@
       if (!out) { how = "pick"; look = dist > 6 ? go : look; reach = [0, 1.6]; }
       else if (air) {
         const luck = Math.abs(Math.sin(land[0] * 7.13 + land[1] * 3.71) * 999) % 1; // the same ball is always played the same way
-        if (dist > 14 && need > (pl.liner ? fast * 0.95 : 58)) { how = need > fast * 1.3 && bb.h < 60 && who < 7 && luck < 0.3 ? "dive" : "run"; look = go; reach = [0, how === "dive" ? 3.6 : 1.2]; }
+        if (dist > 14 && need > (pl.liner ? fast * 0.95 : 58)) { how = need > fast * 1.3 && bb.h < 60 && who < 7 && luck < (who>=4 && !pl.liner ? .46 : .3) ? "dive" : "run"; look = go; reach = [0, how === "dive" ? 3.6 : 1.2]; }
       } else if (who < 7 && Math.abs(lat) > 9 && need > fast * 0.55) {
         how = lat > 0 ? "fore" : "back"; look = V.norm([go[0] * 0.5 - bu[0] * 0.5, go[1] * 0.5 - bu[1] * 0.5, 0]).slice(0, 2); reach = [how === "fore" ? 1.5 : -1.3, 1.8];
       } else { how = "square"; reach = [0, 1.6]; }
@@ -397,7 +397,7 @@
     let from = who, at = spot, t = grab + (pl.how === "dive" ? 1.55 : 0.55); // off the ground first
     // A deep drive goes through the free infielder. Leave the three
     // covering defenders in place, and send the near outfielder behind him.
-    if(!out && !bb.walkoff && Ll>265 && who>=4 && who<=6){
+    if(!out && !bb.walkoff && Ll>(bags[0]===4?235:265) && who>=4 && who<=6){
       const free=men.find(i=>i<4 && !pl.cover.includes(i));
       if(free!=null){
         const target=STAND[bags[0]], start=this.spotOf(free);

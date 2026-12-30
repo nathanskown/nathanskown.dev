@@ -208,6 +208,13 @@
       s.voteReport=true;
       L.post(c,{who:"@VoteWatch",t:C.teamFor(c,"MLB").full+" · "+c.year+" ballot watch. "+(s.byLevel.MLB.hr||"No")+" homers and "+(s.byLevel.MLB.h||"no")+" hits through game "+day+".",kind:"analyst"});
     }
+    if(day>=88&&day<108&&!s.dealt&&!s.rumorWatch){
+      s.rumorWatch=true;
+      const stance=c.flags.deadline;
+      const protectedDeal=c.contract?.ntc && stance!=="request";
+      const message=protectedDeal?"A no-trade clause keeps the decision in the clubhouse.":stance==="commit"?"The agent says the bags are staying unpacked.":stance==="request"?"The trade request is in. No agreement yet.":"The deadline is approaching. The front office has yet to announce a deal.";
+      L.post(c,{who:"@RosterWire",kind:"analyst",t:c.year+" trade watch · "+c.p.name+" • "+message});
+    }
     if(day>=100&&!s.wire){
       s.wire=true;
       const me=c.league.teams.find(x=>x.club===c.club);
@@ -313,6 +320,13 @@
       const r=c.rivalSeries||={w:0,l:0,hr:0,post:0};
       r[rc.won?"w":"l"]++; r.hr+=rc.line.hr;
       if(g.post) r.post++;
+      const play=rc.pas?.find(p=>!p.sim && (p.walkoff||p.kind==="HR"||p.runs));
+      const previous=r[g.post?"octoberLast":"regularLast"];
+      if(previous?.club===g.opp.id && (rc.walkoff||r.w+r.l<=4||g.post)){
+        L.post(c,{who:"@PressBox",kind:"analyst",t:c.rival.name+" vs. "+c.p.name+" · Last time "+previous.score+" in "+previous.year+". Tonight "+rc.us+"–"+rc.them+". "+(rc.walkoff?"A walk-off for the archive.":rc.line.hr?rc.line.hr+" HR by "+c.p.name+".":"The season series keeps growing.")});
+      }
+      r[g.post?"octoberLast":"regularLast"]={id:c.n,club:g.opp.id,year:c.year,score:rc.us+"–"+rc.them,
+        play:play?.label||play?.banner||""};
       if(g.post||rc.walkoff||r.w+r.l===1){
         const title=g.post?"October rematch":rc.walkoff?"Last word":"Draft class reunion";
         scene(c,"rivalGame"+c.n,title,c.rival.name+" waits by the dugout after the "+rc.us+"–"+rc.them+" finish.",

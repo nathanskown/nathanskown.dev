@@ -53,3 +53,17 @@ assert.equal(d.summer.results.length,7);
 for (const [raw,want] of [["1 hits today","1 hit today"],["21 hits","21 hits"],["No. 1 hits","No. 1 hits"],["0-1 games","0-1 games"],["a 8-3 win","an 8-3 win"],["a 18-year-old","an 18-year-old"],["a 1,800 day","a 1,800 day"]]) assert.equal(C.tidy(raw),want);
 assert.equal(C.money(999700),"$1 million");
 console.log("Passed Career Derby, reload, migration, simulated boxes and Daily isolation",played);
+// A merchandise launch and team dinner each bill the player once.
+{
+  const shop=structuredClone(restored);
+  shop.cash=50000;shop.fans=10;shop.chem=0;
+  assert(C.buy(shop,"eq-merch"));
+  assert(shop.fans>10);
+  assert.equal(shop.merch.number,shop.p.num);
+  assert(!C.buy(shop,"eq-merch"));
+  assert(C.buy(shop,"eq-bus"));
+  assert(shop.chem>0);
+  assert(!C.buy(shop,"eq-bus"));
+  assert.equal(shop.cash,28800);
+  assert.equal(C.migrate(C.importCode(C.exportCode(shop))).merch.year,shop.year);
+}

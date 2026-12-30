@@ -1965,3 +1965,25 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .dg-career.is-look {touch-action:pan-y pinch-zoom}
 .cr-angles button {min-width:0;padding-inline:4px}
 .cr-open-kit {display:block;width:100%;background:none;border:0;padding:0;cursor:pointer}
+
+/* Review tools stay outside the live input surface. */
+#pitchLab{color:#f3f7ff;background:linear-gradient(155deg,#172945,#081225);border:1px solid #51627a;border-radius:18px;width:min(92vw,370px);padding:16px;max-height:92dvh;overflow:auto;margin:auto;text-align:center}
+#pitchLab::backdrop{background:#030814d9}
+#pitchLab svg{display:block;margin:auto;width:100%;height:clamp(120px,32dvh,236px)}
+#pitchLab select,#pitchLab button{width:100%;min-height:44px;margin:4px 0}
+#pitchLab select{background:#102139;color:white;border:1px solid #7685a1;border-radius:8px;padding:8px;font:inherit}
+#labNote{min-height:2.6em;font-variant-numeric:tabular-nums}
+#labAtBat{font-size:var(--fs-sm);min-height:38px;margin-top:4px}
+#pitchLab :focus-visible,#career :focus-visible,#day :focus-visible{outline:3px solid #ffdb7f;outline-offset:2px}
+#sit{border:1px solid #bbc9e34a;box-shadow:0 4px 14px #02081a73,inset 0 1px #ffffff44;font-variant-numeric:tabular-nums}
+#sit .dg-bug-inn{background:linear-gradient(#233249,#081021)!important;color:#ffdc8e}
+#sit .dg-bug-score span{box-shadow:inset 0 2px #ffffff30,inset 0 -5px 10px #0003}
+#career progress{width:100%;accent-color:#ffce66}
+.cr-bcard{position:relative;overflow:hidden}
+.cr-bcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 40%,#b4edff26 47%,#fff7dc54 50%,transparent 58%);transform:translateX(-100%)}
+@media(prefers-reduced-motion:no-preference){
+  .cr-bcard::after{animation:dg-gloss 1.2s .15s both}
+  #crPane,.dg-result:not([hidden]),#pitchLab[open]{animation:dg-pane-in .19s ease-out both}
+}
+@keyframes dg-gloss{to{transform:translateX(100%)}}
+@keyframes dg-pane-in{from{opacity:.3;translate:0 5px}to{opacity:1;translate:0}}

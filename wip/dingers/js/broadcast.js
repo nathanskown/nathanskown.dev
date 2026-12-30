@@ -30,7 +30,7 @@
     else if (plan.base && landed) shot = {name:"follow",base:plan.base};
     else if (plan.tag && elapsed >= plan.land+.22) shot = {name:"tag"};
     else if (!plan.base) {
-      const play = plan.throws.find(t => time>=t.arr-.54 && time<t.arr+.38);
+      const play = plan.throws.find(t => t.to>=1 && t.to<=4 && time>=t.arr-.54 && time<t.arr+.38);
       if (play) shot={name:"bag",base:play.to};
     }
     return {time, shot};

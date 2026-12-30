@@ -540,7 +540,7 @@
 
   /* ---------- film room: the pitch path from the catcher's side, the timing bar and the contact point ---------- */
   function drawFilm(cv, ab, rec, prog) {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1);
+    const r = cv.isConnected ? cv.getBoundingClientRect() : cv, dpr = Math.min(2, root.devicePixelRatio || 1);
     const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

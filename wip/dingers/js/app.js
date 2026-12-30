@@ -1866,7 +1866,8 @@
     if (scr !== "play" || phase !== "idle" || !cur || paused || game.mode === "tutorial" || !SND.on) { seats.next = Math.max(seats.next, now + 2500); return; }
     const ab = cur.ab, late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2, two = /-2$/.test(ab.count), men = (ab.runners || []).some(Boolean);
     if (seats.ab !== ab) { if (!seats.ab || seats.ab.bi !== ab.bi) { if (!ab.top && !cur.derby) setTimeout(() => { if (cur?.ab === ab && phase === "idle") SND.play("announce", ab.bi); }, 350); } seats.ab = ab; seats.since = now; }
-    const beat = Math.floor((stage && !reduceMQ.matches ? stage.time : now / 1000) * 2), up = stage?.shotState?.beats?.[0]?.tense || (now - seats.since > 700 && now - seats.since < 14000 && (ab.top ? two : late && (men || two))); // the clapping dies down if you wait
+    const cadence={ivy:2.3,railyard:1.8,harbor:2.15,canyon:1.95,bay:2.2,mill:1.85,prairie:2.05,lakeside:1.9}[game.sc?.park]||2;
+    const beat = Math.floor((stage && !reduceMQ.matches ? stage.time : now / 1000) * cadence), up = stage?.shotState?.beats?.[0]?.tense || (now - seats.since > 700 && now - seats.since < 14000 && (ab.top ? two : late && (men || two))); // the clapping dies down if you wait
     if (beat !== seats.beat) { seats.beat = beat; if (up) SND.play("clap", late ? 1 : .6); }
     if (now > seats.next) { const n = Math.random() * 12 | 0; seats.next = now + 9000 + Math.random() * 12000; if (!up) SND.play(n % 3 ? "vendor" : "whistle", n); }
   }
@@ -1876,7 +1877,11 @@
   let homePark;
   let nextStill=null;
   function frame(now, manual) {
-    if (!manual) { if (STEP) return; requestAnimationFrame(frame); if (document.hidden) return; }
+    if (!manual) {
+      if (STEP) return;
+      requestAnimationFrame(frame);
+      if (document.hidden || $("pitchLab").open) {frame.last=0;return;}
+    }
     clock = now;
     const scr = app.dataset.screen;
     if(movie && theater.open){
@@ -2178,6 +2183,7 @@
     $("rNote").textContent=[balls.length?`Chased ${chases} of ${balls.length} balls`:"No balls outside yet",
       strikes?`Swung at ${strikes-missed} of ${strikes} strikes`:"No strikes yet"].join(" · ")+(done?". "+tip:"");
     $("nextLbl").textContent=done?"Back to training":"Next pitch";
+    $("labAtBat").hidden=true;
     $("result").hidden=false;
     renderDots();
     film();
@@ -2209,6 +2215,8 @@
     $("filmCap").textContent = i.action === "swing" ? (Math.abs(i.dt) <= S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t, last.ab)) ? `Swing on time (${i.dt > 0 ? "+" : ""}${i.dt} ms)` : `Swing ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"}`) + (r.contact ? " · contact point circled" : "") : "No swing";
     $("filmCap").textContent += " · " + where(last.ab.pitch) + (pa.length > 1 ? " · Numbers show earlier pitches" : "");
     $("nextLbl").textContent = game.mode === "showcase" ? "Home" : isCareer() ? "Continue" : gs.over ? "See the final" : gs.half === "done" ? `On to the ${ordinal(gs.inn + 1)}` : "Next batter";
+    $("labAtBat").hidden=isDerby()||inSummer()||game.mode==="tutorial"||game.mode==="showcase"||last.ab.top===true;
+    $("labAtBat").onclick=()=>pitchLab(pa);
     $("result").hidden = false;
     renderDots();
     countTo($("rPts"), pts, 900);
@@ -2376,6 +2384,27 @@
     const slow=$("reelSlow");
     slow.hidden=reduceMQ.matches;
     slow.setAttribute("aria-pressed","false");
+    let currentPlay=0;
+    $("savePlay").onclick=()=>{
+      // Render the complete selected play offscreen, independent of the replay clock.
+      const {ab,inp,res}=plays[currentPlay];
+      const card=document.createElement("canvas"), ctx=card.getContext("2d");
+      card.width=1080;card.height=1080;
+      ctx.fillStyle="#0a162c";ctx.fillRect(0,0,1080,1080);
+      const line=(s,y,size,color="#fff")=>{
+        ctx.textAlign="center";ctx.fillStyle=color;ctx.font="bold "+size+"px sans-serif";ctx.fillText(s,540,y,980);
+      };
+      line("DINGERS    /    "+ab.inning,100,44,"#ffce64");
+      line(res.label,208,82);
+      const frame=document.createElement("canvas");
+      frame.width=960;frame.height=480;
+      F.drawFilm(frame,ab,{history:[],action:inp.action,dt:inp.dt,touch:inp.touch,res,sitF:inp.action==="swing"?S.winFactor(inp,ab.pitch.t,ab):1},1);
+      ctx.drawImage(frame,60,255,960,480);
+      line([ab.pitch.mph+" mph "+S.PITCHES[ab.pitch.t].name,res.dist&&res.dist+" ft",res.runs&&res.runs+" scored"].filter(Boolean).join("  ·  "),840,48);
+      line("nathanskown.dev/wip/dingers/",990,38,"#ffce64");
+      const link=document.createElement("a");
+      link.download="dingers-highlight.png";link.href=card.toDataURL("image/png");link.click();
+    };
     let selected=null;
     const run=(pick=null)=>{
       selected=pick;
@@ -2390,7 +2419,7 @@
         const index=single?pick:Math.min(plays.length-1,Math.floor(time/duration));
         const {ab,inp,res}=plays[index];
         if(index!==last){
-          last=index;
+          currentPlay=last=index;
           Array.from(tabs.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
           $("reelLabel").textContent=[ab.inning,res.label,res.ev && Math.round(res.ev)+" MPH",res.dist && res.dist+" FT"].filter(Boolean).join(" · ");
         }
@@ -2412,6 +2441,66 @@
     $("reelAgain").onclick=()=>run();
     run();
   }
+  // A read-only copy of a finished pitch. The drill never calls play or saves a result.
+  function pitchLab(entries){
+    const pitches=entries.filter(e=>e.ab?.pitch && !e.ab.top && S.PITCHES[e.ab.pitch.t]);
+    if(!pitches.length)return;
+    const dialog=$("pitchLab"), pick=$("labPick"), go=$("labGo"), note=$("labNote");
+    let frame, release, tries, ab, flight, scores;
+    const wait=()=>{if(frame!=null)cancelAnimationFrame(frame);release=null;};
+    function plot(u){
+      const dot=$("labBall");
+      dot.style.display=u==null?"none":"";
+      if(u==null)return;
+      const p=S.pitchPos(ab,u), scale=1/(1+Math.max(0,p.y-1.2)*.09);
+      const x=130+p.x*scale*43/S.ZONE.hw, y=153-(p.z-S.ZONE.bot)*scale*108/(S.ZONE.top-S.ZONE.bot);
+      dot.setAttribute("cx",Math.max(9,Math.min(251,x)));
+      dot.setAttribute("cy",Math.max(9,Math.min(194,y)));
+      dot.setAttribute("r",3+5*scale);
+    }
+    function select(){
+      wait(); tries=0; scores=[];
+      ab=pitches[pick.selectedIndex].ab;
+      flight=S.flightTime(ab.pitch)*1000;
+      go.disabled=false; go.textContent="Start · 3 tries";
+      note.textContent=where(ab.pitch)+" · "+(S.isStrike(ab.pitch)?"In the zone":"Outside")+" · "+(ab.bh==="L"?"Left-handed batter":"Right-handed batter");
+      plot(1);
+    }
+    function finish(dt){
+      wait(); plot(1); tries++;
+      const input=pitches[pick.selectedIndex].inp;
+      const adjusted=dt==null?null:Math.round((dt-(store.lag||0))*(store.rookie?ROOKIE:1));
+      const timing=adjusted==null?"No swing":S.timingWord(adjusted,matchMedia("(pointer: coarse)").matches,S.winFactor(input,ab.pitch.t,ab));
+      scores.push(timing==="On time");
+      note.textContent=timing+(adjusted==null?"":" · "+Math.abs(adjusted)+" ms "+(adjusted<0?"early":adjusted>0?"late":""))+" · "+scores.filter(Boolean).length+" of "+tries+" on time";
+      go.disabled=tries===3;
+      go.textContent=tries===3?"Drill complete":"Start · "+(3-tries)+" left";
+    }
+    function tick(now){
+      if(!dialog.open||release==null)return;
+      const u=(now-release)/flight;
+      if(now>release+flight+240)return finish(null);
+      if(u>=0)plot(Math.min(1,u));
+      frame=requestAnimationFrame(tick);
+    }
+    go.onclick=()=>{
+      if(release!=null)return finish(performance.now()-release-flight);
+      release=performance.now()+850;
+      note.textContent="Get ready… Swing as the ball reaches the plate.";
+      plot(null); go.textContent="Swing"; frame=requestAnimationFrame(tick);
+    };
+    pick.replaceChildren(...pitches.map(({ab,res},i)=>new Option((i+1)+" · "+S.PITCHES[ab.pitch.t].short+" "+ab.pitch.mph+" mph · "+res.label,i)));
+    pick.selectedIndex=pitches.length-1;
+    function suspend(){
+      if(!document.hidden||release==null)return;
+      wait();plot(1);go.textContent="Resume · "+(3-tries)+" left";
+      note.textContent="Paused · This attempt did not count.";
+    }
+    document.addEventListener("visibilitychange",suspend);
+    pick.onchange=select;
+    dialog.onclose=()=>{wait();document.removeEventListener("visibilitychange",suspend);};
+    select(); dialog.showModal();
+  }
   function pitchReview(log) {
     const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
     const pitches = log.filter(e => e.ab?.pitch && !e.ab.top);
@@ -2421,11 +2510,14 @@
     const swings = pitches.filter(e => e.inp.action === "swing");
     const chases = swings.filter(e => !S.isStrike(e.ab.pitch)).length;
     const dots = pitches.map(({ab,inp,res},i) => {
-      const x = clamp(105+ab.pitch.x*43,8,202), y = clamp(151-ab.pitch.z*108,8,186);
+      const x = clamp(105+ab.pitch.x*43*(ab.bh==="L"?-1:1),8,202), y = clamp(151-ab.pitch.z*108,8,186);
       const col = res.hit ? "#87f7b5" : inp.action === "take" ? "#accfff" : "#ffc763";
       return `<circle cx="${x}" cy="${y}" r="5" fill="${col}" stroke="#101827"><title>${i+1} · ${esc(S.PITCHES[ab.pitch.t]?.name || "Pitch")}</title></circle>`;
     }).join("");
-    $("pitchMap").innerHTML = `<svg viewBox="0 0 210 194" width="210" role="img" aria-label="Pitch locations from the batter’s view"><rect x="62" y="43" width="86" height="108" fill="#ffffff0c" stroke="white"/><path d="M62 79h86M62 115h86M91 43v108M119 43v108" stroke="#ffffff3c"/>${dots}</svg><p>${pitches.length} pitches · ${swings.length} swings · ${chases} outside the zone</p><small>Green hits · Blue takes · Gold other swings</small>`;
+    $("pitchMap").innerHTML = `<svg viewBox="0 0 210 194" width="210" role="img" aria-label="Pitch locations from the batter’s view"><rect x="62" y="43" width="86" height="108" fill="#ffffff0c" stroke="white"/><path d="M62 79h86M62 115h86M91 43v108M119 43v108" stroke="#ffffff3c"/>${dots}</svg><p>${pitches.length} pitches · ${swings.length} swings · ${chases} outside the zone</p><small>Green hits · Blue takes · Gold other swings</small>
+      <p>${swings.length?Math.round(100*chases/swings.length)+"% of swings chased a ball":"No swings"} · ${pitches.filter(e=>e.inp.action==="take"&&S.isStrike(e.ab.pitch)).length} strikes taken</p>
+      <button class="dg-btn" type="button">Practice a pitch</button>`;
+    $("pitchMap").querySelector("button").onclick=()=>pitchLab(pitches);
   }
   function showDay() {
     const go = () => {
