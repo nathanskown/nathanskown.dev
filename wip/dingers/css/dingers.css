@@ -2177,3 +2177,4 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .cr-aimed p {margin:4px 0}
 .cr-aimed progress {width:100%;height:8px;margin:8px 0 4px;accent-color:#ffc75a}
 .cr-aimed:focus {outline:none}
+.cr-bc-photo {display:block;width:min(210px,100%);aspect-ratio:42/46;object-fit:cover;margin:0 auto;border-radius:4px;box-shadow:0 0 0 2px #ffffff30,0 8px 22px #0008}

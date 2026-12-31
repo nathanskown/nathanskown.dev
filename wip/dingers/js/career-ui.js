@@ -577,6 +577,7 @@
       <div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-${tab}">${pane()}</div>`;
     const nav = body().querySelector(".cr-tabs");
     body().append(nav);
+    portraitUp();
     note = "";
   }
   const action=(a,v,label)=>`<button type="button" class="dg-btn" data-a="${a}" data-v="${esc(v)}">${esc(label)}</button>`;
@@ -1062,6 +1063,7 @@
       <button type="button" class="dg-cta" data-a="newCareer">Start a new career</button>` : ""}
       ${tabBar()}
       ${tab === "home" ? "" : `<div class="cr-pane" id="crPane" role="tabpanel" aria-labelledby="crTab-${tab}">${pane()}</div>`}`;
+    portraitUp();
     body().append(body().querySelector(".cr-tabs")); // the tabs sit at the bottom, the same as in a career still being played
   }
 
@@ -1334,6 +1336,21 @@
     const key = [team.id, team.name, pose, JSON.stringify(LK), m ? m.num : now.num].join("|");
     if (photoWas.key !== key) photoWas = { key, pic: A.cardPhoto({ team, name: mask ? "" : lastName((m && m.name) || now.name), num: m ? m.num : now.num, face: LK.face, gear: LK.gear, bats: now.bats, pose }) };
     return photoWas.pic;
+  }
+  // the card on the Player tab carries your photograph too. The page comes up first, with the drawn jersey, and the picture
+  // replaces it a moment later; it's kept until you change your look, your number or your club
+  let onCard = { key: "", url: "" };
+  function portraitUp() {
+    const mid = body().querySelector(".cr-bc-mid"); if (!mid || !A.cardPhoto || !A.hasStage) return;
+    const key = JSON.stringify([car.seed, car.p.look, car.p.num, car.p.bats, car.p.build, car.p.height, car.p.stance, car.club, car.college, car.level, car.age]);
+    const put = () => { const j = mid.querySelector(".ds-jersey"); if (!j || !onCard.url || !mid.isConnected) return; const i = new Image(); i.className = "cr-bc-photo"; i.alt = ""; i.src = onCard.url; j.replaceWith(i); };
+    if (onCard.key === key) return put();
+    setTimeout(() => {
+      if (!mid.isConnected || !mid.offsetParent || view || scene) return;
+      const LK = lookP(car.p), pic = A.cardPhoto({ team: P.lookOf(P.myTeam(car)), name: "", num: car.p.num, face: LK.face, gear: LK.gear, bats: car.p.bats, pose: "face" }); if (!pic) return;
+      const c = document.createElement("canvas"), w = 420, h = 460, k = Math.max(w / pic.width, h / pic.height); c.width = w; c.height = h; c.getContext("2d").drawImage(pic, (w - pic.width * k) / 2, 0, pic.width * k, pic.height * k);
+      onCard = { key, url: c.toDataURL("image/jpeg", 0.86) }; put();
+    }, 260);
   }
   function share(kind, id) {
     const m = kind === "mem" || kind === "stage" ? car.book.find((x) => x.id === id) : null;
