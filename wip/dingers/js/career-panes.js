@@ -522,6 +522,45 @@
   }
 
   /* ---------- shareable cards: an image to download or share, and the same in plain words ---------- */
+  // Use only the frozen numbers on each card. A later promotion must never
+  // put the current batting line on an earlier stop.
+  function timelineCanvas(name, entries) {
+    const cv=document.createElement("canvas");
+    cv.width=1080; cv.height=1350;
+    const g=cv.getContext("2d"), gold="#ffd486", white="#f6f9ff";
+    const sky=g.createLinearGradient(0,0,900,1350);
+    sky.addColorStop(0,"#18385a"); sky.addColorStop(.54,"#0a1a32"); sky.addColorStop(1,"#061123");
+    g.fillStyle=sky; g.fillRect(0,0,1080,1350);
+    const label=(str,x,y,size,color,width)=>{
+      g.fillStyle=color;g.font="800 "+size+"px Arial, sans-serif";
+      g.fillText(str,x,y,width);
+    };
+    g.strokeStyle="#527495";g.lineWidth=3;g.strokeRect(30,30,1020,1290);
+    g.save();g.translate(941,130);g.rotate(Math.PI/4);
+    g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(-47,-47,94,94);
+    g.fillStyle=gold;for(const x of [-47,47])for(const y of [-47,47])g.fillRect(x-10,y-10,20,20);
+    g.restore();
+    label("D I N G E R S    /    CAREER",76,105,36,gold,760);
+    label(name,73,211,84,white,920);
+    const step=Math.min(232,916/entries.length);
+    const start=278+(916-step*entries.length)/2;
+    const rail=145;
+    g.fillStyle="#5e809b";g.fillRect(rail-2,start+52,4,step*(entries.length-1));
+    entries.forEach(({year,title,scope,h,hr,rbi},i)=>{
+      const y=start+i*step;
+      g.fillStyle="#102945";g.fillRect(239,y,763,step-16);
+      g.fillStyle="#071b31";g.fillRect(58,y+27,169,64);
+      label(year,87,y+75,48,gold,130);
+      g.save();g.translate(rail,y+119);g.rotate(Math.PI/4);g.fillStyle=gold;g.fillRect(-12,-12,24,24);g.restore();
+      label(title,268,y+61,46,white,700);
+      label(scope.toUpperCase()+" TOTALS",268,y+103,28,"#97c5e7",700);
+      label(h+" H     "+hr+" HR     "+rbi+" RBI",268,y+149,39,gold,700);
+    });
+    label("Start your career",76,1270,36,white,360);
+    label("nathanskown.dev/wip/dingers/",481,1270,35,gold,520);
+    return cv;
+  }
+
   function shareText(car, kind, m) {
     if (kind === "stage") return `${m.name} · #${m.num} · ${m.title} · ${m.y} · ${m.team}`;
 
@@ -632,5 +671,5 @@
   }
 
   R.bind({ fold, meter });
-  self.DingersCareerPanes = { readNotes, route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, shareText, shareCanvas };
+  self.DingersCareerPanes = { readNotes, route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, timelineCanvas, shareText, shareCanvas };
 })();

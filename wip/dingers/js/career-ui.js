@@ -481,11 +481,16 @@
   function focusGoal(){
     const pin=car.focusGoal, stat=pin&&Object.hasOwn(tracks,pin.k)&&tracks[pin.k];
     if(!stat)return fold("Pin a career milestone",Object.entries(tracks).map(([k,[name,step]])=>
-      `<button class="dg-btn" data-a="focusGoal" data-v="${k}">Next ${step-(car.career[k]||0)%step} ${name}</button>`).join(""));
+      `<button class="dg-btn" data-a="focusGoal" data-v="${k}">Aim for ${(car.career[k]||0)+step-(car.career[k]||0)%step} ${name}</button>`).join(""));
     const v=car.career[pin.k]||0, left=Math.max(0,pin.n-v);
-    return `<section class="cr-box"><h3 class="cr-h3">${pin.n} career ${stat[0]} · ${left?left+" to go":"Reached"}</h3>
-      <progress aria-label="Career milestone" max="${pin.n}" value="${Math.min(pin.n,v)}"></progress>
-      <p>${v} so far across all levels</p><button class="dg-btn" data-a="focusGoal">${left?"Unpin":"Choose another goal"}</button></section>`;
+    const start=Number.isSafeInteger(pin.start)&&pin.start>=0&&pin.start<pin.n ? pin.start : Math.max(0,pin.n-stat[1]);
+    const span=pin.n-start, gained=Math.min(span,Math.max(0,v-start));
+    const next=v+stat[1]-v%stat[1];
+    return `<section class="cr-box cr-pinned"><h3 class="cr-h3">${pin.n} career ${stat[0]} · ${left?left+" to go":"Reached"}</h3>
+      <progress aria-label="Career milestone" max="${span}" value="${gained}" aria-valuetext="${gained} of ${span} toward ${pin.n} ${stat[0]}"></progress>
+      <p>${v} so far across all levels</p>
+      ${left?"":`<button class="dg-btn" data-a="focusGoal" data-v="${pin.k}">Aim for ${next} ${stat[0]}</button>`}
+      <button class="dg-btn" data-a="focusGoal">${left?"Unpin":"Choose another goal"}</button></section>`;
   }
   function rematchNote(g){
     if(!g?.opp?.mlb || g.opp.id!==car.rival?.club)return "";
@@ -606,8 +611,8 @@
       const m=C.tally(c).line,best=c.seasons.filter(x=>x.level!=="COL").map(x=>(c.debut?x.byLevel?.MLB:x.stats)?.hr||0);
       return para(i+" · "+c.p.name+" · "+(m.ab>=130?C.f3(C.slash(m).avg):"Under 130 AB")+" · "+m.hr+" HR · "+(c.titles||0)+" titles · "+C.money(c.salaryTotal||0)+" recorded salary · "+Math.max(0,...best)+" best season HR · "+(c.book.find(x=>x.id==="debut")?.n??"—")+" games to debut · Hall "+L.hof(c).score);
     }).join(""))+fold("Season honors",cAwards())+
-      fold("Share up to five years",para("Choose one snapshot per year. Only the name, year, card title, stats and game link are included.")+
-      car.book.map((m,i)=>m.card?`<label style="display:flex;align-items:center;min-height:44px"><input type="checkbox" name="timeline" value="${i}"> ${esc(m.y+" · "+m.title)}</label>`:"").join("")+action("timeline","","Preview timeline")+`<p role="status" id="timeMsg"></p>`);
+      fold("Share up to five years",para("Pick up to five years. Choosing another card from the same year replaces your pick. You can hide your name before sharing.")+
+      car.book.map((m,i)=>m.card?`<label style="display:flex;align-items:center;min-height:44px"><input type="checkbox" name="timeline" value="${i}"> ${esc(m.y+" · "+m.title)}</label>`:"").join("")+action("timeline","","Preview timeline")+`<p role="status" id="timeMsg">0 of 5 years selected</p>`);
   }
   function cAwards(){
     const awards=car.awards.concat(ST.TROPHIES.filter(([id])=>car.trophies[id]).map(([id,name])=>({y:car.trophies[id].y,name})));
@@ -1280,22 +1285,31 @@
   /* ---------- sharing: an image card, with the plain words as a fallback ---------- */
   function renderShare() {
     const s = shareView;
-    body().innerHTML = `${head("Share", s.kind === "mem" && s.m ? s.m.title : "Your card")}
-      <label for="crEdition" class="cr-lbl">Choose a card</label>
+    body().innerHTML = `${head("Share", s.kind==="timeline" ? "Career timeline" : s.kind === "mem" && s.m ? s.m.title : "Your card")}
+      ${s.kind==="timeline" ? '<button type="button" class="dg-btn" data-a="editTimeline">Edit years</button>' : `<label for="crEdition" class="cr-lbl">Choose a card</label>
       <select class="cr-sel" id="crEdition"><option value="">Current player</option>${car.retired ? `<option value="retired" ${s.kind==="retire"?"selected":""}>Career summary</option>` : ""}
-      ${car.book.slice().reverse().map(m=>`<option value="${esc(m.id)}" ${m.id===s.m?.id ? "selected":""}>${m.y} · ${esc(m.title)}${m.card ? "" : " · Story"}</option>`).join("")}</select>
+      ${car.book.slice().reverse().map(m=>`<option value="${esc(m.id)}" ${m.id===s.m?.id ? "selected":""}>${m.y} · ${esc(m.title)}${m.card ? "" : " · Story"}</option>`).join("")}</select>`}
       <div class="cr-grid2"><button type="button" class="dg-btn" data-a="maskCard" aria-pressed="${!!s.mask}">${s.mask?"Show name":"Hide name & hometown"}</button>
       ${["stage","card"].includes(s.kind)?`<button type="button" class="dg-btn" data-a="flipCard">${s.back?"Show jersey":"Show stats"}</button>`:""}</div>
       ${s.url ? `<img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">` : ""}
       <p class="cr-note">${esc(s.text)}</p>
       ${navigator.share ? `<button type="button" class="dg-cta" data-a="shareGo">Share</button>` : ""}
-      ${s.url ? `<a class="dg-btn cr-dl" href="${s.url}" download="dingers-career.png">Download the image</a>` : ""}
+      ${s.url ? `<a class="dg-btn cr-dl" href="${s.url}" download="${s.kind==="timeline"?"dingers-timeline":"dingers-career"}.png">Download the image</a>` : ""}
       <button type="button" class="dg-btn" data-a="shareCopy">Copy text &amp; game link</button><p class="cr-note" id="crShareMsg" role="status"></p>
       <button type="button" class="dg-btn" data-a="shareDone">Done</button>`;
   }
   function shareTimeline(){
     const {rows,mask}=shareView;
-    shareView.text=(mask?"Dingers player":car.p.name)+" · Dingers\n"+rows.map(m=>m.y+" · "+(mask?m.card.scope:m.title)+" · "+m.card.h+" H · "+m.card.hr+" HR").join("\n")+"\nhttps://nathanskown.dev/wip/dingers/?career=1";
+    const name=mask?"Dingers player":car.p.name;
+    const entries=rows.map(m=>{
+      const {scope="Career",h,hr,rbi}=m.card;
+      return {year:m.y,title:mask?(C.LV[m.level]?.name || "Career snapshot"):m.title,scope,h,hr,rbi};
+    });
+    shareView.text=name+" · Dingers\n"+entries.map(e=>e.year+" · "+e.title+" · "+e.scope+" totals · "+e.h+" H · "+e.hr+" HR · "+e.rbi+" RBI").join("\n")+"\nhttps://nathanskown.dev/wip/dingers/?career=1";
+    // Never retain the unmasked file if drawing a replacement fails.
+    shareView.url=""; delete shareView.file;
+    try { shareView.url=P.timelineCanvas(name,entries).toDataURL("image/png"); } catch {}
+    attachCard(shareView,"dingers-timeline.png");
     render();
   }
   function share(kind, id) {
@@ -1311,11 +1325,15 @@
 ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     const text=P.shareText(player,kind,edition)+summary+"\nStart your own career https://nathanskown.dev/wip/dingers/?career=1";
     const current = shareView = { kind, m, url, text, mask, back };
+    attachCard(current,"dingers-career.png");
+    render();
+  }
+  function attachCard(current,filename) {
+    const {url}=current;
     if (url && navigator.share && navigator.canShare) {
       const bytes=Uint8Array.from(atob(url.split(",")[1]),ch=>ch.charCodeAt(0));
-      current.file = new File([bytes],"dingers-career.png",{type:"image/png"});
+      current.file = new File([bytes],filename,{type:"image/png"});
     }
-    render();
   }
 
   /* ---------- the preview tools' sandbox ---------- */
@@ -1347,10 +1365,16 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       if(!v)delete car.focusGoal;
       else if(Object.hasOwn(tracks,v)){
         const step=tracks[v][1], n=car.career[v]||0;
-        car.focusGoal={k:v,n:n+step-n%step};
+        car.focusGoal={k:v,start:n,n:n+step-n%step};
       }
       if(!sandbox&&!save(false))car.focusGoal=old;
-      return render();
+      const y=body().scrollTop;
+      render();
+      body().scrollTop=y;
+      const target=body().querySelector(".cr-pinned button") || body().querySelector('[data-a="focusGoal"]')?.closest("details")?.querySelector("summary");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"nearest"});
+      return;
     }
     if(a==="documentary")return playScene({id:"film",cards:careerFilm(),explicit:true});
     if(a==="ballot"){
@@ -1497,10 +1521,21 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     if (a === "hub") { view = car.game ? "hub" : null; tab = "home"; return render(); }
     if(a==="summerBat"){const live=C.J.pitch(car);save();return play(live);}
     if(a==="summerSim"){C.J.settle(car,true);save();return render();}
+    if(a==="editTimeline"){
+      const {rows,mask}=shareView;
+      shareView=null;render();
+      const preview=body().querySelector('[data-a="timeline"]');
+      preview.dataset.mask=String(mask);
+      preview.closest("details").open=true;
+      for(const el of body().querySelectorAll('input[name="timeline"]')) el.checked=rows.includes(car.book[el.value]);
+      $("timeMsg").textContent=rows.length+" of 5 years selected";
+      preview.focus();
+      return;
+    }
     if(a==="timeline"){
       const rows=Array.from(body().querySelectorAll('input[name="timeline"]:checked'),el=>car.book[el.value]).sort((x,y)=>x.y-y.y);
       if(!rows.length||rows.length>5||new Set(rows.map(x=>x.y)).size!==rows.length){$("timeMsg").textContent="Pick one to five cards from different years.";return;}
-      shareView={kind:"timeline",rows,mask:false};
+      shareView={kind:"timeline",rows,mask:b.dataset.mask==="true"};
       return shareTimeline();
 
     }
@@ -1792,6 +1827,14 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
   addEventListener("online", () => Sync.sync());
 
   document.addEventListener("change", (e) => {
+    if(e.target.matches('input[name="timeline"]') && body().contains(e.target)){
+      const el=e.target, picks=Array.from(body().querySelectorAll('input[name="timeline"]:checked'));
+      const other=picks.find(p=>p!==el && car.book[p.value].y===car.book[el.value].y);
+      if(el.checked && other) other.checked=false;
+      else if(picks.length>5){ el.checked=false; $("timeMsg").textContent="Five years selected. Uncheck a year to add another."; return; }
+      $("timeMsg").textContent=picks.filter(p=>p.checked).length+" of 5 years selected";
+      return;
+    }
     if(e.target.id==="statYear" || e.target.id==="statLevel" || e.target.id==="statSource"){
       const id=e.target.id, y=body().scrollTop;
       ui[id]=e.target.value;

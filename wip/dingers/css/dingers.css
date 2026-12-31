@@ -2098,3 +2098,4 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .dg-runlog strong { margin-left:auto; color:var(--gold); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .dg-drive select {display:block;width:100%;min-height:44px;min-width:0;margin-bottom:10px;padding:6px 9px;background:#132844;border:1px solid #597596;border-radius:7px;color:var(--ink);font:inherit;font-size:16px}
 .dg-drive button[hidden] {display:none}
+.cr-pinned progress {display:block;width:100%;height:12px;accent-color:var(--gold)}

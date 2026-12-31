@@ -280,6 +280,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.get_by_text("Pin a career milestone",exact=True).first.click()
         page.click('button[data-a="focusGoal"][data-v="hr"]')
         assert page.evaluate("JSON.parse(localStorage['dingers.career.v1']).focusGoal.k==='hr'")
+        assert page.locator(".cr-pinned progress").evaluate("el=>el.value===0 && el.max===10")
         page.click('button[data-a="focusGoal"]:not([data-v])')
         assert page.evaluate("!JSON.parse(localStorage['dingers.career.v1']).focusGoal")
         page.click('.cr-route button[data-v="A+"]')
@@ -326,6 +327,20 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.evaluate("CanvasRenderingContext2D.prototype.fillText=originalText; true")
         career("maskCard")
         assert "Alex River" in page.get_attribute(".cr-share-img","alt")
+        career("shareDone")
+        page.click("#crTab-more")
+        page.get_by_text("Share up to five years",exact=True).click()
+        page.locator('input[name="timeline"]').first.check()
+        career("timeline")
+        assert page.locator(".cr-dl").get_attribute("download")=="dingers-timeline.png"
+        original=page.get_attribute(".cr-share-img","src")
+        career("maskCard")
+        assert page.get_attribute(".cr-share-img","src")!=original
+        assert "Alex River" not in page.inner_text("#crBody")
+        career("editTimeline")
+        assert page.locator('input[name="timeline"]:checked').count()==1
+        career("timeline")
+        assert "Dingers player" in page.inner_text("#crBody")
         career("shareDone")
         page.click("#crTab-player")
         page.click(".cr-open-kit")
