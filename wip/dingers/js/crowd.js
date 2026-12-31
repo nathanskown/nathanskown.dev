@@ -76,7 +76,7 @@
     // colours
     vec3 col=vec3(.03);
     float pA=fanClub(pocket);
-    vec3 shirt=fanShirt(c,pocket,uTA,uTB); if(vendor) shirt=vec3(.86,.62,.05); vec3 club=home?uTA:uOpp; if(mate) shirt=home?vec3(.66,.65,.62):vec3(.34,.35,.37);
+    vec3 shirt=fanShirt(c,pocket,fanSide(c,uTA,uOpp),uTB); if(vendor) shirt=vec3(.86,.62,.05); vec3 club=home?uTA:uOpp; if(mate) shirt=home?vec3(.66,.65,.62):vec3(.34,.35,.37);
     vec3 skin=fanSkin(c)*.88, hair=h4<.45?uTA*.8:h4<.7?vec3(.035,.025,.02):h4<.85?vec3(.2,.11,.05):uTB*.7;
     bool cap=h3>.62||extra; if(mate) hair=club*1.1+.01; if(!cap) hair=h4<.5?vec3(.03,.022,.018):h4<.75?vec3(.12,.06,.03):h4<.9?vec3(.36,.22,.09):vec3(.3,.29,.28);
     if(part==0){ col=mix(vec3(.018,.025,.05),uTA*.26,.38)*(.9+.3*h3)*1.5; }

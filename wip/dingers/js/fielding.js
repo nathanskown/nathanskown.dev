@@ -174,7 +174,8 @@
           if (held?.rs && !held.rs.gone && held.rs.d < 6 && (pl.air && !outAt(base) || !pl.throws.some((t) => t.to === base))) goal = [BAG[base][0] + (goal[0] - BAG[base][0]) * .8 - (goal[1] - BAG[base][1]) * 1.1, BAG[base][1] + (goal[1] - BAG[base][1]) * .8 + (goal[0] - BAG[base][0]) * 1.1]; } else goal = st0.at;
       } else if(pl?.backup?.who===i && T>REACT){
         goal=pl.backup.at;
-      } else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps
+      } else if (pl?.hr && (i < 4 || i === 7) && T > 1.3) goal = st0.at; // over the wall: there is nothing to back up
+      else if (pl && ball && T > REACT + 0.15 && i < 7) { // back up the play a few steps
         const d = [ball[0] - home[0], ball[1] - home[1]], L = Math.hypot(d[0], d[1]), step = Math.min(L * 0.15, 18);
         goal = L > 1 ? [home[0] + (d[0] / L) * step, home[1] + (d[1] / L) * step] : home; speed = 12;
       } else if (pl) goal = i < 7 ? st0.at : home;
@@ -251,6 +252,10 @@
       }
       if (run1 > 0) { const c = Math.cos(st0.yaw), s = Math.sin(st0.yaw), bx = -pl.bu[0], bz = pl.bu[1], back = (bx * c - bz * s) * (p.mirror ? -1 : 1); // which shoulder the ball comes over
         q = lerpPose(q, Object.assign({}, q, { gHand: pl.liner ? [0.5, 3.3, 2] : [0.5 + 0.35 * back, 6.05, 1.2], head: clamp(back, -1, 1) * 0.75, nod: pl.liner ? 0 : -0.35, lean: q.lean * 0.7 }), run1); }
+      if (pl?.hr && !reset && !pose && st0.vk < .3 && (i < 4 || i > 6)) { // a homer: nobody in the infield has a play, and it shows
+        const gone = pl.tc || 2, know = i === 7 ? .85 : .7 + .13 * i, k = sm((T - know) / .5) * (1 - clamp(st0.vk * 3, 0, 1));
+        if (k > 0) q = lerpPose(q, root.DingersMotion.gaveItUp(i === 7 ? "arm" : i === 8 ? "catcher" : "field", T, gone, i === 7 ? Math.abs((bb?.to.x | 0) + (bb?.to.y | 0)) % 4 : i % 3), k);
+      }
       if(pl && !reset) fieldAction(q,pl,i,T,base,st0);
       const rest=reset && elapsed>=0 ? settle(this,p,i,st.reducedMotion?9:elapsed,st.reducedMotion?0:st.outs,routine) : null;
       if (rest) q=rest;

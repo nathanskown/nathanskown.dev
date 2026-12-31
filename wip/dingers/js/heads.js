@@ -41,13 +41,14 @@
 
   /* ---------- the skull ---------- */
   const Y = [-1, -0.9, -0.75, -0.58, -0.42, -0.2, 0.05, 0.3, 0.55, 0.8, 1];
-  const wide = curve(Y, [0.28, 0.44, 0.63, 0.8, 0.885, 0.93, 0.965, 1, 1.03, 1.02, 0.95]);          // half width
-  const ahead = curve(Y, [0.7, 0.98, 1.04, 0.985, 0.93, 0.89, 0.9, 0.98, 1.0, 0.99, 0.95]);        // the front of the face
+  const wide = curve(Y, [0.2, 0.33, 0.515, 0.695, 0.805, 0.892, 0.955, 1, 1.03, 1.02, 0.95]);          // half width
+  const ahead = curve(Y, [0.56, 0.87, 0.985, 0.965, 0.925, 0.89, 0.9, 0.98, 1.0, 0.99, 0.95]);        // the front of the face
   const behind = curve(Y, [0.02, 0.1, 0.34, 0.62, 0.8, 0.94, 1.02, 1.06, 1.08, 1.03, 0.95]);       // the back of the skull, tucked in over the neck
   function skull(x, y, z) {
     const c = Math.sqrt(Math.max(0, 1 - y * y)), l = c || 1e-6, a = clamp(x / l, -1, 1), b = clamp(z / l, -1, 1), r = Math.pow(c, 0.62);
     const px = Math.sign(a) * Math.pow(Math.abs(a), 0.92) * wide(y) * r, pz = Math.sign(b) * Math.pow(Math.abs(b), 0.94) * (b > 0 ? ahead(y) : behind(y)) * r;
-    return [px, y < -0.62 ? -0.62 + (y + 0.62) * 0.92 : y > 0.6 ? 0.6 + (y - 0.6) * 0.72 : y, pz]; // everyone wears a cap: the crown stays under it
+    const jaw = 0.25 * sstep(0.62, -0.35, b) * sstep(-0.42, -0.8, y); // the jaw climbs from the chin to a corner below the ear
+    return [px, jaw + (y < -0.62 ? -0.62 + (y + 0.62) * 0.92 : y > 0.6 ? 0.6 + (y - 0.6) * 0.72 : y), pz]; // everyone wears a cap: the crown stays under it
   }
   /* ---------- the features, in directions ---------- */
   const EYE = [0.37, 0.06], MOUTH = -0.43;
@@ -109,7 +110,7 @@
     const F = spread(cols, -Math.PI, Math.PI, (a) => 1 + (fine ? 2.6 : 1.2) * hump(a, 0, 0.85));
     const g = grid(cols, rows, (u, v) => {
       const t = T[Math.round(v * rows)], a = F[Math.round(u * cols)], y = Math.sin(t), c = Math.cos(t), x = Math.sin(a) * c, z = Math.cos(a) * c;
-      const q = skull(x, y, z), s = features(x, y, z, q, e), under = 1 - 0.32 * sstep(-0.6, -0.86, y);
+      const q = skull(x, y, z), s = features(x, y, z, q, e), under = 1 - 0.36 * sstep(-0.6, -0.86, y) - 0.1 * sstep(-0.5, -0.7, y) * sstep(0.6, 0, z);
       const th = Math.acos(clamp(z, -1, 1)), d = Math.hypot(x, y), r = Math.min(th / FACE_TH, 1);
       return [q[0], q[1], q[2], Array.isArray(s) ? s : (s ?? 1) * under, 0.5 + (d > 1e-6 ? x / d : 0) * r * 0.5, 0.5 + (d > 1e-6 ? y / d : -1) * r * 0.5];
     });
@@ -163,12 +164,12 @@
   // the neck, from under the collar to under the jaw: x across, y up (0 to 1), z ahead. Two cords run from behind the ears to the
   // notch of the collarbone, and the shoulders' muscle spreads it at the back
   function neckGeo() {
-    return grid(40, 18, (u, v) => {
-      const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), y = v * 1.12 - 0.08, foot = 1 - sstep(0, 0.45, y);
-      let r = 0.98 + 0.42 * foot * (0.45 + 0.55 * Math.abs(sa)) + 0.1 * foot * Math.max(0, -ca) + 0.05 * sstep(0.7, 1.05, y);
+    return grid(40, 24, (u, v) => { // it runs on up inside the skull, so no turn of the head ever shows its end
+      const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), y = v * 1.52 - 0.08, foot = 1 - sstep(0, 0.45, y);
+      let r = 0.98 + 0.42 * foot * (0.45 + 0.55 * Math.abs(sa)) + 0.1 * foot * Math.max(0, -ca) + 0.05 * sstep(0.7, 1.05, y) - 0.5 * sstep(1.12, 1.46, y);
       const cord = 0.12 + 1.35 * clamp(y, 0, 1), aa = Math.abs(Math.atan2(sa, ca));
       r += 0.075 * hump(aa, cord, 0.2) * sstep(-0.05, 0.12, y) - 0.05 * hump(aa, 0, 0.16) * hump(y, 0.1, 0.16) + 0.04 * hump(aa, 0, 0.17) * hump(y, 0.5, 0.12);
-      return [sa * r, y, ca * r * 0.96, 1 - 0.3 * sstep(0.62, 1, y) * Math.max(0, ca) - 0.12 * hump(aa, 0, 0.14) * hump(y, 0.08, 0.14)];
+      return [sa * r, y, ca * r * 0.96, 1 - 0.3 * sstep(0.62, 1, y) * Math.max(0, ca) - 0.16 * sstep(0.8, 1.1, y) - 0.12 * hump(aa, 0, 0.14) * hump(y, 0.08, 0.14)];
     });
   }
 

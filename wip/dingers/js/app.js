@@ -552,6 +552,15 @@
   // a short whole game: you pitch the top of each inning, then bat in the bottom, three times over (or only bat). Your record
   // is kept on this device, and so is the road trip: win in all eight parks, in any order
   const innRec = () => Object.assign({ w: 0, l: 0, parks: {}, trip: [], trips: 0 }, store.inn);
+  // the evening this game is played on (evening.js): the same one every time the same game is opened
+  function tonight(pk, venue) {
+    const E = self.DingersEvening; if (!E) return "night";
+    const car = venue?.car, key = car ? [car.seed, car.year, car.season?.played || 0, venue.venueStyle].join("|") : (scr === "play" || scr === "day") && game ? game.key + "|" + pk : "home|" + pk;
+    if (tonight.key === key) return tonight.look;
+    tonight.key = key;
+    const span = car?.season?.feat || 0, far = span ? (car.season?.played || 0) / span : 0;
+    return tonight.look = E.pick(key, pk, { october: /october|final/.test(venue?.venueStyle || ""), month: car && span ? 4 + Math.min(5, Math.floor(far * 6)) : 0 });
+  }
   const nextStop = () => { const t = innRec().trip; return (S.parks.PARKS.find((p) => !t.includes(p.id)) || S.parks.PARKS[0]).id; };
   function countInnings(won) {
     sync(); // another tab may have finished a game since
@@ -1939,7 +1948,7 @@
       const venue = scr === "career" || (scr === "play" && isCareer()) ? self.DingersCareerUI : null;
       const pk = (scr === "play" || scr === "day") && game ? game.sc.park : venue?.venuePark || homePark;
       if (scr === "day" && game?.gs?.end === "win" && !reduceMQ.matches) st.excite = .75; // the crowd stays up after a win
-      if (stage) stage.setPark(pk, venue?.venueLevel, venue?.venueStyle); else if (field) { field.setPark(pk, venue?.venueLevel, venue?.venueStyle, scr === "play" && isCareer() ? game.sc.atmos?.crowd : null); if (homeField) homeField.setPark(homePark); }
+      if (stage) stage.setPark(pk, venue?.venueLevel, venue?.venueStyle, tonight(pk, venue)); else if (field) { field.setPark(pk, venue?.venueLevel, venue?.venueStyle, scr === "play" && isCareer() ? game.sc.atmos?.crowd : null); if (homeField) homeField.setPark(homePark); }
     }
     const v = viewRect();
     const mainRect = scr==="play" ? $("main").getBoundingClientRect() : null;

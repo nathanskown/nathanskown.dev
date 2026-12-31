@@ -158,6 +158,8 @@
     // Small groups in matching tops break up long bands of seats.
     float groupTone=h21(floor(c/vec2(3.,2.))+4.8);
     return mix(s,A*.95+.02,.24*step(.76,groupTone))*(.53+.49*b+.26*groupTone); }
+  // whose colours a fan came in: most of the park is the home club's, with a block or two of visitors and a few scattered about
+  vec3 fanSide(vec2 c, vec3 A, vec3 opp){ float sec=floor(c.x/18.), v=step(h21(vec2(sec*1.7,floor(c.y/14.)*3.1)+5.3),.085)*step(c.y,41.); return mix(A,opp*1.1+.02,step(h21(c+37.9),.045+.74*v)); }
   vec3 fanSkin(vec2 c){ return mix(vec3(.24,.115,.06),vec3(.82,.54,.4),h21(c+11.)); }
   float h31(vec3 p){p=fract(p*0.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -174,7 +176,8 @@
   const FS_LIT = `#version 300 es
   precision highp float; precision highp sampler2DShadow;
   in vec3 vW, vN, vC, vL; in vec2 vU; in vec4 vS;
-  uniform vec3 uHorizon;
+  uniform vec3 uTC; uniform vec3 uHorizon;
+  uniform vec4 uEve; // the evening (evening.js): low sun, deep blue, how many stars, more or less cloud
   uniform vec3 uColor, uEmis, uCam, uL1D, uL1C, uL2D, uL2C, uSky, uGnd, uFog, uTA, uTB;
   uniform float uWeather, uEco, uMow, uWear, uDay; uniform vec2 uFan; // uFan: how big a fan is on screen (over distance), and the size from which real ones sit here (crowd.js)
   uniform vec4 uP, uP2; uniform float uSpec, uShin, uFogD, uTime, uOut, uExcite, uAttendance, uAlphaTest, uWall[5]; uniform vec3 uFoul;
@@ -428,7 +431,7 @@
   vec3 speck(vec2 u, vec2 cs, float pocket, vec2 fw){
     vec2 g=u/cs; g.x+=.5*mod(floor(g.y),2.); vec2 ci=floor(g), aa=clamp(fw/cs,.02,.45); vec2 c=floor((ci+vec2(.5-.5*mod(ci.y,2.),.5))*cs);
     float k=h21(c+53.7), k2=h21(c+71.3); vec2 q=g-ci-vec2(.5+(k-.5)*.22,.03+(k2-.5)*.16);
-    vec3 shirt=fanShirt(c,pocket,uTA,uTB)*(.62+.8*k2), skin=fanSkin(c)*1.25, hair=k<.45?vec3(.03,.026,.028):k<.75?uTA*.8+.01:vec3(.16,.1,.06);
+    vec3 shirt=fanShirt(c,pocket,fanSide(c,uTA,uTC),uTB)*(.62+.8*k2), skin=fanSkin(c)*1.25, hair=k<.45?vec3(.03,.026,.028):k<.75?uTA*.8+.01:vec3(.16,.1,.06);
     float body=smoothstep(.43+aa.x*.5,.43-aa.x*.5,abs(q.x))*smoothstep(.56+aa.y*.5,.56-aa.y*.5,q.y);
     vec2 h=(q-vec2(0.,.7))/vec2(.23,.25); float head=smoothstep(1.+max(aa.x,aa.y)*2.,1.-max(aa.x,aa.y)*2.,length(h));
     vec3 col=mix(shirtAvg()*.16,shirt*mix(.45,1.15,smoothstep(-.05,.5,q.y)),body);
@@ -438,7 +441,7 @@
     if(h21(c)>occ) return vec4(0.);
     float h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7), h5=h21(c+43.3), h6=h21(c+61.9), t=uTime*(.5+h3*.8)+h2*40.;
     q.x-=(h5-.5)*.26+sin(t)*.018; q.y-=(h6-.5)*.16+up*.24+sin(t*1.7)*.008*(1.+uExcite*3.); q/=.93+.17*h4;
-    vec3 shirt=fanShirt(c,pocket,uTA,uTB), skin=fanSkin(c), hair=h4<.4?vec3(.035,.026,.022):h4<.62?vec3(.13,.07,.035):h4<.74?vec3(.34,.22,.1):h4<.8?vec3(.34,.33,.32):h4<.93?uTA*.9+.01:uTB*.7;
+    vec3 shirt=fanShirt(c,pocket,fanSide(c,uTA,uTC),uTB), skin=fanSkin(c), hair=h4<.4?vec3(.035,.026,.022):h4<.62?vec3(.13,.07,.035):h4<.74?vec3(.34,.22,.1):h4<.8?vec3(.34,.33,.32):h4<.93?uTA*.9+.01:uTB*.7;
     // shoulders that slope to the neck, wider than the seat's half so neighbours touch
     float w=.47*sqrt(clamp(1.-pow(max(q.y-.16,0.)/.44,2.4),0.,1.)), body=smoothstep(aa,-aa,abs(q.x)-w)*smoothstep(.6+aa,.6-aa,q.y)*step(-.3,q.y);
     float side=clamp(abs(q.x)/.47,0.,1.); vec3 col=shirt*(1.12-.62*side*side)*mix(.3,1.1,smoothstep(-.12,.5,q.y));
@@ -474,7 +477,7 @@
     em=0.;
     vec3 haze=vec3(.014,.018,.042); // night air: the far rows sink into dark blue, never into grey fog
     // the section's average, used far away and blended in as seats get small
-    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(1.+wv*.22)*.6;
+    vec3 avg=mix(seatCol(),shirtAvg()+(uTA-vec3(.15))*.3*(pocket-.3),occ)*(.86+.28*vn(u*vec2(.06,.25)))*(.74+.52*vn(vec2(sec*.61,floor(row/14.)*1.9)+2.))*(1.+wv*.22)*.6;
     // still a crowd when one fan is a pixel or less: specks of shirts, faces and hair, each covering a few seats, always the same seats
     vec2 lod=max(log2(max(fw,vec2(1e-4))*2.7),0.), l0=floor(lod), lb=smoothstep(.2,.8,lod-l0); 
     vec3 sp0=mix(speck(u,exp2(l0),pocket,fw),speck(u,exp2(l0+vec2(1.,0.)),pocket,fw),lb.x), sp1=mix(speck(u,exp2(l0+vec2(0.,1.)),pocket,fw),speck(u,exp2(l0+1.),pocket,fw),lb.x);
@@ -544,9 +547,7 @@
     float dusk=smoothstep(.12,.35,uHorizon.r)*(1.-.55*uWeather);
     c+=dusk*(vec3(.36,.10,.03)*exp(-abs(e-.05)*11.)+vec3(.10,.035,.085)*exp(-abs(e-.2)*7.))*(.75-.45*d.x);
     c+=uHorizon*dome*.68 + vec3(.06,.04,.05)*pow(1.-e,2.5)*.5;
-    // stars, fewer and dimmer near the glow
     vec2 sp=d.xz/(d.y+.25)*90.; float s=h21(floor(sp)); vec2 fs=fract(sp)-.5;
-    { float mag=h21(floor(sp)+7.), sz=.05+.1*mag*mag*mag; c+=step(.989,s)*smoothstep(sz,0.,length(fs+(vec2(mag,h21(floor(sp)+2.))-.5)*.6))*mix(vec3(1.,.86,.7),vec3(.75,.86,1.),h21(floor(sp)+3.))*smoothstep(.06,.45,e)*(.35+1.7*mag*mag)*(.85+.15*sin(uTime*(1.+3.*mag)+s*900.)); } // a few bright ones, many faint
     // a soft moon low over left-centre field, with a faint halo
     vec3 md=normalize(vec3(-.42,.36,-.83)); float mc=dot(d,md);
     float disc=smoothstep(.99976,.99985,mc);
@@ -559,7 +560,7 @@
     float cloud=fbm(cp);
     if(uEco<.5) cloud+=.25*fbm(cp*3.1);
     else cloud+=.12;
-    float cl=smoothstep(.48,.8,cloud+.17*uWeather-.09)*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
+    float cl=smoothstep(.48,.8,cloud+.17*uWeather-.09+uEve.w*.42)*smoothstep(.02,.12,e)*(1.-smoothstep(.55,.9,e));
     float under=uEco<.5?clamp((cloud-fbm(cp+vec2(.10,.16))-.25*.5)*2.6+.5,0.,1.):.5; // the side of each cloud facing the last light
     vec3 lit=mix(vec3(.15,.1,.08),vec3(.05,.055,.08),smoothstep(.05,.35,e))+vec3(.07,.07,.08)*pow(max(mc,0.),12.);
     lit += uHorizon*.72*pow(1.-e,5.);
@@ -570,6 +571,16 @@
     float west=pow(max(0.,dot(d,normalize(vec3(-.64,.07,-.79)))),5.);
     c+=vec3(.34,.081,.021)*west*exp(-abs(e-.087)*13.)*(1.-cl*.71)*(1.-uWeather*.55);
     c+=vec3(.043,.055,.075)*uWeather*dome;
+    // the blue hour: a teal rim over the stands, deep blue overhead, clouds as dark shapes
+    if(uEve.y>0.){ vec3 b=mix(vec3(.10,.19,.30),vec3(.012,.032,.125),pow(e,.46))+vec3(.34,.15,.055)*exp(-e*17.)*(.55-.45*d.x);
+      b=mix(b,mix(vec3(.022,.034,.075),vec3(.10,.12,.19),under*under),cl*.72); c=mix(c,b,uEve.y); }
+    // stars, fewer and dimmer near the glow, none through a cloud
+    { float mag=h21(floor(sp)+7.), sz=.05+.1*mag*mag*mag; c+=step(.989,s)*smoothstep(sz,0.,length(fs+(vec2(mag,h21(floor(sp)+2.))-.5)*.6))*mix(vec3(1.,.86,.7),vec3(.75,.86,1.),h21(floor(sp)+3.))*smoothstep(.06,.45,e)*(.35+1.7*mag*mag)*(.85+.15*sin(uTime*(1.+3.*mag)+s*900.))*uEve.z*(1.-cl*.8)*(1.-disc); } // a few bright ones, many faint
+    // the sun just off the edge of the park: gold low down, rose above it, blue at the top, clouds lit from underneath
+    if(uEve.x>0.){ float sun=pow(max(0.,dot(d,normalize(vec3(-.72,.10,-.69)))),7.);
+      vec3 g=mix(vec3(.60,.31,.13),vec3(.36,.25,.30),smoothstep(.01,.19,e)); g=mix(g,vec3(.095,.155,.33),smoothstep(.10,.60,e));
+      g+=vec3(.62,.30,.08)*sun*exp(-e*3.2);
+      g=mix(g,mix(vec3(.23,.16,.23),vec3(.86,.46,.25),under*under)*(1.+.5*sun),cl*.74); c=mix(c,g,uEve.x); }
     // a day game: blue sky, white clouds, no stars or moon (uDay 0 at night, 1 for complex ball and day games)
     if(uDay>0.){ vec3 dc=mix(vec3(.62,.74,.86),vec3(.20,.40,.74),pow(e,.55)); dc=mix(dc,vec3(.92,.94,.96),cl*.85); c=mix(c,dc,uDay); }
     return c;
@@ -1345,12 +1356,12 @@
     gl.uniform3fv(p.u("uL1D"), L.dir); gl.uniform3fv(p.u("uL1C"), L.col); gl.uniform3fv(p.u("uL2D"), L.dir2); gl.uniform3fv(p.u("uL2C"), L.col2);
     gl.uniform3fv(p.u("uHorizon"), L.horizon); gl.uniform3fv(p.u("uSky"), L.sky); gl.uniform3fv(p.u("uGnd"), L.gnd); gl.uniform3fv(p.u("uFog"), L.fog); gl.uniform1f(p.u("uFogD"), L.fogD);
     gl.uniform1fv(p.u("uWall"), S.wall || [0, 0, 0, 0, 0]); gl.uniform3fv(p.u("uFoul"), S.foul || [0, 0, 0]);
-    gl.uniform1f(p.u("uDay"), L.day || 0);
+    gl.uniform1f(p.u("uDay"), L.day || 0); gl.uniform4fv(p.u("uEve"), L.eve || [0, 0, 1, 0]);
     gl.uniform1f(p.u("uWeather"),S.weather ?? (.5+.5*Math.sin(S.time*.033+L.horizon[0]*17)));
     gl.uniform1f(p.u("uEco"),S.eco?1:0); if (S.fans && S.fans.on) gl.uniform2f(p.u("uFan"), S.fans.size, S.fans.from); else gl.uniform2f(p.u("uFan"), 0, 1e9); gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
     gl.uniform1f(p.u("uMow"), S.mow || 0); gl.uniform1f(p.u("uWear"), S.fieldWear || 0); gl.uniform1f(p.u("uAttendance"), S.attendance ?? 1);
     gl.uniform1f(p.u("uTime"), S.time); gl.uniform1f(p.u("uOut"), this.out); gl.uniform1f(p.u("uExcite"), S.excite || 0);
-    gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB);
+    gl.uniform3fv(p.u("uTA"), S.teamA); gl.uniform3fv(p.u("uTB"), S.teamB); gl.uniform3fv(p.u("uTC"), S.teamC || S.teamA);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(p.u("uShadow"), 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadowTexN); gl.uniform1i(p.u("uShadowN"), 2); gl.uniformMatrix4fv(p.u("uLVN"), false, lvn); gl.uniform1f(p.u("uNear"), near); gl.uniform1i(p.u("uTaps"), S.taps || 12);
     gl.uniform1i(p.u("uTex"), 0);

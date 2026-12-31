@@ -16,7 +16,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const DISPLAY = "'Bahnschrift','DIN Alternate','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif";
 
-  const {actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, slidePose, popPose, catcherPose, umpPose, deliver, onMound, styleSwing}=root.DingersMotion;
+  const {afterSwing, resettle, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, umpCall, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, advanceGait, runPose, slidePose, popPose, catcherPose, umpPose, deliver, onMound, styleSwing}=root.DingersMotion;
   if (/[?&]debug\b/.test(location.search)) self.__poses = { Person, shed: (...a) => shed(...a), runPose, batterPose, pitcherPose, readyPose, catcherPose, umpPose, batDir, ik };
   if (/[?&]debug\b/.test(location.search)) setTimeout(() => { self.__decals = { chestDecal, capDecal }; });
   /* ---------- canvases for decals, the jumbotron and the ribbon board ---------- */
@@ -148,8 +148,9 @@
     const sf = new Surf(grids); sf.key = key; sf.mesh = this.r.dynMesh(sf.nv, sf.u, sf.idx); return sf;
   };
   // the day's ballpark: an id from parks.js, or null for the plain park (practice, and days before parks)
-  SP.setPark = function (id, level, style="") {
+  SP.setPark = function (id, level, style="", look="night") {
     id = id || null;
+    this.look = look; // the evening (evening.js) changes only the light, so the same park never has to be built again for it
     const tier = ({R:1,COL:2,A:3,"A+":4,AA:5,AAA:6})[level] || 0;
     if (id === (this.park || null) && tier === (this.parkTier || 0) && style===(this.venueStyle||"")) return;
     this.venueStyle=style;
@@ -800,11 +801,46 @@
         for(let j=-2;j<=2;j++)block(lit,corner+j*1.4,500,7,10,1,[.22,.85,.92],height-5);
       }
       const gold = [1,.62,.22], teal = [.12,.85,1];
-      for (let a=-54; a<=54; a+=2) {
-        if (Math.abs(a)<9) continue;
-        const R = 508+rnd()*42, h = 23+rnd()*38;
-        column(solid,a,R,1,1,h*.4,BRICK);
-        const c=.75+rnd()*.5; for(let q=0;q<3;q++)column(solid,a,R,9.5-q*2.4,.4,h*.42,[.017*c,.05*c,.024*c],h*(.2+q*.2));
+      // Treelines of two kinds, rolling land behind them, a small town with its lights on, and the lot everybody parked in.
+      // Each park draws its own mix, so two clubs at one level don't share a horizon.
+      let ps = Array.from(this.park||"farm").reduce((n,x)=>(n*31+x.charCodeAt(0))%9973,tier*71+3); const pr=()=>((ps=(ps*16807)%2147483647)/2147483647); pr(); pr();
+      const leafy=.25+.6*pr(), hills=70+pr()*150, autumn=this.venueStyle==="october"?.5:0;
+      const crown=sphere(1,7,5), leaf=sphere(1,9,7), trees=[]; // leaf: a crown with a broken edge, so it reads as foliage and not a ball
+      for(let v=0;v<leaf.p.length;v+=3){ const x=leaf.p[v],y=leaf.p[v+1],z=leaf.p[v+2], k=1+.17*Math.sin(x*9+y*5)+.15*Math.sin(z*11-y*7)+.07*Math.sin(x*23+z*19); leaf.p[v]*=k; leaf.p[v+1]*=k*(y<0?.75:1); leaf.p[v+2]*=k; }
+      const tree=(a,R,h)=>{ const c=.72+pr()*.55;
+        if(pr()<leafy){ const turn=pr()<autumn, col=turn?[.12*c,.045*c,.013*c]:[.021*c,.044*c,.016*c];
+          column(solid,a,R,1.5,1.1,h*.42,BRICK);
+          for(let q=0;q<5;q++){ const w=pr()*6.28, d=q?.13+.12*pr():0, dy=q?.44+.32*pr():.66, k=q?.17+.08*pr():.25, p=at(a+Math.cos(w)*d*h/R/D2R,R+Math.sin(w)*d*h,h*dy); trees.push(tint(xform(leaf,M.trs(p,pr()*6,[h*k,h*k*.82,h*k])),V.mul(col,.55+dy*.8))); }
+        } else { column(solid,a,R,1,1,h*.4,BRICK); for(let q=0;q<4;q++)column(trees,a,R,h*(.235-q*.046),.3,h*.37,[.015*c,.046*c,.023*c],h*(.14+q*.2)); } };
+      for (let a=-62; a<=62; a+=1.55) { if (Math.abs(a)<8.5) continue; tree(a+pr()*.9, 520+pr()*46, 24+pr()*30); }
+      for (let k=0;k<70;k++) { const a=-105+pr()*210; if(Math.abs(a)<10) continue; tree(a, 760+pr()*900, 34+pr()*40); }
+      for (const [R,hh,col] of [[3300,hills*1.7,[.03,.042,.052]],[2350,hills,[.02,.036,.03]]]) {
+        const g={p:[],n:[],u:[],c:[],i:[]}, f1=1.5+pr()*2, f2=5+pr()*4, ph=pr()*6;
+        for(let j=0;j<=64;j++){ const a=-120+240*j/64, t=j/64*Math.PI*2, y=hh*(.45+.3*Math.sin(t*f1+ph)+.16*Math.sin(t*f2+ph*2)+.05*Math.sin(t*19)), b=g.p.length/3, nn=V.norm(V.add(V.norm(V.sub(P(0,0,0),at(a,R))),[0,.8,0]));
+          g.p.push(...at(a,R,-60),...at(a,R+90,Math.max(12,y))); g.n.push(...nn,...nn); g.u.push(0,0,0,1); g.c.push(...col,...V.mul(col,1.25)); if(j) g.i.push(b-2,b,b-1,b-1,b,b+1); }
+        solid.push(g);
+      }
+      const streets=10+tier*9;
+      for(let k=0;k<streets;k++){ const a=-100+pr()*200, R=860+pr()*1100, h=13+pr()*(8+tier*4), w=26+pr()*26; if(Math.abs(a)<9) continue;
+        { const wallc=[[.21,.2,.19],[.17,.13,.1],[.15,.17,.2],BRICK][pr()*4|0]; block(solid,a,R,w,h,24,wallc); for(const q of [-.27,.27]) if(pr()<.6) block(lit,a+q*w/R/D2R,R-12.6,w*.16,h*.3,.4,[1.05,.68,.3],h*.32); } column(solid,a,R,w*.62,0,h*.55,[.05,.045,.05],h); }
+      for(let k=0;k<streets*2;k++){ const a=-105+pr()*210, R=800+pr()*1500; block(lit,a,R,4+R*.0016,3+R*.001,1,pr()<.75?[.9,.55,.22]:[.5,.65,.9],14+pr()*8); }
+      this.add(r.mesh(merge(trees)), { col: [1,1,1], spec: .01, shin: 8 }, M.ident());
+      // the parking lot behind left or right, cars in rows under tall lamps
+      const lot=east?-1:1, paint=[[.36,.37,.39],[.05,.055,.065],[.30,.045,.035],[.05,.11,.25],[.42,.40,.35],[.10,.16,.12]];
+      { const g={p:[],n:[],u:[],c:[],i:[]}; for(let j=0;j<=12;j++){ const a=lot*(20+j*4), b=g.p.length/3; g.p.push(...at(a,592,.4),...at(a,742,.4)); g.n.push(0,1,0,0,1,0); g.u.push(0,0,0,1); g.c.push(.035,.037,.043,.035,.037,.043); if(j) g.i.push(b-2,b,b-1,b-1,b,b+1); } solid.push(g); }
+      for(let row=0;row<5;row++) for(let a=21;a<67;a+=1.05){ if(pr()>.5+tier*.075) continue; const R=606+row*28, c=paint[pr()*6|0]; block(solid,lot*a,R,6.6,2.7,14,c,.9); block(solid,lot*a,R+.6,5.8,2.1,7.4,[.03,.038,.05],3.5); }
+      for(const a of [26,40,54]) for(const R of [634,690]){ column(solid,lot*a,R,.5,.4,34,STEEL); block(lit,lot*a,R,5,1,2.4,[1.5,1.25,.8],34); }
+      if (tier<=4) { // a grass bank for lawn seats beyond the fence, blankets and families on it
+        const from=tier===1?33:12+tier*5+1.5, lo=[4.5,4.5,5,5,6][tier], hi=[13,14,16,18,20][tier], shade=[.052,.115,.033];
+        for(const s of [-1,1]){ const g={p:[],n:[],u:[],c:[],i:[]}, n=14;
+          for(let j=0;j<=n;j++){ const a=s*(from+(45.5-from)*j/n), w=wallAt(a), edge=Math.min(1,Math.min(j,n-j)/1.6), b=g.p.length/3;
+            [[w+7,.2],[w+15,lerp(1,lo+3,edge)],[w+54,lerp(2,hi,edge)],[w+82,0]].forEach(([R,h],q)=>{ const nn=V.norm(V.add(V.mul(V.norm(V.sub(P(0,0,0),at(a,R))),q===3?-.4:.35),[0,1,0])); g.p.push(...at(a,R,h)); g.n.push(...nn); g.u.push(0,0); g.c.push(...V.mul(shade,.85+.3*pr())); });
+            if(j) for(let q=0;q<3;q++) g.i.push(b-4+q,b+q,b-3+q,b-3+q,b+q,b+1+q); }
+          solid.push(g);
+          for(let k=0;k<(46-from)*(.8+tier*.55);k++){ const a=s*(from+1.6+pr()*(42.5-from)), z=pr(), R=wallAt(a)+20+z*30, h=lerp(lo+3.3,hi-1.4,z)+.35; if(Math.abs(a)>44) continue;
+            block(solid,a,R,7+pr()*3,.25,5.5,paint[pr()*6|0].map(v=>v*1.6),h);
+            for(let q=0,m=1+(pr()*3|0);q<m;q++){ const a2=a+(q-(m-1)/2)*.36, top=[.5,.48,.44].map((v,i)=>pr()<.5?[.42,.07,.06][i]:pr()<.5?v:[.07,.13,.32][i]);
+              solid.push(tint(xform(crown,M.trs(at(a2,R,h+1.5),0,[.72,1.25,.6])),top)); solid.push(tint(xform(crown,M.trs(at(a2,R-.2,h+3.15),0,[.42,.5,.42])),pr()<.5?[.6,.34,.2]:[.26,.13,.07])); } } }
       }
       if (tier === 1) {
         for (const a of [-19,19]) {
@@ -2900,6 +2936,20 @@ return [o, V.cross(Y, Z), Y, Z];
           q.el += idle * Math.sin(this.time * 1.7) * 3;
         }
         styleSwing(q,ab,st,load);
+        // the bat has finished: he comes off the swing the way that pitch deserves, and gathers himself for the next one
+        if (st.reducedMotion || st.slow) this.doneAt = this.gather = null;
+        else if (st.swing != null) {
+          if (st.swing < .999) this.doneAt = null; else this.doneAt ??= this.time;
+          if (this.doneAt != null) q = afterSwing(q, this.time - this.doneAt, st.hit ? "hit" : "miss", ((ab.bi || 0) + (ab.pitch?.mph | 0)) % 3);
+          this.gather = { q, at: null };
+        } else if (this.gather) {
+          this.gather.at ??= this.time;
+          const t = this.time - this.gather.at;
+          if (t > .6 || this.shotState?.cut || act) this.gather = null; else q = resettle(this.gather.q, q, t);
+        }
+        if (st.swing == null && st.s > .8 && !st.reducedMotion) { // let it go by: the eyes and chin follow it into the mitt, the weight comes back
+          const see = sm((st.s - .84) / .22); q.head = lerp(q.head, .15, see); q.nod = lerp(q.nod || 0, .3, see); q.lean += .05 * see;
+        }
         let free = 0;
         if (act?.who === "bat" && st.swing == null) {
           const k = sm(act.w); let a;
@@ -3208,22 +3258,35 @@ return [o, V.cross(Y, Z), Y, Z];
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
-    const scene = { mow: this.mow || 0, fieldWear: this.fieldWear || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB };
+    const scene = { mow: this.mow || 0, fieldWear: this.fieldWear || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB, teamC: this.oppA };
     // Warm skyline at first pitch. Fade the horizon independently of field lighting.
     if(!this.light.day && !this.setNow && this.light.horizon && st.dusk!=null){
       this.dusk=lerp(this.dusk??st.dusk,st.dusk,st.reducedMotion?1:1-Math.exp(-dt*.55));
       scene.light={...this.light,horizon:V.add(this.light.horizon,V.mul([.095,.032,.016],this.dusk)),
         sky:V.add(this.light.sky,V.mul([.016,.006,.012],this.dusk))};
     }else this.dusk=null;
+    if(!this.setNow) scene.light=this.evening(scene.light, st.dusk);
     if(!this.setNow && !this.light.day && !st.reducedMotion){
       // Passing cloud banks cool the fill lights gradually. Keep direct key light steady.
       const phase=this.time*.038+this.light.horizon[0]*17;
       scene.weather=sm(.5+.38*Math.sin(phase)+.12*Math.sin(phase*2.4));
-      const cover=scene.weather, L=scene.light;
+      const L=scene.light; if(L.haze) scene.weather=L.haze[1]+scene.weather*L.haze[0];
+      const cover=scene.weather;
       scene.light={...L,col2:V.lerp(L.col2,V.mul(L.col2,.87),cover),
-        fog:V.lerp(L.fog,[.093,.115,.161],cover*.43)};
+        fog:V.lerp(L.fog,L.eve?.[0]>.5?[.26,.18,.13]:[.093,.115,.161],cover*.43)};
     }
     return this.r.render(this.setNow ? this.setScene(scene, st) : scene);
+  };
+  // the park's light under tonight's sky. A golden evening turns blue as the innings pass; a day game only gets a later sun
+  SP.evening = function (L, dusk) {
+    const E = root.DingersEvening, a = E && E.LOOKS[this.look]; if (!a || !a.hz) { if (this.land) for (const it of this.land) it.mat.col = [1, 1, 1]; return L; }
+    const mul = (x, y) => [x[0] * y[0], x[1] * y[1], x[2] * y[2]], set = a.gold === 1 ? 1 - sm(dusk == null ? .85 : .2 + dusk * .8) : 0, b = E.LOOKS.blue;
+    const v = (k) => (set ? lerp(a[k], b[k], set) : a[k]), q = (k) => (set ? V.lerp(a[k], b[k], set) : a[k]);
+    if (L.day) return a.gold === 1 || a.cloud > .3 ? { ...L, col: mul(L.col, a.key), dir: a.dir ? V.norm([-.62, -.68, .3]) : L.dir, sky: mul(L.sky, a.gold === 1 ? [1.06, .96, .86] : [1.05, 1.03, 1]) } : L;
+    if (this.land) for (const it of this.land) { const own = it === this.land[0], k = own ? v("land") : 1, g = own && this.parkTier; it.mat.col = [k * (1 + .15 * v("gold")) * (g ? .8 : 1), k * (g ? 1 : 1), k * (1 - .2 * v("gold")) * (g ? .55 : 1)]; } // country round a farm park, a city's ground round a big one
+    return { ...L, eve: [v("gold"), v("blue"), v("stars"), v("cloud")], col: mul(L.col, q("key")), col2: mul(L.col2, q("fill")), sky: mul(L.sky, q("sky")), gnd: mul(L.gnd, q("gnd")),
+      fog: V.add(L.fog, q("fog")), fogD: L.fogD * v("thick"), dir: a.dir ? V.norm(V.lerp(a.dir, L.dir, set)) : L.dir,
+      haze: set ? [lerp(a.haze[0], b.haze[0], set), 0] : a.haze, horizon: V.lerp(L.horizon, V.lerp(a.hz.slice(0, 3), b.hz.slice(0, 3), set), lerp(a.hz[3], b.hz[3], set)) };
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
   SP.fireworks = function () {

@@ -207,13 +207,13 @@
     [0.72, { pelvis: [-0.06, 3.0, 1.45], hipYaw: -1.2, chestYaw: -1.46, lean: 0.05, tilt: -0.04, footL: [0.05, 0.36, 3.75], footR: [-0.42, 0, 0], fyL: -0.8, fyR: -1.48, gHand: [-0.4, 4.2, 3.12], tHand: [-0.7, 3.5, -0.62], head: 1.4, nod: 0, kneeOut: 0.35, poleL: [0.6, -1, -0.3], poleR: [-1, 0.2, -0.8] }],
     [0.82, { pelvis: [0, 2.86, 2.42], hipYaw: -0.62, chestYaw: -1.28, lean: 0.04, tilt: -0.02, footL: [0.3, 0, 5.1], footR: [-0.45, 0.02, 0.12], fyL: -0.12, fyR: -1.35, gHand: [0.5, 4.16, 3.9], tHand: [-0.98, 5.3, 0.58], head: 1.22, nod: 0, kneeOut: 0.35, poleL: [0.8, -1.1, 0.2], poleR: [-1.6, 0.1, -0.3] }],
     [0.905, { pelvis: [-0.1, 2.88, 2.98], hipYaw: -0.02, chestYaw: -0.42, lean: 0.12, tilt: 0.1, footL: [0.3, 0, 5.1], footR: [-0.5, 0.16, 0.42], fyL: 0, fyR: -1, gHand: [0.98, 3.68, 4.0], tHand: [-1.82, 5.02, 1.9], head: 0.42, nod: 0, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.6] }],
-    [0.955, { pelvis: [-0.22, 2.94, 3.22], hipYaw: 0.1, chestYaw: -0.02, lean: 0.34, tilt: 0.22, footL: [0.3, 0, 5.1], footR: [-0.52, 0.32, 0.7], fyL: 0.05, fyR: -0.8, gHand: [1.04, 3.42, 4.12], tHand: [-1.72, 5.72, 3.72], head: 0.06, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.7] }],
-    [1, { pelvis: [-0.35, 3.0, 3.42], hipYaw: 0.18, chestYaw: 0.32, lean: 0.6, tilt: 0.3, footL: [0.3, 0, 5.1], footR: [-0.55, 0.55, 1.05], fyL: 0.1, fyR: -0.6, gHand: [1.12, 3.14, 4.34], tHand: [-1.3, 5.9, 5.4], head: -0.24, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.3], poleR: [-1.6, 0.1, 0.2] }],
+    [0.955, { pelvis: [-0.16, 2.97, 3.32], hipYaw: 0.14, chestYaw: 0.06, lean: 0.36, tilt: 0.33, footL: [0.3, 0, 5.1], footR: [-0.52, 0.32, 0.7], fyL: 0.05, fyR: -0.8, gHand: [1.04, 3.42, 4.12], tHand: [-1.72, 5.72, 3.72], head: 0.06, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.2], poleR: [-1.6, 0.05, 0.7] }],
+    [1, { pelvis: [-0.3, 3.03, 3.74], hipYaw: 0.26, chestYaw: 0.5, lean: 0.62, tilt: 0.42, footL: [0.3, 0, 5.1], footR: [-0.55, 0.55, 1.05], fyL: 0.1, fyR: -0.6, gHand: [1.12, 3.14, 4.34], tHand: [-1.3, 5.9, 5.4], head: -0.24, nod: 0.02, kneeOut: 0.3, poleL: [0.8, -1.1, -0.3], poleR: [-1.6, 0.1, 0.2] }],
   ];
   // the arm slows down across the body, over a bent-over trunk and a front leg that holds; the back leg swings up behind
   const PF = [
     [0, PK[PK.length - 1][1]],
-    [.13,{pelvis:[-.3,2.98,3.66],hipYaw:.36,chestYaw:.68,lean:.86,tilt:.26,
+    [.13,{pelvis:[-.28,2.99,3.84],hipYaw:.4,chestYaw:.78,lean:.88,tilt:.33,
       footL:[.3,0,5.1],footR:[-.62,1.32,1.4],fyL:.12,fyR:-.35,
       gHand:[1.34,2.96,4.36],tHand:[-.2,4.05,6.5],head:-.5,nod:-.12,kneeOut:.3,poleL:[.8,-1.1,-.3],poleR:[-1.4,.1,-.3]}],
     [.3,{pelvis:[-.22,2.97,3.86],hipYaw:.55,chestYaw:.98,lean:1.04,tilt:.16,
@@ -426,6 +426,45 @@
     return q;
   }
 
+  // What the hitter does once the bat has finished its arc. t: seconds since then; how: miss, foul or hit; v: which habit he has.
+  // Purely for show: the swing itself is over, and nothing here is read by the rules.
+  function afterSwing(q,t,how,v) {
+    const k=sm((t-.05)/.62); if(k<=0) return q;
+    const shake=how==="miss" && v!==1 ? Math.sin((t-.45)*8.5)*.2*sm((t-.45)/.2)*(1-sm((t-1.25)/.4)) : 0;
+    const rest={...q,...(how==="miss" ? {
+      // caught off balance: a small step to catch himself, the barrel falls out in front of him, eyes on the dirt or on the bat
+      pelvis:[.12,3.02,-.18],hipYaw:1.18,chestYaw:v===2?1.05:1.3,lean:v===1?.3:.2,tilt:-.03,firm:.25,
+      footR:[-.62,0,.16],fyR:1.05,hand:v===1?[1.16,3.5,.42]:[1.02,3.12,.66],az:v===1?92:112,el:v===1?34:-42,
+      head:v===1?.1:-.5,nod:v===1?.1:.34} : {
+      // got a piece of it: up on the toes to see where it went, the bat held out to the side
+      pelvis:[.1,3.2,-.16],hipYaw:1.32,chestYaw:1.5,lean:.05,tilt:0,firm:.4,footR:[-.78,.08,.14],fyR:1.2,
+      hand:[1.22,3.7,.3],az:128,el:26,head:v===1?-.9:-.45,nod:-.28})};
+    const o=lerpPose(q,rest,k);
+    // out and round the front shoulder on the way down, never through the ribs
+    o.hand=V.add(o.hand,[.34*Math.sin(Math.PI*k),.05*Math.sin(Math.PI*k),.12*Math.sin(Math.PI*k)]);
+    o.head+=shake; return o;
+  }
+  // back into the stance from wherever the last swing left him: the bat comes up in front of the chest and over the back shoulder
+  function resettle(from,to,t) {
+    const k=sm(t/.6); if(k>=1) return to;
+    const a={...from}; while(a.az<to.az)a.az+=360; while(a.az-to.az>360)a.az-=360; // the barrel always comes round in front, over the plate
+    const o=lerpPose(a,to,k), arc=Math.sin(Math.PI*k); o.hand=V.add(o.hand,[0,-.5*arc,1.05*arc]); return o;
+  }
+  // a ball that leaves the yard, as the men who gave it up see it. t: seconds since they knew
+  const HIPS={gHand:[1.02,3.2,.12],tHand:[-.98,3.2,.12],poleL:[1.3,.1,-.5],poleR:[-1.3,.1,-.5]};
+  const LOW={pelvis:[0,3.36,0],hipYaw:0,chestYaw:0,lean:.03,tilt:0,footL:[.5,0,.05],footR:[-.5,0,-.05],fyL:.2,fyR:-.2,gHand:[.98,2.6,.3],tHand:[-.94,2.55,.26],head:0,nod:-.3,kneeOut:.3,poleL:[.8,-.4,-.9],poleR:[-.8,-.4,-.9]};
+  function gaveItUp(who,t,gone,v) {
+    if(who!=="arm") { // the infield watches it go; the catcher stands and puts his hands on his hips
+      const o={...LOW,...(who==="catcher"||v===1?HIPS:{})}; o.nod=lerp(-.32,.1,sm((t-gone-.2)/.8)); o.pelvis=[.09*(v-1),3.35,0]; return o;
+    }
+    const after=t-gone, k=sm((after-.1)/.55), watch={...LOW,nod:-.4,head:.05};
+    if(v===0) return lerpPose(watch,{...LOW,...HIPS,nod:.36,lean:.12,head:-.25+.12*Math.sin(after*2.2)},k);            // hands on hips, a look at his shoes
+    if(v===1) return lerpPose(watch,{...LOW,pelvis:[0,2.62,-.42],lean:.95,nod:-.1,gHand:[.62,1.98,.62],tHand:[-.62,1.98,.62],kneeOut:.45,poleL:[1,.3,-.4],poleR:[-1,.3,-.4]},k); // bent over, hands on his knees
+    if(v===2) { const kick=k*Math.max(0,Math.sin(clamp((after-.55)/.5,0,1)*Math.PI)); // scuffs the dirt
+      return lerpPose(watch,{...LOW,nod:.34,lean:.08,footR:[-.42,.28*kick,-.1+1.05*kick],gHand:[.9,2.75,.42]},k); }
+    const snap=.18*Math.max(0,Math.sin(after*7)); // holds the glove up for a new ball
+    return lerpPose(watch,{...LOW,gHand:[.95,4.5+snap,1.25],tHand:[-.8,2.8,.3],nod:0,head:.1},k);
+  }
   function deliver(w,f,ab,time,steady){
     const q=pitcherPose(w,f);
     const lift=Math.sin(Math.PI*sm((w-.18)/.62));
@@ -663,5 +702,5 @@
       tHand:[-.92,2.92,.12-.42*Math.sin(ph)], head:.22, nod:-.02, smile:.35, brow:.35, squint:.12, stride:0 };
   }
   const actPose=(who,name,t)=>keyed((who==="arm" ? ARM_ACTS : BAT_ACTS)[name],t);
-  root.DingersMotion={onMound, moundDrop, BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, underAt, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
+  root.DingersMotion={afterSwing, resettle, gaveItUp, onMound, moundDrop, BAT_ACTS, ARM_ACTS, actPose, strollPose, lerpPose, ik, armIK, armDepth, solidBody, clearHand, torsoShape, gripFor, GATHER, STRETCH, CONTACT, SWEET, batDir, batterPose, PF, pitcherPose, readyPose, gaitOf, underAt, advanceGait, runPose, leapPose, catchPose, reachPose, divePose, throwPose, RECV, slide, slidePose, popPose, catcherPose, umpPose, umpCall, UMP_CALLS, deliver, styleSwing, fieldAction};
 })(self);
