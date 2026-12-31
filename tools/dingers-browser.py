@@ -175,6 +175,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.click('#training button[value="start"]')
         # the situation card opens once the walk-up ends, later on a busy machine; the buttons are only meant to be clear after it
         page.wait_for_selector("#coachGo",state="visible",timeout=15000)
+        # held sideways, an opening card's button never covers its words, and every word is there without scrolling
+        for w,h in ((568,320),(740,360),(844,390),(390,844)):
+            page.set_viewport_size({"width":w,"height":h})
+            page.wait_for_timeout(150)
+            card = page.evaluate("""()=>{const b=document.getElementById('coachBody'),g=document.getElementById('coachGo').getBoundingClientRect(),c=document.getElementById('coach').getBoundingClientRect();
+              return {over:b.getBoundingClientRect().bottom-g.top, cut:b.scrollHeight-b.clientHeight, off:c.bottom-innerHeight, tap:g.height}}""")
+            assert card["over"]<=1 and card["cut"]<=2 and card["off"]<=0 and card["tap"]>=43.5,(w,h,card)
         page.click("#coachGo")
         page.wait_for_selector("#coachGo",state="hidden")
         for width,height in [(667,375),(812,375),(844,390),(932,430),(320,568),(390,844)]:

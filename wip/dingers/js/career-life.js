@@ -124,6 +124,8 @@
     if (!P.roomie && car.level !== "COL" && car.crew) P.roomie = { id: "roomie", role: "First roommate", name: car.crew.mate, quirk: car.crew.quirk, rel: 35, level: car.level, club: car.club, notes: [] };
     if (!P.coach && car.level !== "COL" && car.crew && car.crew.coach) P.coach = { id: "coach", role: "Hitting coach", name: car.crew.coach, rel: 30, notes: [] };
   }
+  // you only write to somebody you no longer share a room with
+  const apart = (car) => { const f = people(car).roomie; return !!f && !(car.crew && car.crew.mate === f.name); };
   function rel(car, id, d, note) {
     const P = people(car), x = id === "rival" ? car.rival : P[id]; if (!x) return;
     const before=x.rel || 0;
@@ -1050,7 +1052,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { lookKey, lookFrom, voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { apart, lookKey, lookFrom, voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);

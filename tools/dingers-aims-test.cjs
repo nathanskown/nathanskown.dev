@@ -21,6 +21,23 @@ for (const [key,stat,span] of [["spark","h",10],["seats","hr",3]]) {
   assert.equal(cards[0].card[stat],c.mlb[stat]);
   assert(!AI.open(c,key));
 }
+{ // a short goal put down and picked up again carries on from the same count, whatever was hit in between
+  let c = C.newCareer({ seed: "goal", name: "River Vale" }, Date.UTC(2026,11,17)); const said = [], H = { news: (t) => said.push(t) };
+  Object.assign(c,{debut:true,level:"MLB",club:"NYY"}); Object.assign(c.mlb,{pa:100,ab:90,h:32,hr:8});
+  assert(AI.choose(c,"spark",H)); c.mlb.h += 7; c.year++;
+  assert(AI.choose(c,"ring",H)); c.mlb.h += 40; c.year++; c = JSON.parse(JSON.stringify(c)); AI.clean(c);
+  assert(AI.choose(c,"spark",H)); assert.deepEqual([AI.progress(c,C).v, AI.progress(c,C).n],[7,10]);
+  assert(/first time/.test(said[0]) && /back on an old goal/.test(said[2]) && !/first time/.test(said[2]));
+  assert.equal(AI.after(c,H,C),null); assert.equal(said.length,3,"the half way note isn't printed twice");
+  c.mlb.h += 3; assert(AI.progress(c,C).done);
+  c.aimWas = { spark: "x", nope: 3, ring: 0 }; AI.clean(c); assert.deepEqual(c.aimWas,{ ring: 0 });
+}
+{ // letters are for a first roommate you've moved on from
+  let seen = 0; for (let i = 0; i < 6; i++) { const x = C.newCareer({ seed: "mm" + i, name: "River Vale" }, Date.UTC(2026,11,17)), L = require(J + "career-life.js");
+    C.autopilot(x, (k) => k.level !== "COL" && k.season && k.season.played >= 1 && k.people && k.people.roomie, { max: 4000 }); assert(!L.apart(x), "still sharing a room");
+    C.autopilot(x, (k) => k.crew && k.crew.mate !== k.people.roomie.name, { max: 9000 }); if (x.crew.mate !== x.people.roomie.name) { seen++; assert(L.apart(x)); } }
+  assert(seen > 2, "most move on");
+}
 for (let i = 0; i < 12; i++) {
   const c = C.newCareer({ seed: "aim" + i, name: "River Vale", pos: ["CF", "SS", "C"][i % 3], style: "contact", personality: ["quiet", "showman", "grinder"][i % 3], town: "Birch" }, Date.UTC(2026, 11, 17)), keys = Object.keys(AI.AIMS), seen = {};
   assert(!AI.choose(c, "ring", null), "no aim before the debut"); let picked = 0;

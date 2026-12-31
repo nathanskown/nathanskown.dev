@@ -25,12 +25,16 @@
     const v = Math.max(0, Math.floor(a.v(c, C ? teamOf(c, C) : (c.season || {}).team) || 0)), n = c.aim.n, start = a.span ? n - a.span : 0;
     return { k: c.aim.k, t: a.t, d: a.d, unit: a.unit, v: Math.max(0, Math.min(v, n) - start), n: n - start, done: !!c.aim.done || v >= n, since: c.aim.y };
   }
-  const target = (c, a) => a.span ? a.v(c) + a.span : a.from ? a.from(c) : a.n;
+  // a goal you put down is remembered. A short one starts again from the count you'd reached, not from nothing
+  const had = (c, a) => { const k = Object.keys(AIMS).find((x) => AIMS[x] === a); return a.span && c.aimWas && c.aimWas[k] > 0 ? Math.min(a.span - 1, Math.floor(c.aimWas[k])) : 0; };
+  const target = (c, a) => a.span ? a.v(c) + a.span - had(c, a) : a.from ? a.from(c) : a.n;
   const open = (c, k) => { const a = AIMS[k], n = target(c, a); return a.v(c, (c.season || {}).team) < n && !(c.aimed || []).includes(k); }; // nothing you've already done
   const can = (c) => !!c.debut && c.stage !== "retired" && !(c.aim && !c.aim.done && c.aim.y === c.year);
   function choose(c, k, H) {
-    if (!can(c) || !AIMS[k] || !open(c, k) || (c.aim && c.aim.k === k && !c.aim.done)) return false; const a = AIMS[k];
-    c.aim = { k, n: target(c, a), y: c.year }; if (H) H.news(`Asked what comes next, ${c.p.name} said it out loud for the first time: ${a.d.charAt(0).toLowerCase() + a.d.slice(1)}.`, "story"); return true;
+    if (!can(c) || !AIMS[k] || !open(c, k) || (c.aim && c.aim.k === k && !c.aim.done)) return false; const a = AIMS[k], old = c.aimWas && Object.hasOwn(c.aimWas, k), was = progress(c, null), next = { k, n: target(c, a), y: c.year };
+    if (a.span && had(c, a) >= a.span / 2) next.half = 1; // the paper has already said so
+    if (was && !was.done) (c.aimWas || (c.aimWas = {}))[was.k] = was.v;
+    c.aim = next; if (H) H.news(old ? `${c.p.name} is back on an old goal: ${a.d.charAt(0).toLowerCase() + a.d.slice(1)}.` : `Asked what comes next, ${c.p.name} said it out loud for the first time: ${a.d.charAt(0).toLowerCase() + a.d.slice(1)}.`, "story"); return true;
   }
   const push = (c, C, key, title, a, b) => { const once = c.once || (c.once = {}); if (once[key]) return false; once[key] = true; (c.scenes || (c.scenes = [])).push({ id: "chapter", key, title, a: C.tidy(a), b: C.tidy(b) }); return true; };
   // something that happened to you, in a few words, from at least `gap` seasons ago
@@ -69,6 +73,7 @@
   function clean(c) {
     if (c.aim && (typeof c.aim !== "object" || !Object.hasOwn(AIMS, c.aim.k) || !(c.aim.n > 0) || !Number.isFinite(c.aim.y))) delete c.aim;
     if (c.aimed != null) { if (!Array.isArray(c.aimed)) delete c.aimed; else c.aimed = c.aimed.filter((k) => Object.hasOwn(AIMS, k)).slice(-9); }
+    if (c.aimWas != null) { if (typeof c.aimWas !== "object" || Array.isArray(c.aimWas)) delete c.aimWas; else for (const k of Object.keys(c.aimWas)) if (!Object.hasOwn(AIMS, k) || !Number.isFinite(c.aimWas[k]) || c.aimWas[k] < 0) delete c.aimWas[k]; }
     if (c.once && c.once.turned != null && !Array.isArray(c.once.turned)) delete c.once.turned;
   }
   const api = { AIMS, TURNS, progress, open, can, choose, after, turn, coda, clean };

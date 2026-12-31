@@ -2227,9 +2227,12 @@
     $("coachH").textContent = nb(h); $("coachP").textContent = nb(p); $("coach").hidden = false;
     $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
     coach.done = done;
+    $("coachBody").scrollTop = 0; coachMore(); requestAnimationFrame(coachMore);
     $("coachGo").focus({ preventScroll: true });
     say(`${h}. ${p}`);
   }
+  // when a card is longer than a sideways phone is tall, its foot fades to say there is more to read
+  function coachMore() { const b = $("coachBody"); $("coach").classList.toggle("more", b.scrollHeight - b.clientHeight - b.scrollTop > 4); }
   function coachGo() { $("coach").hidden = true; const d = coach.done; coach.done = null; if (d) d(); if (phase === "idle") $("field").blur(); }
 
   /* ---------- a batter's card ---------- */
@@ -2934,6 +2937,7 @@
   $("filmBtn").addEventListener("click", film);
   $("resumeBtn").addEventListener("click", resume);
   $("coachGo").addEventListener("click", coachGo);
+  $("coachBody").addEventListener("scroll", coachMore, { passive: true }); $("coachBody").addEventListener("toggle", coachMore, true); addEventListener("resize", coachMore);
   $("soundBtn").addEventListener("click", () => {
     store.sound = !SND.on; save(); SND.set(store.sound); if (store.sound) SND.unlock();
     $("soundBtn").setAttribute("aria-pressed", String(store.sound)); $("soundBtn").setAttribute("aria-label", store.sound ? "Sound on" : "Sound off");

@@ -503,7 +503,7 @@
     const list=Object.keys(AI.AIMS).filter(k=>AI.open(car,k)&&!(p&&!p.done&&p.k===k));
     const options = short => list.filter(k=>!!AI.AIMS[k].span===short).map(k=>`<button type="button" class="dg-btn cr-aim" data-a="aim" data-v="${k}">${esc(AI.AIMS[k].t)}<small>${esc(AI.AIMS[k].d)}</small></button>`).join("");
     const group = (title,buttons) => buttons ? `<h3 class="cr-h3">${title}</h3>${buttons}` : "";
-    const menu = '<p>Pick one goal. Finish it or wait until next season to switch. Progress carries over.</p>'+group("Short goals",options(true))+group("Career milestones",options(false));
+    const menu = '<p>Pick one goal. Finish it or wait until next season to switch. Your progress is kept either way.</p>'+group("Short goals",options(true))+group("Career milestones",options(false));
     return now+(list.length?P.fold("aim",p&&!p.done?"Play for something else":"What are you playing for?","Optional",menu):"");
   }
   function rematchNote(g){
@@ -622,11 +622,11 @@
   }
   function lockerLetter(){
     const friend=L.people(car).roomie;
-    if(!friend || car.stage==="retired")return "";
+    if(!friend || car.stage==="retired" || !L.apart(car))return "";
     const sent=car.lockerLetter?.year===car.year;
     return fold("First roommate · "+esc(friend.name), sent ? para(car.lockerLetter.reply) :
       para("Keep in touch once a season. Pick something to send.")+
-      action("letter","photo","Send a team photo")+action("letter","ticket","Save a seat"));
+      '<div class="cr-pair">'+action("letter","photo","Send a team photo")+action("letter","ticket","Save a seat")+"</div>");
   }
   function souvenir(m) {
     const art=/HR$/.test(m.id) ?
@@ -1488,7 +1488,7 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     }
     if(a==="letter"){
       const friend=L.people(car).roomie;
-      if(!friend || car.stage==="retired" || car.lockerLetter?.year===car.year || !["photo","ticket"].includes(v))return;
+      if(!friend || car.stage==="retired" || !L.apart(car) || car.lockerLetter?.year===car.year || !["photo","ticket"].includes(v))return;
       const photo=v==="photo", close=friend.rel>=50;
       const replies=photo ? [
         close?"Right next to the first one. We finally figured out where the camera is.":"Putting this on the fridge. You still tilt your cap the same way.",

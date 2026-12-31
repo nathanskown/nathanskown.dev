@@ -2163,9 +2163,21 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .mu-star ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; padding: 0; list-style: none; }
 .mu-star li { padding: 6px 10px; border-radius: 3px; background: rgba(4, 9, 18, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); font: 700 var(--fs-md)/1 var(--display); }
 .mu-star p { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; }
+/* the words of an opening card scroll by themselves, so its button never sits on top of them */
+.dg-coach-body {display:grid;gap:10px;min-width:0}
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   #coach { display: flex; flex-direction: column; } #coach[hidden] { display: none; }
-  #coach #coachGo { position: sticky; bottom: -10px; flex: none; margin-top: auto; } .mu-note { display: none; } .mu-club em { font-size: 12px; }
+  #coach { max-height: calc(100% - 10px); overflow: hidden; padding: 10px 12px; gap: 8px; } #coach #coachGo { flex: none; min-height: 44px; }
+  #coachBody { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 6px; }
+  #coach.more #coachBody { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), #0003); mask-image: linear-gradient(#000 calc(100% - 34px), #0003); }
+  .mu-note { display: none; } .mu-club em { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 345px) and (min-width: 560px) { /* the smallest phone held sideways: a slightly wider card, and nothing on it twice */
+  #coach#coach { padding: 5px 12px 7px; gap: 6px; } #coach#coach .dg-coach-p { line-height: 1.3; } #coach .mu-nines { margin-block: -7px; } [data-game="innings"] #coach { width: 332px; } [data-game="innings"] #coachH, .dg:has(#coach:not([hidden])) .dg-abtag { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) { /* the two clubs in a slim row, so the instructions under them fit too */
+  #coach .mu-club { padding: 6px 8px 6px 12px; } #coach .mu-club b { font-size: 20px; } #coach .mu-club > span, #coach .mu-club em { display: none; }
+  #coach .mu-club p { display: flex; flex-wrap: wrap; gap: 0 5px; align-items: baseline; margin-top: 3px; padding-top: 3px; } #coach .dg-matchday { gap: 2px; }
 }
 @media (orientation: landscape) and (max-height: 520px) { .mu-club p { margin-top: 2px; padding-top: 3px; } .mu-club { padding-block: 6px; } .mu-nines > div { max-height: none; } }
 #dsStats small { letter-spacing: 0; font-size: 12px; overflow-wrap: normal; hyphens: none; }
@@ -2191,3 +2203,7 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .cr-lastpitch {display:flex;align-items:center;gap:4px;border-top:1px solid #ffffff26;margin-top:5px;font:500 14px/1.45 system-ui;color:#d2dfed;overflow-wrap:anywhere}
 .cr-lastpitch svg {flex:none}
 .cr-lastpitch b {color:#fff}
+
+/* two choices side by side in a Career box: room between them, and one under the other when they don't fit */
+.cr-pair {display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.cr-pair .dg-btn {flex:1 1 130px}

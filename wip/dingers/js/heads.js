@@ -47,7 +47,7 @@
   function skull(x, y, z) {
     const c = Math.sqrt(Math.max(0, 1 - y * y)), l = c || 1e-6, a = clamp(x / l, -1, 1), b = clamp(z / l, -1, 1), r = Math.pow(c, 0.62);
     const px = Math.sign(a) * Math.pow(Math.abs(a), 0.92) * wide(y) * r, pz = Math.sign(b) * Math.pow(Math.abs(b), 0.94) * (b > 0 ? ahead(y) : behind(y)) * r;
-    const jaw = 0.25 * sstep(0.62, -0.35, b) * sstep(-0.42, -0.8, y); // the jaw climbs from the chin to a corner below the ear
+    const jaw = 0.2 * sstep(0.7, -0.5, b) * sstep(-0.42, -0.8, y); // the jaw climbs from the chin to a corner below the ear
     return [px, jaw + (y < -0.62 ? -0.62 + (y + 0.62) * 0.92 : y > 0.6 ? 0.6 + (y - 0.6) * 0.72 : y), pz]; // everyone wears a cap: the crown stays under it
   }
   /* ---------- the features, in directions ---------- */
@@ -171,7 +171,7 @@
       r += .095*foot*(1-ca)*.5 - .085*hump(y,.7,.32)*Math.max(0,ca);
       const cord = 0.12 + 1.35 * clamp(y, 0, 1), aa = Math.abs(Math.atan2(sa, ca));
       r += 0.075 * hump(aa, cord, 0.2) * sstep(-0.05, 0.12, y) - 0.05 * hump(aa, 0, 0.16) * hump(y, 0.1, 0.16) + 0.04 * hump(aa, 0, 0.17) * hump(y, 0.5, 0.12);
-      return [sa * r, y, ca * r * 0.96, 1 - 0.3 * sstep(0.62, 1, y) * Math.max(0, ca) - 0.16 * sstep(0.8, 1.1, y) - 0.12 * hump(aa, 0, 0.14) * hump(y, 0.08, 0.14)];
+      return [sa * r, y, ca * r * 0.96, 1 - 0.3 * sstep(0.62, 1, y) * Math.max(0, ca) - 0.16 * sstep(0.8, 1.1, y) - 0.27 * sstep(0.1, 0.9, y + 0.2 * Math.max(0, ca)) * sstep(-0.35, 0.25, ca) /* the jaw's own shadow, deep where they meet and gone by the collar */ - 0.12 * hump(aa, 0, 0.14) * hump(y, 0.08, 0.14)];
     });
   }
 
