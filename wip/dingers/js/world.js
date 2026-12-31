@@ -3289,7 +3289,7 @@ return [o, V.cross(Y, Z), Y, Z];
       haze: set ? [lerp(a.haze[0], b.haze[0], set), 0] : a.haze, horizon: V.lerp(L.horizon, V.lerp(a.hz.slice(0, 3), b.hz.slice(0, 3), set), lerp(a.hz[3], b.hz[3], set)) };
   };
   // the home park's home-run show: the lights pulse everywhere, then each park does its own thing
-  SP.fireworks = function () {
+  SP.fireworks = function (tier = 2) { // 1: an ordinary homer, a short bright volley. 2: the full show. 3: a night to remember: the show, confetti and a second finale
     const vivid = (c) => { const m = Math.max(...c, 0.05); return c.map((v) => Math.min(1, (v / m) * 0.95 + 0.04)); }; // full-strength club colours, not washed toward white
     if (this.showT0 != null && this.time - this.showT0 < 5) return; // one show per home run, whoever asks for it
     this.excite = 1; this.showT0 = this.time; this.showCols = [vivid(this.teamA), vivid(this.teamB), WHITE];
@@ -3328,7 +3328,8 @@ return [o, V.cross(Y, Z), Y, Z];
       for (let k = 0; k < 14; k++) this.emit({ p: o.slice(), v: [Math.sin(t) * 10 + (Math.random() - 0.5) * 16, 66 + Math.random() * 34, (Math.random() - 0.5) * 12], g: 38, drag: 0.5, life: 1.5 + Math.random() * 0.6, size: 2.2, col: k % 3 ? c : GOLD, a: 2.8, tail: 0.14 }); }, Math.abs(a) * 9);
     ["peony", "ring", "peony", "ring", "peony"].forEach((k, i) => later(() => up(spots[i], cols, k), 80 + i * 240 + Math.random() * 120));
     ["willow", "crossette", "willow", "crossette", "willow"].forEach((k, i) => later(() => up(V.add(spots[i], [0, 26, 0]), cols, k), 1550 + i * 230));
-    [2, 0, 1, 3, 4, 2].forEach((j, i) => later(() => up(V.add(spots[j], [i * 9 - 22, 48, 0]), i % 2 ? [WHITE, GOLD] : cols, "peony"), 3100 + i * 170));
+    if (tier >= 2) [2, 0, 1, 3, 4, 2].forEach((j, i) => later(() => up(V.add(spots[j], [i * 9 - 22, 48, 0]), i % 2 ? [WHITE, GOLD] : cols, "peony"), 3100 + i * 170));
+    if (tier >= 3 && !this.eco) { later(() => this.confetti(90), 500); [4, 1, 2, 0, 3].forEach((j, i) => later(() => up(V.add(spots[j], [0, 60, 0]), [GOLD, WHITE], i % 2 ? "willow" : "ring"), 4600 + i * 210)); }
   };
 
   root.DingersStage = { Stage, P };

@@ -266,12 +266,13 @@
   // a broadcast wipe; the callback runs while the screen is covered
   const featured = () => game && isInn();
   // Graphics live only for their shot. Input always cuts straight back to gameplay.
-  function lowerThird(tag, title, stats, gold = false) {
+  function lowerThird(tag, title, stats, gold = false, tier = 0) {
     const box = $("broadcast");
     $("cutTag").textContent = tag;
     $("cutTitle").textContent = title;
     $("cutStats").textContent = stats;
     box.classList.toggle("gold",gold);
+    box.dataset.tier = tier;
     box.hidden = false;
   }
   function moundShot() {
@@ -555,7 +556,7 @@
   // the evening this game is played on (evening.js): the same one every time the same game is opened
   function tonight(pk, venue) {
     const E = self.DingersEvening; if (!E) return "night";
-    const car = venue?.car, key = car ? [car.seed, car.year, car.season?.played || 0, venue.venueStyle].join("|") : (scr === "play" || scr === "day") && game ? game.key + "|" + pk : "home|" + pk;
+    const car = venue?.car, key = car ? [car.seed, car.year, car.season?.played || 0, venue.venueStyle].join("|") : ["play", "day"].includes(app.dataset.screen) && game ? game.key + "|" + pk : "home|" + pk;
     if (tonight.key === key) return tonight.look;
     tonight.key = key;
     const span = car?.season?.feat || 0, far = span ? (car.season?.played || 0) / span : 0;
@@ -1543,6 +1544,12 @@
       color=correctRead(entry)?"#46cdb1":"#ffb000";
       sub=S.isStrike(ab.pitch)?"In the zone":"Outside the zone";
     }
+    // a homer of yours: what it meant (homer.js), for the call, the board, the lower third, the show and the cameras
+    cur.homer = r.kind === "HR" && !top && !tutOrShow() ? self.DingersHomer.read({ mode: game.mode === "career" ? inSummer() ? "derby" : "career" : game.mode, res: r, ab, car: self.DingersCareerUI?.car, log: game.log, best: derby ? derbyBest().far || 0 : 0 }) : null;
+    if (cur.homer) {
+      cur.homer.v = self.DingersHomer.angle(r.dist + (ab.pitch.mph | 0));
+      if (!derby && cur.homer.call && cur.homer.tier > 1) { call = cur.homer.call; color = "#ffd166"; }
+    }
     cur.call = { text: call, color, sub };
     const from = S.pitchPos(ab, 1);
     if (r.dist != null || r.kind === "F") {
@@ -1580,6 +1587,8 @@
       if (cur.bb && cur.bb.dur && !cur.bb.foul && (top || cur.bb.reach || Math.hypot(cur.bb.to.x, cur.bb.to.y) > 60)) stage.shot("track", top ? { cut: true } : undefined); // follow it out to the fielders; a foul keeps the plate view, so the picture holds still between pitches
       else if (!top && !reduceMQ.matches && (r.kind === "KL" || r.kind === "K")) stage.shot("punch");
       const board = { big: call.toUpperCase(), sub: (r.kind === "HR" ? call + " · " + sub : sub).toUpperCase(), dinger: r.kind === "HR" && !top };
+      if (cur.homer?.tier > 1 && !derby) board.sub = (cur.homer.title + " · " + r.dist + " ft").toUpperCase();
+      if (cur.bb?.hr && cur.homer) cur.bb.v = cur.homer.v;
       // a ball, strike or foul: the overlay already says it, so the big screen doesn't say it a second time; the next pitch updates its count
       cur.boardPayload = r.paEnd || derby || top ? board : null;
     }
@@ -1635,6 +1644,7 @@
     cur.boardAt=Math.min(cur.boardAt,cur.resultAt-100);
     if(cur.boardAt<=now) publishResult(now);
   }
+  const tutOrShow = () => game.mode === "tutorial" || game.mode === "showcase";
   function publishResult(now) {
     if(cur.boardAt==null || now<cur.boardAt) return;
     cur.boardAt=null;
@@ -1643,7 +1653,7 @@
     else window.NSKNClips?.stop();
     if(cur.out.res.walkoff && !cur.top && !cur.derby && (cur.walk || cur.bb?.dur)) {
       SND.play("roar",true);
-      if(!reduceMQ.matches) stage?.fireworks();
+      if(!reduceMQ.matches) stage?.fireworks(3);
     }
     if(cur.out.res.runs && !cur.derby && !inSummer() && game.mode!=="tutorial"){
       $("sitUs").querySelector("b").textContent=cur.out.gs.us;
@@ -1792,7 +1802,7 @@
               if (cur.bb.ground) SND.play("skid");
               if (cur.deep && !cur.out.res.walkoff) {
                 const r = cur.out.res;
-                if (r.hit || r.walkoff) SND.play("roar", r.walkoff ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
+                if (r.hit || r.walkoff) SND.play("roar", r.walkoff || cur.homer?.tier > 2 ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
                 else SND.play("groan");
                 if (r.walkoff || cur.bb.hr) playLater("organ", 510);
               }
@@ -1833,10 +1843,12 @@
               if (!cur.timeline && stage) stage.shot("follow", {gold,base});
               const count=!inSummer(), score=count ? myTeam().id+" "+cur.out.gs.us+" – "+cur.out.gs.them+" "+oppTeam.id : game.sc.tag.split(" · ").slice(0,2).join(" · ");
               const credit=(r.runs && count ? r.runs+" RBI · " : "")+score;
-              showCall({...cur.call,text:r.walkoff ? "Walk-off!" : r.banner,sub:credit},0);
+              showCall({...cur.call,text:r.walkoff ? cur.homer?.call || "Walk-off!" : cur.homer?.tier>1 && cur.homer.call || r.banner,sub:credit},0);
               const title = (r.runs && count ? r.runs+" RBI · " : "") + (S.HIT[r.kind] || cur.call.text);
               const stats = [r.dist && r.dist+" FT", r.ev && Math.round(r.ev)+" MPH", r.la != null && Math.round(r.la)+"°"].filter(Boolean);
-              lowerThird(r.walkoff ? title : r.kind==="HR" && r.runs===4 ? "Grand slam" : r.runs>=2 ? title : "Batted ball", r.kind==="HR" ? r.dist+" FT" : Math.round(r.ev)+" MPH",
+              const H=cur.homer;
+              if(H) lowerThird(H.tag, H.title, [stats.join(" · ")].concat(H.notes).join(" · "), gold, H.tier);
+              else lowerThird(r.walkoff ? title : r.runs>=2 ? title : "Batted ball", r.kind==="HR" ? r.dist+" FT" : Math.round(r.ev)+" MPH",
                 stats.filter(v=>!v.endsWith(r.kind==="HR"?"FT":"MPH")).join(" · "), gold);
               SND.play("swish");
               say((r.walkoff ? "Walk-off. " : "")+title+". "+score);
@@ -1848,7 +1860,7 @@
             if(r.walkoff && atBag>=0) st.victory=true;
             st.bars = .38;
           }
-          if ((cur.bb.hr || cur.out.res.walkoff) && !cur.bb.calm && (cur.boardAt==null || now>=cur.boardAt) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); playLater("boom", 700); if (stage && !reduceMQ.matches && !cur.out.res.walkoff) stage.fireworks(); }
+          if ((cur.bb.hr || cur.out.res.walkoff) && !cur.bb.calm && (cur.boardAt==null || now>=cur.boardAt) && u >= 1 && !cur.sfx.boom) { cur.sfx.boom = true; SND.play("boom"); playLater("boom", 700); if (stage && !reduceMQ.matches && !cur.out.res.walkoff) stage.fireworks(cur.homer?.tier); }
           st.excite = cur.deep && u < .97 ? .18 + .46*u : cur.out.res.hit && !cur.top ? (cur.bb.hr || cur.out.res.walkoff ? 1 : 0.6) : 0;
           if (game.mode === "showcase" && cur.bb.hr && !reduceMQ.matches) {
             if (!cur.replay && !cur.replayDone && u >= 0.16) {

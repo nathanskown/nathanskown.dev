@@ -780,6 +780,14 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-lower small,.dg-lower span { display:block; font:800 12px/1.3 system-ui; letter-spacing:.07em; }
 .dg-lower small { color:var(--trim); letter-spacing:.14em; }
 .dg-lower strong { display:block; font:italic 900 clamp(22px,4vw,36px)/1.14 var(--display); margin:2px 0; }
+/* a bigger moment gets a bigger plate: tier 2 a gold rule and a sweep of light, tier 3 the club colours behind it as well */
+#broadcast:is([data-tier="2"],[data-tier="3"]) .dg-lower { position:relative; overflow:hidden; border-left-width:8px; }
+#broadcast[data-tier="3"] .dg-lower { background:linear-gradient(105deg,#061329 26%,#07162ee0 74%,var(--ta)); padding-block:12px; box-shadow:inset 0 -3px 0 #ffcb56; }
+#broadcast[data-tier="3"] .dg-lower strong { color:#ffe2a0; font-size:clamp(23px,4.7vw,42px); }
+#broadcast:is([data-tier="2"],[data-tier="3"]) .dg-lower::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,#ffffff3d 50%,transparent 60%); transform:translateX(-110%); animation:dg-sheen .9s .3s ease-out both; }
+@keyframes dg-sheen { to { transform:translateX(110%); } }
+@media (prefers-reduced-motion: reduce) { #broadcast .dg-lower::after { display:none; } }
+@media (max-height:480px) { #broadcast[data-tier="3"] .dg-lower { padding-block:4px; } #broadcast[data-tier="3"] .dg-lower strong { font-size:19px; } }
 @keyframes dg-slide-in { from { opacity:0; transform:translateX(-32px); } }
 .dg-wipe.cinema .dg-wipe-a {
   background:radial-gradient(ellipse at 45% 0%,#ffffff40,transparent 53%),

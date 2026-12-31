@@ -213,7 +213,7 @@
       // Low rail camera travels with the runner, easing around the outside shoulder.
       const b = this.batter.pos, u = s.near = Math.max(s.near || 0, sm((st.cheer || 0)/1.5)), won = s.won ||= !!st.victory; // it keeps its place when the card comes up
       const hero = s.decisive && !st.reducedMotion ? sm(clamp(t/1.8,0,1)) : 0;
-      const yaw = this.batter.yaw + lerp(.77,won?-.36:.28,u) - .28*hero;
+      const v = st.bb?.v || 0, yaw = this.batter.yaw + (v === 1 ? -1 : 1) * (lerp(.77,won?-.36:.28,u) - .28*hero) + (v === 2 ? .3 : 0);
       const radius = lerp(13.8,won?15.2:11.4,u);
       eye = V.add(b,[Math.sin(yaw)*radius,lerp(2.15,3.65,u)-.55*hero,Math.cos(yaw)*radius]);
       at = V.add(b,[0,3.45,0]); fov = 34;
@@ -272,8 +272,8 @@
         const p = s.stand ? s.stand.path : fx.path;
         if (!s.stand) {
           const L = Math.hypot(st.bb.to.x, st.bb.to.y) || 1, ux = st.bb.to.x / L, uy = st.bb.to.y / L, wR = L * (st.bb.uW || (this.play && this.play.uW) || 0.82);
-          const hg = this.park && S.parks && !this.parkTier ? S.parks.height(this.park, clamp(Math.atan2(ux, uy) / D2R, -45, 45)) : 10, sd = ux > 0 ? -1 : 1, back = 100 + hg, gone = p.hits[0] && p.hits[0].p[1] < 12 && V.len([p.hits[0].p[0], 0, p.hits[0].p[2]]) > wR + 25;
-          const land = B.homerAt(p, p.land), eye0 = P(ux * (wR - back) + uy * sd * 26, uy * (wR - back) - ux * sd * 26, hg * 1.25 + (gone ? 88 : 14));
+          const hg = this.park && S.parks && !this.parkTier ? S.parks.height(this.park, clamp(Math.atan2(ux, uy) / D2R, -45, 45)) : 10, v = st.bb.v || 0, sd = (ux > 0 ? -1 : 1) * (v === 1 ? -1 : 1), back = (v === 2 ? 72 : 100) + hg, gone = p.hits[0] && p.hits[0].p[1] < 12 && V.len([p.hits[0].p[0], 0, p.hits[0].p[2]]) > wR + 25;
+          const land = B.homerAt(p, p.land), eye0 = P(ux * (wR - back) + uy * sd * 26, uy * (wR - back) - ux * sd * 26, hg * 1.25 + (gone ? 88 : v === 2 ? 5 : v === 1 ? 24 : 14)); // three places to stand: the usual spot, across from it and higher, and down on the grass close to the wall
           s.stand = { path: p, eye: eye0, land, at: V.lerp(ball, land, 0.35), fov: clamp(4200 / Math.max(50, V.len(V.sub(land, eye0))), 17, 34) * (aspect < 1 ? 1.25 : 1) };
         }
         const H = s.stand, tm = Math.min(1, st.bb.u) * p.T + (fx ? fx.over : 0);
