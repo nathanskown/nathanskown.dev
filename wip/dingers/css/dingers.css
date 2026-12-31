@@ -2170,3 +2170,10 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 @media (orientation: landscape) and (max-height: 520px) { .mu-club p { margin-top: 2px; padding-top: 3px; } .mu-club { padding-block: 6px; } .mu-nines > div { max-height: none; } }
 #dsStats small { letter-spacing: 0; font-size: 12px; overflow-wrap: normal; hyphens: none; }
 .dg-drive .dg-cta { margin-top: 10px; }
+/* What you're playing for: a name and, under it, what it takes */
+.cr-aim {display:grid;gap:3px;justify-items:start;text-align:left;padding:10px 14px}
+.cr-aim small {font:500 14px/1.35 system-ui;letter-spacing:0;text-transform:none;color:#c3cee2}
+.cr-aimed {padding:12px 14px;border-left:3px solid #ffc75a}
+.cr-aimed p {margin:4px 0}
+.cr-aimed progress {width:100%;height:8px;margin:8px 0 4px;accent-color:#ffc75a}
+.cr-aimed:focus {outline:none}

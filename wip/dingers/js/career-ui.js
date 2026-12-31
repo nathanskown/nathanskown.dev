@@ -492,6 +492,16 @@
       ${left?"":`<button class="dg-btn" data-a="focusGoal" data-v="${pin.k}">Aim for ${next} ${stat[0]}</button>`}
       <button class="dg-btn" data-a="focusGoal">${left?"Unpin":"Choose another goal"}</button></section>`;
   }
+  // what you're playing for: one long aim, picked if you want one, any time after your debut
+  function aimBox(){
+    const AI=self.DingersCareerAims; if(!AI||!car.debut)return "";
+    const p=AI.progress(car,C), a=p&&AI.AIMS[p.k];
+    const now=p?`<section class="cr-box cr-pinned cr-aimed"><h3 class="cr-h3">${esc(p.t)}${p.done?" · Done":""}</h3><p>${esc(p.done?a.yes:p.d+".")}</p>
+      ${p.done||p.n<2?"":`<progress aria-label="${esc(p.t)}" max="${p.n}" value="${p.v}" aria-valuetext="${p.v} of ${p.n} ${esc(p.unit)}"></progress><p>${p.v.toLocaleString("en-US")} of ${p.n.toLocaleString("en-US")} ${esc(p.unit)}</p>`}</section>`:"";
+    if(!AI.can(car))return now;
+    const list=Object.keys(AI.AIMS).filter(k=>AI.open(car,k)&&!(p&&!p.done&&p.k===k));
+    return now+(list.length?P.fold("aim",p&&!p.done?"Play for something else":"What are you playing for?","Optional",list.map(k=>`<button type="button" class="dg-btn cr-aim" data-a="aim" data-v="${k}">${esc(AI.AIMS[k].t)}<small>${esc(AI.AIMS[k].d)}</small></button>`).join("")):"");
+  }
   function rematchNote(g){
     if(!g?.opp?.mlb || g.opp.id!==car.rival?.club)return "";
     const series=car.rivalSeries, last=series?.[g.post?"octoberLast":"regularLast"];
@@ -560,7 +570,7 @@
       ${backupAsk()}${sandbox ? "" : `<div class="cr-saved" id="crSaved">${savedLine()}</div>`}
       ${car.level==="MLB"?bigLeague():P.route(car)}
       ${recent ? `<div class="cr-recent" aria-label="Recent games">${recent}</div>` : ""}
-      ${focusGoal()}${P.goals(car)}
+      ${aimBox()}${focusGoal()}${P.goals(car)}
       ${car.injury ? `<p class="cr-warn">${car.injury.rest ? `On the injured list (${esc(car.injury.part)}).` : `Playing through a sore ${esc(car.injury.part)}: reduced simulated power for about ${car.injury.games} more games.`}</p>` : ""}
 ` : ""}
       ${tabBar()}
@@ -1067,6 +1077,7 @@
       sc.at = [[ "clubhouse", "wide", "sit", {mlb:1}],["clubhouse","face","look",{mlb:1}]];
       return [["locker","Season journal",sc.title,sc.a],["locker","From the clubhouse",sc.title,sc.b]];
     }
+    if(sc.id==="chapter" && /^(aim|turn)-/.test(sc.key||"")) return [[sc.key==="aim-ring"||sc.key.startsWith("aim")?"celebrate":"locker",sc.key.startsWith("aim")?"What you played for":`${car.year} · Age ${car.age}`,sc.title,sc.a],["locker","Later",sc.title,sc.b]];
     if(sc.id==="chapter") return [["locker","Career",sc.title,sc.a],["celebrate","Afterward",sc.title,sc.b]];
     if (sc.id === "cross") return sc.cards;
     if (sc.id === "film") return sc.cards;
@@ -1135,7 +1146,7 @@
     if (sc.id === "retire") return [
       !car.debut ? ["locker", "The last clubhouse", "Turning in the uniform", `No press conference, no farewell tour. You leave your spikes for the youngest player in the room, keep the cap, and shake every hand on the way out. You played this game for a living.`] :
       ["home", "One last time", "The farewell", `One last walk to home plate. The whole park on its feet. You tip your cap to every section, the way they taught you in rookie ball.`],
-      ["locker", car.debut ? "The press conference" : "The parking lot", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`], ...(C.X.taken(car).length > 1 ? [["locker", "The last one out", "The roads you took", C.X.taken(car).slice(-3).map((d) => `${d.t}: ${/[?.!”]$/.test(d.c) ? d.c : d.c + "."}`).join(" ") + " You'd do most of it again."]] : [])];
+      ["locker", car.debut ? "The press conference" : "The parking lot", say("Thank you."), `You thank ${PP.coach ? `${PP.coach.name}, who fixed your swing in a back-field cage, ` : ""}${PP.roomie ? `${PP.roomie.name}, your first roommate, ` : ""}your family, and ${PP.skeptic.name}, who never once believed. He's in the back row. He's clapping.`], ...(C.X.taken(car).length > 1 ? [["locker", "The last one out", "The roads you took", C.X.taken(car).slice(-3).map((d) => `${d.t}: ${/[?.!”]$/.test(d.c) ? d.c : d.c + "."}`).join(" ") + " You'd do most of it again."]] : []), ...((x) => x ? [["celebrate", "What you played for", x.t, x.text]] : [])(self.DingersCareerAims?.coda(car))];
     if (sc.id === "hof") return [["locker","Acceptance speech","The first thank-you",say(`I still remember ${car.book.find(m=>m.id==="debut")?.head || "that first trip to the plate"}. ${PP.roomie?.name || PP.colMate.name}, thanks for keeping me laughing. ${PP.coach?.name || cr.coach}, thanks for opening the cage early.`)],["celebrate", `Class of ${car.retired ? car.retired.hofYear : car.year + 5}`, "The Hall of Fame", `A bronze plaque with your face on it. A speech you rewrote eleven times. A front row full of the people who got you here.`]];
     if (sc.id === "call") return [
       ["locker", "11:48 p.m.", "The phone rings", `A hotel room on the road. You're half asleep. It's the manager, and he never calls this late.`],
@@ -1386,6 +1397,12 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       const target=body().querySelector(".cr-pinned button") || body().querySelector('[data-a="focusGoal"]')?.closest("details")?.querySelector("summary");
       target?.focus({preventScroll:true});
       target?.scrollIntoView({block:"nearest"});
+      return;
+    }
+    if(a==="aim"){
+      const was=car.aim&&{...car.aim}; if(!self.DingersCareerAims.choose(car,v,C.helpers(car)))return;
+      if(!sandbox&&!save(false)){ if(was)car.aim=was; else delete car.aim; }
+      const y=body().scrollTop; render(); body().scrollTop=y; const box=body().querySelector(".cr-pinned"); if(box){ box.tabIndex=-1; box.focus({preventScroll:true}); box.scrollIntoView({block:"nearest"}); }
       return;
     }
     if(a==="documentary")return playScene({id:"film",cards:careerFilm(),explicit:true});

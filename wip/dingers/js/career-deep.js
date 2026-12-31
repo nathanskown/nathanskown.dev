@@ -7,7 +7,7 @@
   "use strict";
   const need = (n, f) => root[n] || (typeof require !== "undefined" ? require(f) : null);
   const S = need("DingersSim", "./sim.js"), A = need("DingersCareerArcs", "./career-arcs.js"), T = need("DingersCareerTales", "./career-tales.js"), LG = need("DingersCareerLeague", "./career-league.js"), TI = need("DingersCareerTies", "./career-ties.js"),
-    D = need("DingersCareerDeals", "./career-deals.js"), VO = need("DingersCareerVoices", "./career-voices.js"), MO = need("DingersMoments", "./moments.js"), ST = need("DingersCareerStory", "./career-story.js");
+    D = need("DingersCareerDeals", "./career-deals.js"), VO = need("DingersCareerVoices", "./career-voices.js"), MO = need("DingersMoments", "./moments.js"), ST = need("DingersCareerStory", "./career-story.js"), AI = need("DingersCareerAims", "./career-aims.js");
   let K = null, L = null, W = null;
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), HIT = ["1B", "2B", "3B", "HR"], num = (n) => Number(n).toLocaleString("en-US"), pl = (n, w) => `${num(n)} ${w}${n === 1 ? "" : "s"}`;
 
@@ -127,6 +127,7 @@
     if (c.sgoal) add("Season", c.sgoal.t, GOALV[c.sgoal.k](c, s), c.sgoal.n, "Trust, reputation and clutch", { under: c.sgoal.under });
     const f = TI.active(c)[0]; if (f) add("Rivalry", `Settle things with ${f.name}`, Math.min(4, f.met || 0), 4, "Depends how you end it", { left: `You're ${TI.line(f)}` });
     for (const x of (c.spons || [])) { const p = D.progress(x, c); if (p && !p.ok) { add("Sponsor", `${x.brand}: ${p.t.toLowerCase()}`, p.v, p.n, "A 10% bonus and a better renewal"); break; } }
+    const am = AI.progress(c, K); if (am && !am.done) add("Aim", am.d, am.v, am.n, "Something to keep", { left: am.n > 1 ? `${num(am.n - am.v)} ${am.unit} to go` : "" });
     const m = nextMark(c); if (m && m.games <= 90) add("Milestone", `${num(m.n)} big league ${m.k === "rbi" ? "RBI" : WORD[m.k] + "s"}`, c.mlb[m.k], m.n, "A page in your history", { left: `${num(m.left)} to go` });
     if ((c.svc || 0) >= 6) { const h = L.hof(c); if (h.score < 100) add("Legacy", "The Hall of Fame", h.score, 100, "A plaque", { left: L.hofPath(c).tips[0] || "" }); }
     return out;
@@ -146,7 +147,7 @@
   }
   // when the books are closed on the day (the games you didn't play included): what's next on the table
   function dayDone(c, g, rc, H) {
-    if (c.level === "COL") return; const q = quietMarks(c), r = records(c); if (r.length) VO.say(c, "record", { what: r[0].t }, L.post); else if (q.length) VO.say(c, "mark", { what: q[0].t }, L.post);
+    if (c.level === "COL") return; AI.after(c, H, K); const q = quietMarks(c), r = records(c); if (r.length) VO.say(c, "record", { what: r[0].t }, L.post); else if (q.length) VO.say(c, "mark", { what: q[0].t }, L.post);
     if (rc) rc.miles = (g.miles || []).concat(q.map((m) => m.t), r.map((m) => m.t));
     if (c.pending.length || c.stage === "callup" || c.offers) return; if (TI.settle(c, H)) return; const riv = TI.active(c).find((f) => f.n === c.n - 0 && f.pa >= 3), hot = g.arms[0];
     if (VO.ask(c, rc, { arm: (riv && riv.name) || hot.name, rival: !!riv && rc.line.ab > 0 && (rc.line.hr > 0 || rc.line.k >= 2), what: (rc.miles || []).find((t) => /big league|First/.test(t)) || null, mark: (rc.miles || []).some((t) => /big league (hits|home runs|RBI)$/.test(t)) })) return;
@@ -182,7 +183,7 @@
   function spring(c, H) { // a new big league year: how does it open?
     if (c.level !== "MLB" || !c.league) return; const t = W.byId(c.league, c.club), lg = W.LG[c.club], star = LG.cast(c.seed, c.year - 1, lg)[0], m = nextMark(c), near = m && ["h", "hr"].includes(m.k) && m.n >= (m.k === "h" ? 500 : 100) && m.games <= 110;
     T.chapter(c, { str: t ? t.str : 0.5, star: star && c.svc >= 2 && c.fans >= 40 ? star.name : null, mark: near ? 1 : null, markN: near ? num(m.n) : null, markLeft: near ? num(m.left) : null, markWord: near ? WORD[m.k] + (m.left === 1 ? "" : "s") : null, K: { dev: L.dev } });
-    const p = phase(c); if (p !== c.phase) { const w = c.phase; c.phase = p; if (w) VO.say(c, "phase", { what: PHASES[p] }, L.post); }
+    const p = phase(c); if (p !== c.phase) { const w = c.phase; c.phase = p; if (w) { VO.say(c, "phase", { what: PHASES[p] }, L.post); AI.turn(c, p, K); } }
   }
 
   /* ---------- choices that belong to this file and its neighbors ---------- */
@@ -248,7 +249,7 @@
   }
 
   function clean(c) {
-    A.clean(c); TI.clean(c); D.clean(c); const arr = (k, n) => { if (c[k] != null && !Array.isArray(c[k])) delete c[k]; else if (c[k] && c[k].length > n) c[k] = c[k].slice(-n); };
+    A.clean(c); TI.clean(c); D.clean(c); AI.clean(c); const arr = (k, n) => { if (c[k] != null && !Array.isArray(c[k])) delete c[k]; else if (c[k] && c[k].length > n) c[k] = c[k].slice(-n); };
     arr("miles", 160); arr("hist", 30); arr("sdone", 25); arr("vox", 80); if (c.miles) c.miles = c.miles.filter((m) => m && m.t && Number.isFinite(m.y)); if (c.spec && (!SPECS[c.spec.k] || ![1, 2, 3].includes(c.spec.lv))) delete c.spec; if (c.sgoal && (!GOALV[c.sgoal.k] || !Number.isFinite(c.sgoal.n) || !c.sgoal.t)) delete c.sgoal; if (c.ask && (!askV[c.ask.k] || !Number.isFinite(c.ask.v) || !Number.isFinite(c.ask.left))) delete c.ask;
     if (c.recs && (typeof c.recs !== "object" || Array.isArray(c.recs))) delete c.recs; if (c.mk && !["h", "hr", "rbi"].every((k) => Number.isFinite(c.mk[k]))) delete c.mk; if (!c.mk && c.mlb && c.mlb.h != null) c.mk = marksOf(c); // numbers passed before this existed are never celebrated late
     if (c.press && (!c.press.last || !Number.isFinite(c.press.n))) delete c.press;

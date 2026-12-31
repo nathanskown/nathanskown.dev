@@ -124,7 +124,7 @@
   const GERALD = ["Gerald the infield gopher has been spotted wearing a tiny cap. He is wintering well.", "Gerald the infield gopher has dug a second home behind the bullpen. It has a view.", "Gerald the infield gopher now has his own bobblehead. The head does not bobble. He was firm about that.", "Gerald the infield gopher did not see his shadow. Nobody asked him to look.", "A smaller gopher has been seen near second base. Gerald the infield gopher has declined to comment.", "The grounds crew left Gerald the infield gopher a holiday carrot. He left them a very neat pile of dirt."];
   const VETCAGE = [(n) => `${n} has been in the cage at 1 p.m. every day with the club's oldest veteran.`, (n) => `The lights in the cage come on at noon now. ${n} and the oldest bat on the club, same bucket of balls.`, (n) => `Overheard at the cage, from the club's oldest veteran to ${n}: "Again."`, (n) => `${n} is keeping a notebook of everything the old hands say. It's mostly about feet.`, (n) => `Two o'clock, an empty park, and ${n} taking pitches without swinging. The old-timer calls it homework.`, (n) => `The club's oldest veteran says ${n} asks better questions than the coaches do.`];
 
-  const api = { rough, good, roomie, regular, remember, doubt, again, AGAIN, STANDS, scenes, letter, FOLLOW, GERALD, VETCAGE, WHO };
+  const api = { phrase, rough, good, roomie, regular, remember, doubt, again, AGAIN, STANDS, scenes, letter, FOLLOW, GERALD, VETCAGE, WHO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DingersCareerFans = api;
 })(typeof self !== "undefined" ? self : globalThis);
