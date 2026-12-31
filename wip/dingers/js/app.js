@@ -515,7 +515,7 @@
     const gs = game.gs, m = game.mode;
     if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m, game.key); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
-    store.held = Object.assign({}, store.held, { [m]: { driveClip:game.driveClip, key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
+    store.held = Object.assign({}, store.held, { [m]: { driveClip:m==="derby" && game.drives?.every(d=>!d.hr||d.n>=0) ? undefined : game.driveClip, key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
   // key: only that game (another tab may have left a different one here)
   function drop(m, key) {
@@ -948,14 +948,29 @@
     $("dsPause").textContent="Pause";
     movie.paused=false;
   }
-  function openMovie(){
-    if(!stage||!game?.driveClip||app.dataset.screen!=="day")return;
-    movie={clip:game.driveClip,old:stage.ab};
+  // Any homer of the round, not only the longest: the pitch is drawn again from the round's own key, and the flight from the
+  // angle, carry and height already written down for the spray chart. Nothing extra is saved.
+  function clipOf(h){
+    const kept=game?.driveClip;
+    if(kept && kept.dist===h?.feet && !(h.n>=0 && kept.ab?.pa!==h.n)) return kept;
+    if(!isDerby() || !h?.hr || !(h.n>=0) || !(h.feet>0) || !Number.isFinite(h.angle)) return null;
+    const ab=PIT.derby.nextAB(game.sc,{...PIT.derby.newState(),n:h.n}), pk=game.sc.park, a=h.angle*Math.PI/180;
+    ab.gold=!!h.gold;
+    return {dist:h.feet,ab,flight:S.flightTime(ab.pitch)*720,lead:SWING_MS*MEET,bb:{u:0,from:S.pitchPos(ab,1),
+      to:{x:h.feet*Math.sin(a),y:h.feet*Math.cos(a),z:Math.max(22,S.parks.height(pk,h.angle)+9)},h:h.height??90,ground:false,hr:true,stay:true,bk:"HR",reach:true,
+      rb:[0,0,0],ra:[0,0,0],runs:0,uW:Math.min(1,S.parks.simWall(pk,h.angle)/h.feet),dur:Math.max(900,Math.min(2600,h.feet*5.2))}};
+  }
+  function openMovie(h,reel){
+    const clip=h ? clipOf(h) : game?.driveClip;
+    if(!stage||!clip||app.dataset.screen!=="day")return;
+    movie={clip,old:movie?.old||stage.ab,h,reel:reel||[]};
+    $("dsNext").hidden=movie.reel.length<2;
     $("dsView").value=store.replayView||"side";
     if(!$("dsView").value)$("dsView").value="side";
-    $("dsDistance").textContent=movie.clip.dist+" FT";
+    const at=movie.reel.indexOf(h);
+    $("dsDistance").textContent=(at>=0&&movie.reel.length>1?"HR "+(at+1)+" of "+movie.reel.length+" · ":"")+movie.clip.dist+" FT"+(h?.gold?" · GOLD":"");
     cast(movie.clip.ab,game.key);
-    theater.showModal();
+    if(!theater.open)theater.showModal();
     restartMovie();
   }
   function movieFrame(now){
@@ -989,6 +1004,7 @@
     movie.paused=!movie.paused;
     $("dsPause").textContent=movie.paused?"Resume":"Pause";
   };
+  $("dsNext").onclick=()=>{ if(movie?.reel.length>1)openMovie(movie.reel[(movie.reel.indexOf(movie.h)+1)%movie.reel.length],movie.reel); };
   theater.onclose=()=>{
     const old=movie?.old;
     movie=null;
@@ -1067,10 +1083,10 @@
     }
     angle.onclick=()=>{above=!above;angle.setAttribute("aria-pressed",String(above));run();};
     play.hidden=reduceMQ.matches;play.onclick=run;
-    const picker=el.querySelector("select"), clip=game.driveClip;
+    const picker=el.querySelector("select"), reel=homers.filter(clipOf);
     const movieBtn=document.createElement("button");
     movieBtn.type="button"; movieBtn.className="dg-cta"; movieBtn.textContent="Watch in 3D";
-    movieBtn.onclick=openMovie;
+    movieBtn.onclick=()=>openMovie(d,reel);
     el.append(movieBtn);
     function choose(h) {
       cancelAnimationFrame(raf);
@@ -1082,8 +1098,8 @@
       const title=[d.feet+" ft",field,Number.isFinite(d.ev)?Math.round(d.ev)+" mph":"",Number.isFinite(d.la)?Math.round(d.la)+"°":""].filter(Boolean).join(" · ");
       el.querySelector("b").textContent=title;
       cv.setAttribute("aria-label",title+". Fence at "+Math.round(fence)+" feet.");
-      // Only the longest drive has a saved 3D movie, even when two distances tie.
-      movieBtn.hidden=!(stage && !reduceMQ.matches && h===longest && clip?.dist===h.feet);
+      // Rounds saved before each pitch was numbered can still show the longest one.
+      movieBtn.hidden=!(stage && !reduceMQ.matches && reel.includes(h));
       draw(1);
     }
     if(picker) picker.onchange=()=>choose(homers[picker.selectedIndex]);
@@ -1440,7 +1456,7 @@
     cur.out = out;
     if (isDerby() && out.gs.outs>before.outs) (game.pace ||= [])[out.gs.outs-1]=out.gs.score;
     if (isDerby() && out.res.dist>0) {
-      (game.drives ||= []).push({angle:out.res.spray*(cur.ab.bh==="L"?-1:1),feet:out.res.dist,ev:out.res.ev,la:out.res.la,hr:!!out.res.hit,gold:!!cur.ab.gold});
+      (game.drives ||= []).push({angle:out.res.spray*(cur.ab.bh==="L"?-1:1),feet:out.res.dist,ev:out.res.ev,la:out.res.la,hr:!!out.res.hit,gold:!!cur.ab.gold,n:before.n}); // n: which pitch of the round. The pitch comes back from the round's key and this number (clipOf)
     }
     if (game.mode === "practice" || game.mode === "innings" || game.mode === "derby" || game.mode === "showcase" || isCareer()) { game.log.push({ ab: cur.ab, inp: cur.input, res: out.res, pts: out.pts }); game.gs = out.gs; if (isCareer()) self.DingersCareerUI.pitched(game); }
     announce(before); renderControls();

@@ -414,7 +414,7 @@
   };
   // the part of the canvas the UI leaves uncovered (CSS px); eased so panels sliding in reframe the shot smoothly
   SP.setView = function (r, snap) {
-    if (!this.view || snap) { this.view = Object.assign({}, r); return; }
+    if (!this.view || snap) { this.view = Object.assign({}, r); this.viewGoal = null; return; } // a goal left over from the last screen would pull this one back
     this.viewGoal = r;
   };
 
