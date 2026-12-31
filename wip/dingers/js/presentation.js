@@ -98,7 +98,16 @@
     return [opening.length && first+"/"+opening.length+" first-pitch strikes",swings.length && misses.length+" whiffs on "+swings.length+" swings",
       hardest && "Hardest allowed "+Math.round(hardest)+" mph",note].filter(Boolean).join(" · ");
   }
-  const api = { roundCall, pitchingNotes, highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
+  function derbyChase(score, friend, best) {
+    const challenge = Number.isFinite(friend);
+    if (!challenge && !(best > 0)) return "";
+    const target = challenge ? friend : best, label = challenge ? "friend" : "park best";
+    const need = target + 1 - score;
+    if (need <= 0) return challenge ? "Friend beaten by " + (score-target) : "New park best";
+    if (need === 1) return "Tied · 1 pt to beat " + label;
+    return need + " pts to beat " + label;
+  }
+  const api = { derbyChase, roundCall, pitchingNotes, highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
   if (typeof module !== "undefined") module.exports = api;
   else root.DingersPresentation = api;
 })(typeof self === "undefined" ? this : self);

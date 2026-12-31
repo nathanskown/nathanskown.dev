@@ -224,3 +224,12 @@ for(const [width,height] of [[320,568],[740,360],[1280,720]]) {
   assert.equal(target(0,false,true),target(.6,false,true));
 }
 console.log("Slide cameras recover at second and respect reduced motion");
+{
+  const { derbyChase } = require("../wip/dingers/js/presentation.js");
+  assert.equal(derbyChase(0,null,0),"");
+  assert.equal(derbyChase(3,null,4),"2 pts to beat park best");
+  assert.equal(derbyChase(4,null,4),"Tied · 1 pt to beat park best");
+  assert.equal(derbyChase(5,null,4),"New park best");
+  assert.equal(derbyChase(3,3,8),"Tied · 1 pt to beat friend");
+  assert.equal(derbyChase(2,0,8),"Friend beaten by 2");
+}

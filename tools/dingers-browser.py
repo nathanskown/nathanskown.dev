@@ -130,8 +130,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         if page.is_visible("#coachGo"):
             page.click("#coachGo")
         page.evaluate("""()=>{const g=__dg.game;
-          Object.assign(g.gs,{outs:9,hr:1,bestRun:1,far:410,score:1});
-          g.drives=[{angle:5,feet:410,hr:true}];
+          Object.assign(g.gs,{outs:9,hr:2,bestRun:1,far:410,score:3,feet:797});
+          g.drives=[{angle:-32,feet:387,hr:true,gold:true,ev:103,la:26},{angle:5,feet:410,hr:true}];
         }""")
         page.click("#pitchBtn")
         page.evaluate("""()=>{const c=__dg.cur;
@@ -145,7 +145,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.wait_for_selector("#spray", timeout=150000 if webgl else 3000)
         assert "410 ft" in page.inner_text("#spray")
         assert "410 ft" in page.inner_text("#dsFeature")
+        assert page.input_value(".dg-drive select")=="1"
+        page.select_option(".dg-drive select","0")
+        assert float(page.get_attribute("#spray svg circle:last-child","cx")) < 130
+        assert "387 ft · Left field · 103 mph · 26°" in page.inner_text(".dg-drive b")
+        assert not page.is_visible(".dg-drive .dg-cta")
         page.click(".dg-drive button[aria-pressed]")
+        page.select_option(".dg-drive select","1")
+        assert "410 ft" in page.get_attribute(".dg-drive canvas","aria-label")
         assert page.is_visible(".dg-drive button[aria-pressed=true]")
         with page.expect_download() as result:
             page.click("#dsDownload")
