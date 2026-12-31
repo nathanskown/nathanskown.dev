@@ -1,6 +1,22 @@
 {
- "updated": "2026-12-31T01:38:21+00:00",
+ "updated": "2026-12-31T02:46:41+00:00",
  "items": [
+  {
+   "at": "2026-12-31T02:46:22+00:00",
+   "msg": "Export editable Career timeline cards and track milestone progress from pinning"
+  },
+  {
+   "at": "2026-12-31T02:46:22+00:00",
+   "msg": "Let hitters review every homer and track Derby targets"
+  },
+  {
+   "at": "2026-12-31T02:46:22+00:00",
+   "msg": "Follow slides into the bag and show score changes in Three Innings"
+  },
+  {
+   "at": "2026-12-31T02:46:22+00:00",
+   "msg": "Draft clearer Dingers batter framing, swing finish and Career pro recaps"
+  },
   {
    "at": "2026-12-31T01:35:51+00:00",
    "msg": "Dingers: graphics and presentation overhaul, ready for review"
@@ -64,22 +80,6 @@
   {
    "at": "2026-12-28T20:20:55+00:00",
    "msg": "Refine Dingers player motion, wrists and crowd reactions"
-  },
-  {
-   "at": "2026-12-28T04:03:51+00:00",
-   "msg": "Dingers: extra-inning at-bat, centered Career desk without 3D, Derby bat in frame, day look for complex ball"
-  },
-  {
-   "at": "2026-12-28T03:41:10+00:00",
-   "msg": "Fit Career tabs on compact screens and match votes to displayed ratings"
-  },
-  {
-   "at": "2026-12-28T03:40:26+00:00",
-   "msg": "Reserve compact Career action space and check taps after viewport layout"
-  },
-  {
-   "at": "2026-12-28T03:40:26+00:00",
-   "msg": "Polish Dingers broadcast, player movement and mobile UI and make captaincy earned"
   }
  ]
 }
