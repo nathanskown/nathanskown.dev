@@ -43,6 +43,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(GameHandler, directory=str(ro
         page.click("#settingsBtn")
         page.set_viewport_size({"width":320,"height":568})
         assert page.evaluate("settingsDlg.scrollWidth<=settingsDlg.clientWidth+1")
+        # the picture settings are open exactly when the 3D park is up, and the note agrees; menus are 16px so a phone doesn't zoom in
+        for name in ("pregame","camera","replayView","graphics"):
+            assert page.evaluate("id=>document.getElementById(id).disabled===!__dg.stage",name),name
+            assert page.evaluate("id=>parseFloat(getComputedStyle(document.getElementById(id)).fontSize)>=16",name),name
+        assert page.evaluate("graphicsNote.textContent.includes('2D field')===!__dg.stage")
         page.check("#shortReplay")
         assert page.is_disabled("#autoReplay") and not page.is_checked("#autoReplay")
         page.uncheck("#shortReplay")

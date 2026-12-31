@@ -3051,7 +3051,7 @@
   // must still have a renderer before any gameplay handler runs.
   function startPark() {
     if (stage || field) return;
-    initPark();
+    initPark(); displaySettings(); // the picture settings unlock once the 3D park is up
     if (app.dataset.screen === "home") {
       show("home");
       renderHome();

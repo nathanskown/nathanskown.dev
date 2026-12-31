@@ -853,7 +853,7 @@
       car.scenes.push({id:"sponsor",brand:o.brand,key:o.id,pay,raised:pay>o.pay});
       (car.campaigns ||= []).push({id:o.id,brand:o.brand,due:car.n+5,goal:car.career.h+4});
     }
-    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.life ? " for life" : o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.renew ? "They came back with a raise." : ""} ${o.renew ? "" : SHOOT[o.id] || CAMPAIGNS[o.id]?.[1] || ""}`, "story");
+    H.fans(2); H.news(`${nm(car)} signs with ${o.brand} (${o.what.toLowerCase()}): ${K.money(pay)} a season${o.life ? " for life" : o.years > 1 ? ` for ${o.years} seasons` : ""}. ${o.renew ? "They came back with a raise." : SHOOT[o.id] || CAMPAIGNS[o.id]?.[1] || ""}`.trim(), "story");
     return "yes";
   }
   function pay2(car, v, t) { pay(car, v, t); }
