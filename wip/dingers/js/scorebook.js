@@ -64,6 +64,17 @@
       if(runs) scoring.push({inn:i+1,top:true,runs,text:"Simulated half"});
     });
     scoring.sort((a,b)=>a.inn-b.inn || Number(b.top)-Number(a.top));
+    // Simulated halves are appended separately. Rebuild the running score only
+    // after sorting, without changing any entry in the saved pitch log.
+    let home = 0, away = 0;
+    scoring.forEach((play,i) => {
+      const behind = play.top ? away <= home : home <= away;
+      if (play.top) away += play.runs; else home += play.runs;
+      play.home = home;
+      play.away = away;
+      play.turn = walkoff && i === scoring.length-1 ? "Walk-off" :
+        home === away ? "Tie game" : behind ? (i ? "Takes lead" : "First run") : "";
+    });
     const arms=staff.filter(a=>a.pitches);
     const potg = star({ arms, bats, foes, pitching, facts, plays, myArm, me, opp, T, ours, gs });
     return { v: 1, key: g.key, facts, batting, pitching, arms, scoring, bats: bats.filter((b) => b.line.pa), foes: foes.filter((b) => b.line.pa), plays, potg, recap: recap({ facts, plays, potg, me, opp, steps, batting, pitching, bats, T }), longest: ours.reduce((m, e) => (e.res.kind === "HR" ? Math.max(m, num(e.res.dist)) : m), 0) };

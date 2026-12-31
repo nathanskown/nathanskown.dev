@@ -208,3 +208,19 @@ for(const ph of ["L","R"]){
   assert.deepEqual(motion.deliver(.43,0,arm,1,true),motion.deliver(.43,0,{...arm,kind:"CH",velo:81},1,true));
   assert.deepEqual(motion.deliver(1,0,arm,1,true),motion.pitcherPose(1,0));
 }
+
+// The sideline lens should dip only for a real slide, then recover.
+for(const [width,height] of [[320,568],[740,360],[1280,720]]) {
+  function target(recover,quick=false,reducedMotion=false) {
+    const stage=Object.assign(Object.create(self.DingersStage.Stage.prototype),{
+      time:1,shotState:{name:"follow",base:2,t0:0,cut:true},cv:{clientWidth:width,clientHeight:height},
+      r:{post:{}},cam:{},batter:{pos:[0,0,-127.28],yaw:0},bRun:{d:180,recover}
+    });
+    stage.direct(.016,{mode:"play",reducedMotion,bb:{playTime:5,quick}});
+    return stage.cam.at[1];
+  }
+  assert(target(0)<target(.25) && target(.25)<target(.6));
+  assert.equal(target(0,true),target(.6));
+  assert.equal(target(0,false,true),target(.6,false,true));
+}
+console.log("Slide cameras recover at second and respect reduced motion");

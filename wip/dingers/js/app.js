@@ -905,7 +905,12 @@
       ${r.facts.mode==="bat"?"<p>Opponent batting was simulated. Only team totals are available.</p>":hitters("Opponent hitters",r.foes)}
       <h4>Opponent pitching</h4>${r.arms.map(a=>`<p><b>${esc(a.name)}</b> · ${a.role}<br>${a.pitches} pitches · ${a.h} H · ${a.r} R · ${a.bb} BB · ${a.k} K</p>`).join("")}
       ${trips.length?`<details><summary>Your pitch sequences</summary><small>Speed in mph · catcher’s view</small>${trips.map(t=>`<p><b>${esc(t.inn)} · ${esc(t.label)}</b><br>${esc(t.seq.join(" → "))}</p>`).join("")}</details>`:""}
-      <h4>Scoring plays</h4>${r.scoring.map(p=>`<p><b>${p.top?"Top":"Bottom"} ${p.inn}</b> · ${esc(p.text)} · ${p.runs} run${p.runs===1?"":"s"}</p>`).join("")||"<p>No runs scored.</p>"}
+      <h4>Scoring plays</h4>
+      ${r.scoring.length ? `<ol class="dg-runlog">${r.scoring.map(p=>`<li>
+        <div><small>${p.top?"Top":"Bottom"} ${p.inn} · ${p.runs} run${p.runs===1?"":"s"}${p.turn?" · "+esc(p.turn):""}</small>
+          <span>${esc(p.text)}</span></div>
+        ${p.home!=null ? `<strong aria-label="You ${p.home}, opponent ${p.away}">You ${p.home}–${p.away}</strong>` : ""}
+      </li>`).join("")}</ol>` : "<p>No runs scored.</p>"}
     </details>`;
   }
   function recapMore(R, news) {

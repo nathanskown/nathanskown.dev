@@ -2276,9 +2276,20 @@ return [o, V.cross(Y, Z), Y, Z];
       ready.footL=[.17,.02,0]; ready.footR=[-.69,.02,-.22];
       ready.lean=.12; ready.gHand=[.86,2.94,.35]; ready.tHand=[-.86,2.94,.35];
       if(d>=end && !bb.walk && !this.calm && cheer==null) { // safe: a few claps, then a finger to the dugout
-        const t=r.glad=(r.glad||0)+dt, on=sm((t-.7)/.3), clap=on*(1-sm((t-2.3)/.3)), point=sm((t-2.4)/.35)*(1-sm((t-4)/.5)), beat=.5+.5*Math.cos(t*17);
-        ready.gHand=V.lerp(ready.gHand,[.1+.34*beat,4.02,1.02],clap); ready.tHand=V.lerp(V.lerp(ready.tHand,[-.1-.34*beat,4.02,1.02],clap),[-1.35,5.1,1.15],point);
-        ready.head+=.3*point; ready.nod=(ready.nod||0)-.05*clap;
+        const t=r.glad=(r.glad||0)+dt;
+        if (to===2) {
+          // Stand up from the slide, then acknowledge the bench with a compact pump.
+          const lift=sm((t-.62)/.34)*(1-sm((t-1.69)/.52));
+          const pull=sm((t-.96)/.22)*(1-sm((t-1.18)/.36));
+          ready.tHand=V.lerp(ready.tHand,[-1.04,5.18-.85*pull,1.02],lift);
+          ready.chestYaw+=.17*lift;
+          ready.head+=.31*lift;
+          ready.lean+=.08*pull;
+        } else {
+          const on=sm((t-.7)/.3), clap=on*(1-sm((t-2.3)/.3)), point=sm((t-2.4)/.35)*(1-sm((t-4)/.5)), beat=.5+.5*Math.cos(t*17);
+          ready.gHand=V.lerp(ready.gHand,[.1+.34*beat,4.02,1.02],clap); ready.tHand=V.lerp(V.lerp(ready.tHand,[-.1-.34*beat,4.02,1.02],clap),[-1.35,5.1,1.15],point);
+          ready.head+=.3*point; ready.nod=(ready.nod||0)-.05*clap;
+        }
       }
     }
     const push=r.exit || bb.trot || hr || bb.walk ? 0 : 1-sm(d/20);

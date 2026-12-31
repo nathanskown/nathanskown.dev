@@ -39,6 +39,13 @@ ok("pitcher splits and scoring plays reconcile with all 900 games",()=>R.forEach
   }
   assert.equal(x.arms.reduce((n,a)=>n+a.pitches,0),g.log.filter(e=>!e.ab.top).length);
   for(const key of ["h","k","bb","pa"]) assert.equal(x.arms.reduce((n,a)=>n+a[key],0),x.batting[key]);
+  let home=0, away=0;
+  for(const p of x.scoring){
+    if(p.top) away+=p.runs; else home+=p.runs;
+    assert.equal(p.home,home); assert.equal(p.away,away);
+    if(p.turn==="Tie game") assert.equal(home,away);
+  }
+  if(x.facts.walkoff) assert.equal(x.scoring.at(-1).turn,"Walk-off");
   for(const top of [true,false]) assert.equal(x.scoring.filter(p=>p.top===top).reduce((n,p)=>n+p.runs,0),top?g.gs.them:g.gs.us);
 }));
 ok("making a report never changes the game", () => { const g = G[5], was = JSON.stringify(g); SB.report(g, me, foe(5)); assert.equal(JSON.stringify(g), was); });

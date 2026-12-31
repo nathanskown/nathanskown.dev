@@ -2089,3 +2089,10 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
   .cr-body .cr-lines .cr-table :is(td,th) { padding-inline:1px; letter-spacing:0 }
   .cr-body .cr-lines tr > :nth-child(even) { background-color:rgba(143,184,235,.075) }
 }
+
+/* Running score stays in home-team order throughout the recap. */
+.dg-runlog { list-style:none; padding:0; margin:0 0 12px; text-align:left; }
+.dg-runlog li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; border-top:1px solid var(--edge); padding:9px 0; }
+.dg-runlog li div { flex:1 1 146px; overflow-wrap:anywhere; }
+.dg-runlog small { display:block; color:var(--dim); font-size:max(12px,var(--fs-xs)); }
+.dg-runlog strong { margin-left:auto; color:var(--gold); white-space:nowrap; font-variant-numeric:tabular-nums; }

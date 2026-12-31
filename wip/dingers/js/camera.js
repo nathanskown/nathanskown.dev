@@ -200,8 +200,13 @@
         // Fixed sideline orientation prevents a whip-pan as the runner turns.
         const [x,y]=BASES[s.base], [px,py]=BASES[s.base-1];
         const forward=V.norm(P(x-px,y-py,0)), side=V.cross(forward,[0,1,0]);
-        const b=this.batter.pos, u=sm(st.bb?.arrival ?? t);
-        at=V.add(V.lerp(b,P(x,y,0),.075),[0,3,0]);
+        const b=this.batter.pos;
+        // Approach by distance, so an edited replay and a slow runner get
+        // the same push into the bag. Keep the whole slide in frame.
+        const left = Math.hypot(b[0]-x,b[2]+y);
+        const u = st.reducedMotion ? 0 : sm(clamp(1-left/42,0,1));
+        const low = s.base>1 && st.bb?.playTime!=null && !st.bb.quick && !st.reducedMotion ? sm(clamp(1-left/17,0,1))*(1-sm(clamp((this.bRun?.recover||0)/.55,0,1))) : 0;
+        at=V.add(V.lerp(b,P(x,y,0),.075),[0,3-.95*low,0]);
         eye=V.add(at,V.add(V.mul(side,lerp(19,13,u)),V.add(V.mul(forward,lerp(7,10,u)),[0,-.65+u,0])));
         fov=aspect<1?36:30;
       } else {
