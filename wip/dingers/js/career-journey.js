@@ -2,6 +2,7 @@
 (function(root){
   "use strict";
   let C,L,S,ST,D;
+  const FANS=root.DingersCareerFans || (typeof require!=="undefined" ? require("./career-fans.js") : null);
   function bind(api,life,sim,story,pitching){ C=api; L=life; S=sim; ST=story; D=pitching.derby; }
   function scene(c,key,title,a,b){
     const once=c.once||(c.once={});
@@ -111,7 +112,7 @@
     if(e.id==="jersey"){
       if(k==="new")c.p.num=e.num;
       if(k==="swap")L.pay(c,-100,"Jersey swap");
-      C.news(c,"Uniform desk · "+c.p.name+" will wear number "+c.p.num+".","story");
+      C.news(c,"Uniform desk · "+c.p.name+" will wear number "+c.p.num+" for the "+((c.crewInfo||{}).name||"club")+" in "+c.year+".","story");
       return true;
     }
     if(e.id==="local"){
@@ -158,9 +159,12 @@
     route.last=key;
     if(!g.home)c.awayName=name;
   }
-  function mail(c,detail){
-    const who=ST.person(S.rng(c.seed+"mail"+c.n));
-    L.post(c,{who:"@PorchSeats",kind:"fan",t:who+" writes · "+detail,thread:true,act:[["thank","Thank","Fans"],["like","Like","Chemistry"],["save","Save letter","Scrapbook"],["ignore","Pass","Trust"]]});
+  function mail(c,x){
+    const r=S.rng(c.seed+"mail"+c.n), who=ST.person(r), lines=typeof x==="string" ? [x+" – "+who] : FANS.letter(c,who,r,x), at=Math.floor(r()*lines.length), told=c.letters||=[];
+    // each kind of letter once before any comes round again, and the newest kinds (your town, your choices) as soon as they can be written
+    const i=[...lines.keys()].map(k=>(at+k)%lines.length).find(k=>lines.length===1||!told.includes(k))??at;
+    if(typeof x!=="string"){ told.push(i); if(told.length>9) told.shift(); }
+    L.post(c,{who:"@PorchSeats",kind:"fan",t:lines[i],thread:true,act:[["thank","Thank","Fans"],["like","Like","Chemistry"],["save","Save letter","Scrapbook"],["ignore","Pass","Trust"]]});
   }
   // Supporting simulation is downstream of the player's line and the team's result.
   // A runner needs a hit or walk. Reserve the player's R and RBI first.
@@ -432,7 +436,7 @@
       once.byline=true;
       c.pending.push({id:"pressName",nick:"Double Take",title:"Tomorrow’s headline",text:"Two homers in one game. The local desk wants to call you Double Take.",choices:[["no","Keep my name","No change"],["yes","Use Double Take","Change your nickname"]]});
     }
-    if(!(c.n%6)) mail(c,rc.opp+" · "+(rc.line.h||"No")+" hits today. "+(c.callback?"How did “"+c.callback.choice+"” go?":"Can you sign my scorebook?"));
+    if(!(c.n%6)) mail(c,{opp:rc.opp,h:rc.line.h,choice:c.callback&&c.callback.choice});
     extras(c,g,rc,mate);
     const check=c.tx?.find(x=>x.n===c.n&&x.t.endsWith("salary after taxes"));
     if(check) scene(c,"firstDeposit","The first paycheck",C.money(check.amt)+" after taxes.","You call home"+(c.p.town?" to "+c.p.town:"")+" from the bus. The first dinner is on you.");

@@ -5,6 +5,9 @@
 (function (root) {
   "use strict";
   const pick = (r, a) => a[Math.floor(r() * a.length)];
+  const FANS = root.DingersCareerFans || (typeof require !== "undefined" ? require("./career-fans.js") : null);
+  // a card you have seen before is told another way the second time; only its words change
+  const tell = (car, id, n, m) => { const x = FANS ? FANS.again(car, id, n, m) : m; return { title: x.title, text: x.text, choices: m.choices, data: m.data }; };
 
   /* ---------- people ---------- */
   const QUIRKS = [
@@ -399,7 +402,7 @@
     const [label,detail] = replies[car.p.personality] || replies.grinder;
     // the personality answer shows only where it fits the moment (never at practice-field drills)
     if (!e.id.startsWith("field") && !personalEvent(e) && personaFits(car.p.personality, m.title)) m.choices = [...m.choices,["persona",(PERSONALITY[car.p.personality] || PERSONALITY.grinder).name+" · "+label,detail]];
-    car.pending.push({ id: e.id, story: true, title: m.title, text: m.text, choices: m.choices, data: m.data });
+    car.pending.push({ id: e.id, story: true, ...tell(car, e.id, times[e.id] - 1, m) });
   }
   function resolve(car, ev, k, H, r) {
     const pick = ev.choices.find(a=>a[0]===k);

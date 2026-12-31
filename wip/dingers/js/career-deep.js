@@ -168,7 +168,7 @@
   }
   function winter(c, H, league, post) {
     TI.winter(c, H); const h = history(c, league, post), N = LG.comings(c.seed, c.year), big = N.out.find((x) => x.tot.h >= 1400), nm = (id) => K.clubName(id);
-    if (h && h.champ && h.champ !== c.club && !(post && post.done)) H.news(`The ${nm(h.champ)} win it all. ${H.nm} watched the last out from a couch, in a hat.`, "story", "priya"); if (h) { const o = h[W.LG[c.club] || "AL"]; if (o && !o.me && c.level === "MLB") H.news(`${o.name} of the ${nm(o.club)} is the ${W.LG[c.club]} Most Valuable Player.`, "story", "priya"); }
+    if (h && h.champ && h.champ !== c.club && !(post && post.done)) H.news(`The ${nm(h.champ)} win it all. ${H.nm} watched the last out from a couch, in a hat.`, "story", "priya"); if (h) { const o = h[W.LG[c.club] || "AL"]; if (o && !o.me && c.level === "MLB") H.news(`${o.name} of the ${nm(o.club)} is the ${c.year} ${W.LG[c.club]} Most Valuable Player.`, "story", "priya"); }
     if (big) H.news(`${big.name} retires at ${big.age}: ${num(big.tot.h)} hits, ${pl(big.tot.hr, "homer")}, ${pl(big.tot.seasons, "season")}. ${c.debut ? "You played against him. You'll say so for years." : "You had the poster."}`, "story", "sunny"); const mv = N.moved[0]; if (mv && c.debut) H.news(`Around the league: ${mv.name} leaves the ${nm(mv.was)} for the ${nm(mv.club)}.`, "story", "priya"); const kid = N.inn[0]; if (kid) H.news(`The name on every scout's list this winter: ${kid.name}, ${kid.age}, ${K.POS_WHO[kid.pos] || "hitter"} for the ${nm(kid.club)}.`, "story", "marv");
   }
   // two losing years, and the club changes managers. Whatever he thought of you, the new one starts over

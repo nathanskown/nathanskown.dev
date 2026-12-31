@@ -86,7 +86,11 @@
     const note = (e) => A.words && e.split(" ").map((z) => { const m = /^([a-z]+)([+-])/.exec(z); return `${{ fans: "Fans", trust: "Manager trust", chem: "Clubhouse", cons: "Consistency", clu: "Clutch", con: "Contact", dis: "Discipline", lead: "Leadership", rep: "Reputation", form: "Form", pow: "Power" }[m[1]]} ${m[2] === "+" ? "up" : "down"}`; }).join(", ");
     c.pending.push({ id: "presser", deep: "press", q: k, x: w.arm || w.what ? { arm: w.arm, what: w.what } : undefined, title: t, text: tx, choices: [pe, "all", other].map((y) => [y, fillIn(q[y][0], w) || q[y][0], note(q[y][1])]) }); return true;
   }
-  function answer(c, ev, k, H) { const q = Q.find((y) => y.id === ev.q); if (!q || !q[k]) return; A.run(q[k][1], H); H.news(fillIn(q[k][2], A.words(c, ev.x)) || q[k][2], "story"); }
+  function answer(c, ev, k, H) { const q = Q.find((y) => y.id === ev.q); if (!q || !q[k]) return; A.run(q[k][1], H); 
+    // the same answer given again gets a shorter write-up, so the front page doesn't print one sentence twice
+    const said = c.press && (c.press.said || (c.press.said = {})), key = q.id + "|" + k, n = said ? (said[key] = (said[key] || 0) + 1) : 1, line = fillIn(q[k][2], A.words(c, ev.x)) || q[k][2];
+    if (n === 1) H.news(line, "story"); else if (n <= LATER.length + 1) H.news(LATER[(n - 2 + q.id.length) % LATER.length].replace("{last}", c.p.name.split(" ").slice(-1)[0]).replace("{y}", c.year), "story"); }
+  const LATER = ["Same question, same answer from {last}. The writers underlined it in {y}.", "{last} gave the short version this time, and signed a ball for the kid holding the recorder.", "Three minutes with {last} in {y}. The best part was off the record.", "{last} answered, then asked the reporter how their season was going."];
   const count = () => ({ voices: Object.keys(V).length, lines: Object.values(T).reduce((a, b) => a + b.length, 0), questions: Q.length, answers: Q.length * 5 });
   const api = { V, T, Q, say, ask, answer, topic, count };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

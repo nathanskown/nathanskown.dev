@@ -11,7 +11,7 @@
   const X = root.DingersCrossroads || (typeof require !== "undefined" ? require("./career-crossroads.js") : null);
   const ST = root.DingersCareerStory || (typeof require !== "undefined" ? require("./career-story.js") : null);
   const need = (n, f) => root[n] || (typeof require !== "undefined" ? require(f) : null);
-  const DEAL = need("DingersCareerDeals", "./career-deals.js"), DEEP = need("DingersCareerDeep", "./career-deep.js"), VO = need("DingersCareerVoices", "./career-voices.js");
+  const DEAL = need("DingersCareerDeals", "./career-deals.js"), DEEP = need("DingersCareerDeep", "./career-deep.js"), VO = need("DingersCareerVoices", "./career-voices.js"), FANS = need("DingersCareerFans", "./career-fans.js");
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rng = (k) => S.rng("dingers-life|" + k);
   const pick = (r, a) => a[Math.floor(r() * a.length)];
@@ -302,10 +302,11 @@
     if (!key || F.some(p=>wording(p.t)===key || (o.template && o.template===p.template))) return false;
     // Keep a bounded history beyond the visible feed. Don't discard decisions.
     const history = Array.isArray(car.pressHistory) ? car.pressHistory : (car.pressHistory=[]);
-    const fingerprint = Math.floor(rng("copy|"+key)()*4294967296);
-    if (!fallback && !o.act && history.includes(fingerprint)) return false;
+    // (22 bits each, so remembering a whole career's worth takes no more room than the last 640 used to; older saves' longer ones still match)
+    const roll = rng("copy|"+key)(), fingerprint = Math.floor(roll*4194304), old = Math.floor(roll*4294967296);
+    if (!fallback && (history.includes(fingerprint) || history.includes(old))) return false;
     history.push(fingerprint);
-    if(history.length>640) history.shift();
+    if(history.length>960) history.splice(0,history.length-960);
     const p = Object.assign({ id: "post-" +(car.postSerial = (car.postSerial || 0) + 1), n: car.n, y: car.year, likes: 0 }, o);
     p.likes = Math.max(0, Math.round(Number(p.likes) || 0));
     F.unshift(p);
@@ -437,7 +438,8 @@
         "Five featured games for "+name+" • "+total("bb")+" walks against "+total("k")+" strikeouts.",
         !(total("d")+total("t")+total("hr")) ? "No extra-base hits in the last five featured games for "+name+"." : "Extra bases in the last five featured games for "+name+" • "+[["d","doubles"],["t","triples"],["hr","homers"]].filter(([k])=>total(k)).map(([k,w])=>total(k)+" "+w).join(", ")+".");
     }
-    if (!send(voices,pick(r,fans))) send(STANDS,pick(r,fans));
+    // what happened comes first; then the long list from the stands, with a small scene mixed in every third game so the list lasts
+    if (!send(voices,pick(r,fans)) && !(car.n % 3 !== 1 && send(STANDS.concat(FANS.STANDS),pick(r,fans)))) send(FANS.scenes(r,8),pick(r,fans));
     if (!local || !send(local.slice(1),local[0])) {
       const freshNotes = notes.filter((_,i)=>i>=2 || !car.feed.some(p=>p.template==="box"+i));
       send(freshNotes,g.post?"@OctoberDesk":pick(r,HANDLES.analyst),"analyst",125+car.fans*6);
@@ -456,21 +458,26 @@
     const r = rng(`${car.seed}|feed|${car.n}`), L = g.line, P = people(car);
     const h = (k) => pick(r, HANDLES[k]);
     pressBox(car,g);
+    FANS.regular(car,g,post); // the accounts that have been here the whole time, and what tonight reminds them of
     // Give interactive posts fresh alternatives without rerolling their rewards.
     function reaction(o, alternatives) {
       if (post(car,o)) return;
       for (const t of alternatives) if (post(car,{...o,t})) return;
+      // everything has been said: tonight's own score is always new, so the chance to answer is never lost
+      if (o.act) post(car,{...o,t:`${g.opp}, ${car.year}. ${g.us}–${g.them}, ${L.h} for ${L.ab}. ${L.h>1 ? "Filed under good nights." : "Next page, please."}`});
     }
+    // start somewhere different in the list each night, so two careers don't read in the same order
+    const fresh = (list) => { const k = Math.floor(rng(`${car.seed}|fresh|${car.n}`)() * list.length); return list.slice(k).concat(list.slice(0, k)); };
     if (g.walkoff) post(car, { who: h("fan"), kind: "fan", t: `I have lost my voice. I have lost my hat. I regret nothing. ${nm(car)}!!!`, likes: 400 + Math.floor(r() * 900) });
     else if (L.hr && g.hrDist >= 420) post(car, { who: h("fan"), kind: "fan", t: `Someone check the parking lot. That baseball had somewhere to be. (${g.hrDist} ft)`, likes: 200 + Math.floor(r() * 600) });
     else if (L.hr) post(car, { who: h("fan"), kind: "fan", t: pick(r, [`${nm(car)} just made a baseball disappear and I need to know where it went.`, `Put that one on a postcard. ${nm(car)} with the souvenir.`]), likes: 90 + Math.floor(r() * 300) });
-    else if (L.h === 0 && L.k >= 2) reaction({ who: h("troll"), kind: "troll", t: pick(r, [`${L.k} strikeouts. My nephew makes more contact and he's six.`, `Send ${nm(car)} down. Send ${nm(car)} somewhere. Anywhere.`]), likes: 30 + Math.floor(r() * 80), act: [["ignore", "Ignore it", "Let it go"], ["reply", "Respond", "Say something back"], ["like", "Like it", "Self-aware king move"]] }, ["Has anybody tried turning the bat off and back on?", "I’ve seen enough strikeouts to knit a sweater out of backwards Ks.", "The walk-up song is getting more airtime than the bat.", "I took the over on contact. I have regrets.", "Requesting a wellness check on the sweet spot.", "Can we get the bat a better introduction to the ball?"]);
-    else if (L.h >= 2) reaction({ who: h("fan"), kind: "fan", t: pick(r, [`I saw ${nm(car)} play when tickets were $4. I'd like that noted.`, (car.season.stats.ab >= 40 && car.season.stats.h / car.season.stats.ab >= 0.28 ? `${nm(car)} hitting everything in sight. Remember when everyone said this pick was a reach?` : `Two hits tonight from ${nm(car)}. That's the swing I paid to see.`)]), likes: 60 + Math.floor(r() * 200), act: r() < 0.35 ? [["thank", "Thank the fans", "Post a thank-you"], ["like", "Like it", "Quick heart"]] : null }, ["My kid wrote " + nm(car) + " on the back of a plain T-shirt after that second hit.", "Every time I think I can sit through an at-bat, another base knock.", "I kept the ticket from that game. One day I want it signed.", "Those hits just settled a very long argument in our group chat.", "I owe somebody an apology about this swing.", "The batting gloves are staying on my wish list after that performance."]);
+    else if (L.h === 0 && L.k >= 2) reaction({ who: h("troll"), kind: "troll", t: pick(r, [`${L.k} strikeouts. My nephew makes more contact and he's six.`, `Send ${nm(car)} down. Send ${nm(car)} somewhere. Anywhere.`]), likes: 30 + Math.floor(r() * 80), act: [["ignore", "Ignore it", "Let it go"], ["reply", "Respond", "Say something back"], ["like", "Like it", "Self-aware king move"]] }, fresh(FANS.rough(car, g)));
+    else if (L.h >= 2) reaction({ who: h("fan"), kind: "fan", t: pick(r, [`I saw ${nm(car)} play when tickets were $4. I'd like that noted.`, (car.season.stats.ab >= 40 && car.season.stats.h / car.season.stats.ab >= 0.28 ? `${nm(car)} hitting everything in sight. Remember when everyone said this pick was a reach?` : `Two hits tonight from ${nm(car)}. That's the swing I paid to see.`)]), likes: 60 + Math.floor(r() * 200), act: r() < 0.35 ? [["thank", "Thank the fans", "Post a thank-you"], ["like", "Like it", "Quick heart"]] : null }, fresh(FANS.good(car, g)));
     if (g.ace && L.hr) reaction({ who: `@${P.ace.name.replace(/\s+/g, "")}`, kind: "rival", t: "Wind was blowing out. Everybody saw it.", likes: 120, act: [["embrace", "Embrace the rivalry", "Fire back"], ["ignore", "Leave it", "Let the bat talk"]] }, ["Fine. I watched the replay. Once.", "Already circled our next matchup.", "I’m muting every single one of you until tomorrow."]);
-    if (P.roomie && r() < 0.18 && car.level !== "COL") reaction({ who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) }, ["We found the missing batting glove. In the freezer. No further questions.", "Lost the remote. We’re watching film on a phone balanced on two cleats.", "The scouting report is color coded. The laundry is all pink.", "Our room has two beds and six bats. Guess who gets the floor."]);
+    if (P.roomie && r() < 0.18 && car.level !== "COL") reaction({ who: `@${P.roomie.name.split(" ")[0]}TheRoomie`, kind: "mate", t: pick(r, [`My roommate ${nm(car)} just ate cereal out of a mixing bowl. Professional athlete.`, `${nm(car)} talks in their sleep. Last night it was about sliders.`]), likes: 40 + Math.floor(r() * 90) }, ["We found the missing batting glove. In the freezer. No further questions.", "Lost the remote. We’re watching film on a phone balanced on two cleats.", "The scouting report is color coded. The laundry is all pink.", "Our room has two beds and six bats. Guess who gets the floor.", ...FANS.roomie(car)]);
     if (r() < 0.08 && car.level !== "COL") post(car, { who: h("biz"), kind: "biz", t: `Anyone who hits a homer tonight eats free. ${nm(car)}, we're looking at you.`, likes: 25 });
-    // A local scorekeeper writes from the actual box when regular voices run dry.
-    if (!car.feed[1] || car.feed[1].n!==car.n) {
+    // A local scorekeeper writes from the actual box when the regular voices run dry, and now and then on an ordinary night.
+    if (car.feed[0]?.n!==car.n || (car.feed[1]?.n!==car.n && car.n%3===0)) {
       const facts = [
         g.walkoff && "I was halfway down the aisle when the winning run crossed. I’m never leaving early again.",
         L.hr && g.hrDist && `My tape measure stops at 25 feet. I’m going to need help with that ${g.hrDist}-footer.`,
@@ -492,7 +499,7 @@
       }
     }
     // Analyst notes use scoring context and the season line, never invented plays.
-    if(car.feed[1]?.n!==car.n && car.season?.stats){
+    if((car.feed[0]?.n!==car.n || (car.feed[1]?.n!==car.n && car.n%3===1)) && car.season?.stats){
       const stats=car.season.stats;
       const notes=[
         L.t && `A triple against ${g.opp}. That’s three bases on one swing.`,
@@ -528,7 +535,7 @@
     if(p.thread){
       if(k==="save") memory(car,"mail"+id,{kind:"story",title:"From the stands",head:p.who,text:p.t});
       p.answer={thank:"Thank you for coming.",like:"Liked your letter.",save:"Saved in the scrapbook.",ignore:"No reply."}[k];
-      p.follow=k==="ignore"?"The thread goes quiet.":"@PorchSeats · We’re keeping this scorebook forever.";
+      p.follow=k==="ignore"?"The thread goes quiet.":"@PorchSeats · "+FANS.FOLLOW[(p.n||0)%FANS.FOLLOW.length];
     }
     if (k === "thank") { H.fans(3); H.rep(1); }
     else if (k === "reply") { H.fans(car.p.personality === "showman" ? 4 : -1); H.trust(-0.5); rel(car, "skeptic", -3); }
