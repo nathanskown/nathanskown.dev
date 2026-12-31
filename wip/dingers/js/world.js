@@ -3162,7 +3162,16 @@ return [o, V.cross(Y, Z), Y, Z];
         if(!e && st.cheer==null){
           const focus=player===this.pitcher ? sm((st.wind||0)*2)*(1-sm(st.post||0)) :
             player===this.batter && st.swing!=null ? sm(st.swing/.09)*(1-sm((st.swing-.24)/.36)) : 0;
-          face[2]=-.23*focus; face[3]=.36*focus;
+          // Positive brow values pull the inside corners down toward the eyes.
+          const ready=player===this.batter || player===this.pitcher;
+          face[2]=(ready?.12:0)+.23*focus;
+          face[3]=(ready?.10:0)+.32*focus;
+          face[0]=-.13*focus;
+        } else if(!e && player===this.batter && st.cheer!=null){
+          // A quick brow lift at the start of the cheer, then smiling eyes.
+          const joy=face[0];
+          face[2]=-.34*joy*(1-sm((st.cheer-.25)/.48));
+          face[3]=.36*joy;
         }
         if((this.setNow || this.live) && player.setFace) { const q=player.setFace; face[0]=q.smile||0; face[2]=q.brow||0; face[3]=q.squint||0; }
       }

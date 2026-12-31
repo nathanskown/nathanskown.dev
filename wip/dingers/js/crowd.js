@@ -86,10 +86,22 @@
     vec3 shirt=fanShirt(c,pocket,fanSide(c,uTA,uOpp),uTB); if(vendor) shirt=vec3(.86,.62,.05); vec3 club=home?uTA:uOpp; if(mate) shirt=home?vec3(.66,.65,.62):vec3(.34,.35,.37);
     vec3 skin=fanSkin(c)*.88, hair=h4<.45?uTA*.8:h4<.7?vec3(.035,.025,.02):h4<.85?vec3(.2,.11,.05):uTB*.7;
     bool cap=h3>.62||extra; if(mate) hair=club*1.1+.01; if(!cap) hair=h4<.5?vec3(.03,.022,.018):h4<.75?vec3(.12,.06,.03):h4<.9?vec3(.36,.22,.09):vec3(.3,.29,.28);
+    if(part==1 && !extra && h2<pA && h5>.62){
+      // Collar piping and a contrasting pair of shoulder stripes on replica jerseys.
+      float band=abs(aP.y-2.75);
+      if((aP.y>3.01 && aP.y<3.13) || (abs(aP.x)>.46 && abs(band-.09)<.043))
+        shirt=mix(shirt,uTB,.76);
+    }
     if(part==0){ col=mix(vec3(.018,.025,.05),uTA*.26,.38)*(.9+.3*h3)*1.5; }
     else if(part==1){ col=shirt; if(h4>.8&&!mate&&abs(aP.x)<.13&&aN.z>.3) col*=.5; else if(mate){ vH=vec4(-aP.x,aP.y-2.36,aN.z,-20.-floor(11.+h2*77.)); vS2=club; if(abs(aP.y-2.3)<.17&&abs(aP.x)<.44&&aN.z>.35) col=club; } else if(h2<pA&&h6>.5&&abs(aP.y-2.2)<.24&&abs(aP.x)<.42&&aN.z>.35) col=uTB*1.1+.05; } // open jackets; a stripe of lettering
-    else if(part==2) col=skin;
-    else if(part==3){ col=hair; if(aK.y>1.5&&cap) col=h5<.5?vec3(.03,.022,.018):h5<.8?vec3(.12,.06,.03):vec3(.34,.2,.08);
+    else if(part==2) {
+      col=skin;
+      // Carry individual features with the face as it turns.
+      vS2=vec3(h3,h4,h5);
+    }
+    else if(part==3){ col=hair;
+      if(cap && !extra && aK.y>.5 && aK.y<1.5 && h2>.58) col=mix(hair,uTB,.85);
+      if(aK.y>1.5&&cap) col=h5<.5?vec3(.03,.022,.018):h5<.8?vec3(.12,.06,.03):vec3(.34,.2,.08);
       if(aK.y>1.5&&(h6>.42||cap&&h6>.25)) p=vec3(0.,mix(3.65,4.8,stand),-.2); // long hair down the back, on some
       if(aK.y>.5&&aK.y<1.5&&!cap){ p=mix(p,vec3(0.,mix(3.65,4.8,stand)*kid,-.1),1.); } }
     else if(part==4&&mate) col=shirt;
@@ -114,10 +126,31 @@
   void main(){ vec3 N=normalize(vN), Vd=normalize(uCam-vW); vec3 skinC=vC; if(vA.x>vA.y) skinC=vS2;
     if(vH.w>-5.&&vH.z>.2){ // a simple face, only as sharp as it is big: eyes, brows, and a mouth that opens to shout
       float m=vH.w, aa=max(fwidth(vH.x),.02), sh=1.-smoothstep(.1,.3,aa); vec2 q=vec2(abs(vH.x),vH.y); float mo=max(m,0.);
-      float eye=smoothstep(1.+aa*8.,1.-aa*8.,length((q-vec2(.355,.09))/vec2(.075,.1))), wh=smoothstep(1.+aa*6.,1.-aa*6.,length((q-vec2(.36,.09))/vec2(.155,.092+.03*mo)));
-      float brow=smoothstep(.05+aa,.02,abs(q.y-(.36+.08*mo-.25*(q.x-.36)*(q.x-.36))))*smoothstep(.2+aa,.14,abs(q.x-.36));
-      vec2 mq=vec2(vH.x,vH.y+.42-(.55*clamp(m+.35,-1.,1.))*vH.x*vH.x); float lip=smoothstep(1.+aa*8.,1.-aa*8.,length(mq/vec2(.3,.05+.17*mo)));
-      skinC=mix(skinC,vec3(.5),wh*sh*.8); skinC=mix(skinC,vec3(.015,.012,.012),max(eye,brow*.7)*sh); skinC=mix(skinC,mix(vC*vec3(.55,.3,.3),vec3(.05,.008,.008),mo),lip*sh);
+      // Some spectators grin, others shout. Keep the eyes and lips legible at small sizes.
+      float voice=smoothstep(.24,.77,vS2.y), squint=mo*(1.-voice);
+      vec2 eyePos=q-vec2(.355,.09);
+      float eye=1.-smoothstep(1.-aa*6.,1.+aa*6.,length(eyePos/vec2(.072,.088-.024*squint)));
+      float wh=1.-smoothstep(1.-aa*5.,1.+aa*5.,length(eyePos/vec2(.14,.078-.018*squint)));
+      float brow=(1.-smoothstep(.02,.05+aa,abs(q.y-(.285+.04*mo-.25*eyePos.x*eyePos.x))))*(1.-smoothstep(.14,.2+aa,abs(eyePos.x)));
+      float curve=.42*clamp(m+.25,-1.,1.)+.55*squint;
+      vec2 mq=vec2(vH.x,vH.y+.42-curve*vH.x*vH.x);
+      float lip=1.-smoothstep(1.-aa*5.,1.+aa*5.,length(mq/vec2(.25+.065*squint,.039+mo*(.032+.11*voice))));
+      skinC=mix(skinC,vec3(.5),wh*sh*.64);
+      skinC=mix(skinC,vec3(.015,.012,.012),max(eye,brow*.7)*sh);
+      vec3 mouth=mix(vC*vec3(.55,.3,.3),vec3(.05,.008,.008),mo);
+      mouth=mix(mouth,vec3(.64,.58,.53),mo*.78*smoothstep(-.015,.045,mq.y));
+      skinC=mix(skinC,mouth,lip*sh);
+      if(vS2.x<.62 && vS2.y>.72){
+        float beard=smoothstep(.35,.68,-q.y+.48*q.x)*(1.-lip);
+        skinC*=1.-.48*beard*sh;
+      }
+      if(vS2.z>.83){
+        // Thin frames, bridged over the nose. Fade them out with distance.
+        float lens=length((q-vec2(.355,.09))/vec2(.255,.19));
+        float frame=1.-smoothstep(.07,.12+aa*4.,abs(lens-1.));
+        float bridge=(1.-smoothstep(.105,.16,q.x))*(1.-smoothstep(.018,.038+aa,abs(q.y-.09)));
+        skinC=mix(skinC,vec3(.023,.027,.04),.87*sh*max(frame,bridge));
+      }
       skinC*=1.-.14*smoothstep(.2,.0,length((vH.xy-vec2(0.,-.13))/vec2(1.,.6)))*sh; }
     if(vH.w<-15.&&vH.z<-.2){ float no=floor(-vH.w-19.5), a=max(fwidth(vH.x)*3.,.03); vec2 q=vec2(vH.x/.19,vH.y/.36);
       skinC=mix(skinC,vS2,max(numeral(q+vec2(.95,0.),floor(no/10.),a),numeral(q-vec2(.95,0.),mod(no,10.),a))); }

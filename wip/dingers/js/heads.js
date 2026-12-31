@@ -77,7 +77,7 @@
     d += 0.05 * lip * hump(y, -0.4, 0.026) + 0.062 * lip * hump(y, -0.468, 0.034) - 0.05 * Math.pow(lip, 0.4) * hump(y, MOUTH, 0.012);
     d -= 0.045 * E(0, 0.2, -0.56, 0.05); d += 0.085 * E(0, 0.2, -0.72, 0.11) - 0.012 * E(0, 0.025, -0.73, 0.06);
     // jaw corners
-    out += 0.04 * hump(y, -0.5, 0.13) * sstep(0.45, 0.8, ax) - 0.034 * hump(y, -0.27, 0.15) * sstep(0.62, 0.9, ax) - 0.018 * hump(y, 0.16, 0.1) * sstep(0.6, 0.85, ax);
+    out += 0.032 * hump(y, -0.5, 0.185) * sstep(0.45, 0.8, ax) - 0.034 * hump(y, -0.27, 0.15) * sstep(0.62, 0.9, ax) - 0.018 * hump(y, 0.16, 0.1) * sstep(0.6, 0.85, ax);
     shade -= 0.1 * hump(y, -0.3, 0.13) * hump(ax, 0.74, 0.2) - 0.045 * hump(y, -0.55, 0.06) * sstep(0.35, 0.7, ax);
     // Vary the cheek plane, jaw width and bridge below the cap. Keep lids,
     // hairline and mouth corners aligned to the painted features.
@@ -90,7 +90,7 @@
       shade -= .025*E(.54,.23,-.22,.105);
     }
     // expression
-    if (e.smile) { const k = e.smile * hump(ax, 0.235, 0.1) * hump(y, MOUTH, 0.085); up += 0.052 * k; out += 0.05 * k; d += e.smile * (0.035 * E(0.43, 0.13, -0.18, 0.09) - 0.02 * E(0.29, 0.04, -0.36, 0.09)); }
+    if (e.smile) { const k = e.smile * hump(ax, 0.235, 0.1) * hump(y, MOUTH, 0.085); up += 0.052 * k; out += 0.05 * k; d += e.smile * (0.044 * E(0.43, 0.17, -0.16, 0.115) - 0.02 * E(0.29, 0.04, -0.36, 0.09)); }
     if (e.open) {
       const lat = Math.sqrt(Math.max(0, 1 - Math.pow(ax / (w * 0.98), 2))), low = y < MOUTH;
       up += low ? -e.open * (0.055 * sstep(-1.05, -0.5, y) * sstep(1, 0.4, ax) + 0.035 * lat * hump(y, MOUTH, 0.12)) : 0.022 * e.open * lat * hump(y, MOUTH, 0.06);
@@ -167,6 +167,8 @@
     return grid(40, 24, (u, v) => { // it runs on up inside the skull, so no turn of the head ever shows its end
       const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), y = v * 1.52 - 0.08, foot = 1 - sstep(0, 0.45, y);
       let r = 0.98 + 0.42 * foot * (0.45 + 0.55 * Math.abs(sa)) + 0.1 * foot * Math.max(0, -ca) + 0.05 * sstep(0.7, 1.05, y) - 0.5 * sstep(1.12, 1.46, y);
+      // Let the throat recede under the chin and flare into the trapezius.
+      r += .095*foot*(1-ca)*.5 - .085*hump(y,.7,.32)*Math.max(0,ca);
       const cord = 0.12 + 1.35 * clamp(y, 0, 1), aa = Math.abs(Math.atan2(sa, ca));
       r += 0.075 * hump(aa, cord, 0.2) * sstep(-0.05, 0.12, y) - 0.05 * hump(aa, 0, 0.16) * hump(y, 0.1, 0.16) + 0.04 * hump(aa, 0, 0.17) * hump(y, 0.5, 0.12);
       return [sa * r, y, ca * r * 0.96, 1 - 0.3 * sstep(0.62, 1, y) * Math.max(0, ca) - 0.16 * sstep(0.8, 1.1, y) - 0.12 * hump(aa, 0, 0.14) * hump(y, 0.08, 0.14)];
