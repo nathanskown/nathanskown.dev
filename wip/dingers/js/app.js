@@ -713,8 +713,18 @@
     const outs=game.log.filter(e=>e.ab.top && e.ab.inning==="T"+n && e.res.paEnd && !e.res.hit && e.res.kind!=="BB");
     const gem=outs.find(e=>e.res.kind==="DP")||outs.at(-1);
     const defense=gem&&!top.mercy ? (gem.res.kind==="DP"?" Two for one on the infield.":gem.ab.runners?.some(Boolean)?" "+gem.res.label+" leaves "+gem.ab.runners.filter(Boolean).length+" stranded.":""):"";
-    coach(`Bottom ${ordinal(n)}`, (booth ? booth + " " : "") + did + defense + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
-    lineScore($("coachLine"), gs);
+    // a bat-only game opens on the matchup board, which already names their starter and shows no runs yet
+    const opening = n === 1 && game.bat && self.DingersMatchday;
+    coach(`Bottom ${ordinal(n)}`, opening ? did + need : (booth ? booth + " " : "") + did + defense + (n > I.INNINGS ? " You start with a runner on second." : "") + arm + need, moundShot, "Batter up");
+    if (!opening || top.runs) lineScore($("coachLine"), gs);
+    matchday(n === 1 && game.bat);
+  }
+  // the matchup board on a game's first card, and the next three hitters on every card after it
+  function matchday(first) {
+    const MD = self.DingersMatchday, el = $("matchday"); if (!MD || !isInn() || !cur) return;
+    const me = myTeam(), opp = oppNow(), T = scouted(), nine = CLUBS.ours(me.id, game.sc.lineup), club = (t) => ({ id: t.id, name: t.name, color: t.a });
+    el.innerHTML = first ? MD.versus({ me: club(me), opp: club(opp), scout: T, mine: nine, arm: CLUBS.ourArm(me.id, game.sc.arm), sc: game.sc, bat: game.bat }) : MD.dueUp(cur.ab.top ? T.lineup : nine, cur.ab.bi);
+    el.hidden = !el.innerHTML;
   }
   function lineScore(el, gs) {
     const n = Math.max(I.INNINGS, gs.line.them.length), me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key), cols = Array.from({ length: n }, (_, i) => i);
@@ -756,6 +766,7 @@
     const stake = n < I.INNINGS ? "Get three outs." : lead > 0 ? "Three outs with the lead and you win it." : lead === 0 ? "Hold them here and one run wins it." : `You trail by ${-lead}. Keep it close.`;
     coach(`Top ${ordinal(n)}`, n === 1 ? how : stake + (n > I.INNINGS ? " They start with a runner on second." : ""), () => {}, "Play ball");
     if (n > 1) lineScore($("coachLine"), gs);
+    matchday(n === 1);
   }
   function renderTypes() {
     const a = game.aim;
@@ -2199,7 +2210,7 @@
   function coach(h, p, done, btn) {
     p = keyless(p);
     const nb = (t) => String(t).replace(/(\d)-(\d) (count)/gi, "$1\u2060-\u2060$2\u00a0$3"); // a count never splits across two lines
-    $("sequence").hidden = $("coachLine").hidden = true;
+    $("sequence").hidden = $("coachLine").hidden = $("matchday").hidden = true;
     $("coachH").textContent = nb(h); $("coachP").textContent = nb(p); $("coach").hidden = false;
     $("coachGo").firstChild.textContent = (btn || "Got it") + " ";
     coach.done = done;
@@ -2410,7 +2421,7 @@
     const score=derby ? gs.score+(gs.score===1?" PT":" PTS") : gs.us+" – "+gs.them;
     const hits=presentation.roundMetrics(game.drives || []);
     const metrics=derby ? [["Homers",gs.hr],["Longest",gs.far+" ft"],["Average",hits.average+" ft"],["Streak",gs.bestRun]]
-      : game.bat ? [["Hits",batting.hits],["Homers",batting.hr],["Runs",gs.us],["Allowed",gs.them]] : [["Hits allowed",gs.tally.h],["Walks issued",gs.tally.bb],["Strikeouts",gs.tally.k],["Pitches",gs.tn]];
+      : game.bat ? [["Hits",batting.hits],["Homers",batting.hr],["Runs",gs.us],["Allowed",gs.them]] : [["Hits",gs.tally.h],["Walks",gs.tally.bb],["Strikeouts",gs.tally.k],["Pitches",gs.tn]];
     const drives=(game.drives||[]).filter(d=>Number.isFinite(d?.angle)&&Number.isFinite(d.feet));
     const caption=derby ? hits.total+" ft total · "+hits.gold+(hits.gold===1?" gold homer":" gold homers") : $("stars").textContent.split("\n")[0];
     $("dsStats").innerHTML=metrics.map(([k,v])=>`<div><b>${esc(String(v))}</b><small>${k}</small></div>`).join("");
@@ -2648,7 +2659,8 @@
           angle:res.spray*(ab.bh==="L"?-1:1),feet:res.dist,hr:true,ev:res.ev,la:res.la,height:res.dist*Math.tan(Math.min(60,res.la)*Math.PI/180)/3.2
         })),game.sc.park);
         $("runItBack").onclick=()=>startInnings(game.sc.park,o.id);
-        $("stars").textContent=G ? "Player of the Game · "+G.name+" ("+G.team+")\n"+G.line+". "+G.why : "";
+        const gc=G && (G.side==="us" ? myTeam() : o);
+        $("stars").innerHTML=G && self.DingersMatchday ? DingersMatchday.starCard(G,{id:gc.id,name:gc.name,color:gc.a,second:gc.b}) : "";
         $("teamPitching").textContent=(game.bat?"Simulated pitching":"Your pitching")+" · "+gs.tn+(gs.tn===1?" pitch":" pitches")+" · "+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
       if(inns && !game.bat) {
