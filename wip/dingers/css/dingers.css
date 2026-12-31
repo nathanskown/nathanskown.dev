@@ -853,6 +853,19 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-d-note.is-gold { background: rgba(255, 176, 0, .16); box-shadow: inset 3px 0 0 var(--gold); }
 /* the derby never stops to think, so its scoreboard stays bright */
 [data-side="derby"] .dg-panel > .dg-derby { opacity: 1 !important; }
+/* labels stay on one line, and beside the field the panel is only as tall as what is in it */
+.dg-derby span { white-space: nowrap; }
+@media (max-width: 380px) { .dg-d-hr, .dg-d-pts, .dg-d-far { padding: 8px 9px; } .dg-derby span { letter-spacing: 0; } .dg-d-outs .pips { gap: 4px; } }
+@media (orientation: landscape) and (min-width: 560px) {
+  .dg-panel { bottom: auto; max-height: calc(100% - 10px); }
+  .dg-d-hr, .dg-d-pts, .dg-d-far { padding: 8px 9px; }
+}
+/* the smallest phone on its side: the whole count shows beside the panel */
+@media (orientation: landscape) and (max-width: 639px) {
+  #sit { left: 6px; height: 34px; font-size: 13px; } #sit > *, #sit .dg-bug-score span { padding-inline: 4px; gap: 3px; } #sit .dg-bug-score { padding: 0 !important; }
+  #sit b { font-size: 15px; } #sit .dg-bug-outs i { width: 7px; height: 7px; }
+}
+@media (orientation: landscape) and (max-height: 520px) { .dg-derby span { letter-spacing: 0; } .dg-d-outs .pips { gap: 4px; } }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 521px) {
   [data-side="pitch"] .dg-panel > .dg-throw { grid-template-columns: 1fr; gap: 12px; }
   .dg-pad { width: 100%; height: min(300px, 38vh); }
