@@ -184,3 +184,19 @@ From the top folder, `python3 -m http.server 8797`, then open `http://127.0.0.1:
 Use `127.0.0.1`, not `localhost`: saves are kept apart by address.
 
 Branch: `feat/dingers-depth`. Last code commit: 437bfbf2a.
+
+## 14. Next-generation round (branch `feat/dingers-next-gen`)
+
+Results and known problems: `docs/Dingers-next-gen-review.md`. This round did change rendering, animation and cameras. The rule files are untouched.
+
+| File | Job |
+|---|---|
+| `homer.js` | What a home run meant: title, cameras, fireworks |
+| `matchday.js` | Three Innings matchup board, lineups, Player of the Game |
+| `career-fans.js` | Regulars, heckles, letters, second tellings |
+| `career-cards.js` | Card designs, backs, serials. The photo comes from `A.cardPhoto` in `app.js` |
+| `career-aims.js` | Optional long aims and chapter scenes |
+
+- Optional save fields, no version change: `card.lk` (look frozen on the card), `letters`, `aim`, `aimed`, `once.turned`.
+- Uniform folds are `foldH` in `engine.js`. Player tab photo is `portraitUp` in `career-ui.js`.
+- New checks: `dingers-homer-test`, `dingers-matchday-test`, `dingers-cards-test`, `dingers-aims-test`, and `dingers-career-voices` (repeat and save-size limits).

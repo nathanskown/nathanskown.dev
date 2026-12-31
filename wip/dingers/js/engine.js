@@ -230,7 +230,10 @@
     float w=vs(c*1.5+vec2(uv.y*3.1,uv.y*6.3))*.68+vs(c*2.1+vec2(9.-uv.y*6.,uv.y*9.))*.32;
     float bunch=.6+.8*exp(-(uv.y-.5)*(uv.y-.5)*22.)+.5*smoothstep(.72,.98,uv.y);
     float tuck=sin(uv.y*47.+c.x*3.+c.y*1.6)*smoothstep(.62,.94,uv.y);
-    float v=2.*w-1.; return (1.-sqrt(v*v+.03))*1.1*bunch+.075*tuck; }
+    float v=2.*w-1.;
+    // drag folds: a few long pulls running on the slant, each one fading out along its length so they never read as stripes
+    float d=sin(uv.y*21.+c.x*2.6-c.y*2.2+w*5.), pull=smoothstep(.15,1.,d)*smoothstep(.42,.72,vs(c*1.2+vec2(uv.y*2.3+4.,7.-uv.y*2.)));
+    return (1.-sqrt(v*v+.016))*1.1*bunch+.42*pull+.075*tuck; }
   float line(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
   float soft(float x,float w){ return smoothstep(-w,w,x); } // 1 inside (x>0), with an edge about a pixel wide: no stair-steps
   uniform vec4 uFx; // the colour of whatever is bursting in the sky, thrown across the park
@@ -844,7 +847,7 @@
       if(k>.01){ float h0=foldH(vU), hx=foldH(vU+ux)-h0, hy=foldH(vU+uy)-h0;
         vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1);
         vec3 g=sign(det)*(hx*r1+hy*r2)/max(abs(det),1e-7); float gl=length(g); g/=1.+gl*.8; // steep creases level off, so cloth never turns to crumpled foil
-        N=normalize(N-g*.17*k); foldAO=mix(1.,.84+.22*h0,k); } }
+        N=normalize(N-g*.25*k); foldAO=mix(1.,clamp(.77+.27*h0,.7,1.06),k); } }
     base*=foldAO;
     if(uSurf>=1){ // far-off players: a touch more contrast and colour, so a grey road uniform doesn't melt into the clay
       float farP=smoothstep(110.,260.,length(vW-uCam)); float l=dot(base,vec3(.299,.587,.114));
