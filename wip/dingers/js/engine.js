@@ -895,7 +895,7 @@
     if(uSurf==3){
       // a face lit like a portrait: one warm side, one cool side, the cap's shade across the brow, light bleeding through the skin
       float key=max(0.,(n1+.38)/1.38), brim=(1.-smoothstep(-.08,.31,vL.y))*.75+.25, under=smoothstep(-.95,-.3,vL.y);
-      vec3 li=vec3(.34,.33,.36)*mix(.55,1.,under)+.66*uL1C*key*mix(.6,1.,sh)*brim+.46*uL2C*d2;
+      vec3 li=vec3(.305,.305,.345)*mix(.52,1.,under)+.66*uL1C*key*mix(.54,1.,sh)*brim+.46*uL2C*d2;
       li+=vec3(.20,.05,.02)*smoothstep(-.5,.1,n1)*(1.-smoothstep(.1,.6,n1)); li+=vec3(.10,.05,.025)*max(-N.y,0.);
       // Soft occlusion across the eye sockets and under the jaw. Keep the catchlights.
       float socket=length((abs(vL.x)-.135)*vec2(6.,0.)+vec2(0.,(vL.y-.03)*11.));
@@ -913,7 +913,7 @@
     }
     if(uSurf==3){
       float rim=pow(1.-clamp(dot(N,Vd),0.,1.),3.);
-      c+=.067*rim*vec3(.65,.83,1.) + vec3(1.,.83,.72)*.045*pow(max(dot(N,H1),0.),30.);
+      c+=.052*rim*vec3(.65,.83,1.) + vec3(1.,.83,.72)*.045*pow(max(dot(N,H1),0.),30.);
     }
     if(uMode==13){
       vec3 refl=reflect(-Vd,N);

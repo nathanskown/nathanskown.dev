@@ -346,9 +346,9 @@
         const dir = V.rotY(V.norm([face[0], 0, face[2]]), angle);
         const distance = (close ? 6 : 13) + (1 - ease) * 1.6;
         const lift=s.ceremony==="cup";
-        at = V.add(h, [0, lift ? -.35 : close ? -.56 : -2.15, 0]);
+        at = V.add(h, [0, lift ? -.35 : close ? -.39 : -2.15, 0]);
         eye = V.add(at, V.add(V.mul(dir, distance), [0, lift ? -1.65 : close ? .32 : -.4, 0]));
-        fov = (close ? 27 : 34) / Math.min(1, Math.max(.72, aspect));
+        fov = (close ? 24 : 34) / Math.min(1, Math.max(.72, aspect));
       }
       const k = s.portrait || st.reducedMotion ? 1 : clamp(t / 1, 0, 1);
       if (s.from && k < 1) { eye = V.lerp(s.from.eye, eye, eio(k)); at = V.lerp(s.from.at, at, eio(k)); fov = lerp(s.from.fov, fov, eio(k)); }
@@ -357,8 +357,8 @@
       const h = p && p.headW ? p.headW : P(0, 200, 5.4);
       const face = (p && p.faceDir) || (p ? V.rotY([0, 0, 1], p.yaw || 0) : [0, 0, 1]);
       const hitter = p === this.batter, side = this.ab?.bh === "L" ? -1 : 1;
-      eye = V.add(h, V.add(V.mul(V.rotY(face,hitter ? -.62 * side : .20), hitter ? 7.35 : 6.6), [0, 0.28, 0]));
-      at = V.add(h, [0, -0.40, 0]); fov = 26;
+      eye = V.add(h, V.add(V.mul(V.rotY(face,hitter ? -.43 * side : .20), hitter ? 7.35 : 6.6), [0, 0.28, 0]));
+      at = V.add(h, [0, s.portrait === "face" ? -.18 : -.40, 0]); fov = s.portrait === "face" ? 17 : 26;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(drift * 0.09);
       if (this.parkTier) { eye = P(a * 30, -62, 70 + a * 6); at = P(a * 20, 300, 62); fov = 52; } // small parks have no bowl to stand in

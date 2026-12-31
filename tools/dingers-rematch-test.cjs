@@ -8,11 +8,12 @@ assert(car.season.played>=5,car.stage);
 function face(kind) {
   const sc=C.moment(car,C.startGame(car));
   const hit=kind==="HR";
-  C.recordPA(car,sc,null,[{ab:{pitch:{t:"FF",px:0,pz:2.5}},inp:{action:"swing"},res:{kind,hit,runs:+hit,label:kind,banner:kind}}]);
+  C.recordPA(car,sc,null,[{ab:{pitch:{t:"FF",mph:95,x:-.6,z:.8}},inp:{action:"swing"},res:{kind,hit,runs:+hit,label:kind,banner:kind}}]);
 }
 face("K");
 car=JSON.parse(JSON.stringify(car));
 assert.equal(car.armNotes[0].pa,1);
+assert.equal(car.armNotes[0].finish.mph,95);
 car.game.key+="rematch";
 car.game.post=true;
 face("HR");

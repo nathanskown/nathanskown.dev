@@ -2188,3 +2188,6 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .cr-air .cr-note {margin:3px 0}
 .cr-case {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
 .cr-case .dg-btn {white-space:normal;overflow-wrap:anywhere;min-height:96px;display:grid;place-items:center;padding:12px 8px;background:linear-gradient(155deg,#354967,#101f34 65%);border:1px solid #ad925e;border-bottom:4px solid #957242;color:#fff}
+.cr-lastpitch {display:flex;align-items:center;gap:4px;border-top:1px solid #ffffff26;margin-top:5px;font:500 14px/1.45 system-ui;color:#d2dfed;overflow-wrap:anywhere}
+.cr-lastpitch svg {flex:none}
+.cr-lastpitch b {color:#fff}

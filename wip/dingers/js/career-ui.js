@@ -658,12 +658,30 @@
   // the tab itself comes first; the extras sit underneath it, folded
   function pane() {
     if (tab === "home") return hint(TIPS_FOR())+mainPane()+fold("More about your season", journey()+leagueWatch()+lineupCard()+chips());
-    if (tab === "stats") return hint(TIPS_FOR())+mainPane()+fold("Logs and splits", boxes(car.boxLog)+parkBook()+journey()+(car.level==="MLB"?`<h3 class="cr-h3">Path to the majors</h3>${P.route(car)}`:""));
+    if (tab === "stats") return hint(TIPS_FOR())+mainPane()+pitcherBook()+fold("Logs and splits", boxes(car.boxLog)+parkBook()+journey()+(car.level==="MLB"?`<h3 class="cr-h3">Path to the majors</h3>${P.route(car)}`:""));
     return hint(TIPS_FOR())+mainPane()+(tab === "player" && ui.sub.player !== "skills" ? "" : journey());
   }
   function mainPane(){return tab === "feed" ? P.feed(car,ui.feedLimit || 6)+P.paper(car,6) : tab === "player" ? P.player(car, ui) : tab === "stats" ? P.stats(car, ui) : tab === "club" ? lockerLetter()+P.club(car, ui) : tab === "more" ? P.more(car, ui)+legacy() : P.home(car, ui); }
 
   /* ---------- game day ---------- */
+  function lastPitch(p){
+    if(!p || !S.PITCHES[p.t] || ![p.x,p.z,p.mph].every(Number.isFinite))return "";
+    const side=p.bh==="L"?-1:1, x=48+22*side*p.x, y=48+48*(.5-p.z);
+    const place=[p.z>1?"above":p.z<0?"below":p.z>.66?"high":p.z<.33?"low":"middle",
+      p.x < -1?"off the inside edge":p.x>1?"off the outside edge":p.x<-.33?"inside":p.x>.33?"away":""].filter(Boolean).join(" · ");
+    const strike=S.isStrike(p);
+    return `<div class="cr-lastpitch"><svg width="72" height="72" viewBox="0 0 96 96" aria-hidden="true">
+      <rect x="26" y="24" width="44" height="48" fill="#ffffff0d" stroke="#b3cee5" stroke-width="2"/>
+      <path d="M41 24V72M55 24V72M26 40H70M26 56H70" stroke="#ffffff47"/>
+      <circle cx="${Math.max(6,Math.min(90,x))}" cy="${Math.max(6,Math.min(90,y))}" r="5" stroke="#fff" stroke-width="1.5" fill="${strike?"#00a98f":"#e88425"}"/>
+      </svg><div>Last pitch · ${p.bh==="L"?"LHB":"RHB"}<br>${strike?"In zone":"Out of zone"}<br><b>${esc(S.PITCHES[p.t].short)} · ${p.mph} mph</b><br>${place}</div></div>`;
+  }
+  function pitcherBook(){
+    const rows=(car.armNotes||[]).filter(x=>x.finish);
+    if(!rows.length)return "";
+    return fold("Pitcher notebook · "+rows.length,para("Latest matchups you played, from the catcher’s view.")+
+      rows.map(x=>fold(esc(x.name)+" · "+x.h+" for "+x.ab,para(x.year+" · "+x.result)+lastPitch(x.finish))).join(""));
+  }
   function broadcastNote(g,sc) {
     if(!sc)return "";
     const id=C.armKey(sc);
@@ -686,7 +704,7 @@
       (last.game!==g.key && g.post && !last.post ? " · Same matchup, bigger stage." : "") :
       "";
     return `<aside class="cr-air"><small>${esc(label)}</small><strong>${esc(sc.pitcher)}</strong>
-      <span>${esc(stat)}</span>${line?para(line):""}${stakes?para(stakes):""}</aside>`;
+      <span>${esc(stat)}</span>${line?para(line):""}${stakes?para(stakes):""}${lastPitch(last?.finish)}</aside>`;
   }
   function renderGame() {
     const g = car.game, t = P.myTeam(car), live = car.live;
@@ -1472,9 +1490,23 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       const friend=L.people(car).roomie;
       if(!friend || car.stage==="retired" || car.lockerLetter?.year===car.year || !["photo","ticket"].includes(v))return;
       const photo=v==="photo", close=friend.rel>=50;
-      const reply=photo ? (close?"Right next to the first one. We finally figured out where the camera is.":"Putting this on the fridge. You still tilt your cap the same way.") :
-        (close?"I’ll bring the old glove. You know where to hit it.":"Save me the aisle. I’m getting up for every at-bat.");
-      car.lockerLetter={year:car.year,reply:friend.name+" · “"+reply+"”"};
+      const replies=photo ? [
+        close?"Right next to the first one. We finally figured out where the camera is.":"Putting this on the fridge. You still tilt your cap the same way.",
+        "The kid next door asked which one was you. I said the one who still owes me a phone charger.",
+        "I found our old team picture. Same grin, much better grass.",
+        "The frame cost more than our first road meal. Worth it.",
+        "My dad wants a signed copy. He already has two."
+      ] : [
+        close?"I’ll bring the old glove. You know where to hit it.":"Save me the aisle. I’m getting up for every at-bat.",
+        "If you hear someone calling for a bunt with the bases loaded, that’s me.",
+        "I’m getting there early. I miss the sound of batting practice.",
+        "I’ll be the one keeping score in pencil. Old habits.",
+        "I found the cap from our first season. Let’s see if it still fits."
+      ];
+      const counts={...car.lockerLetter?.counts}, n=counts[v]||0;
+      const reply=replies[n%replies.length];
+      counts[v]=n+1;
+      car.lockerLetter={year:car.year,counts,reply:friend.name+" · “"+reply+"”"};
       L.rel(car,"roomie",3,photo?"Sent a team photo":"Saved a seat at the park");
       save(); render();
       const box=body().querySelector(".cr-journal");

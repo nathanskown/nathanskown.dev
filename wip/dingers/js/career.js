@@ -553,7 +553,10 @@
     if (sc.pitcher) {
       const id = armKey(sc);
       const book = car.armNotes || [], prev = book.find(x=>x.id===id);
-      const entry = {id, name:sc.pitcher, game:g.key, year:car.year, kind:res.kind,
+      const ab = log[log.length-1].ab, pitch = ab?.pitch;
+      const finish = pitch && S.PITCHES[pitch.t] && [pitch.x,pitch.z,pitch.mph].every(Number.isFinite)
+        ? {t:pitch.t,x:pitch.x,z:pitch.z,mph:pitch.mph,bh:ab.bh || sc.lineup[0]} : null;
+      const entry = {finish, id, name:sc.pitcher, game:g.key, year:car.year, kind:res.kind,
         result:res.banner || res.label || res.kind, post:!!g.post,
         ab:(prev?.ab||0)+line.ab, h:(prev?.h||0)+line.h, pa:(prev?.pa||0)+1};
       car.armNotes = [entry,...book.filter(x=>x.id!==id)].slice(0,48);
