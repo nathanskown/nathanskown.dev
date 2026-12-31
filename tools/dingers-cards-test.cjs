@@ -9,6 +9,7 @@ const car = C.newCareer({ seed: "cards", name: "River Vale", pos: "CF", style: "
 C.autopilot(car, () => false, { retireAt: 34, max: 14000 });
 const cards = car.book.filter((m) => m.card); assert(cards.length >= 5);
 const then = JSON.stringify(cards), serials = cards.map((m) => CD.serial(m, car)), key = cards[0].card.lk;
+assert.notEqual(CD.serial({y:2028,n:6,id:"callup"},car),CD.serial({y:2028,n:6,id:"debut"},car));
 Object.assign(car.p.look, { skin: 0, hair: 0, whiskers: null, eyeBlack: true }); // a new haircut years later
 assert.equal(JSON.stringify(car.book.filter((m) => m.card)), then); assert.deepEqual(car.book.filter((m) => m.card).map((m) => CD.serial(m, car)), serials);
 const old = L.lookFrom(key, car.p.look); assert.deepEqual([old.skin, old.hair, old.whiskers, old.eyeBlack], [3, 2, "beard", false]);

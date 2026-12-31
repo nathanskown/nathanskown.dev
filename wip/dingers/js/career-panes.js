@@ -583,7 +583,7 @@
       const stats = s || (kind === "retire" ? C.tally(car).line : major ? car.mlb : car.level === "COL" ? car.season.stats : car.career);
       const club = s ? (m.level === "COL" ? C.COL[s.college] : TM.byId[s.club]) : t;
       const o = { design: CD.designOf(kind, m), photo, name: player.name, num: player.num, pos: s?.pos || car.p.pos, team: m?.team || teamName(myTeam(car)), year: m?.y || (kind === "retire" && car.retired?.year) || car.year, title: m?.title || (kind === "retire" ? (car.svc ? `${car.svc} big league season${car.svc === 1 ? "" : "s"}` : "A pro career") : C.LV[car.level].name),
-        scope: s?.scope || (kind === "retire" ? "Career" : major ? "MLB" : car.level === "COL" ? "College" : "Career"), stats, avg: pct(stats.ab ? stats.h / stats.ab : 0), ink: club?.a || "#244778", trim: club?.b || "#ffd17a", serial: CD.serial(m, car), level: (C.LV[m?.level || car.level]?.name || "").toUpperCase(), hof: !!car.retired?.hof?.inducted,
+        scope: s?.scope || (kind === "retire" ? (car.debut ? "MLB" : "Pro") : major ? "MLB" : car.level === "COL" ? "College" : "Career"), stats, avg: pct(stats.ab ? stats.h / stats.ab : 0), ink: club?.a || "#244778", trim: club?.b || "#ffd17a", serial: CD.serial(m, car), level: (C.LV[m?.level || car.level]?.name || "").toUpperCase(), hof: !!car.retired?.hof?.inducted,
         bats: car.p.bats, throws: car.p.throws, height: feet(car.p.height), town: car.p.town, story: m ? [m.head && m.head.replace(/([^.!?])$/, "$1."), m.text].filter(Boolean).join(" ") : car.p.nick ? `They call this one “${car.p.nick}.”` : "", edition: car.merch && kind === "card" ? `HOMETOWN EDITION ${car.merch.year}` : "" };
       return back ? CD.back(cv, o) : CD.front(cv, o);
     }

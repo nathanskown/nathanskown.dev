@@ -2,6 +2,25 @@
 const assert = require("assert"), J = "../wip/dingers/js/"; globalThis.self = globalThis; require(J + "teams.js");
 const C = require(J + "career.js"), AI = require(J + "career-aims.js"); let made = 0, half = 0, turns = new Set(), debuts = 0;
 const text = (o) => JSON.stringify(o);
+for (const [key,stat,span] of [["spark","h",10],["seats","hr",3]]) {
+  let c = C.newCareer({ seed: "goal", name: "River Vale" }, Date.UTC(2026,11,17));
+  Object.assign(c,{debut:true,level:"MLB",club:"NYY"});
+  Object.assign(c.mlb,{pa:100,ab:90,h:32,hr:8});
+  assert(AI.choose(c,key,null));
+  assert.equal(AI.progress(c,C).v,0);
+  c.mlb[stat] += span-1;
+  c = JSON.parse(JSON.stringify(c));
+  AI.clean(c);
+  assert.equal(AI.progress(c,C).v,span-1);
+  assert(!AI.can(c));
+  c.mlb[stat]++;
+  assert.equal(AI.after(c,C.helpers(c),C),"done");
+  assert(!AI.after(c,C.helpers(c),C));
+  const cards = c.book.filter(m=>m.id==="aim-"+key);
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].card[stat],c.mlb[stat]);
+  assert(!AI.open(c,key));
+}
 for (let i = 0; i < 12; i++) {
   const c = C.newCareer({ seed: "aim" + i, name: "River Vale", pos: ["CF", "SS", "C"][i % 3], style: "contact", personality: ["quiet", "showman", "grinder"][i % 3], town: "Birch" }, Date.UTC(2026, 11, 17)), keys = Object.keys(AI.AIMS), seen = {};
   assert(!AI.choose(c, "ring", null), "no aim before the debut"); let picked = 0;

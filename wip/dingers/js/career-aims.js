@@ -15,18 +15,22 @@
     homers: { t: "Three hundred gone", d: "Hit 300 big league home runs", n: 300, v: (c) => c.mlb.hr, unit: "home runs", yes: "Three hundred strangers own a ball you hit. A few of them have written to you.", no: "Not three hundred. Ask any pitcher from those years if it felt like fewer." },
     best: { t: "The best there is", d: "Win a Most Valuable Player award", n: 1, v: (c) => c.awards.filter((a) => /^(AL|NL).*Most Valuable|^(AL|NL) MVP/.test(a.name)).length, unit: "awards", yes: "The trophy has your name spelled right. Your mom checked first.", no: "Nobody handed you that trophy. More than one winner said they’d voted for you." },
     captain: { t: "The C", d: "Be named captain of a big league club", n: 1, v: (c) => (c.captain ? 1 : 0), unit: "captaincy", yes: "It’s one letter. The equipment manager sewed it on by hand.", no: "They never sewed the letter on. The room looked at you anyway when it got quiet." },
+    spark: { t: "Find a groove", d: "Collect 10 more MLB hits", span: 10, v: c => c.mlb.h, unit: "hits", yes: "Ten hits. Your hitting coach sticks ten strips of tape on the bat rack and draws a tiny blooper on the last one.", no: "You kept the tally on your wrist tape until the ink wore off." },
+    seats: { t: "Souvenir season", d: "Hit 3 more MLB home runs", span: 3, v: c => c.mlb.hr, unit: "home runs", yes: "Three baseballs went home with fans. One comes back in the mail with a request for a signature.", no: "Somewhere out there a kid still has a glove raised." },
     iron: { t: "Always in the lineup", d: "Play 1,000 big league games", n: 1000, v: (c) => c.mlb.g, unit: "games", yes: "A thousand games. The trainer sent flowers, addressed to your knees.", no: "Not a thousand. But nobody who shared a dugout with you remembers you asking for a day off." },
   };
   const teamOf = (c, C) => C.teamFor(c, c.level).full;
   function progress(c, C) {
     const a = c.aim && AIMS[c.aim.k]; if (!a) return null;
-    const v = Math.max(0, Math.floor(a.v(c, C ? teamOf(c, C) : (c.season || {}).team) || 0)), n = c.aim.n; return { k: c.aim.k, t: a.t, d: a.d, unit: a.unit, v: Math.min(v, n), n, done: !!c.aim.done || v >= n, since: c.aim.y };
+    const v = Math.max(0, Math.floor(a.v(c, C ? teamOf(c, C) : (c.season || {}).team) || 0)), n = c.aim.n, start = a.span ? n - a.span : 0;
+    return { k: c.aim.k, t: a.t, d: a.d, unit: a.unit, v: Math.max(0, Math.min(v, n) - start), n: n - start, done: !!c.aim.done || v >= n, since: c.aim.y };
   }
-  const open = (c, k) => { const a = AIMS[k], n = a.from ? a.from(c) : a.n; return a.v(c, (c.season || {}).team) < n && !(c.aimed || []).includes(k); }; // nothing you've already done
+  const target = (c, a) => a.span ? a.v(c) + a.span : a.from ? a.from(c) : a.n;
+  const open = (c, k) => { const a = AIMS[k], n = target(c, a); return a.v(c, (c.season || {}).team) < n && !(c.aimed || []).includes(k); }; // nothing you've already done
   const can = (c) => !!c.debut && c.stage !== "retired" && !(c.aim && !c.aim.done && c.aim.y === c.year);
   function choose(c, k, H) {
     if (!can(c) || !AIMS[k] || !open(c, k) || (c.aim && c.aim.k === k && !c.aim.done)) return false; const a = AIMS[k];
-    c.aim = { k, n: a.from ? a.from(c) : a.n, y: c.year }; if (H) H.news(`Asked what comes next, ${c.p.name} said it out loud for the first time: ${a.d.charAt(0).toLowerCase() + a.d.slice(1)}.`, "story"); return true;
+    c.aim = { k, n: target(c, a), y: c.year }; if (H) H.news(`Asked what comes next, ${c.p.name} said it out loud for the first time: ${a.d.charAt(0).toLowerCase() + a.d.slice(1)}.`, "story"); return true;
   }
   const push = (c, C, key, title, a, b) => { const once = c.once || (c.once = {}); if (once[key]) return false; once[key] = true; (c.scenes || (c.scenes = [])).push({ id: "chapter", key, title, a: C.tidy(a), b: C.tidy(b) }); return true; };
   // something that happened to you, in a few words, from at least `gap` seasons ago
@@ -36,7 +40,8 @@
   function after(c, H, C) {
     const p = progress(c, C); if (!p || c.aim.done) return null; const a = AIMS[p.k];
     if (p.v >= p.n) {
-      c.aim.done = c.year; (c.aimed || (c.aimed = [])).push(p.k); H.fans(3); H.trust(0.4); H.rep(4);
+      c.aim.done = c.year; (c.aimed || (c.aimed = [])).push(p.k);
+      if (!a.span) { H.fans(3); H.trust(0.4); H.rep(4); }
       const m = memory(c, ["debut", "draft", "commit"]), yrs = c.year - c.aim.y;
       H.memory(`aim-${p.k}`, { kind: "story", title: a.t, head: `${c.p.name} said it in ${c.aim.y}, and did it in ${c.year}.`, text: a.yes }); H.news(`${c.p.name} said it out loud in ${c.aim.y}. ${yrs ? `${yrs} season${yrs > 1 ? "s" : ""} later` : "The same season"}, it’s done: ${a.d.charAt(0).toLowerCase() + a.d.slice(1)}.`, "big");
       push(c, C, `aim-${p.k}`, a.t, `${a.yes}${m ? ` You think about ${m.w}, in ${m.y}.` : ""}`, `You wrote it down in ${c.aim.y} so you couldn’t pretend later that you hadn’t wanted it. You cross it out, slowly, so the ink takes.`); return "done";

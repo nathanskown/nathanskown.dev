@@ -576,10 +576,10 @@
     const pro = car.level !== "COL", big = car.level === "MLB", ctx = { team: teamFor(car, car.level).full, opp: g.opp.full, level: car.level };
     // Milestone cards precede the final box score. Count only appearances through this homer.
     if(pro && res.kind==="HR"){
-      const totals={...(g.post?car.postStats:big?car.mlb:car.career)};
+      const totals={...(g.post?car.postStats:big?car.mlb:tally(car).line)};
       for(const pa of g.pas) add(totals,pa.line);
       const {h,ab,hr,rbi}=totals;
-      ctx.throughAtBat={h,ab,hr,rbi,scope:g.post?"October":big?"MLB":"Career"};
+      ctx.throughAtBat={h,ab,hr,rbi,scope:g.post?"October":big?"MLB":"Pro"};
     }
     if (pro && res.hit && !car.book.some((m) => m.id === "proHit")) L.memory(car, "proHit", Object.assign({ kind: "first", title: "First professional hit", head: `${car.p.name} gets the first one`, text: `A ${(res.banner || "hit").toLowerCase()} off ${sc.pitcher}. The ball went straight to the dugout with a piece of tape on it.` }, ctx));
     if (pro && res.kind === "HR" && !car.book.some((m) => m.id === "proHR")) { L.memory(car, "proHR", Object.assign({ kind: "first", title: "First professional home run", head: `${car.p.name}'s first pro homer${res.dist ? `: ${res.dist} feet` : ""}`, text: `Off ${sc.pitcher}, ${ord(sc.inn)} inning. Somebody in the bullpen caught it and handed it over.`, stats: res.dist ? `${res.dist} ft` : "", gold: true }, ctx)); car.scenes.push({ id: "firstProHR", dist: res.dist, pitcher: sc.pitcher, opp: g.opp.full }); }

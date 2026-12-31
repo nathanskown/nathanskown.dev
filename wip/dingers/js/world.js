@@ -2463,14 +2463,43 @@ return [o, V.cross(Y, Z), Y, Z];
           x.textAlign = "left"; x.font = `900 36px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.teams[t][0], 32, y + 25); x.textAlign = "right"; x.font = `900 46px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText(String(b.score[t]), 212, y + 26); });
         if (rows.length) { x.textAlign = "left"; x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.inning || "", 14, 170); x.textAlign = "right"; x.fillStyle = "#b9c3d8"; x.fillText("OUT", 172, 170);
           for (let k = 0; k < 2; k++) { x.beginPath(); x.arc(188 + k * 24, 169, 8, 0, 7); x.fillStyle = k < b.outs ? "#e01800" : "#0a0f1c"; x.fill(); } }
-        x.textAlign = "center"; x.font = `800 20px ${DISPLAY}`; x.fillStyle = "#b9c3d8"; x.fillText(mph ? "LAST PITCH" : "NOW PITCHING", mid, 66);
+        x.textAlign = "center"; x.font = `800 20px ${DISPLAY}`; x.fillStyle = "#b9c3d8"; x.fillText(mph ? "LAST PITCH" : b.count !== "0-0" ? "THE COUNT" : "NOW PITCHING", mid, 66);
         x.fillStyle = "#fff";
         if (mph) {
           x.font = `900 92px ${DISPLAY}`; const w = x.measureText(mph).width; x.fillText(mph, mid - 26, 128);
           x.textAlign = "left"; x.font = `900 26px ${DISPLAY}`; x.fillStyle = "#ffd54a"; x.fillText("MPH", mid - 26 + w / 2 + 8, 150);
-        } else { x.font = `italic 900 ${rows.length ? 44 : 58}px ${DISPLAY}`; x.fillText("FIRST PITCH", mid, 126, W - X0 - 24); }
+        } else if (b.count !== "0-0") {
+          x.font = `900 78px ${DISPLAY}`;
+          x.fillStyle = b.count === "3-2" ? "#ffd478" : "#ffffff";
+          x.fillText(b.count, mid, 126, W-X0-24);
+        } else {
+          x.font = `italic 900 ${rows.length ? 44 : 58}px ${DISPLAY}`;
+          x.fillText("FIRST PITCH", mid, 126, W - X0 - 24);
+        }
         x.fillStyle = css(A, 0.55); x.fillRect(0, 186, W, 38);
-        x.textAlign = "center"; x.font = `900 28px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(kind || "HERE IT COMES", W / 2, 206, W - 30);
+        // Keep the bases and count visible while the radar reading is up.
+        if (b.runners) {
+          x.save();
+          for (let base = 0; base < 3; base++) {
+            x.save();
+            x.translate(56 - base * 19, base === 1 ? 197 : 212);
+            x.rotate(Math.PI / 4);
+            x.fillStyle = b.runners[base] ? "#ffd54a" : "#111b2a";
+            x.fillRect(-7,-7,14,14);
+            x.strokeStyle = "#e4edff";
+            x.lineWidth = 1.5;
+            x.strokeRect(-7,-7,14,14);
+            x.restore();
+          }
+          x.restore();
+        }
+        x.textAlign = "center"; x.font = `900 28px ${DISPLAY}`; x.fillStyle = "#fff";
+        x.fillText(kind || (b.count === "3-2" ? "FULL COUNT" : "HERE IT COMES"), W / 2, 206, W - 160);
+        if (mph) {
+          x.textAlign = "right";
+          if (b.count === "3-2") x.fillStyle = "#ffd478";
+          x.fillText(b.count, W - 14, 206, 62);
+        }
       } else if (b.msg) {
         x.textAlign = "center"; x.font = `italic 900 54px ${DISPLAY}`; x.fillStyle = "#fff"; x.fillText(b.msg, W / 2, 130);
       }

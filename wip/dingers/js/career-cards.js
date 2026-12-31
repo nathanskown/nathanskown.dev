@@ -18,13 +18,19 @@
     if (kind === "retire" || /^(retire|hof|rafters)$/.test(id)) return "legend";
     if (/^(proHR|mlbHR)$/.test(id)) return "power";
     if (/^(debut|callup)$/.test(id)) return "debut";
-    if (/^(mvp|allstar|champ|captain|week|summer)/.test(id)) return "honor";
+    if (/^(aim-|mvp|allstar|champ|captain|week|summer)/.test(id)) return "honor";
     if (/^(commit|draft|lv)/.test(id)) return "prospect";
     return "base";
   }
   const poseOf = (kind, m) => (/^(draft|lv)/.test(String((m && m.id) || "")) ? "stance" : DESIGNS[designOf(kind, m)].pose);
   // the number on the back of the card: the year and the game it happened in, so it is the same forever
-  const serial = (m, car) => `DG ${m ? m.y : car.year}-${String(m ? m.n || 0 : car.n || 0).padStart(3, "0")}`;
+  function serial(m, car) {
+    // Several events can share the same game. Use the immutable event ID,
+    // independent of book order, player name and the selected privacy mode.
+    const code = m ? Array.from(String(m.id)).reduce((v,ch)=>
+      (Math.imul(v,31)+ch.codePointAt(0))>>>0,0).toString(36).toUpperCase() : "NOW";
+    return `DG ${m ? m.y : car.year}-${String(m ? m.n || 0 : car.n || 0).padStart(3, "0")}-${code}`;
+  }
   const lum = (h) => { const n = parseInt(String(h).replace("#", ""), 16) || 0; return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
   const font = (w, s) => `${w} ${s}px "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif`;
 
@@ -129,7 +135,7 @@
     });
     // what was written down that day, in as many lines as fit
     if (o.story) { g.textAlign = "left"; g.fillStyle = "#1c2636"; let size = 42, rows; do { g.font = `italic ${font(400, size)}`; rows = []; let line = ""; for (const w of o.story.split(/\s+/)) { const t = line ? line + " " + w : w; if (g.measureText(t).width > 896 && line) { rows.push(line); line = w; } else line = t; } rows.push(line); size -= 2; } while (rows.length > 5 && size > 38); if (rows.length > 5) { rows.length = 5; rows[4] = rows[4].replace(/\s+\S*$/, "") + "…"; } rows.forEach((r, i) => g.fillText(r, 92, 1004 + i * 50)); }
-    g.fillStyle = ink; g.fillRect(IN, H - IN - 92, W - 2 * IN, 92); g.fillStyle = "#fff"; g.textAlign = "left"; g.font = font(900, 42); g.fillText(o.serial, 84, H - 76); g.textAlign = "right"; g.font = font(700, 38); g.fillText(o.edition || "nathanskown.dev", 996, H - 76);
+    g.fillStyle = ink; g.fillRect(IN, H - IN - 92, W - 2 * IN, 92); g.fillStyle = "#fff"; g.textAlign = "left"; g.font = font(900, 42); g.fillText(o.serial, 84, H - 76, 515); g.textAlign = "right"; g.font = font(700, 38); g.fillText(o.edition || "nathanskown.dev", 996, H - 76);
     return cv;
   }
   const api = { DESIGNS, designOf, poseOf, serial, front, back };

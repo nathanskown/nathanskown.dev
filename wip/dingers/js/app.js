@@ -751,7 +751,7 @@
     if (stage) {
       stage.shot("pitch");
       const me = myTeam(), opp = oppTeam, lp = gs.book[gs.book.length - 1];
-      stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: "THREE INNINGS", score: [ab.us, ab.them], teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], bat: 1, mph: lp ? `${lp.mph} MPH ${S.PITCHES[lp.t].short.toUpperCase()}` : null });
+      stage.board({ count: ab.count, runners: ab.runners, outs: ab.outs, inning: innLabel(ab), no: "THREE INNINGS", score: [ab.us, ab.them], teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], bat: 1, mph: lp ? `${lp.mph} MPH ${S.PITCHES[lp.t].short.toUpperCase()}` : null });
     }
     if (half) {
       wipe(`Top ${ordinal(gs.inn)}`, "You're pitching");
@@ -1265,7 +1265,7 @@
         lowerThird(innLabel(ab)+" · "+myTeam().id,"Batter "+(ab.bi+1),presentation.batterLine(game.log.slice(0,revealed()),ab,game.sc.lineup?.length));
       const me = myTeam(), opp = oppTeam || TM.opponent(me.id, game.key || "tutorial"), lp = (game.log || [])[revealed() - 1];
       if (inSummer()) stage.board({ msg: "SUMMER DERBY", no: game.sc.tag.split(" · ")[0].toUpperCase() });
-      else stage.board({ count: ab.count, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : modeName().toUpperCase().replace("NO.", "No."), score: [ab.us, ab.them],
+      else stage.board({ count: ab.count, runners: ab.runners, outs: ab.outs, inning: innLabel(ab), no: showc ? "SHOWCASE" : tut ? "TUTORIAL" : modeName().toUpperCase().replace("NO.", "No."), score: [ab.us, ab.them],
         teams: [[me.id, TM.hex(me.a)], [opp.id, TM.hex(opp.a)]], mph: !tut && !showc && lp && lp.ab && lp.ab.pitch ? `${lp.ab.pitch.mph} MPH ${S.PITCHES[lp.ab.pitch.t].short.toUpperCase()}` : null });
     }
     if (newBatter && !o.quiet) {

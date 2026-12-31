@@ -235,6 +235,7 @@
     ui.statYear=ui.statLevel=ui.statSource="";
     previewLook=turnStart=null;
     form = offers = scene = shareView = null;
+    photoWas = { key: "" };
     tab = "home"; note = dressedFor = ""; portrait = "full"; draftStep = 0;
     Object.assign(ui, {sub:{}, buyAsk:null, shopMsg:"", retireAsk:false});
     $("career").classList.remove("is-scene");
@@ -496,11 +497,14 @@
   function aimBox(){
     const AI=self.DingersCareerAims; if(!AI||!car.debut)return "";
     const p=AI.progress(car,C), a=p&&AI.AIMS[p.k];
-    const now=p?`<section class="cr-box cr-pinned cr-aimed"><h3 class="cr-h3">${esc(p.t)}${p.done?" · Done":""}</h3><p>${esc(p.done?a.yes:p.d+".")}</p>
+    const now=p?`<section class="cr-box cr-pinned cr-aimed"><h3 class="cr-h3">${esc(p.t)}${p.done?" · Done":""}</h3><p>${esc(p.done?a.yes:a.span?"MLB · Since you picked this goal":p.d+".")}</p>
       ${p.done||p.n<2?"":`<progress aria-label="${esc(p.t)}" max="${p.n}" value="${p.v}" aria-valuetext="${p.v} of ${p.n} ${esc(p.unit)}"></progress><p>${p.v.toLocaleString("en-US")} of ${p.n.toLocaleString("en-US")} ${esc(p.unit)}</p>`}</section>`:"";
     if(!AI.can(car))return now;
     const list=Object.keys(AI.AIMS).filter(k=>AI.open(car,k)&&!(p&&!p.done&&p.k===k));
-    return now+(list.length?P.fold("aim",p&&!p.done?"Play for something else":"What are you playing for?","Optional",list.map(k=>`<button type="button" class="dg-btn cr-aim" data-a="aim" data-v="${k}">${esc(AI.AIMS[k].t)}<small>${esc(AI.AIMS[k].d)}</small></button>`).join("")):"");
+    const options = short => list.filter(k=>!!AI.AIMS[k].span===short).map(k=>`<button type="button" class="dg-btn cr-aim" data-a="aim" data-v="${k}">${esc(AI.AIMS[k].t)}<small>${esc(AI.AIMS[k].d)}</small></button>`).join("");
+    const group = (title,buttons) => buttons ? `<h3 class="cr-h3">${title}</h3>${buttons}` : "";
+    const menu = '<p>Pick one goal. Finish it or wait until next season to switch. Progress carries over.</p>'+group("Short goals",options(true))+group("Career milestones",options(false));
+    return now+(list.length?P.fold("aim",p&&!p.done?"Play for something else":"What are you playing for?","Optional",menu):"");
   }
   function rematchNote(g){
     if(!g?.opp?.mlb || g.opp.id!==car.rival?.club)return "";
@@ -1333,8 +1337,9 @@
     const s = m && m.card, now = car.p, p = { ...now, look: L.lookFrom(s && s.lk, now.look) }, LK = lookP(p), pose = CD.poseOf(kind, m);
     if (m && m.age) LK.face.gray = Math.min(5, Math.max(0, Math.floor((m.age - 30) / 2)));
     const team = P.lookOf(s && m.level !== "COL" && s.club ? (m.level === "MLB" ? { mlb: true, club: s.club } : C.affiliate(s.club, m.level)) : s && s.college && m.level === "COL" ? { college: true, id: s.college } : P.myTeam(car));
-    const key = [team.id, team.name, pose, JSON.stringify(LK), m ? m.num : now.num].join("|");
-    if (photoWas.key !== key) photoWas = { key, pic: A.cardPhoto({ team, name: mask ? "" : lastName((m && m.name) || now.name), num: m ? m.num : now.num, face: LK.face, gear: LK.gear, bats: now.bats, pose }) };
+    const name = mask ? "" : lastName((m && m.name) || now.name);
+    const key = JSON.stringify([car.seed,team.id,team.name,pose,LK,m ? m.num : now.num,name,now.bats,mask]);
+    if (photoWas.key !== key) photoWas = { key, pic: A.cardPhoto({ team, name, num: m ? m.num : now.num, face: LK.face, gear: LK.gear, bats: now.bats, pose }) };
     return photoWas.pic;
   }
   // the card on the Player tab carries your photograph too. The page comes up first, with the drawn jersey, and the picture

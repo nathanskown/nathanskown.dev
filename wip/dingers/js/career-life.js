@@ -964,7 +964,7 @@
     const t = K && car.level ? K.teamFor(car, car.level) : {};
     const m = Object.assign({ id, y: car.year, age: car.age, n: car.n, level: car.level, team: t.full || "", name: car.p.name, num: car.p.num }, o);
     // Preserve the line as it stood at the milestone. Older saves keep their original memory text.
-    if (car.career && car.mlb && /^(mvp[0-9]+|summer[0-9]+|.+radio|proHR|mlbHR|rafters|both[0-9]+|week|commit|draft|lv.+|callup|debut|allstarMLB|captain|champ[0-9]+|retire|hof)$/.test(id)) {
+    if (car.career && car.mlb && /^(aim-[a-z]+|mvp[0-9]+|summer[0-9]+|.+radio|proHR|mlbHR|rafters|both[0-9]+|week|commit|draft|lv.+|callup|debut|allstarMLB|captain|champ[0-9]+|retire|hof)$/.test(id)) {
       const major = car.level === "MLB" && car.mlb.pa > 0;
       const line = major ? car.mlb : car.level === "COL" ? car.season.stats : car.career;
       m.card = { club:car.club, college:car.college, pos:car.p.pos, scope:major ? "MLB" : car.level === "COL" ? "College" : "Career",
