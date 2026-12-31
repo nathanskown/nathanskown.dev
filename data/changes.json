@@ -1,6 +1,70 @@
 {
- "updated": "2026-12-31T02:46:41+00:00",
+ "updated": "2026-12-31T16:12:47+00:00",
  "items": [
+  {
+   "at": "2026-12-31T16:11:07+00:00",
+   "msg": "Refine jaw and neck contours, expressive batting poses and crowd variation"
+  },
+  {
+   "at": "2026-12-31T16:03:20+00:00",
+   "msg": "Show last pitch locations across Career rematches and refine player portraits and roommate replies"
+  },
+  {
+   "at": "2026-12-31T15:56:36+00:00",
+   "msg": "Remember played matchups, add season keepsakes and refine stadium lighting and motion"
+  },
+  {
+   "at": "2026-12-31T15:31:49+00:00",
+   "msg": "Add achievable MLB goals, protect shared cards and show the live count and bases"
+  },
+  {
+   "at": "2026-12-31T03:52:37+00:00",
+   "msg": "Dingers: uniforms drape like cloth, review report and handoff for the next builder"
+  },
+  {
+   "at": "2026-12-31T03:46:47+00:00",
+   "msg": "Dingers: your own 3D photo on the Player tab"
+  },
+  {
+   "at": "2026-12-31T03:43:12+00:00",
+   "msg": "Dingers: what you're playing for (optional long aims) and a chapter at each corner of a big league career"
+  },
+  {
+   "at": "2026-12-31T03:38:43+00:00",
+   "msg": "Dingers: the big call never hides behind the result card on any phone"
+  },
+  {
+   "at": "2026-12-31T03:36:44+00:00",
+   "msg": "Dingers: Derby scoreboard and crowd rise to the moment, no two cheers alike, seams on the changeover"
+  },
+  {
+   "at": "2026-12-31T03:35:00+00:00",
+   "msg": "Dingers: player cards with a real 3D photo, six designs, card backs and serials that never change"
+  },
+  {
+   "at": "2026-12-31T03:28:14+00:00",
+   "msg": "Dingers: Career's regulars remember, letters with voices, far fewer repeated posts, and a 60-career check"
+  },
+  {
+   "at": "2026-12-31T03:20:47+00:00",
+   "msg": "Dingers: Three Innings matchup board, lineups, due up and Player of the Game card"
+  },
+  {
+   "at": "2026-12-31T03:17:48+00:00",
+   "msg": "Dingers: side panels fit their contents, whole count shows on the smallest sideways phone"
+  },
+  {
+   "at": "2026-12-31T03:16:31+00:00",
+   "msg": "Dingers: every Derby homer replays in 3D, rebuilt from saved numbers"
+  },
+  {
+   "at": "2026-12-31T03:15:06+00:00",
+   "msg": "Dingers: home runs know what they meant (titles, cameras, fireworks)"
+  },
+  {
+   "at": "2026-12-31T03:12:31+00:00",
+   "msg": "Dingers: varied evenings, farm park surroundings, new head shapes, recovery and reaction animation"
+  },
   {
    "at": "2026-12-31T02:46:22+00:00",
    "msg": "Export editable Career timeline cards and track milestone progress from pinning"
@@ -16,70 +80,6 @@
   {
    "at": "2026-12-31T02:46:22+00:00",
    "msg": "Draft clearer Dingers batter framing, swing finish and Career pro recaps"
-  },
-  {
-   "at": "2026-12-31T01:35:51+00:00",
-   "msg": "Dingers: graphics and presentation overhaul, ready for review"
-  },
-  {
-   "at": "2026-12-30T17:33:18+00:00",
-   "msg": "Freshness check: ignore pre-market wording inside quoted news headlines"
-  },
-  {
-   "at": "2026-12-30T17:24:22+00:00",
-   "msg": "Dingers: earned promotions, shorter Career tabs and home screen fixes"
-  },
-  {
-   "at": "2026-12-30T14:58:08+00:00",
-   "msg": "Add pitch practice and highlight cards, extend Career milestones, contracts and retrospectives"
-  },
-  {
-   "at": "2026-12-30T05:06:08+00:00",
-   "msg": "Animate Dingers celebrations, ballpark staff, player signatures and sliding clay"
-  },
-  {
-   "at": "2026-12-30T04:47:46+00:00",
-   "msg": "Expand Dingers Career stories and collections, add replay controls and correct pitching totals"
-  },
-  {
-   "at": "2026-12-29T05:02:31+00:00",
-   "msg": "Keep normal receiving stance out of the Career throw-to-second scene"
-  },
-  {
-   "at": "2026-12-29T04:39:05+00:00",
-   "msg": "Add reversible Career cards, private exports and accurate homer snapshots"
-  },
-  {
-   "at": "2026-12-29T04:30:33+00:00",
-   "msg": "Group Career inbox by person and share pending replies with the feed"
-  },
-  {
-   "at": "2026-12-29T03:08:39+00:00",
-   "msg": "Separate featured and simulated Career stats and open level histories from the clubhouse"
-  },
-  {
-   "at": "2026-12-29T02:31:15+00:00",
-   "msg": "Filter Career batting lines by year and level and explain rate stats"
-  },
-  {
-   "at": "2026-12-29T02:28:47+00:00",
-   "msg": "Add ten-pitch strike zone practice with decision feedback and chase totals"
-  },
-  {
-   "at": "2026-12-29T02:28:47+00:00",
-   "msg": "Track Career statements by year and chart recent Derby rounds by park and mode"
-  },
-  {
-   "at": "2026-12-29T02:03:11+00:00",
-   "msg": "Stage October outcomes and add defensive signals, facial motion and crowd reactions"
-  },
-  {
-   "at": "2026-12-29T02:03:11+00:00",
-   "msg": "Protect Career recovery, vary MLB stories and refine Dingers visuals, menus and recaps"
-  },
-  {
-   "at": "2026-12-28T20:20:55+00:00",
-   "msg": "Refine Dingers player motion, wrists and crowd reactions"
   }
  ]
 }
