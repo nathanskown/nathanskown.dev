@@ -2095,6 +2095,11 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 /* Between batters: the club's colors as a broadcast wipe. The bright layer only leads and trails the edge; the picture layer carries the words. */
 .dg-wipe-a {z-index:1;border-right:12px solid var(--tb);border-left:5px solid #fff;
   background:repeating-linear-gradient(90deg,transparent 0 46px,#ffffff0a 46px 48px),radial-gradient(ellipse at 50% 50%,#ffffff1f,transparent 46%),linear-gradient(90deg,var(--ta) 8%,#071429 34% 68%,var(--ta) 92%)}
+/* a baseball's seam runs through the band above and below the words */
+.dg-wipe-a::before, .dg-wipe-a::after {content:"";position:absolute;left:0;right:0;height:clamp(54px,12vh,96px);opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 120'%3E%3Cpath d='M0 60H480' stroke='%23fff' stroke-opacity='.25' stroke-width='2'/%3E%3Cpath d='M10 74l8 -15M30 74l8 -15M50 74l8 -15M70 74l8 -15M90 74l8 -15M110 74l8 -15M130 74l8 -15M150 74l8 -15M170 74l8 -15M190 74l8 -15M210 74l8 -15M230 74l8 -15M250 74l8 -15M270 74l8 -15M290 74l8 -15M310 74l8 -15M330 74l8 -15M350 74l8 -15M370 74l8 -15M390 74l8 -15M410 74l8 -15M430 74l8 -15M450 74l8 -15M470 74l8 -15M10 46l8 15M30 46l8 15M50 46l8 15M70 46l8 15M90 46l8 15M110 46l8 15M130 46l8 15M150 46l8 15M170 46l8 15M190 46l8 15M210 46l8 15M230 46l8 15M250 46l8 15M270 46l8 15M290 46l8 15M310 46l8 15M330 46l8 15M350 46l8 15M370 46l8 15M390 46l8 15M410 46l8 15M430 46l8 15M450 46l8 15M470 46l8 15' stroke='%23ff5a4d' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") 0 50%/auto 100% repeat-x}
+.dg-wipe-a::before {top:30%}
+.dg-wipe-a::after {bottom:30%;transform:scaleY(-1)}
+@media (max-height:520px) { .dg-wipe-a::before {top:16%} .dg-wipe-a::after {bottom:16%} }
 .dg-wipe-t {z-index:2}
 .dg-wipe-a, .dg-wipe-b {left:-80%;width:260%} /* wide enough that the slanted edge clears both corners of a tall phone while the scene changes behind it */
 .dg-wipe:not(.change-side).is-on .dg-wipe-a, .dg-wipe:not(.change-side).is-on .dg-wipe-b {animation-name:dg-cross}

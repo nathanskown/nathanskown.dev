@@ -200,12 +200,19 @@
       noise(.18,740,.9,.08,"bandpass",ctx.currentTime+.086); },
     click() { tone(1800, 1200, 0.03, 0.08, "square"); },
     roar(play) {
-      if (play === true) swell(0.7, 3.5);
-      else if (play === "homer") swell(0.52, 2.8);
-      else if (play === "extra") swell(0.42, 2.2);
-      else swell(0.29, 1.6);
+      const v = 0.9 + Math.random() * 0.22, w = 0.88 + Math.random() * 0.3; // no two cheers are the same size or length
+      if (play === true) swell(0.7 * v, 3.5 * w);
+      else if (play === "homer") swell(0.52 * v, 2.8 * w);
+      else if (play === "extra") swell(0.42 * v, 2.2 * w);
+      else swell(0.29 * v, 1.6 * w);
+      if (!ctx || (play !== true && play !== "homer")) return;
+      // on a big one, hands and a few fingers-in-the-mouth whistles come through the cheer, scattered
+      const t = ctx.currentTime, n = play === true ? 3 : 1 + (Math.random() * 2 | 0);
+      for (let i = 0; i < n; i++) { const a = t + 0.5 + Math.random() * 1.7, f = 1750 + Math.random() * 700; tone(f, f * 1.45, 0.15, 0.013 * size, "sine", a); tone(f * 1.45, f * 1.05, 0.26, 0.013 * size, "sine", a + 0.16); }
+      for (let i = 0; i < 14; i++) noise(0.05, 1200 + Math.random() * 1700, 0.8, 0.028 * size * v, "bandpass", t + 0.6 + i * 0.11 + Math.random() * 0.09);
     },
-    groan() { if (ctx) rise(groanGain, size, 0.25, 0.3, 1.3); }, // "ohh"
+    // "ohh". deep: the seats really thought it was gone, so it catches first, then falls away slowly
+    groan(deep) { if (!ctx) return; if (deep) { rise(crowdGain, size * 0.55, 0.12, 0.35, 2.2, size); rise(groanGain, size * 1.25, 0.42, 0.45, 2.3); } else rise(groanGain, size * (0.75 + Math.random() * 0.3), 0.25, 0.2 + Math.random() * 0.2, 1.1 + Math.random() * 0.5); },
     // the batter's own song over the park's speakers (music.js), while he walks in. o: { secs, gain }
     walkup(name, o) { if (root.DingersMusic) root.DingersMusic.play(ctx, master, name, o); },
     organ() { // a little charge riff

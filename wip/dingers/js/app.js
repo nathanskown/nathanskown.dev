@@ -836,7 +836,8 @@
     app.dataset.side = "derby"; setPhase("idle", !o.first); paused = null;
     $("result").hidden = true; $("pauseBox").hidden = true; $("coach").hidden = true; if (o.first) clearCall();
     cast(ab, game.key); renderDerby(); renderControls();
-    if (stage) { if (!o.first || store.pregame === "fast" || reduceMQ.matches) stage.shot("plate"); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" }); }
+    if (stage) { if (!o.first || store.pregame === "fast" || reduceMQ.matches) stage.shot("plate"); if (o.first) stage.board({ msg: "HOME RUN DERBY", no: "DERBY" });
+      else stage.board(presentation.derbyBoard({ left: PIT.derby.OUTS - gs.outs, score: gs.score, run: gs.run, gold: !!ab.gold, need: parkMark() > 0 ? parkMark() + 1 - gs.score : null })); }
     if (o.first) {
       walkupSong();
       wipe(derbyDate(game.key) ? "Today's derby" : "Derby", S.parks.byId[game.sc.park].name);
@@ -845,6 +846,7 @@
       if (stage && !reduceMQ.matches && store.pregame !== "fast") { opener(ab, brief, true); renderControls(); } else setTimeout(brief, reduceMQ.matches || store.pregame === "fast" ? 0 : 900);
     } else if (game.auto) autoT = setTimeout(() => { if (phase === "idle" && cur && cur.ab === ab && !document.hidden && !document.querySelector("dialog[open]")) throwPitch(); }, 450);
   }
+  const parkMark = () => store.derbyParks?.[game.sc.park]?.best || 0; // the score to beat in this park (the book is only rewritten when the round ends)
   function renderDerby() {
     const gs = game.gs, left = PIT.derby.OUTS - gs.outs, ab = cur.ab;
     $("dbHr").textContent = gs.hr; $("dbPts").textContent = gs.score; $("dbFar").textContent = gs.far || "–"; $("ptsLbl").textContent = "PTS"; $("ptsNum").textContent = gs.score;
@@ -1466,6 +1468,8 @@
     }
     cur.out = out;
     if (isDerby() && out.gs.outs>before.outs) (game.pace ||= [])[out.gs.outs-1]=out.gs.score;
+    // the swing that passes your best here gets its own cheer, once a round, without stopping the next pitch
+    cur.broke = isDerby() && parkMark() > 0 && before.score <= parkMark() && out.gs.score > parkMark();
     if (isDerby() && out.res.dist>0) {
       (game.drives ||= []).push({angle:out.res.spray*(cur.ab.bh==="L"?-1:1),feet:out.res.dist,ev:out.res.ev,la:out.res.la,hr:!!out.res.hit,gold:!!cur.ab.gold,n:before.n}); // n: which pitch of the round. The pitch comes back from the round's key and this number (clipOf)
     }
@@ -1686,6 +1690,11 @@
       $("sitUs").querySelector("b").textContent=cur.out.gs.us;
       $("sitThem").querySelector("b").textContent=cur.out.gs.them;
     }
+    if(cur.broke) {
+      cur.boardPayload = null; stage?.board({ big: "NEW BEST", sub: `${cur.out.gs.score} PTS · THE MOST YOU'VE HIT HERE` });
+      if(!reduceMQ.matches) stage?.fireworks(2);
+      SND.play("roar",true); say("New park best.");
+    }
     if(stage && cur.boardPayload) { stage.board(cur.boardPayload); cur.boardUp=cur.boardPayload.dinger; }
     if(cur.pendingCall) {
       cur.pendingCall=false;
@@ -1830,7 +1839,7 @@
               if (cur.deep && !cur.out.res.walkoff) {
                 const r = cur.out.res;
                 if (r.hit || r.walkoff) SND.play("roar", r.walkoff || cur.homer?.tier > 2 ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
-                else SND.play("groan");
+                else SND.play("groan", cur.bb.rob || r.dist >= 340 ? 1 : 0);
                 if (r.walkoff || cur.bb.hr) playLater("organ", 510);
               }
             }
@@ -1949,11 +1958,11 @@
   const seats = { beat: 0, next: 0, ab: null };
   function atmosphere(now, scr) {
     if (scr !== "play" || phase !== "idle" || !cur || paused || game.mode === "tutorial" || !SND.on) { seats.next = Math.max(seats.next, now + 2500); return; }
-    const ab = cur.ab, late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2, two = /-2$/.test(ab.count), men = (ab.runners || []).some(Boolean);
+    const ab = cur.ab, late = parseInt(ab.inning.slice(1), 10) >= 8 && Math.abs(ab.us - ab.them) <= 2, two = /-2$/.test(ab.count), men = (ab.runners || []).some(Boolean), last = cur.derby && (PIT.derby.OUTS - game.gs.outs === 1 || !!ab.gold);
     if (seats.ab !== ab) { if (!seats.ab || seats.ab.bi !== ab.bi) { if (!ab.top && !cur.derby) setTimeout(() => { if (cur?.ab === ab && phase === "idle") SND.play("announce", ab.bi); }, 350); } seats.ab = ab; seats.since = now; }
     const cadence={ivy:2.3,railyard:1.8,harbor:2.15,canyon:1.95,bay:2.2,mill:1.85,prairie:2.05,lakeside:1.9}[game.sc?.park]||2;
-    const beat = Math.floor((stage && !reduceMQ.matches ? stage.time : now / 1000) * cadence), up = stage?.shotState?.beats?.[0]?.tense || (now - seats.since > 700 && now - seats.since < 14000 && (ab.top ? two : late && (men || two))); // the clapping dies down if you wait
-    if (beat !== seats.beat) { seats.beat = beat; if (up) SND.play("clap", late ? 1 : .6); }
+    const beat = Math.floor((stage && !reduceMQ.matches ? stage.time : now / 1000) * cadence), up = stage?.shotState?.beats?.[0]?.tense || (now - seats.since > 700 && now - seats.since < 14000 && (cur.derby ? last : ab.top ? two : late && (men || two))); // the clapping dies down if you wait
+    if (beat !== seats.beat) { seats.beat = beat; if (up) SND.play("clap", late ? 1 : last ? .85 : .6); }
     if (now > seats.next) { const n = Math.random() * 12 | 0; seats.next = now + 9000 + Math.random() * 12000; if (!up) SND.play(n % 3 ? "vendor" : "whistle", n); }
   }
   const STEP = /[?&]step=1\b/.test(location.search); // render only when __dg.frame is called, so a screenshot pass can walk the clock
@@ -2035,7 +2044,7 @@
       st.cinema = (featured() || (scr === "play" && isCareer())) && !reduceMQ.matches;
       if(scr==="play" && game){
         if(isInn()||isCareer()) st.dusk=Math.max(0,1-((game.gs.inn||game.sc.inn||1)-1)/(isInn()?2:7));
-        if(isDerby()) st.excite=Math.max(st.excite||0,Math.min(.82,(game.gs.run||0)*.155));
+        if(isDerby()) st.excite=Math.max(st.excite||0,Math.min(.82,(game.gs.run||0)*.155),phase==="idle"&&PIT.derby.OUTS-game.gs.outs===1?.62:0); // everybody up for the last out
       }
       st.camera = store.camera;
       st.replayView = cur?.rep?.angle||store.replayView;

@@ -107,7 +107,17 @@
     if (need === 1) return "Tied · 1 pt to beat " + label;
     return need + " pts to beat " + label;
   }
-  const api = { derbyChase, roundCall, pitchingNotes, highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
+  // What the Derby's scoreboard says before a swing: the one thing the seats are watching for, biggest first.
+  // left: outs to go. need: points to a new park best (0 or less: already there, null: nothing to chase)
+  function derbyBoard({ left, score, run, gold, need }) {
+    const worth = gold ? 2 : 1, sub = `${score} PT${score === 1 ? "" : "S"} · ${left} OUT${left === 1 ? "" : "S"} LEFT`;
+    if (left === 1) return { big: "LAST OUT", sub: need > 0 && need <= worth ? "ONE SWING FROM A RECORD" : sub };
+    if (need > 0 && need <= worth) return { big: "FOR THE RECORD", sub };
+    if (gold) return { big: "GOLD BALL", sub: "WORTH TWO · " + sub };
+    if (run >= 3) return { big: `${run} STRAIGHT`, sub };
+    return { big: `${score} POINT${score === 1 ? "" : "S"}`, sub: `${left} OUT${left === 1 ? "" : "S"} LEFT` };
+  }
+  const api = { derbyBoard, derbyChase, roundCall, pitchingNotes, highlights, roundMetrics, replayClock, batterLine, flightFeet, warning, pacing, pitchRead };
   if (typeof module !== "undefined") module.exports = api;
   else root.DingersPresentation = api;
 })(typeof self === "undefined" ? this : self);

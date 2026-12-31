@@ -2445,7 +2445,7 @@ return [o, V.cross(Y, Z), Y, Z];
       x.fillStyle = css(B); x.fillRect(0, H - 26, W, 26); x.fillRect(0, 0, W, 10);
       x.font = `italic 900 ${b.big.length > 9 ? 68 : 88}px ${DISPLAY}`;
       x.lineWidth = 8; x.strokeStyle = "#000"; x.strokeText(b.big, W / 2, H / 2 - 6, W - 30); x.fillStyle = "#fff"; x.fillText(b.big, W / 2, H / 2 - 6, W - 30);
-      if (b.sub) { x.font = `800 22px ${DISPLAY}`; x.fillStyle = "#000"; x.fillText(b.sub, W / 2, H - 13, W - 24); }
+      if (b.sub) { x.font = `800 22px ${DISPLAY}`; const v = typeof B === "string" ? [1, 3, 5].map((i) => parseInt(B.slice(i, i + 2), 16) / 255 || 0) : B; x.fillStyle = 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] > 0.5 ? "#000" : "#fff"; x.fillText(b.sub, W / 2, H - 13, W - 24); }
     } else {
       const head=x.createLinearGradient(0,0,W,0);
       head.addColorStop(0,css(A,.9)); head.addColorStop(.66,"#071024"); head.addColorStop(1,"#111c2e");

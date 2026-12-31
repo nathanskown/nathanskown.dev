@@ -225,6 +225,11 @@ for(const [width,height] of [[320,568],[740,360],[1280,720]]) {
 }
 console.log("Slide cameras recover at second and respect reduced motion");
 {
+  // The Derby scoreboard says the one thing that matters before each swing.
+  const { derbyBoard: DB } = require("../wip/dingers/js/presentation.js"), at = (o) => DB(Object.assign({ left: 6, score: 4, run: 0, gold: false, need: null }, o));
+  assert.equal(at({}).big, "4 POINTS"); assert.equal(at({ score: 1 }).big, "1 POINT"); assert.equal(at({ run: 4 }).big, "4 STRAIGHT"); assert.equal(at({ gold: true, run: 4 }).big, "GOLD BALL");
+  assert.equal(at({ need: 1 }).big, "FOR THE RECORD"); assert.equal(at({ need: 2 }).big, "4 POINTS"); assert.equal(at({ need: 2, gold: true }).big, "FOR THE RECORD"); assert.equal(at({ need: 0 }).big, "4 POINTS");
+  assert.equal(at({ left: 1, need: 1 }).sub, "ONE SWING FROM A RECORD"); assert.equal(at({ left: 1 }).sub, "4 PTS · 1 OUT LEFT");
   const { derbyChase } = require("../wip/dingers/js/presentation.js");
   assert.equal(derbyChase(0,null,0),"");
   assert.equal(derbyChase(3,null,4),"2 pts to beat park best");
