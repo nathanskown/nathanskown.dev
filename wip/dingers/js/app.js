@@ -2014,7 +2014,11 @@
       const call = $("call").style;
       const following=stage?.shotState?.name==="follow" || $("call").firstElementChild?.textContent==="Replay"; // small and up top, so the card never covers the batter
       $("call").classList.toggle("on-base",following);
-      call.top = v.y - m.top + v.h * (following ? .045 : cur?.boardUp ? .58 : .26) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
+      let room = v.h, card = $("result");
+      if (!card.hidden && $("call").classList.contains("is-on")) { // the result card has come up: the call moves above it, or bows out when a small phone has no room (the card says the same words)
+        const c = card.getBoundingClientRect(); if (c.left < v.x + v.w && c.right > v.x && c.height) { room = Math.min(room, c.top - v.y); if (room < callH + 8) clearCall(); }
+      }
+      call.top = v.y - m.top + Math.max(4, Math.min(v.h * (following ? .045 : cur?.boardUp ? .58 : .26), room - (callH || 90) - ($("booth").classList.contains("is-on") ? 48 : 8))) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
       if (callH && $("booth").classList.contains("is-on")) { // the booth's line sits right under the call, over the picture, wherever the call has gone
         const b = $("booth").style;
         b.top = Math.min(parseFloat(call.top) + callH + 8, v.y - m.top + v.h - 44) + "px"; b.left = v.x - m.left + 8 + "px"; b.right = "auto"; b.width = "fit-content"; b.maxWidth = Math.min(320, v.w - 16) + "px"; b.marginLeft = Math.max(0, (v.w - 16 - boothW) / 2) + "px";
