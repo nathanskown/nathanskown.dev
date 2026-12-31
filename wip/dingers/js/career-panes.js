@@ -573,75 +573,19 @@
     if (kind === "retire") return C.tidy(car.debut ? `${nm} retires: ${car.svc} big league season${car.svc === 1 ? "" : "s"}, ${car.mlb.h} hits, ${car.mlb.hr} homers` : `${nm} retires: reached ${C.LV[C.topLevel(car)].name}, ${src.h} hits, ${src.hr} homers`) + `${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
     return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${src.hr} homers${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
   }
-  // draws the card at 1080 by 1350 in the team's colours. Returns a canvas
-  function shareCanvas(car, kind, m, back=false) {
+  // draws the card (career-cards.js) or a story page at 1080 by 1350 in the team's colours. Returns a canvas
+  function shareCanvas(car, kind, m, back=false, photo=null) {
     const W0 = 1080, H0 = 1350, cv = document.createElement("canvas"); cv.width = W0; cv.height = H0;
     const g = cv.getContext("2d"), t = lookOf(myTeam(car)), a = A.fillOf(t.a) || "#123", b = t.b || "#fc3";
     const font = (w, s) => `${w} ${s}px "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif`;
-    if (kind === "stage" || kind === "card") {
-      const s = m?.card, player = m || car.p, major = car.mlb?.pa > 0;
-      const stats = s || (major ? car.mlb : car.level === "COL" ? car.season.stats : car.career);
-      const colors = s ? (m.level === "COL" ? C.COL[s.college] : TM.byId[s.club]) : t;
-      const ink = colors?.a || "#244778", trim = "#ffd17a";
-      const line = (text,y,size,color="#fff",max=910) => {
-        g.fillStyle=color; g.font=font(900,size); g.fillText(String(text),540,y,max);
-      };
-      g.textAlign="center";
-      const bg=g.createLinearGradient(0,0,900,1350);
-      bg.addColorStop(0,"#091427"); bg.addColorStop(.6,ink); bg.addColorStop(1,"#091427");
-      g.fillStyle=bg; g.fillRect(0,0,1080,1350);
-      g.fillStyle="#05132688"; g.fillRect(0,0,1080,1350);
-      const foil=g.createLinearGradient(0,0,1080,1350);
-      const palette=(m?.level||car.level)==="MLB"?["#af7029","#fff4b6","#d49539","#fff9de"]:["#6ca2cc","#ecffff","#80accb","#def5ff"];
-      palette.forEach((color,i)=>foil.addColorStop(i/3,color));
-      g.strokeStyle=foil; g.lineWidth=9; g.strokeRect(36,36,1008,1278);
-      g.lineWidth=2; g.strokeRect(51,51,978,1248);
-      for(const x of [72,1008]) for(const y of [72,1278]){
-        g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle=foil;g.fillRect(-9,-9,18,18);g.restore();
-      }
-      line("D I N G E R S   /   "+(m?.y || car.year),125,40,trim);
-      line((m?.title || C.LV[car.level].name).toUpperCase(),222,78);
-      const scope = s?.scope || (major ? "MLB" : car.level === "COL" ? "College" : "Career");
-      if(back){
-        line(player.name.toUpperCase()+"   /   #"+player.num,333,62);
-        line(m?.team || teamName(myTeam(car)),405,42,trim);
-        line(scope.toUpperCase()+"   •   BATTING LINE",548,42,trim);
-        const rows=[["HITS",stats.h],["AT-BATS",stats.ab],["AVERAGE",stats.ab?pct(stats.h/stats.ab):"—"],["HOME RUNS",stats.hr],["RUNS BATTED IN",stats.rbi]];
-        rows.forEach(([label,value],i)=>{
-          const y=655+i*100;
-          g.fillStyle="#ffffff27";g.fillRect(132,y+22,816,2);
-          g.textAlign="left";g.fillStyle="#ebf1fa";g.font=font(700,42);g.fillText(label,140,y);
-          g.textAlign="right";g.fillStyle=trim;g.font=font(900,60);g.fillText(String(value??"—"),940,y);
-        });
-        g.textAlign="center";
-      } else {
-      // A back-of-jersey illustration in the colors at the time of the milestone.
-      g.beginPath();
-      for (const [x,y] of [[435,290],[320,330],[170,487],[287,592],[340,543],[340,792],[740,792],[740,543],[793,592],[910,487],[760,330],[645,290]]) g.lineTo(x,y);
-      g.quadraticCurveTo(540,420,435,290); g.closePath();
-      g.fillStyle=ink; g.fill(); g.strokeStyle="#fff"; g.lineWidth=10; g.stroke();
-      // Follow the jersey silhouette with woven stripes and a double hem.
-      g.save(); g.clip();
-      g.fillStyle="#ffffff12";
-      for(let x=160;x<920;x+=28) g.fillRect(x,280,3,520);
-      g.fillStyle=trim;
-      for (const x of [173,770]) {g.fillRect(x,505,138,13);g.fillRect(x,525,138,5);}
-      g.fillRect(339,755,403,5);g.fillRect(339,768,403,10);
-      g.restore();
-      const shade=g.createLinearGradient(340,0,740,0);
-      shade.addColorStop(0,"#02071688");shade.addColorStop(.42,"#02071628");shade.addColorStop(1,"#02071688");
-      g.fillStyle=shade;g.fillRect(341,405,398,348);
-      line(s?.pos || car.p.pos,475,48,trim);
-      line(player.num,705,242,"#fff",342);
-      line(player.name.toUpperCase(),915,103);
-      line(m?.team || teamName(myTeam(car)),980,46,trim);
-
-      line(stats.ab ? `${scope}    ${pct(stats.h/stats.ab)} AVG    ${stats.hr} HR    ${stats.rbi} RBI` : "THE JOURNEY BEGINS",1090,46);
-      }
-      if(car.merch && kind==="card" && !back)line("HOMETOWN EDITION   /   "+car.merch.year,1154,31,trim);
-      line("Build your own career",1210,44,trim);
-      line("nathanskown.dev/wip/dingers/?career=1",1268,34);
-      return cv;
+    if (kind === "stage" || kind === "card" || (kind === "retire" && self.DingersCareerCards)) {
+      const CD = self.DingersCareerCards, s = m?.card, player = m || car.p, major = car.mlb?.pa > 0;
+      const stats = s || (kind === "retire" ? C.tally(car).line : major ? car.mlb : car.level === "COL" ? car.season.stats : car.career);
+      const club = s ? (m.level === "COL" ? C.COL[s.college] : TM.byId[s.club]) : t;
+      const o = { design: CD.designOf(kind, m), photo, name: player.name, num: player.num, pos: s?.pos || car.p.pos, team: m?.team || teamName(myTeam(car)), year: m?.y || (kind === "retire" && car.retired?.year) || car.year, title: m?.title || (kind === "retire" ? (car.svc ? `${car.svc} big league season${car.svc === 1 ? "" : "s"}` : "A pro career") : C.LV[car.level].name),
+        scope: s?.scope || (kind === "retire" ? "Career" : major ? "MLB" : car.level === "COL" ? "College" : "Career"), stats, avg: pct(stats.ab ? stats.h / stats.ab : 0), ink: club?.a || "#244778", trim: club?.b || "#ffd17a", serial: CD.serial(m, car), level: (C.LV[m?.level || car.level]?.name || "").toUpperCase(), hof: !!car.retired?.hof?.inducted,
+        bats: car.p.bats, throws: car.p.throws, height: feet(car.p.height), town: car.p.town, story: m ? [m.head && m.head.replace(/([^.!?])$/, "$1."), m.text].filter(Boolean).join(" ") : car.p.nick ? `They call this one “${car.p.nick}.”` : "", edition: car.merch && kind === "card" ? `HOMETOWN EDITION ${car.merch.year}` : "" };
+      return back ? CD.back(cv, o) : CD.front(cv, o);
     }
     g.fillStyle = "#0b0f1c"; g.fillRect(0, 0, W0, H0);
     g.fillStyle = a; g.fillRect(40, 40, W0 - 80, H0 - 80);

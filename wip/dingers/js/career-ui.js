@@ -1312,6 +1312,18 @@
     attachCard(shareView,"dingers-timeline.png");
     render();
   }
+  // the card's photograph: your player in the uniform of that day, posed for the kind of moment it was. One is kept, so
+  // hiding your name or turning the card over doesn't mean another trip to the photographer
+  let photoWas = { key: "" };
+  function cardPhoto(kind, m, mask) {
+    const CD = self.DingersCareerCards; if (!A.cardPhoto || !CD || kind === "mem") return null;
+    const s = m && m.card, now = car.p, p = { ...now, look: L.lookFrom(s && s.lk, now.look) }, LK = lookP(p), pose = CD.poseOf(kind, m);
+    if (m && m.age) LK.face.gray = Math.min(5, Math.max(0, Math.floor((m.age - 30) / 2)));
+    const team = P.lookOf(s && m.level !== "COL" && s.club ? (m.level === "MLB" ? { mlb: true, club: s.club } : C.affiliate(s.club, m.level)) : s && s.college && m.level === "COL" ? { college: true, id: s.college } : P.myTeam(car));
+    const key = [team.id, team.name, pose, JSON.stringify(LK), m ? m.num : now.num].join("|");
+    if (photoWas.key !== key) photoWas = { key, pic: A.cardPhoto({ team, name: mask ? "" : lastName((m && m.name) || now.name), num: m ? m.num : now.num, face: LK.face, gear: LK.gear, bats: now.bats, pose }) };
+    return photoWas.pic;
+  }
   function share(kind, id) {
     const m = kind === "mem" || kind === "stage" ? car.book.find((x) => x.id === id) : null;
     const mask=!!shareView?.mask, back=!!shareView?.back && ["stage","card"].includes(kind);
@@ -1319,7 +1331,7 @@
     const player=mask?{...car,p:{...car.p,name:"Dingers player",nick:"",town:""}}:car;
     const edition=mask && m ? {...m,name:"Dingers player",title:({draft:"Draft day",debut:"Big league debut",proHR:"First pro homer",mlbHR:"First MLB homer"})[m.id] || C.LV[m.level]?.name || "Career memory",
       head:"A moment from my baseball career",text:"",stats:""}:m;
-    let url = ""; try { url = P.shareCanvas(player,kind,edition,back).toDataURL("image/png"); } catch (e) { url = ""; }
+    let url = ""; try { url = P.shareCanvas(player,kind,edition,back,back ? null : cardPhoto(kind,m,mask)).toDataURL("image/png"); } catch (e) { url = ""; }
     const line=edition?.card || (car.mlb?.pa?car.mlb:car.level==="COL"?car.season.stats:car.career);
     const summary=back?`
 ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";

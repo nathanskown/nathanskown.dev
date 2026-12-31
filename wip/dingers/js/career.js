@@ -1941,7 +1941,7 @@
       const scope = s.byLevel.MLB ? "MLB" : s.level==="COL"?"College":"Minors";
       L.memory(car,"year-"+car.year+"-"+scope,{kind:"season",title:`${car.year} · ${scope} season`,head:s.team,
         text:review(car)||tidy(`${line.h} hits and ${line.hr} homers.`),
-        card:{club:car.club,college:car.college,pos:car.p.pos,scope,h:line.h,ab:line.ab,hr:line.hr,rbi:line.rbi}});
+        card:{club:car.club,college:car.college,pos:car.p.pos,scope,h:line.h,ab:line.ab,hr:line.hr,rbi:line.rbi,lk:L.lookKey(car.p)}});
     }
     return { decisions:s.decisions, review:review(car), year: car.year, age: car.age, level: car.season.level, team: car.season.team, w: team?.w ?? s.w, l: team?.l ?? s.l, stats: car.season.stats, byLevel: car.season.byLevel, bySource: car.season.bySource, post: car.season.postLine || undefined, champ: car.post && car.post.champ === car.club || undefined }; }
   function offseason(car) {

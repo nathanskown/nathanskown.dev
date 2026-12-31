@@ -15,5 +15,5 @@ for (let i = 0; i < 200; i++) {
 }
 assert.strictEqual(MD.dueUp([], 0), ""); assert.strictEqual(MD.starCard(null, {}), "");
 const c = MD.starCard({ name: "Zane <i>", role: "bat", line: "2 for 3, a homer, 2 RBI, 1 walk, extra", why: "On base all night." }, { name: "Mets", color: "#002D72", second: "#FF5910" });
-assert(c.includes("Zane &lt;i&gt;") && (c.match(/<li>/g) || []).length === 4 && c.includes("Hitter"));
+assert(c.includes("Zane &lt;i&gt;") && (c.match(/<li>/g) || []).length === 4 && c.includes("At the plate"));
 console.log(n + " matchup boards right");

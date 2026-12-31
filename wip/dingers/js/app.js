@@ -2423,7 +2423,7 @@
     const metrics=derby ? [["Homers",gs.hr],["Longest",gs.far+" ft"],["Average",hits.average+" ft"],["Streak",gs.bestRun]]
       : game.bat ? [["Hits",batting.hits],["Homers",batting.hr],["Runs",gs.us],["Allowed",gs.them]] : [["Hits",gs.tally.h],["Walks",gs.tally.bb],["Strikeouts",gs.tally.k],["Pitches",gs.tn]];
     const drives=(game.drives||[]).filter(d=>Number.isFinite(d?.angle)&&Number.isFinite(d.feet));
-    const caption=derby ? hits.total+" ft total · "+hits.gold+(hits.gold===1?" gold homer":" gold homers") : $("stars").textContent.split("\n")[0];
+    const caption=derby ? hits.total+" ft total · "+hits.gold+(hits.gold===1?" gold homer":" gold homers") : $("stars").dataset.caption||"";
     $("dsStats").innerHTML=metrics.map(([k,v])=>`<div><b>${esc(String(v))}</b><small>${k}</small></div>`).join("");
     $("dsRecap").hidden=false;
     $("dsDownload").onclick=()=>{
@@ -2660,6 +2660,7 @@
         })),game.sc.park);
         $("runItBack").onclick=()=>startInnings(game.sc.park,o.id);
         const gc=G && (G.side==="us" ? myTeam() : o);
+        $("stars").dataset.caption=G ? "Player of the Game · "+G.name+" ("+G.team+")" : ""; // for the picture you can save
         $("stars").innerHTML=G && self.DingersMatchday ? DingersMatchday.starCard(G,{id:gc.id,name:gc.name,color:gc.a,second:gc.b}) : "";
         $("teamPitching").textContent=(game.bat?"Simulated pitching":"Your pitching")+" · "+gs.tn+(gs.tn===1?" pitch":" pitches")+" · "+gs.tally.h+" H · "+gs.tally.bb+" BB · "+gs.tally.k+" K";
       }
@@ -3085,6 +3086,35 @@
     livePick(pick, onEnd) { const s = stage?.shotState; if (s && s.name === "live") { s.pick = pick; s.onEnd = onEnd; } },
     get inCareerPlay() { return app.dataset.screen === "play" && isCareer(); },
     get hasStage() { return !!stage; },
+    // One posed photograph for a player card, taken in the park between two frames. Nothing on screen changes: the player
+    // is dressed for the card, photographed, and put back the way they were before the next frame is drawn.
+    cardPhoto(o) {
+      if (!stage || stage.shotState?.name === "live" || app.dataset.screen !== "career") return null;
+      const cv = stage.cv, cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return null;
+      const was = { look, castKey, last: stage.last, shot: stage.shotState, view: stage.view, goal: stage.viewGoal, time: stage.time, ab: stage.ab, dof: stage.r.post.dof, focus: stage.r.post.focus }, render = stage.r.render;
+      let out = null;
+      try {
+        look = { team: o.team, opp: o.team, name: o.name, num: o.num, gear: o.gear, face: o.face };
+        stage.setCast({ top: false, team: o.team, opp: o.team, gear: gear3D(), face: o.face, name: o.name, number: o.num });
+        const ab = Object.assign({}, was.ab || S.nextAB(TUT_SC, S.newState(TUT_SC)), { bh: o.bats === "L" ? "L" : "R", ph: "R", runners: [0, 0, 0], shift: "none", top: false }); stage.setAB(ab);
+        const side = ab.bh === "L" ? -1 : 1, ratio = 1.27, crop = Math.min(ch, cw * ratio), P = { // eye and target from the batter's feet, in feet, and the lens
+          stance: [[7.6 * side, 3.4, -6.4], [0.1 * side, 3.05, 0], 41], hero: [[6.2 * side, 1.5, -7.6], [0.1 * side, 3.3, 0], 37], swing: [[4.2 * side, 3, -9.4], [0.7 * side, 3.25, -0.4], 36], face: [[3.3 * side, 5.2, -3.7], [0.1 * side, 4.55, 0], 37] }[o.pose] || null;
+        if (!P) return null;
+        const b = stage.batter.pos.slice(), aim = { eye: b.map((v, i) => v + P[0][i]), at: b.map((v, i) => v + P[1][i]), fov: (2 * Math.atan(Math.tan(P[2] * Math.PI / 360) * ch / crop) * 180) / Math.PI };
+        stage.setView({ x: 0, y: 0, w: cw, h: ch }, true);
+        stage.direct = function () { this.cam = { eye: aim.eye, at: aim.at, fov: aim.fov, shift: [0, 0] }; this.shotState = { name: "card", t0: 0 }; };
+        stage.r.render = function (scene) { for (const p of stage.people) if (p !== stage.batter) { p.hide(true); p.culled = true; p.drawables.forEach((d) => (d.culled = true)); } return render.call(this, scene); };
+        const st = { mode: "play", quality: 2, reducedMotion: false, post: 0, wind: o.pose === "swing" ? 1 : 0.35, s: o.pose === "swing" ? 0.7 : 0, swing: null }, t0 = frame.last || performance.now();
+        const shoot = (n, more, ms = 16) => { for (let i = 0; i < n; i++) { stage.r.post.fade = stage.r.post.flash = 0; stage.r.post.dof = 0.62; stage.r.post.focus = Math.hypot(...aim.eye.map((v, k) => v - aim.at[k])) + 3; stage.frame(shoot.t = (shoot.t || t0) + ms, Object.assign({}, st, more)); } };
+        shoot(20, null, 50); if (o.pose === "swing") shoot(8, { swing: 0.62 });
+        const k = cv.width / cw, h = crop * k, w = h / ratio, keep = document.createElement("canvas"); keep.width = Math.round(w); keep.height = Math.round(h);
+        keep.getContext("2d").drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, keep.width, keep.height); out = keep;
+      } catch (e) { console.error(e); out = null; }
+      delete stage.direct; stage.r.render = render; look = was.look; castKey = "";
+      stage.time = was.time; stage.last = was.last; stage.r.post.dof = was.dof; stage.r.post.focus = was.focus; stage.setView(was.view, true); stage.viewGoal = was.goal; stage.shotState = was.shot;
+      cast(null, today()); if (was.ab) stage.setAB(was.ab);
+      return out;
+    },
     photo(){
       return new Promise(resolve=>{
         if(!stage||nextStill)return resolve(null);

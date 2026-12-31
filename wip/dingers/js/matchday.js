@@ -25,7 +25,7 @@
   // G: scorebook's star(). club: { id, name, color, second }
   function starCard(G, club) {
     if (!G) return "";
-    return `<div class="mu-star" style="--c:${color(club.color)};--d:${color(club.second)}"><small>Player of the Game</small><b>${esc(G.name)}</b><span>${esc(club.name)} · ${G.role === "arm" ? "Pitcher" : "Hitter"}</span>
+    return `<div class="mu-star" style="--c:${color(club.color)};--d:${color(club.second)}"><small>Player of the Game</small><b>${esc(G.name)}</b><span>${esc(club.name)} · ${G.role === "arm" ? "On the mound" : "At the plate"}</span>
       <ul>${G.line.split(", ").slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p>${esc(G.why)}</p></div>`;
   }
   const api = { versus, dueUp, starCard, surname };

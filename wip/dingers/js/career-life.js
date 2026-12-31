@@ -951,6 +951,13 @@
   }
 
   /* ---------- the scrapbook: every big moment, as a card you keep ---------- */
+  // how you looked that day, in one short string, so an old card keeps its old haircut
+  const LOOK = ["skin", "hair", "whiskers", "eyeBlack", "bat", "gloves", "cleats", "helmet", "profile"];
+  const lookKey = (p) => LOOK.map((k) => (p.look[k] == null ? "" : p.look[k] === true ? "1" : p.look[k] === false ? "0" : p.look[k])).join("|");
+  function lookFrom(key, now) {
+    const v = typeof key === "string" ? key.split("|") : []; if (v.length !== LOOK.length) return now;
+    return Object.assign({}, now, Object.fromEntries(LOOK.map((k, i) => [k, k === "skin" || k === "hair" ? +v[i] || 0 : k === "eyeBlack" ? v[i] === "1" : v[i] || null])));
+  }
   function memory(car, id, o) {
     const B = car.book || (car.book = []);
     if (B.some((x) => x.id === id)) return null;
@@ -961,7 +968,7 @@
       const major = car.level === "MLB" && car.mlb.pa > 0;
       const line = major ? car.mlb : car.level === "COL" ? car.season.stats : car.career;
       m.card = { club:car.club, college:car.college, pos:car.p.pos, scope:major ? "MLB" : car.level === "COL" ? "College" : "Career",
-        h:line.h, ab:line.ab, hr:line.hr, rbi:line.rbi };
+        h:line.h, ab:line.ab, hr:line.hr, rbi:line.rbi, lk:lookKey(car.p) };
     }
     if(m.card && o.throughAtBat) Object.assign(m.card,o.throughAtBat);
     delete m.throughAtBat;
@@ -1043,7 +1050,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { lookKey, lookFrom, voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);
