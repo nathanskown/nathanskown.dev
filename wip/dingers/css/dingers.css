@@ -2179,3 +2179,12 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .cr-aimed progress {width:100%;height:8px;margin:8px 0 4px;accent-color:#ffc75a}
 .cr-aimed:focus {outline:none}
 .cr-bc-photo {display:block;width:min(210px,100%);aspect-ratio:42/46;object-fit:cover;margin:0 auto;border-radius:4px;box-shadow:0 0 0 2px #ffffff30,0 8px 22px #0008}
+
+/* Career broadcast and display case */
+.cr-air {display:grid;gap:3px;padding:10px 15px;border-inline-start:4px solid #ffcb65;background:linear-gradient(112deg,#1b4266,#0e192e);color:#fff;overflow-wrap:anywhere}
+.cr-air small {color:#ffda87;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.cr-air strong {font-size:1.16em}
+.cr-air span {font-variant-numeric:tabular-nums;color:#cce5ff}
+.cr-air .cr-note {margin:3px 0}
+.cr-case {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+.cr-case .dg-btn {white-space:normal;overflow-wrap:anywhere;min-height:96px;display:grid;place-items:center;padding:12px 8px;background:linear-gradient(155deg,#354967,#101f34 65%);border:1px solid #ad925e;border-bottom:4px solid #957242;color:#fff}

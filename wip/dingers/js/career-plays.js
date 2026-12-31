@@ -139,6 +139,12 @@
     const s = car.season; if (!s || s.played < 5) return null;
     const line = car.level === "MLB" ? s.byLevel.MLB || H.blank() : s.stats, o = H.slash(line), out = [];
     out.push(["open", `${s.year}`, s.team, `${line.g} games. ${line.h} hits. One very long summer.`]);
+    const duel=s.duelClip, letter=car.lockerLetter;
+    if(duel) out.push(["open",duel.post?"October rematch":"The rematch",duel.name,
+      "Last meeting: "+duel.before+". This time: "+duel.after+"."]);
+    if(letter?.year===s.year) out.push(["locker","From the first clubhouse","Still in touch",letter.reply]);
+    const milestone=car.book?.filter(m=>m.y===s.year && m.card && (m.gold || m.id.startsWith("aim-"))).pop();
+    if(milestone) out.push(["celebrate","One for the scrapbook",milestone.title,milestone.head || milestone.text || s.team]);
     if (s.long) out.push(["long", "The longest one", `${s.long.d} feet`, `Off ${s.long.by}, against the ${s.long.opp}. They're still looking for the ball.`]);
     const c = (s.live && s.live.clips || []).filter((x) => x.won); for (const x of c.slice(-2)) out.push([`play:${x.k}`, `Against the ${x.opp}`, PLAYS[x.k].won[0], PLAYS[x.k].won[1]]);
     if (s.best) out.push(["best", "The best night", `${s.best.line.h} for ${s.best.line.ab}${s.best.line.hr ? `, ${s.best.line.hr} homer${s.best.line.hr === 1 ? "" : "s"}` : ""}`, `Against ${car.level === "COL" ? "" : "the "}${s.best.opp}${s.best.line.rbi ? `, with ${s.best.line.rbi} batted in` : ""}. ${s.best.quote || ""}`.trim()]);

@@ -544,9 +544,22 @@
     l.rbi = res.kind === "DP" ? 0 : res.runs || 0; if (res.kind === "HR") l.r = 1; // a run that scores on a double play counts, but nobody gets an RBI
     return l;
   }
+  // Pitchers can move clubs. Match the identity used by career-ties, plus handedness.
+  const armKey = sc => sc.ace ? "ace" : [sc.pitcher,sc.ph].join("|");
   function recordPA(car, sc, gs, log) {
     const g = car.game, res = log[log.length - 1].res, line = paLine(res);
     basePath(car, g, sc, res.kind, line, res.walkoff);
+    // Only played appearances. Keep a small, recent notebook across seasons.
+    if (sc.pitcher) {
+      const id = armKey(sc);
+      const book = car.armNotes || [], prev = book.find(x=>x.id===id);
+      const entry = {id, name:sc.pitcher, game:g.key, year:car.year, kind:res.kind,
+        result:res.banner || res.label || res.kind, post:!!g.post,
+        ab:(prev?.ab||0)+line.ab, h:(prev?.h||0)+line.h, pa:(prev?.pa||0)+1};
+      car.armNotes = [entry,...book.filter(x=>x.id!==id)].slice(0,48);
+      if (prev && prev.game!==g.key && (res.kind==="HR" || line.k))
+        car.season.duelClip = {name:sc.pitcher, before:prev.result, after:entry.result, post:entry.post};
+    }
     g.pas.push({ started:sc.runners.map(Boolean), kind: res.kind, label: res.label, banner: res.walkoff ? "Walk-off " + res.banner.toLowerCase() : res.banner, runs: res.runs || 0, dist: res.dist || null, ev: res.ev || null, walkoff: !!res.walkoff, line, inn: sc.inn, arm: sc.inn >= 7 ? 1 : 0, ace: !!sc.ace });
     g.i++; g.mine += res.runs || 0;
     J.record(car,res);
@@ -2119,7 +2132,7 @@
   }
 
   const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, READS, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
-    newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, recordPA, simPA, finishGame,
+    newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, armKey, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, topLevel, tally, filmEnd, levelTotal, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   DEEP.bind(api, L, W); L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });

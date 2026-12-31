@@ -228,7 +228,11 @@
     for (const s of [-1, 1]) {
       soft(s * 172, -72, 92, 74, warm, 0.36); soft(s * 180, -14, 66, 28, glow, 0.35); soft(s * 262, -190, 110, 190, deep, 0.24);
       soft(s * 116, 26, 78, 44, deep, 0.40);
+      // A narrow lower lid and a soft transition toward the temples.
       soft(s*132,-29,57,11,glow,.16);
+      soft(s*143,-43,46,9,deep,.09+.02*(v%3));
+      soft(s*213,52,42,86,deep,.13);
+      soft(s*94,82,68,13,glow,.12);
       soft(s*176,-127,49,57,deep,.10+.026*(v%4));
       soft(s*88,-187+(v%3)*4,14,9,deep,.23); soft(s * 112, -6, 60, 20, warm, 0.3); // round the eyes: dark enough to read as eyes from the outfield
       soft(s * 40, 24, 30, 44, deep, 0.26); soft(s * 78, -146, 14, 40, deep, 0.24);

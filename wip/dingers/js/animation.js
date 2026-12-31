@@ -596,6 +596,12 @@
           q.pelvis[1]+=.22*step; q.footR[1]+=.48*step; q.footL[1]+=.25*step;
         }else if(base===2) q.footR[1]+=.24*step;
       }
+      // Trail leg carries through release, then the fielder regains balance.
+      if(i===t.from && wind<0 && wind>-.36){
+        const follow=Math.sin(-wind*Math.PI/.36)**2;
+        q.footR[1]+=.16*follow;
+        q.lean+=.042*follow;
+      }
       // Show the cutoff a target before the throw, then get both hands ready.
       if(base===t.to && i!==t.from && time>pl.grab && wind>0){
         const signal=sm((time-pl.grab)/.22)*sm(wind/.18);
@@ -603,6 +609,11 @@
       }
       if(base===t.to && Math.abs(catchTime)<.3){
         const stretch=sm(1-Math.abs(catchTime)/.3);
+        if(base!==4 && catchTime>0){
+          const give=Math.sin(Math.PI*catchTime/.3)**2;
+          q.pelvis[1]-=.085*give;
+          q.gHand[2]-=.18*give;
+        }
         if(base===4){q.pelvis[1]-=.44*stretch; q.gHand[1]-=.9*stretch; q.gHand[0]+=.46*stretch; q.kneeOut+=.15*stretch;}
       }
     }

@@ -168,7 +168,12 @@
       railyard:[.27,.16,.059], lakeside:[.065,.19,.23]
     })[id] || [.14,.07,.055];
     // Less reflected city light in the low minors. AAA approaches the major league bowl.
-    if(tier && style!=="day") this.light.horizon=V.mul(this.light.horizon,[1,.48,.61,.58,.68,.81,.93][tier]);
+    if(tier && style!=="day") {
+      // Sparse amber field lights give way to cooler city spill up the ladder.
+      const spill=[[0,0,0],[.24,.09,.034],[.18,.108,.074],[.21,.115,.06],
+        [.145,.119,.09],[.11,.125,.174],[.13,.148,.215]][tier];
+      this.light.horizon=V.mul(V.lerp(this.light.horizon,spill,.44),[1,.48,.61,.58,.68,.81,.93][tier]);
+    }
     if(style==="day")this.light.horizon=V.lerp(this.light.horizon,[.26,.48,.66],.42);
     this.light.fog = V.add([.026,.034,.073], V.mul(this.light.horizon,.13));
     // a day game is lit by the sun, high and a little behind third, with a blue sky filling the shadows

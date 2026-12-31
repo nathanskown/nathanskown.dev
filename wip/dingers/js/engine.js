@@ -903,6 +903,11 @@
       // Soft reflected warmth on the cheek planes under the stadium lamps.
       float cheek=length((vec2(abs(vL.x),vL.y)-vec2(.17,-.11))*vec2(6.,8.));
       li+=vec3(.048,.012,.006)*(1.-smoothstep(.15,1.,cheek))*smoothstep(.0,.22,vL.z);
+      // Cool stadium fill along the silhouette, warm light through thin ears.
+      float edgeSkin=1.-clamp(dot(N,Vd),0.,1.);
+      float earSkin=smoothstep(.31,.44,abs(vL.x))*(1.-smoothstep(.08,.26,vL.z));
+      li+=vec3(.055,.09,.15)*edgeSkin*edgeSkin*under;
+      li+=vec3(.19,.044,.019)*earSkin*max(0.,-n1);
       c=base*li*vec3(1.02,.961,.91);
       c+=uL1C*.05*pow(max(dot(N,H1),0.),22.)*brim+uL1C*.05*pow(max(dot(N,H1),0.),90.)*brim;
     }
