@@ -218,7 +218,7 @@
       const u = clamp(t / hold, 0, 1), pl = SHOTS.plate(this.ab ? this.ab.bh : "R", aspect > 1.1, short, CAM || st.camera);
       let e0, e1, a0, a1, f0;
       if (s.v === 2) { // from the pitcher's side, so the face tells the story
-        e0 = [sd*5.8,3.9,-7.4]; e1 = [sd*4,4.95,-5.2];
+        e0 = [sd*6.8,4.05,-7.4]; e1 = [sd*5.3,4.75,-5.6];
         a0 = [0,4.3,0]; a1 = [0,4.8,0]; f0 = 28;
       } else if (s.v) { e0 = [-sd * 6.4, 2.2, -2.4]; e1 = [-sd * 6.9, 4.6, -1.2]; a0 = [0, 4.1, 0]; a1 = [0, 4.7, 0]; f0 = 34; } // low, rising past the number to the name
       else { e0 = [-sd * 7.4, 4.9, 3.2]; e1 = [-sd * 5.6, 4.7, 1.1]; a0 = [0, 4.5, 0.2]; a1 = [0, 4.4, 0]; f0 = 30; } // over the shoulder, pushing in
@@ -351,7 +351,8 @@
       const p = s.who === "batter" ? this.batter : ((this.fielders || [])[s.who == null ? 5 : s.who] || this.batter);
       const h = p && p.headW ? p.headW : P(0, 200, 5.4);
       const face = (p && p.faceDir) || (p ? V.rotY([0, 0, 1], p.yaw || 0) : [0, 0, 1]);
-      eye = V.add(h, V.add(V.mul(V.rotY(face,.20), 6.6), [0, 0.28, 0]));
+      const hitter = p === this.batter, side = this.ab?.bh === "L" ? -1 : 1;
+      eye = V.add(h, V.add(V.mul(V.rotY(face,hitter ? -.62 * side : .20), hitter ? 7.35 : 6.6), [0, 0.28, 0]));
       at = V.add(h, [0, -0.40, 0]); fov = 26;
     } else if (s.name === "celebrate") { // high behind home, the whole park, the board and the sky for the fireworks
       const a = Math.sin(drift * 0.09);

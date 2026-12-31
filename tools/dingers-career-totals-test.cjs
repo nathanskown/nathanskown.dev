@@ -9,17 +9,31 @@ const make = (seed) => C.newCareer({ name: "Casey Rivers", seed, town: "Millbroo
 const until = (seed, stop) => { const c = make(seed); C.autopilot(c, stop, { max: 14000, retireAt: 38 }); return c; };
 const text = (cards) => cards.map((x) => x.slice(1).join(" ")).join(" | ");
 
+ok("college and pro ball in one year stay separate", () => {
+  const c = make("two-college-years");
+  c.level = "AAA";
+  c.seasons = [4,3,21,101,123,109,102,91,108].map((h,i) => ({
+    year: 2027 + Math.max(0,i-1), level: i < 2 ? "COL" : "AAA", stats:{h}
+  }));
+  c.career.h = 662;
+  const t = C.tally(c);
+  assert.equal(t.seasons,7);
+  assert.equal(t.line.h,655);
+  assert.equal(c.career.h,662);
+  assert.match(text(C.filmEnd(c)),/7 professional seasons · 655 hits/);
+});
+
 ok("a minor league career ends on what it did", () => {
   let farm = 0, big = 0;
   for (let i = 0; i < 16; i++) {
     const c = until("wait" + i), t = C.tally(c), end = C.filmEnd(c), s = text(end); assert.equal(c.stage, "retired"); assert(end.length >= 1 && end.length <= 2); assert(!/undefined|NaN|null/.test(s), s);
     assert(!/(^|[ ·|])0 (hit|home|RBI|title|MLB|award)/.test(s), s);
     if (c.debut) { big++; assert.equal(t.line, c.mlb); assert(s.includes(`${c.svc} MLB season`), s); if (c.mlb.h) assert(s.includes(`${c.mlb.h.toLocaleString("en-US")} hit`), s); }
-    else { farm++; assert.equal(t.line, c.career); assert(!/MLB/.test(s), s); assert(s.includes(`Reached ${C.LV[C.topLevel(c)].name}`), s); assert(s.includes(`${c.career.h.toLocaleString("en-US")} hit`), s); assert(s.includes(`${c.seasons.length} professional season`), s); }
+    else { farm++; const pro = c.seasons.filter(x => x.level !== "COL"); const hits = pro.reduce((sum,x) => sum+x.stats.h,0); assert.equal(t.line.h,hits); assert(!/MLB/.test(s), s); assert(s.includes(`Reached ${C.LV[C.topLevel(c)].name}`), s); assert(s.includes(`${hits.toLocaleString("en-US")} hit`), s); assert(s.includes(`${pro.length} professional season`), s); }
   }
   console.log(`    ${farm} ended in the minors, ${big} in the majors`); assert(farm && big);
   // the audit's case: 32 hits, 4 homers, 18 RBI
-  const c = until("wait0", (x) => x.level === "AA" && x.season.played > 3); c.debut = false; c.career = Object.assign(C.blank(), { pa: 130, ab: 120, h: 32, hr: 4, rbi: 18 }); c.titles = 0; const s = text(C.filmEnd(c)); assert(/32 hits · 4 home runs · 18 RBI/.test(s), s);
+  const c = until("wait0", (x) => x.level === "AA" && x.season.played > 3); c.debut = false; c.career = Object.assign(C.blank(), { pa: 130, ab: 120, h: 32, hr: 4, rbi: 18 }); c.seasons = [{level:"AA",year:2030,stats:c.career,byLevel:{AA:c.career}}]; c.titles = 0; const s = text(C.filmEnd(c)); assert(/32 hits · 4 home runs · 18 RBI/.test(s), s);
   assert(!/car\.svc\+" MLB seasons"/.test(fs.readFileSync(__dirname + "/" + P + "career-ui.js", "utf8")));
 });
 ok("a review on hold gives a target, never a date", () => {

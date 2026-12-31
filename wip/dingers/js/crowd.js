@@ -15,7 +15,7 @@
   float popFlash(vec2 c, float lit, float per){ float P=per*(.6+.8*h21(c+4.1)), t=uTime/P+h21(c*1.71+.3), n=floor(t), s=fract(t)*P;
     if(h21(c*.93+n*vec2(1.7,3.3))>lit*P/.12) return 0.; return s<.035?1.:exp(-(s-.035)*30.); }
   void main(){
-    float dist=length(iP-uCam), k=smoothstep(uFan.y,uFan.y*1.35,uFan.x/dist); int part=int(aK.x+.5); vE=vec3(0.); vH=vec4(0.,0.,0.,-9.); vA=vec2(0.,9.); vS2=vec3(0.);
+    float dist=length(iP-uCam), k=smoothstep(uFan.y,uFan.y*1.55,uFan.x/dist); int part=int(aK.x+.5); vE=vec3(0.); vH=vec4(0.,0.,0.,-9.); vA=vec2(0.,9.); vS2=vec3(0.);
     bool extra=iS.y<0., mate=iS.y<-1.5, vendor=extra&&!mate; vec2 c=extra?vec2(iS.x+.5,777.):iS; float row=c.y, rf=extra?.1:clamp(row/40.,0.,1.), rm=mod(row,14.);
     // the same dice as the painted crowd, so a fan keeps the same shirt when the picture changes over
     float h=h21(c), h2=h21(c+7.3), h3=h21(c+19.1), h4=h21(c+29.7), h5=h21(c+43.3), h6=h21(c+61.9);

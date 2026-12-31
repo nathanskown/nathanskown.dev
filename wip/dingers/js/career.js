@@ -1852,7 +1852,19 @@
   const topLevel = (car) => { let t = car.level === "COL" ? "R" : car.level; for (const s of car.seasons) for (const k of Object.keys(s.byLevel || {})) if (LV[k] && s.byLevel[k].g && LV[k].i > LV[t].i) t = k; return t; };
   // One set of career totals for every goodbye: the retirement page, the film, the shared card. The majors if there
   // were any, otherwise the whole pro career and how high it climbed
-  const tally = (car) => ({ big: !!car.debut, line: car.debut ? car.mlb : car.career, seasons: car.debut ? car.svc || 0 : car.seasons.length, top: topLevel(car), titles: car.titles || 0 });
+  function tally(car) {
+    const common = { top: topLevel(car), titles: car.titles || 0 };
+    if (car.debut) return { ...common, big: true, line: car.mlb, seasons: car.svc || 0 };
+    // College and the first pro season can share a year. Keep the all-level
+    // career line intact for Stats, including older saves without byLevel.
+    const line = { ...car.career }, years = new Set();
+    for (const row of car.seasons) {
+      const college = row.byLevel?.COL || (row.level === "COL" && row.stats);
+      if (college) for (const k of Object.keys(line)) line[k] = Math.max(0, line[k] - (college[k] || 0));
+      if (row.level !== "COL") years.add(row.year);
+    }
+    return { ...common, big: false, line, seasons: years.size };
+  }
   // the last two cards of the career film. Nothing is listed that never happened
   function filmEnd(car) {
     const t = tally(car), n = (k, one, many) => `${k.toLocaleString("en-US")} ${k === 1 ? one : many || one + "s"}`, out = [];
@@ -1871,7 +1883,8 @@
     car.stage = "retired"; car.retired = { year: car.year, age: car.age, hof: h, teams: Array.from(new Set(car.teams.map((t) => t.club))) };
     if (!car.flags.relRetire) trophy(car, "farewell"); // a farewell tour is for going out on your own terms, not after a release
     const top = topLevel(car); // not everybody gets there: a career that ended in the minors is told as one
-    news(car, car.debut ? `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.` : `${car.p.name} retires after ${car.seasons.length} professional season${car.seasons.length === 1 ? "" : "s"}, as high as ${LV[top].name}: ${car.career.h} hits, ${car.career.hr} homers.`, "big", "sunny");
+    const summary = tally(car);
+    news(car, car.debut ? `${car.p.name} retires after ${car.svc || 0} big league season${car.svc === 1 ? "" : "s"}: ${car.mlb.h} hits, ${car.mlb.hr} homers in the majors.` : `${car.p.name} retires after ${summary.seasons} professional season${summary.seasons === 1 ? "" : "s"}, as high as ${LV[top].name}: ${summary.line.h} hits, ${summary.line.hr} homers.`, "big", "sunny");
     L.memory(car, "retire", { kind: "end", title: "Retirement", head: `${car.p.name} says goodbye`, text: car.debut ? "One last walk to home plate. The whole park on its feet. You tipped your cap to every section." : "You turned in the uniform, kept the cap, and shook every hand on the way to the parking lot.", stats: car.debut ? `${car.mlb.h} H · ${car.mlb.hr} HR · ${f3(slash(car.mlb).avg)} in the majors` : `${car.career.h} H · ${car.career.hr} HR · reached ${LV[top].name}`, gold: true });
     if(car.projects?.some(job=>job.id==="academy")){
       const player=ST.person(S.rng(car.seed+"academy"));

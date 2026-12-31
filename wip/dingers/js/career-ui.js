@@ -603,7 +603,7 @@
   function legacy(){
     return fold("Compare careers · this device only",slots.map(i=>{
       const c=decode(get(slotKey(i))); if(!c)return para("Slot "+i+" · Empty");
-      const m=C.tally(c).line,best=c.seasons.map(x=>(c.debut?x.byLevel?.MLB:x.stats)?.hr||0);
+      const m=C.tally(c).line,best=c.seasons.filter(x=>x.level!=="COL").map(x=>(c.debut?x.byLevel?.MLB:x.stats)?.hr||0);
       return para(i+" · "+c.p.name+" · "+(m.ab>=130?C.f3(C.slash(m).avg):"Under 130 AB")+" · "+m.hr+" HR · "+(c.titles||0)+" titles · "+C.money(c.salaryTotal||0)+" recorded salary · "+Math.max(0,...best)+" best season HR · "+(c.book.find(x=>x.id==="debut")?.n??"—")+" games to debut · Hall "+L.hof(c).score);
     }).join(""))+fold("Season honors",cAwards())+
       fold("Share up to five years",para("Choose one snapshot per year. Only the name, year, card title, stats and game link are included.")+
@@ -1028,10 +1028,10 @@
       <button class="dg-btn" type="button" data-a="saveFile">Download this career</button></section>`;
   }
   function renderRetired() {
-    const R = car.retired, h = R.hof, m = C.tally(car).line, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
+    const R = car.retired, h = R.hof, summary = C.tally(car), m = summary.line, s = C.slash(m), teams = R.teams.map((x) => P.clubFull(x));
     const listed = teams.length > 1 ? `${teams.slice(0, -1).join(", the ")} and the ${teams[teams.length - 1]}` : teams[0] || "";
     body().innerHTML = `${head(car.p.name, `Retired ${R.year} · age ${R.age}`)}
-      ${tab === "home" ? `<p class="cr-lead">${car.debut ? `${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(listed)}.` : `${car.seasons.length} professional season${car.seasons.length === 1 ? "" : "s"} in the ${esc(listed)} ${teams.length === 1 ? "system" : "systems"}. You climbed as high as ${esc(C.LV[C.topLevel(car)].name)}, further than nearly everyone who ever picked up a bat.`}</p>
+      ${tab === "home" ? `<p class="cr-lead">${car.debut ? `${car.svc} big league season${car.svc === 1 ? "" : "s"} with the ${esc(listed)}.` : `${summary.seasons} professional season${summary.seasons === 1 ? "" : "s"} in the ${esc(listed)} ${teams.length === 1 ? "system" : "systems"}. You climbed as high as ${esc(C.LV[C.topLevel(car)].name)}, further than nearly everyone who ever picked up a bat.`}</p>
       <p class="cr-season">${car.debut ? "Majors" : "Pro career"}: ${P.pct(s.avg)} AVG · ${P.pct(s.ops)} OPS · ${m.h} H · ${m.hr} HR · ${m.rbi} RBI</p>
       <p class="cr-note">${car.awards.length} award${car.awards.length === 1 ? "" : "s"}, ${car.titles || 0} title${car.titles === 1 ? "" : "s"}, ${ST.TROPHIES.filter(([k]) => car.trophies[k]).length} trophies, ${car.book.length} memories.</p>
       ${!car.debut ? "" : `<section class="cr-box${h.inducted ? " is-gold" : ""}"><h3 class="cr-h3">Hall of Fame <small>${h.score} of ${h.need} needed</small></h3>

@@ -279,7 +279,7 @@
     const description=source==="featured"?"Featured games include any at-bats you skipped.":
       source==="between"?"Only games simulated between featured games.":"Featured and simulated games combined.";
     return `${missing?`<p class="cr-note">${missing} older ${missing===1?"game is":"games are"} available only under All games.</p>`:""}
-      <div class="cr-scroll"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${source?"No tracked games for these filters":filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
+      <div class="cr-scroll cr-lines" role="region" tabindex="0" aria-label="Batting stats, scroll sideways for more columns"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${source?"No tracked games for these filters":filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
       <tfoot>${totals}</tfoot></table></div>
       ${rows.length?`<p class="cr-note">${line.bb} BB · ${line.k} K · ${line.sb} SB · ${line.d} doubles · ${line.t} triples</p>`:""}
       ${filters}<p class="cr-note">Regular season · ${description} October is separate.</p>
@@ -529,9 +529,9 @@
       const s=car.season.stats;
       return `${car.p.name} · #${car.p.num} · ${teamName(myTeam(car))}${s.ab ? " · "+pct(s.h/s.ab)+" AVG" : ""}`;
     }
-    const nm = car.p.name, t = myTeam(car), cs = C.slash(car.mlb && car.mlb.pa ? car.mlb : car.career), src = car.mlb && car.mlb.pa ? car.mlb : car.career;
+    const nm = car.p.name, t = myTeam(car), src = kind === "retire" ? C.tally(car).line : car.mlb?.pa ? car.mlb : car.career, cs = C.slash(src);
     if (kind === "mem" && m) return `${m.title}: ${m.head.replace(/([.!?])$/, "")}${/[!?]$/.test(m.head) ? m.head.slice(-1) : "."} ${m.y}${m.team ? `, ${m.team}` : ""}. Dingers Career mode`;
-    if (kind === "retire") return C.tidy(car.debut ? `${nm} retires: ${car.svc} big league season${car.svc === 1 ? "" : "s"}, ${car.mlb.h} hits, ${car.mlb.hr} homers` : `${nm} retires: reached ${C.LV[C.topLevel(car)].name}, ${car.career.h} hits, ${car.career.hr} homers`) + `${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
+    if (kind === "retire") return C.tidy(car.debut ? `${nm} retires: ${car.svc} big league season${car.svc === 1 ? "" : "s"}, ${car.mlb.h} hits, ${car.mlb.hr} homers` : `${nm} retires: reached ${C.LV[C.topLevel(car)].name}, ${src.h} hits, ${src.hr} homers`) + `${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
     return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${src.hr} homers${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
   }
   // draws the card at 1080 by 1350 in the team's colours. Returns a canvas
@@ -617,7 +617,7 @@
       g.fillStyle = "rgba(255,255,255,.85)"; y = wrap(m.text || "", W0 / 2, y + 30, 820, 50, font(400, 40));
       if (m.stats) { g.fillStyle = b; g.font = font(800, 56); g.fillText(m.stats, W0 / 2, Math.min(y + 70, H0 - 300)); }
     } else {
-      const src = car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(src);
+      const src = kind === "retire" ? C.tally(car).line : car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(src);
       g.font = font(900, 360); g.fillStyle = "rgba(255,255,255,.16)"; g.fillText(String(car.p.num), W0 / 2, 560);
       g.fillStyle = b; g.font = font(800, 44); g.fillText(`${car.p.pos}  ·  ${String(teamName(myTeam(car))).toUpperCase()}`, W0 / 2, 200);
       g.fillStyle = "#fff"; let y = wrap(car.p.name.toUpperCase(), W0 / 2, 700, 900, 120, `italic ${font(900, 120)}`);

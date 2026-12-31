@@ -2076,3 +2076,16 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .dg-wipe:not(.change-side).is-on .dg-wipe-a, .dg-wipe:not(.change-side).is-on .dg-wipe-b {animation-name:dg-cross}
 @keyframes dg-cross { 0% {transform:translateX(-110%) skewX(-18deg)} 40%,60% {transform:translateX(0) skewX(-18deg)} 100% {transform:translateX(110%) skewX(-18deg)} }
 .dg-wipe.is-on .dg-wipe-a, .dg-wipe.is-on .dg-wipe-b, .dg-wipe.is-on .dg-wipe-t {animation-duration:.98s}
+
+/* The local layers cover each edge shadow when the table reaches that edge. */
+.cr-lines {
+  background:
+    linear-gradient(to right,#081529 40%,transparent) left center / 24px 100% no-repeat local,
+    linear-gradient(to left,#081529 40%,transparent) right center / 24px 100% no-repeat local,
+    linear-gradient(to right,#89baff42,transparent) left center / 12px 100% no-repeat scroll,
+    linear-gradient(to left,#89baff42,transparent) right center / 12px 100% no-repeat scroll;
+}
+@media (max-width:360px) {
+  .cr-body .cr-lines .cr-table :is(td,th) { padding-inline:1px; letter-spacing:0 }
+  .cr-body .cr-lines tr > :nth-child(even) { background-color:rgba(143,184,235,.075) }
+}

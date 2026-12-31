@@ -484,7 +484,7 @@
     avg=mix(avg,vec3(.006,.006,.01),portal);                          // the tunnel mouths are black
     avg*=lit;
     avg=mix(avg,haze,rf*.3);
-    float real=uFan.y>1e6?0.:smoothstep(uFan.y,uFan.y*1.35,uFan.x/length(vW-uCam))*(1.-aisle)*(1.-tier)*(1.-portal); // bare concrete steps wherever 3D fans sit
+    float real=uFan.y>1e6?0.:smoothstep(uFan.y,uFan.y*1.55,uFan.x/length(vW-uCam))*(1.-aisle)*(1.-tier)*(1.-portal); // bare concrete steps wherever 3D fans sit
     // Keep the painted row until its full-height spectator takes over.
     real=smoothstep(.12+.68*h21(floor(u)+91.),.32+.68*h21(floor(u)+91.),real);
     vec3 stepC=vec3(.05,.052,.06)*(f_y(u.y)<.34?1.5:.6)*lit;

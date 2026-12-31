@@ -501,6 +501,13 @@
       const turn=finish*(1-sm((st.swing-.85)/.15));
       q.chestYaw+=turn*(location*.09+(st.hit?.03:-.06));
       q.az+=turn*location*5;
+      // After extension, the barrel carries on as the shoulders slow, then settles.
+      if (!st.reducedMotion) {
+        const carry = sm((st.swing-.65)/.21)*(1-sm((st.swing-.86)/.14));
+        q.az+=carry*(st.hit ? 5 : 3);
+        q.el+=carry*(st.bb?.ground ? -2 : 3);
+        q.chestYaw+=carry*.035;
+      }
       q.tilt+=turn*(st.bb?.ground?.065:-.025); q.lean-=loft*finish*.18;
       // Keep eyes down through impact. Let the barrel trail the hands briefly
       // on contact, then recover before the finish, including in slow motion.

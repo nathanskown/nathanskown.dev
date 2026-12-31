@@ -1912,7 +1912,7 @@ return [o, V.cross(Y, Z), Y, Z];
       Je.grids[1 + k].poleNormal = V.mul(V.norm(V.sub(line(.02), from)),-1);
       Je.sweep(1 + k, line, () => ref, (t) => {
         const h = Math.max(0,1-t/(.34+.31*hang)); // it widens gradually from the neck, not in a puff
-        const r = .226 * Math.sqrt(1-h*h) - .014 * sstep(.3,.72,t) + .013 * sstep(.8,1,t) - .02 * sstep(.965,1,t); return [r, r * 0.93, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
+        const r = (.214 + .012 * hang) * Math.sqrt(1-h*h) - .014 * sstep(.3,.72,t) + .013 * sstep(.8,1,t) - .02 * sstep(.965,1,t); return [r, r * 0.93, 0, 0, 2, 1 - 0.2 * bump(t, 0.2, 0.15)]; },
         // cloth over a deltoid: fuller outside, drawn in under the arm, with two drag folds that run to the cuff
         (t, a) => 0.02 * Math.sin(a * 4 + t * 7) * t + 0.03 * Math.sin(a * 2 + t * 15) * bump(t, .62, .2), (t, a) => 1 - 0.08 * Math.max(0, Math.sin(a * 4 + t * 7)) * t - .13 * Math.max(0, -Math.sin(a * 2 + t * 15)) * bump(t, .62, .2) - .3 * sstep(.975, 1, t), true);
       if (k === 0 && this.look.shirt && !far) { // the sleeve patch stays on the outside of the arm however the elbow turns
