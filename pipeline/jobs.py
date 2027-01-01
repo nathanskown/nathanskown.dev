@@ -2798,6 +2798,8 @@ def screener():
     groups = {c: v for c, v in ((c, [s for s in v if not other.search(s) or len(v) == 1]) for c, v in by_cik.items()) if len(v) > 1}
     factor = screener_basis(rows, groups, units)
     out_rows = []
+    # trailing EPS can reach back to the fourth quarter before last while annual reports are still arriving
+    split_from = f"{today.year - (2 if today.month <= sc.ANNUAL_SEASON else 1)}-09-30"
     pos = lambda x: x if (x is not None and x > 0) else None  # noqa: E731
     pct = lambda a, b: r(a / b * 100, 1) if (a is not None and b not in (None, 0)) else None  # noqa: E731
     for x in rows:
@@ -2816,7 +2818,7 @@ def screener():
             eps_t *= k
         if x["sym"] in quote_eps and px:
             pe = px / quote_eps[x["sym"]]  # the quote page's own trailing EPS, so the two pages never disagree
-        elif eps_t and eps_t > 0 and px and x["capK"] not in ("u", "x") and k == 1 and su.factor((units.get(sym) or {}).get("splits") or [], f"{today.year - 1}-09-30", today.isoformat()) == 1:
+        elif eps_t and eps_t > 0 and px and x["capK"] not in ("u", "x") and k == 1 and su.factor((units.get(sym) or {}).get("splits") or [], split_from, today.isoformat()) == 1:
             pe = px / eps_t  # price over trailing diluted EPS: the Street's convention and the quote pages' (audit 9:45 H6)
         elif mcap and ttm and ttm > 0 and x["capK"] not in ("u", "x"):
             pe = mcap / (ttm / 1e6)  # trailing 12 months, whole-company value over whole-company earnings (any share class)

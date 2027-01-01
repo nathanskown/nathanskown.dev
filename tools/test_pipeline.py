@@ -663,6 +663,26 @@ def test_screen_year():
     check(d["period"][2] == 2025 and 2 not in d["rev"]["a"], "partial bank revenue is withheld")
 
 
+def test_screen_new_year():
+    """January 1 must not blank growth or trailing earnings for companies still to file last year's annual report."""
+    from datetime import date
+    from unittest.mock import patch
+    from pipeline import src_screen as screen
+    tags = {key: names[0] for key, _, names, _, _ in screen.CONCEPTS}
+    # company 1 has filed through the third quarter of 2026; company 2 has already filed its 2026 annual report
+    have = {"CY2024": {1: 80, 2: 50}, "CY2025": {1: 100, 2: 60}, "CY2026": {2: 75},
+            **{f"CY2025Q{q}": {1: 20} for q in (1, 2, 3)}, **{f"CY2026Q{q}": {1: 30} for q in (1, 2, 3)}}
+    def fake(url, **kwargs):
+        period = url.rsplit("/", 1)[1][:-5]
+        named = any(f"/{tags[k]}/" in url for k in ("rev", "ni", "eps"))
+        return {"data": [dict(cik=c, val=v, end="2026-09-30") for c, v in have.get(period, {}).items()] if named else []}
+    with patch.object(screen, "get", fake):
+        old, new, may = (screen.fundamentals(d, []) for d in (date(2026, 12, 31), date(2027, 1, 1), date(2027, 5, 3)))
+    check(old["epsTtm"] == new["epsTtm"] == {1: 130, 2: 75} and old["ttm"] == new["ttm"], "trailing earnings are the same on January 1 as on December 31")
+    check(new["rev"]["a0"] == old["rev"]["a0"] == {1: 80, 2: 60}, "so is the prior year behind the growth columns")
+    check(may["epsTtm"] == {2: 75}, "after the annual season a company that never filed gets no stale trailing figure")
+
+
 def test_quoted_premarket():
     import check_freshness as cf
     old = lambda story: cf.PREMARKET.findall(cf.REPORT_TIME.sub(" ", cf.own_words(story)))
@@ -679,7 +699,7 @@ def test_quoted_premarket():
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_nasdaq_caps, test_screen_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_nasdaq_caps, test_screen_year, test_screen_new_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed, test_quoted_premarket):
         t()
     print("all pipeline tests passed")

@@ -89,9 +89,12 @@ class Component extends DCLogic {
           add(mon, 'Nasdaq', 'Nasdaq-100 annual reconstitution takes effect', 'Before the open. The least valuable members can be replaced by the largest non-members.', false);
         }
       });
+    }
+    // a quarter's 13F deadline is 45 days after it ends, so the last quarter's falls in the next year: start a year back
+    for (var qy = today.getUTCFullYear() - 1; qy <= today.getUTCFullYear() + 1; qy++) {
       [[3, 31], [6, 30], [9, 30], [12, 31]].forEach(function (q) {
-        var dl = bizNext(plus(D(y, q[0], q[1]), 45));
-        add(dl, '13F', '13F filing deadline for Q' + ([3, 6, 9, 12].indexOf(q[0]) + 1) + ' ' + y, 'Institutional managers report their holdings. The IR view and ownership pages rebuild after the SEC posts the data set.', false);
+        var dl = bizNext(plus(D(qy, q[0], q[1]), 45));
+        add(dl, '13F', '13F filing deadline for Q' + ([3, 6, 9, 12].indexOf(q[0]) + 1) + ' ' + qy, 'Institutional managers report their holdings. The IR view and ownership pages rebuild after the SEC posts the data set.', false);
       });
     }
     // fixed, published schedules (the only typed dates on this page: FTSE Russell and MSCI publish them, no feed carries them)

@@ -84,7 +84,7 @@ def fundamentals(today, failures):
 
     for key, tax, tags, unit, kind in CONCEPTS:
         if kind == "d":
-            for year in (fy-1, fy, fy+1):
+            for year in (fy-2, fy-1, fy, fy+1):   # fy-2: the year before, for companies whose newest annual is fy-1
                 fetch(key, tax, tags, unit, f"CY{year}")
             a, a0 = {}, {}
             # latest quarter with decent coverage versus the one before it, then the same quarter a year earlier
@@ -126,19 +126,33 @@ def fundamentals(today, failures):
         if rev <= 0 or data["ni"]["a"].get(cik,0) > rev:
             del data["rev"]["a"][cik]
     # Trailing earnings calculations need the prior calendar frame as their base.
-    data["ttm"] = ni_ttm(today, annual.get(("ni", f"CY{fy}"), {}), fetch)
+    data["ttm"] = trailing(today, annual, fetch, "ni")
     # trailing diluted EPS, built the same way: the Street's P/E basis and the one the quote pages use (audit 9:45 H6)
-    data["epsTtm"] = ni_ttm(today, annual.get(("eps", f"CY{fy}"), {}), fetch, key="eps")
+    data["epsTtm"] = trailing(today, annual, fetch, "eps")
     return data
 
 
-def ni_ttm(today, annual, fetch, key="ni"):
-    """{cik: trailing-12-month net income}. A fiscal year that ended this calendar year (frame CY{this year}) is used
-    as is; otherwise last year's annual plus this year's first three calendar-quarter frames minus last year's same
+ANNUAL_SEASON = 4   # January to April: last year's annual reports are still arriving
+
+
+def trailing(today, annual, fetch, key):
+    """{cik: trailing 12 months} as of today. Until a company files last year's annual report, its newest twelve months
+    still run through last year's third quarter, so from January to April those companies keep the sum worked out
+    on last year's frames. Without this, nearly every trailing figure vanished on January 1."""
+    fy = today.year - 1
+    out = ni_ttm(today.year, annual.get((key, f"CY{fy}"), {}), fetch, key)
+    if today.month <= ANNUAL_SEASON:
+        for cik, v in ni_ttm(fy, annual.get((key, f"CY{fy - 1}"), {}), fetch, key).items():
+            out.setdefault(cik, v)
+    return out
+
+
+def ni_ttm(y, annual, fetch, key="ni"):
+    """{cik: trailing-12-month net income}, seen from calendar year y. A fiscal year that ended in y (frame CY{y}) is used
+    as is; otherwise the year before's annual plus y's first three calendar-quarter frames minus the year before's same
     three (only when all six quarters are on file). Anything else keeps the last annual figure."""
     c = next(c for c in CONCEPTS if c[0] == key)
     tags, unit = c[2], c[3]
-    y = today.year
     this_year = fetch(key, "us-gaap", tags, unit, f"CY{y}")
     new = [fetch(key, "us-gaap", tags, unit, f"CY{y}Q{q}") for q in (1, 2, 3)]
     old = [fetch(key, "us-gaap", tags, unit, f"CY{y - 1}Q{q}") for q in (1, 2, 3)]
