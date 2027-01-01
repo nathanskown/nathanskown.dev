@@ -69,4 +69,16 @@ ok("wording: ages, commas, and nothing about betting",()=>{
   assert.equal(C.tidy("1324 hits and 212 homers"),"1,324 hits and 212 homers");assert.equal(C.tidy("In 2031 the club won"),"In 2031 the club won");
   assert.ok(!/took the over/.test(src("career-fans.js")));assert.ok(!/, 33, is taking/.test(src("career-events.js")));assert.equal((src("career-life.js")+src("career-voices.js")).match(/"Marv /g).length,2);
 });
+ok("the player is never called sir or señor",()=>{
+  const a=src("career-aims.js")+src("career-tales.js")+src("career-story.js");assert.ok(!/call(ed)? you (sir|" \+ say\("sir"\))|Señor \$\{/.test(a));
+});
+{ // the real loader, in a pretend page where every download fails once
+  const asked=[];let down=true;const el=()=>({addEventListener(){},querySelector:()=>({textContent:""}),setAttribute(){},removeAttribute(){},dataset:{screen:"play"}}),els={};
+  const box={location:{hash:"",search:"",pathname:"/"},localStorage:{getItem:()=>null},addEventListener(){},setTimeout,MutationObserver:class{observe(){}disconnect(){}},
+    document:{currentScript:{src:"x/career-load.js?v=abc"},readyState:"complete",getElementById:(i)=>els[i]||=el(),createElement:(k)=>({k,remove(){}}),head:{appendChild(n){if(n.k!=="script")return;asked.push(n.src);setImmediate(()=>down?n.onerror():n.onload());}}}};
+  box.self=box;require("vm").runInNewContext(src("career-load.js"),box);
+  (async()=>{await assert.rejects(box.DingersCareerLoad());down=false;await box.DingersCareerLoad();
+    assert.ok(asked[0].endsWith("?v=abc"));assert.notEqual(asked[1],asked[0]);assert.ok(asked[1].startsWith(asked[0]));assert.equal(asked.length,26);console.log("the second try really asked again");
+  })().catch(e=>{console.error(e);process.exit(1);});
+}
 console.log(n+" checks passed");

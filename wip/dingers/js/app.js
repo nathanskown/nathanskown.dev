@@ -512,7 +512,9 @@
   /* ---------- a game you left ---------- */
   // Three innings and the derby are kept on this device until you finish them or start another, so a tap on the logo (or a
   // closed tab) doesn't throw one away. A pitch that was in the air is simply thrown again
-  const heldOf = (mode) => { const h = store.held && store.held[mode]; return h && h.key && h.gs && !h.gs.over ? h : null; };
+  const heldOf = (mode) => { const h = store.held && store.held[mode]; return h && h.key && h.gs && !h.gs.over && whole(mode, h) ? h : null; };
+  // a damaged one (no park, no inning, no score) is not offered, rather than stopping the game when it's tapped
+  const whole = (mode, h) => !!S.parks.byId[String(h.key).split("@")[1]] && (mode === "derby" ? ["outs", "score", "n", "hr"] : ["inn", "us", "them", "outs", "tn", "tbi"]).every((k) => Number.isFinite(h.gs[k])) && (mode === "derby" || (["theirs", "mid", "ours", "done"].includes(h.gs.half) && Array.isArray(h.gs.line?.them) && Array.isArray(h.gs.line?.us)));
   function hold() {
     if (!isInn() && !isDerby()) return;
     const gs = game.gs, m = game.mode;

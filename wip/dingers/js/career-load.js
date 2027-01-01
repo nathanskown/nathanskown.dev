@@ -6,10 +6,12 @@
   const FILES = ["fans", "story", "events", "crossroads", "arcs", "tales", "league", "ties", "deals", "voices", "aims", "deep", "world", "life", "journey", "plays", "", "art", "cards", "sets", "live", "rooms", "panes", "sync", "ui"].map((n) => `js/career${n && "-" + n}.js`);
   const $ = (id) => document.getElementById(id), app = $("app"), btn = $("careerBtn");
   const v = (document.currentScript.src.match(/\?.*$/) || [""])[0]; // the same version stamp as every other file
-  let job = null, at = 0; // at: how many files have run
+  let job = null, at = 0, tries = 0; // at: how many files have run
+  // a browser remembers a download that failed on this page and never asks for that address again, so each retry asks under a new one
+  const again = () => (tries ? `${v ? v + "&" : "?"}try=${tries}` : v);
   const add = (src) => new Promise((ok, bad) => {
     const s = document.createElement("script");
-    s.src = src + v; s.onload = ok;
+    s.src = src + again(); s.onload = ok;
     s.onerror = () => { s.remove(); bad(new Error(src)); };
     document.head.appendChild(s);
   });
@@ -17,9 +19,9 @@
   function load() {
     if (self.DingersCareerUI) return Promise.resolve();
     if (!job) job = (async () => {
-      for (const src of FILES.slice(at)) { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = src + v; document.head.appendChild(l); }
+      for (const src of FILES.slice(at)) { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = src + again(); document.head.appendChild(l); }
       while (at < FILES.length) { await add(FILES[at]); at++; }
-    })().catch((e) => { job = null; throw e; });
+    })().catch((e) => { job = null; tries++; throw e; });
     return job;
   }
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };

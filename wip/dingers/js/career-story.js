@@ -65,7 +65,7 @@
   /* ---------- nicknames ---------- */
   function nicknames(car, r) {
     const [first, ...rest] = car.p.name.split(/\s+/), last = rest.length ? rest[rest.length - 1] : first;
-    const pool = [`The ${pick(r, ["Hammer", "Mayor", "Professor", "Ghost", "Tractor", "Lighthouse", "Freight Train", "Accountant"])}`, `${first}zilla`, `Big ${pick(r, ["Ketchup", "Spoon", "Biscuit", "Country", "Toast", "Tuna"])}`, `Sunday ${last}`, `${last.slice(0, 4)}-Dog`, `Señor ${last}`, `${pick(r, ["Cool", "Steady", "Rocket", "Sneaky", "Midnight"])} ${first}`, `The ${car.p.town ? car.p.town.split(/[ ,]/)[0] : "Hometown"} Kid`];
+    const pool = [`The ${pick(r, ["Hammer", "Mayor", "Professor", "Ghost", "Tractor", "Lighthouse", "Freight Train", "Accountant"])}`, `${first}zilla`, `Big ${pick(r, ["Ketchup", "Spoon", "Biscuit", "Country", "Toast", "Tuna"])}`, `Sunday ${last}`, `${last.slice(0, 4)}-Dog`, `Doctor ${last}`, `${pick(r, ["Cool", "Steady", "Rocket", "Sneaky", "Midnight"])} ${first}`, `The ${car.p.town ? car.p.town.split(/[ ,]/)[0] : "Hometown"} Kid`];
     const out = []; while (out.length < 3) { const n = pick(r, pool); if (!out.includes(n)) out.push(n); }
     return out;
   }
