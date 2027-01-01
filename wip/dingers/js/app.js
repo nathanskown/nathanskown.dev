@@ -1151,11 +1151,11 @@
   }
   /* ---------- the derby's menu, leaderboard and sharing ---------- */
   // a friend's link (?derby=<their score>) opens the menu with the score to beat. Kept for this visit only
-  let matchKey = null, beat = null, boardTab = "today", boardData = null;
+  let derbyShown = "", matchKey = null, beat = null, boardTab = "today", boardData = null;
   const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}&round=${encodeURIComponent(game.key)}&dv=1`;
   function openDerby() {
     $("dkEligibility").textContent = store.rookie ? "Assisted · Personal records only. Turn off Rookie timing in Settings to compete." : "Ranked · Post a positive score to compete today.";
-    const date = today(), d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : null, pk = parkOf(PIT.derby.daily(date)), best = store.derbyParks || {};
+    const date = derbyShown = today(), d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : null, pk = parkOf(PIT.derby.daily(date)), best = store.derbyParks || {};
     $("matchDerby").hidden = !matchKey;
     if (matchKey) $("matchDerby").textContent = "Play the same round · " + parkOf(matchKey).name;
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
@@ -1165,6 +1165,10 @@
     if (!$("derbyDlg").open) $("derbyDlg").showModal();
     $("derbyH").focus({ preventScroll: true }); $("derbyDlg").scrollTop = 0; loadBoard();
   }
+  // left open past midnight, or opened again the next morning: show the new day's park and scores, not yesterday's
+  function newDay() { if ($("derbyDlg").open && derbyShown !== today()) openDerby(); }
+  setInterval(() => { if (!document.hidden) newDay(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
   async function api(path, body) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
     try {
@@ -1174,7 +1178,8 @@
   }
   async function loadBoard() {
     boardData = null; renderBoard();
-    const r = await api("board?day=" + today());
+    const day = today(), r = await api("board?day=" + day);
+    if (day !== today()) return loadBoard(); // the day changed while it was on its way
     boardData = r.ok && Array.isArray(r.today) ? r : { failed: true }; renderBoard();
   }
   const boardRows = (list, all) => list.map((e, i) => `<li class="${store.lbName && e.name.toLowerCase() === store.lbName.toLowerCase() ? "is-you" : ""}"><span class="n">${i + 1}</span><span class="w">${esc(e.name)}<small>${e.hr} homer${e.hr === 1 ? "" : "s"} · ${e.far} ft${all ? ` · ${esc((S.parks.byId[e.park] || {}).name || "")}` : ""}</small></span><b>${e.score}</b></li>`).join("");
@@ -2876,7 +2881,7 @@
   for (const b of [$("batBoth"), $("batOnly")]) b.addEventListener("click", () => { store.batOnly = b.id === "batOnly"; save(); renderInnDlg(); });
   $("derbyBtn").addEventListener("click", openDerby);
   $("matchDerby").onclick = () => { $("derbyDlg").close(); startDerby(null, matchKey); };
-  $("dkPlay").addEventListener("click", () => { $("derbyDlg").close(); startDerby(); });
+  $("dkPlay").addEventListener("click", () => { if (derbyShown !== today()) return openDerby(); $("derbyDlg").close(); startDerby(); }); // the day just changed: show its park before playing it
   $("dkParks").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("derbyDlg").close(); startDerby(b.dataset.park); } });
   $("lbRetry").addEventListener("click",loadBoard);
   $("lbWeek").onclick=()=>{boardTab="week";renderBoard();};

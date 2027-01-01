@@ -1584,7 +1584,8 @@ i[data-pitch="SL"] { border-top-style: dotted; }
 .dg-stage[hidden] { display: none; }
 .dg-exit { color: var(--ink); text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 46px; }
 .dg-boot { display: none; }
-[data-screen="boot"] .dg-boot { position: fixed; z-index: 5; inset: 40% 24px auto; display: block; margin: 0; padding: 16px; border-radius: var(--r-sm); background: #0a0e1c; color: var(--ink); font-size: var(--fs-md); line-height: 1.5; text-align: center; visibility: hidden; animation: dg-late 0s 8s forwards; }
+[data-screen="boot"] .dg-boot { position: fixed; z-index: 5; inset: 40% 24px auto; display: block; margin: 0; padding: 16px; border-radius: var(--r-sm); background: #0a0e1c; color: var(--ink); font-size: var(--fs-md); line-height: 1.5; text-align: center; visibility: hidden; animation: dg-late 0s 16s forwards; }
+[data-screen="boot"] .dg-boot-load { background: none; color: var(--dim); animation-delay: .7s; z-index: 4; }
 [data-screen="boot"] .dg-boot-now { visibility: visible; animation: none; z-index: 6; }
 .dg-boot a { color: var(--gold); }
 @keyframes dg-late { to { visibility: visible; } }
