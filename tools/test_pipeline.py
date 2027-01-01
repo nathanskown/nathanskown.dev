@@ -693,6 +693,17 @@ def test_year_line():
     check(year_line(t, c, y(2027)) == ([], []), "no session this year, no line")
 
 
+def test_year_back():
+    from pipeline.jobs import _slice_since
+    from pipeline.src_screen import year_back, year_return
+    day = lambda *a: datetime(*a, 14, 30, tzinfo=timezone.utc).timestamp()
+    t = [day(2025, 12, 30), day(2025, 12, 31), day(2026, 1, 2), day(2026, 12, 31)]
+    line = lambda c, t: _slice_since(t, c, year_back(c, t))[1]
+    check(line([79, 80, 82, 100], t) == [80, 82, 100] and year_return([79, 80, 82, 100], t) == 25, "the 1-year line starts on the close the 1-year return counts from")
+    check(line([79, None, 82, 100], t) == [82, 100] and year_return([79, None, 82, 100], t) == 21.95, "an empty bar a year ago is skipped by both")
+    check(line([82, 100], t[2:]) == [82, 100] and year_return([90, 100], [day(2026, 6, 1), t[3]]) is None, "listed during the year: the line starts at the first close, with no 1-year figure")
+
+
 def test_quoted_premarket():
     import check_freshness as cf
     old = lambda story: cf.PREMARKET.findall(cf.REPORT_TIME.sub(" ", cf.own_words(story)))
@@ -709,7 +720,7 @@ def test_quoted_premarket():
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_nasdaq_caps, test_screen_year, test_screen_new_year, test_year_line, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_nasdaq_caps, test_screen_year, test_screen_new_year, test_year_line, test_year_back, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed, test_quoted_premarket):
         t()
     print("all pipeline tests passed")

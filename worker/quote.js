@@ -192,7 +192,7 @@ export async function partPrice(sym) {
     const lastBar = t.filter((x, i) => c[i] && x <= (quote.time || Infinity)).pop() || now;
     const yearStart = Date.UTC(new Date(lastBar * 1000).getUTCFullYear(), 0, 1) / 1000;
     const [ct, cc] = endOnQuote(t, c, quote);
-    for (const [key, days] of [["1M", 31], ["6M", 183], ["1Y", 366]]) charts[key] = pack(...sliceSince(ct, cc, now - days * 86400));
+    for (const [key, days] of [["1M", 31], ["6M", 183]]) charts[key] = pack(...sliceSince(ct, cc, now - days * 86400));
     // the line starts at last year's final close, the base of `ytd` below, so the chart's % and the site's agree
     const y0 = ct.findIndex((x) => x >= yearStart);
     charts.YTD = pack(...(y0 > 0 ? [ct.slice(y0 - 1), cc.slice(y0 - 1)] : sliceSince(ct, cc, yearStart)));
@@ -206,6 +206,7 @@ export async function partPrice(sym) {
     // anchor on the bar of the quote's own session: before the open Yahoo can already list an empty bar for today
     const qt = quote.time || Infinity, last = t.filter((x, i) => x <= qt && c[i]).pop() || t[t.length - 1], from = last - 365 * 86400;
     const kb = t.findIndex((x, i) => x >= from && c[i]);
+    charts["1Y"] = pack(...sliceSince(ct, cc, kb >= 0 ? t[kb] : from));   // starts on that same close, so the chart's % is y1
     if (px && kb >= 0 && t[0] <= from + 7 * 86400) y1 = (px / c[kb] - 1) * 100;
     // special dividends (Costco's $15 or $30 one-offs) would swamp the yield; split them out (same rule as pipeline/jobs.py)
     const { regular, special } = splitDividends(div, now);

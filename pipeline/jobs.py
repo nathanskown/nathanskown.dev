@@ -664,6 +664,7 @@ def year_line(t, c, year_start):
 
 
 def quote_page(sym, info, mem, spx_daily, cal, u):
+    from .src_screen import clean_name, year_back, year_return
     cik, title = sec.tickers().get(sym, (None, None))
     d1 = mk.chart(sym, "1d", "5m")
     d5 = mk.chart(sym, "5d", "30m")
@@ -682,16 +683,16 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
         return {"t": tt[k::step], "c": [r(x, 3) for x in cc[k::step]]}
     charts = {"1D": pack(d1["t"], d1["c"]), "5D": pack(d5["t"], d5["c"])}
     ct, cc_ = end_on_quote(t, c, q)
-    for key, days in (("1M", 31), ("6M", 183), ("1Y", 366)):
+    for key, days in (("1M", 31), ("6M", 183)):
         tt, cc = _slice_since(ct, cc_, now - days * 86400)
         charts[key] = pack(tt, cc)
+    charts["1Y"] = pack(*_slice_since(ct, cc_, year_back(c, t)))   # starts on the close `y1` below counts from
     # the line starts at last year's final close, the base of `ytd` below, so the chart's % and the site's agree
     charts["YTD"] = pack(*year_line(ct, cc_, year_start))
     charts["5Y"] = pack(ct, cc_, 5)
     # stats
     prior_close = next((c[k - 1] for k in range(len(t)) if t[k] >= year_start and k > 0), None)
     ytd = (price / prior_close - 1) * 100 if price and prior_close else None
-    from .src_screen import clean_name, year_return
     y1 = year_return(c, t, price)  # same rule as the screener, so both pages show the same 1-year return
     div_ttm, div_special = split_dividends(y5["div"], now)  # special one-offs split out (Costco's $30)
     vols = [x for x in v[-63:] if x]

@@ -270,6 +270,12 @@ def nice_ratio(k, tol=0.15):
     return best if abs(best / k - 1) <= tol else None
 
 
+def year_back(closes, stamps):
+    """When the 1-year return's base close was: the first daily close on or after one year before the last bar."""
+    start = stamps[-1] - 365 * 86400 if stamps and stamps[-1] else 0
+    return next((t for c, t in zip(closes, stamps) if t and t >= start and c), start)
+
+
 def year_return(closes, stamps, price=None):
     """% change from the first daily close on or after one year before the last bar to `price` (default: last close).
     The screener and the quote pages both use this, so the 1Y figure is the same everywhere."""

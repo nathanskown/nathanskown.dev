@@ -111,6 +111,8 @@ test("on New Year's Day, year to date is still the old year's until the first se
     assert.equal(b.ytd, 3); assert.equal(b.charts.YTD.c.length, 2);
     // the chart page prints last point over first, so that has to be the same figure as ytd
     for (const x of [a, b]) { const c = x.charts.YTD.c; assert.equal(Math.round((c.at(-1) / c[0] - 1) * 1e4) / 100, x.ytd); }
+    // the same for the 1-year chart and y1, whatever today's date is
+    for (const x of [a, b]) { const c = x.charts["1Y"].c; assert.equal(Math.round((c.at(-1) / c[0] - 1) * 1e4) / 100, x.y1); }
     const n = await run(old.slice(1), [82, 90, 100]); // listed during the year: no earlier close, so it starts at its first
     assert.equal(n.ytd, null); assert.deepEqual(n.charts.YTD.c, [82, 90, 100]);
   } finally { globalThis.fetch = real; }
