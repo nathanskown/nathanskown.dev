@@ -199,7 +199,7 @@
       ${c.left>0 && c.salary>0?`<div><dt>Base pay · remaining seasons</dt><dd>${C.money(c.salary*c.left)} before tax, including this full season</dd></div>`:""}
       <div><dt>Years left</dt><dd>${c.left}${c.years > 1 ? ` of ${c.years}` : ""}</dd></div>${c.role ? `<div><dt>Role</dt><dd>${esc(c.role)}</dd></div>` : ""}
       ${(c.inc || []).length ? `<div><dt>Bonuses</dt><dd>${c.inc.map((x) => `${esc(x.t)}: ${C.money(x.pay)}`).join("; ")}</dd></div>` : ""}</dl>
-      <p class="cr-note">${car.svc < 3 ? `Near the league minimum until arbitration, ${3 - car.svc} season${3 - car.svc === 1 ? "" : "s"} away.` : car.svc < 5 ? `Arbitration years. Free agency after ${5 - car.svc} more season${5 - car.svc === 1 ? "" : "s"}.` : "Free agency is open to you whenever a contract runs out."}${opt}</p>`;
+      <p class="cr-note">${car.svc < 3 ? `Near the league minimum until arbitration, ${3 - car.svc} season${3 - car.svc === 1 ? "" : "s"} away.` : car.svc < 6 ? `Arbitration years. Free agency after ${6 - car.svc} more season${6 - car.svc === 1 ? "" : "s"}.` : "Free agency is open to you whenever a contract runs out."}${opt}</p>`;
   }
   function scout(car) {
     const rows = Object.entries(car.scout).filter(([, s]) => s.seen >= 3).sort((a, b) => b[1].seen - a[1].seen), w = C.weakness(car);
@@ -310,7 +310,7 @@
       <h3 class="cr-h3">Game log <small>featured games</small></h3>
       <p class="cr-note">Featured matchups${featHR(se)}. The rest of the season was simulated.</p>
       <div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Opp</th><th scope="col">Result</th><th scope="col">AB</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">BB</th><th scope="col">K</th></tr></thead>
-      <tbody>${G.map((g) => `<tr><th scope="row">${esc(g.opp)}${g.post ? " (P)" : ""}</th><td>${g.won ? "W" : "L"}${g.us || g.them ? ` ${g.us}-${g.them}` : ""}</td><td>${g.ab || 0}</td><td>${g.h || 0}</td><td>${g.hr || 0}</td><td>${g.rbi || 0}</td><td>${g.bb || 0}</td><td>${g.k || 0}</td></tr>`).join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody></table></div>`;
+      <tbody>${G.map((g) => `<tr><th scope="row">${esc(C.tagOf(g.opp))}${g.post ? " (P)" : ""}</th><td>${g.won ? "W" : "L"}${g.us || g.them ? ` ${g.us}-${g.them}` : ""}</td><td>${g.ab || 0}</td><td>${g.h || 0}</td><td>${g.hr || 0}</td><td>${g.rbi || 0}</td><td>${g.bb || 0}</td><td>${g.k || 0}</td></tr>`).join("") || `<tr><td colspan="8">No games yet</td></tr>`}</tbody></table></div>`;
   }
   function league(car) {
     if (!car.league) return `<p class="cr-note">${car.level === "COL" ? "College ball: just the showcase. The standings start when you turn pro." : "No league table right now."}</p>`;

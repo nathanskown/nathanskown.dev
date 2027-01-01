@@ -168,7 +168,7 @@
   /* ---------- the 3D player behind the clubhouse: your uniform and your look ---------- */
   const SKIN_HEX = ["#c79a7c", "#a87a5b", "#7f5638", "#573a25", "#dcb293", "#b88a6a"], HAIR_HEX = ["#3a2a1e", "#1a1512", "#7a4a26", "#4e3220", "#a8916e", "#5a3a22"];
   const lastName = (n) => String(n).trim().split(/\s+/).pop().slice(0, 12);
-  function lookP(p) { const l = p.look; return { face: { profile:l.profile||"classic", gray:car?.p===p?Math.min(5,Math.max(0,Math.floor((car.age-30)/2))):0, height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet } }; }
+  function lookP(p) { const l = p.look; return { face: { profile:l.profile||"classic", gray:car?.p===p?Math.min(5,Math.max(0,Math.floor((car.age-30)/2))):0, height:p.height, build:p.build, stance:p.stance, skin: l.skin, hair: l.hair, whiskers: l.whiskers, eyeBlack: l.eyeBlack }, gear: { bat: l.bat, gloves: l.gloves, cleats: l.cleats, helmet: l.helmet, wear: car && (car.p === p || car.p.look === l || car.p.num === p.num) ? car.inv?.eq : null, num: p.num } }; }
   let portrait = "full", previewLook=null, turnStart=null;
   const outfit=()=>car?(view==="look"&&previewLook?previewLook:car.p):form;
   const locker=$("career");
@@ -518,7 +518,7 @@
     const lg=self.DingersCareerLeague;
     if(!lg || car.level!=="MLB")return "";
     const moves=lg.comings(car.seed,car.year-1);
-    const news=[...moves.out.slice(0,2).map(p=>p.name+" retired with "+p.tot.h+" hits"),
+    const news=[...moves.out.slice(0,2).map(p=>p.name+" retired with "+p.tot.h.toLocaleString("en-US")+" hits"),
       ...moves.moved.slice(0,3).map(p=>p.name+" · "+P.clubFull(p.was)+" → "+P.clubFull(p.club)),
       ...moves.inn.slice(0,2).map(p=>p.name+" · Rookie at "+P.clubFull(p.club))];
     const here=C.DEEP.clubLine(car,car.club), marks=lg.clubRecords(car.seed,car.club).career;
@@ -1271,7 +1271,7 @@
   function placeFor(id, i, at) {
     const p = at || (PLACE[id === "promo" && scene.cards.length === 2 ? "back" : id === "draft" && car.draft.round > 3 ? (car.draft.round > 10 ? "draft3" : "draft2") : id] || [])[i]; if (!p) return null;
     const x = Object.assign({}, p[3]), nm = car.p.name.split(/\s+/), club = TM.byId[id === "draft" ? car.draft.club : car.club], pro = car.level !== "COL";
-    const m = car.mlb, lines = id === "hof" ? [`${car.svc} seasons in the majors`, `${m.h} hits · ${m.hr} home runs`, `${car.titles || 0} World Series title${car.titles === 1 ? "" : "s"}`] : null;
+    const m = car.mlb, lines = id === "hof" ? [`${car.svc} seasons in the majors`, `${m.h.toLocaleString("en-US")} hits · ${m.hr} home runs`, `${car.titles || 0} World Series title${car.titles === 1 ? "" : "s"}`] : null;
     if (!("mlb" in x)) x.mlb = car.level === "MLB" ? 1 : 0;
     return Object.assign(x, { set: p[0], cam: p[1], act: p[2], first: nm[0], name1: id === "draft" && !x.named && p[0] === "draft" ? "" : p[0] === "draft" || p[0] === "hall" ? car.p.name.toUpperCase() : nm[nm.length - 1].toUpperCase(), num: String(car.p.num),
       club: pro || id === "draft" ? (club ? (p[0] === "draft" ? P.clubFull(club.id) : x.mlb ? club.name : C.teamFor(car, car.level).full) : "") : C.COL[car.college].name, kick: id === "draft" ? `ROUND ${car.draft.round} · PICK ${car.draft.pick}` : "", lines });

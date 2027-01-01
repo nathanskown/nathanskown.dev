@@ -102,8 +102,10 @@
     return c;
   }
   function numberCanvas(t) {
-    const c = canvas(128, 64), x = c.getContext("2d");
-    x.font = `800 52px ${DISPLAY}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2efe4"; x.fillText(t, 64, 34); return c;
+    // on its own dark board: cut-out digits broke up into dots and dashes from the plate
+    const c = canvas(512, 256), x = c.getContext("2d");
+    x.fillStyle = "#050d1c"; x.fillRect(0, 0, 512, 256); x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 8; x.strokeRect(4, 4, 504, 248);
+    x.font = `800 224px ${DISPLAY}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fbf8ee"; x.strokeStyle = "#fbf8ee"; x.lineWidth = 8; x.lineJoin = "round"; x.strokeText(t, 256, 138, 470); x.fillText(t, 256, 138, 470); return c;
   }
 
   function signCanvas(t, accent) { // a wall sign: dark board, a colour band on the left, pale condensed lettering sized to fit
@@ -339,7 +341,7 @@
     for (const [a0, t] of (this.park ? S.parks.markers(this.park).map(([q, d]) => [clamp(q, -44, 44), String(d)]) : [[0, "400"], [-30, "355"], [30, "355"], [-44, "330"], [44, "330"]])) {
       // the centre-field number stands beside the dark batter's eye, not on top of the pitcher's head in the batting view
       const a = Math.abs(a0) < 4 ? 8 : a0, k = Math.min(1, hgtAt(a) / 10), R = wallAt(a) - 0.9, rad = a * D2R, tex = r.texture(numberCanvas(t), true); // clear of the curve at its edges
-      this.add(m.quad, mat({ tex, alphaTest: 0.4, spec: 0, emis: [0.12, 0.12, 0.11] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2 * k), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12 * k), [0, 5.9 * k, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
+      this.add(m.quad, mat({ tex, spec: 0, emis: [0.05, 0.05, 0.05] }), M.basis(P(R * Math.sin(rad), R * Math.cos(rad), 5.2 * k), V.mul([Math.cos(rad), 0, Math.sin(rad)], 12 * k), [0, 5.9 * k, 0], [-Math.sin(rad), 0, Math.cos(rad)])); // big enough to read from the plate
     }
     // signs on the wall pads between the distance markers: made-up ballpark notices in plain lettering (no real brands)
     const SIGNS = [[-38, "FIREWORKS FRIDAY", "#c8102e"], [-21, "ICE COLD LEMONADE", "#f2b705"], [-11, "KEEP YOUR EYE ON THE BALL", "#2a6fdb"],
@@ -1530,14 +1532,15 @@
     surf("pantsS", [[24, 30], [40, 28], [40, 28]], Object.assign({}, pants, { surf: 1 }));
     surf("sockS", [[24, 24], [24, 24]], Object.assign({}, sock, { surf: 1 }));
     surf("jerseyS", [[40, 44], [20, 32], [20, 32]], Object.assign({}, jersey, { surf: 1 }));
-    surf("armS", [[42, 24], [42, 24]], Object.assign({}, look.bareArms ? skin : under, { surf: look.bareArms ? 2 : 1 }));
+    surf("armS", [[42, 24], [42, 24]], Object.assign({}, look.bareArms ? skin : under, { surf: look.bareArms ? 2 : 1 }, look.sleeve ? { col: look.sleeve, spec: 0.22, shin: 34 } : null));
     surf("beltS", [[6, 32]], Object.assign({}, belt, { surf: 1 }));
     const flesh = Object.assign({}, skin, { surf: 3, spec: 0.035 }); // lit like the face, so there is no line where they meet
     add("neck", m.neck, flesh);
     if (o.face) {
-      const v = look.face ?? Math.round((look.faceWidth ?? 0.288) * 1000) % 7, fk = JSON.stringify([look.skin, look.hair, look.whiskers, !!look.eyeBlack, v]);
+      const v = look.face ?? Math.round((look.faceWidth ?? 0.288) * 1000) % 7, fk = JSON.stringify([look.skin, look.hair, look.whiskers, !!look.eyeBlack, look.sticker ?? "", v]);
       st.faceTex = st.faceTex || {};
-      st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, whiskers: look.whiskers, eyeBlack: look.eyeBlack, v }), true);
+      st.faceTex[fk] = st.faceTex[fk] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, whiskers: look.whiskers, eyeBlack: look.eyeBlack, sticker: look.sticker, v }), true);
+      this.faceAlt = look.sticker == null ? null : [st.faceTex[fk], st.faceTex[fk + "m"] = st.faceTex[fk + "m"] || st.r.texture(paintFace({ skin: look.skin, hair: look.hair, whiskers: look.whiskers, sticker: look.sticker, flip: true, v }), true)];
       add("head", m.head, mat({ tex: st.faceTex[fk], surf: 3, spec: 0.035, shin: 24, p2: [0, 0, look.skin[0] < 0.3 ? 0 : v % 4, 0] }));
     } else add("head", m.head, Object.assign({}, skin, { spec: 0.06, shin: 10, emis: [0.04, 0.02, 0.015] }));
     add("lid", look.helmet ? m.helmet : m.cap, lid); add("brim", m.bill, lid);
@@ -1554,6 +1557,7 @@
     }
     if (look.mitt) { add("mitt", this.role === "pitcher" ? m.mittM : this.role === "catcher" ? m.cmitt : m.mitt, glove); add("gcuff", m.gcuff, glove); this.handL.hidden = true; } // the glove hand is inside the glove
     if (this.role === "catcher") for (const s of ["L", "R"]) add("shin" + s, m.shin, mat({ col: look.chest, spec: 0.3, shin: 30, mode: 19, p2: look.under.concat(1) }));
+    if (look.guard) { add("shinL", m.shin, mat({ col: look.guard, spec: 0.3, shin: 30, mode: 19, p2: look.under.concat(1) })); add("elbowPad", m.tube, mat({ col: look.guard, spec: 0.3, shin: 30 })); } // a hitter's front leg and front elbow
     if (look.mask) add("mask", m.maskG, mat({ col: [1, 1, 1], spec: 0.6, shin: 50 }));
     if (look.chest) add("chestPad", m.chestG, mat({ col: look.chest, spec: 0.12, shin: 16 }));
     if (look.bat) add("bat", m.bat, mat({ mode: 15, col: look.bat, spec: look.batSpec || 0.7, shin: 70 }));
@@ -1565,7 +1569,8 @@
   const PP = Person.prototype;
   PP.place = function (pos, yaw, mirror) {
     if (this.pos && (V.len(V.sub(pos, this.pos)) > 4 || this.mirror !== !!mirror)) this.bend = this.bent = null; // a cut, not a move
-    this.pos = pos; this.yaw = yaw; this.mirror = !!mirror; };
+    this.pos = pos; this.yaw = yaw; this.mirror = !!mirror;
+    if (this.faceAlt) this.head.mat.tex = this.faceAlt[mirror ? 1 : 0]; }; // the number on the eye black reads the right way round for a lefty too
   PP.hide = function (h) { for (const k in this) if (this[k]?.mesh) this[k].hidden = h || (k === "handL" && !!this.mitt); };
   PP.W = function (p) { const q = this.mirror ? [-p[0], p[1], p[2]] : p; return V.add(this.pos, V.rotY(q, this.yaw)); };
   PP.Wd = function (d) { const q = this.mirror ? [-d[0], d[1], d[2]] : d; return V.rotY(q, this.yaw); };
@@ -1817,9 +1822,9 @@ return [o, V.cross(Y, Z), Y, Z];
     }
     if (this.mask) frame(this.mask, V.add(V.add(head, V.mul(hfs, 0.38)), V.mul(us, -0.03)), V.mul(hl2s, 1.05), V.mul(us, 1.0), V.mul(hfs, 1.05));
     if (this.chestPad) frame(this.chestPad, spine, l, u, f);
-    if (this.shinL) for (const [s, hip, knee, ank] of [["L", hipL, kneeL, ankL], ["R", hipR, kneeR, ankR]]) { // strapped to the front of the lower leg
+    if (this.shinL) for (const [s, hip, knee, ank] of [["L", hipL, kneeL, ankL], ["R", hipR, kneeR, ankR]]) if (this["shin" + s]) { // strapped to the front of the lower leg
       const Y = V.norm(V.sub(ank, knee)), th = V.norm(V.sub(knee, hip)); let Z = V.sub(th, V.mul(Y, V.dot(th, Y))); if (V.len(Z) < 0.05) Z = V.sub(hf, V.mul(Y, V.dot(hf, Y)));
-      Z = V.norm(Z); frame(this["shin" + s], knee, V.cross(Y, Z), Y, Z);
+      Z = V.norm(Z); const slim = this.elbowPad ? 0.8 : 1; frame(this["shin" + s], knee, V.mul(V.cross(Y, Z), slim), V.mul(Y, this.elbowPad ? 0.9 : 1), V.mul(Z, slim)); // a hitter's guard is smaller than a catcher's
     }
     // arms
     for (const [s, sh, el, hd] of [["L", shL, elL, hL], ["R", shR, elR, hR]]) {
@@ -1838,6 +1843,7 @@ return [o, V.cross(Y, Z), Y, Z];
           V.mul(X,.155),V.mul(Y,.36),V.mul(Z,.16));
       } else set(this["hand" + s], segment(W(V.sub(hd, V.mul(dir, 0.16))), W(V.add(hd, V.mul(dir, 0.2))), 0.15));
     }
+    if (this.elbowPad) { const dir = V.norm(V.sub(hL, elL)); seg(this.elbowPad, V.add(elL, V.mul(dir, -.02)), V.add(elL, V.mul(dir, .27)), .158); }
     if (this.mitt) { // the pitcher shows the back of the glove to the plate; fielders and the catcher show the pocket
       const [o, X, Y, Z] = mittFrame(hL, elL); frame(this.mitt, o, X, Y, Z);
       const dir = V.norm(V.sub(hL, elL)); seg(this.gcuff, V.sub(hL, V.mul(dir, .27)), V.add(hL, V.mul(dir, .03)), this.role === "catcher" ? .15 : .135); // the opening, snug round the wrist
@@ -2040,10 +2046,10 @@ return [o, V.cross(Y, Z), Y, Z];
       if (back) ctx.drawImage(back, 380, 89, 264, 295);
       return kitTexture(cv);
     };
-    const back = backDecal(c.name || "", c.number ?? 27, fill, edge);
+    const back = backDecal(c.name || "", c.number ?? 27, fill, edge), H = c.hitter; // H: in Three Innings, who is up
     const front = team.hw === "" ? null : chestDecal(team.hw || team.name, fill, edge, team.st);
     // c.top: the top of an inning. The visitors bat, and your club is in the field with your name on the pitcher's back
-    const top = !!c.top, homeShirt = shirt(front, back, false, c.number ?? 27, fill, edge);
+    const top = !!c.top, homeShirt = H ? shirt(front, backDecal(H.name, H.number, fill, edge), false, H.number, fill, edge) : shirt(front, back, false, c.number ?? 27, fill, edge);
     const runnerShirt = shirt(front);
     const roadFront = chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), roadShirt = shirt(roadFront);
     // the battery wear numbers: you look at the catcher's back all game, and the pitcher's in the replays. Made up, never a name
@@ -2062,7 +2068,7 @@ return [o, V.cross(Y, Z), Y, Z];
     this.batter = new Person(this, top ? this.lookFor(opp, false, {
       helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
     }) : this.lookFor(team, true, {
-      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, stance: c.face?.stance, ...mine,
+      helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, stance: c.face?.stance, ...mine, ...(c.gear.wear ? { sleeve: c.gear.wear.sleeve ? h(team.b) : null, guard: c.gear.wear.guard ? V.add(V.mul(h(team.a), 0.5), [0.01, 0.01, 0.012]) : null, sticker: c.gear.wear.stickers, pantEnd: c.gear.wear.socks ? 0.6 : undefined } : null),
     }), { role: "batter", face: true });
     const fld = top ? team : opp;
     // everyone else wears one too: seven fielders and three runners, no two alike on a club

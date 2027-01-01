@@ -97,7 +97,7 @@
       make: (c, r) => ({ d: { who: fresh(c, r) }, title: "The benches clear" }),
       cards: (c, d) => [["Sixth inning", "Right between the numbers", `Your rookie homered last time up. This time ${d.who} puts a fastball in the middle of his back. The rookie takes one step toward the mound.`]],
       text: () => `Both dugouts are moving. You have one second to decide what kind of teammate you are.`,
-      choices: () => [["first", "First one over the rail", "The room will never forget it. The league office will send a bill"], ["hold", "Get between them", "Stop it before it starts. You may catch an elbow"], ["stay", "Hold the rail", "You can't help from a suspension list. Somebody will notice you didn't move"]],
+      choices: (c) => [["first", "First one over the rail", `The room will never forget it. The league will fine you $${big(c) ? "5,000" : "150"}`], ["hold", "Get between them", "Stop it before it starts. You may catch an elbow"], ["stay", "Hold the rail", "You can't help from a suspension list. Somebody will notice you didn't move"]],
       then: { first: [["dugout", "leap", "charge", { yaw: BACK, extra: "rush" }], ["Sixth inning", "Over the rail", "Your cap comes off somewhere near the third-base line. Mostly it's shoving. Mostly."]],
         hold: [["dugout", "scrum", "hold", { yaw: BACK, over: 1, extra: "scrum" }], ["Sixth inning", "Everybody breathe", "One hand on your rookie, one hand on theirs. You say the same four words over and over: he's not worth it."]],
         stay: [["dugout", "face", "rail", { yaw: BACK, extra: "alone" }], ["Sixth inning", "Two at the rail", "It's you and the bullpen catcher, who has a bad hip. The whole park is on its feet. You don't let go of the rail."]] },

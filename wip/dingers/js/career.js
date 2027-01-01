@@ -46,10 +46,11 @@
 
   /* ---------- the real minor league affiliates, by big league club (2026 season). Names only: no logos ---------- */
   // [Triple-A, Double-A, High-A, Single-A]: [city, nickname, short id]. Rookie ball is the club's complex league team
+  // city, name, the key saves use (never change it), and what a scoreboard shows when a club has moved or been renamed since
   const AFF = {
     ARI: [["Reno", "Aces", "REN"], ["Amarillo", "Sod Poodles", "AMA"], ["Hillsboro", "Hops", "HIL"], ["Visalia", "Rawhide", "VIS"]],
     ATL: [["Gwinnett", "Stripers", "GWN"], ["Columbus", "Clingstones", "CLB"], ["Rome", "Emperors", "ROM"], ["Augusta", "GreenJackets", "AUG"]],
-    BAL: [["Norfolk", "Tides", "NOR"], ["Chesapeake", "Baysox", "CHE"], ["Aberdeen", "IronBirds", "ABD"], ["Delmarva", "Shorebirds", "DEL"]],
+    BAL: [["Norfolk", "Tides", "NOR"], ["Chesapeake", "Baysox", "CHE"], ["Frederick", "Keys", "ABD", "FRK"], ["Delmarva", "Shorebirds", "DEL"]],
     BOS: [["Worcester", "Red Sox", "WOR"], ["Portland", "Sea Dogs", "POR"], ["Greenville", "Drive", "GVL"], ["Salem", "RidgeYaks", "SAL"]],
     CHC: [["Iowa", "Cubs", "IOW"], ["Knoxville", "Smokies", "KNX"], ["South Bend", "Cubs", "SB"], ["Myrtle Beach", "Pelicans", "MB"]],
     CWS: [["Charlotte", "Knights", "CLT"], ["Birmingham", "Barons", "BIR"], ["Winston-Salem", "Dash", "WS"], ["Kannapolis", "Cannon Ballers", "KAN"]],
@@ -59,8 +60,8 @@
     DET: [["Toledo", "Mud Hens", "TOL"], ["Erie", "SeaWolves", "ERI"], ["West Michigan", "Whitecaps", "WM"], ["Lakeland", "Flying Tigers", "LAK"]],
     HOU: [["Sugar Land", "Space Cowboys", "SL"], ["Corpus Christi", "Hooks", "CC"], ["Asheville", "Tourists", "ASH"], ["Fayetteville", "Woodpeckers", "FAY"]],
     KC: [["Omaha", "Storm Chasers", "OMA"], ["Northwest Arkansas", "Naturals", "NWA"], ["Quad Cities", "River Bandits", "QC"], ["Columbia", "Fireflies", "CFF"]],
-    LAA: [["Salt Lake", "Bees", "SLC"], ["Rocket City", "Trash Pandas", "RC"], ["Tri-City", "Dust Devils", "TRI"], ["Inland Empire", "66ers", "IE"]],
-    LAD: [["Oklahoma City", "Comets", "OKC"], ["Tulsa", "Drillers", "TUL"], ["Great Lakes", "Loons", "GL"], ["Rancho Cucamonga", "Quakes", "RCQ"]],
+    LAA: [["Salt Lake", "Bees", "SLC"], ["Rocket City", "Trash Pandas", "RC"], ["Tri-City", "Dust Devils", "TRI"], ["Rancho Cucamonga", "Quakes", "IE", "RCQ"]],
+    LAD: [["Oklahoma City", "Comets", "OKC"], ["Tulsa", "Drillers", "TUL"], ["Great Lakes", "Loons", "GL"], ["Ontario", "Tower Buzzers", "RCQ", "ONT"]],
     MIA: [["Jacksonville", "Jumbo Shrimp", "JAX"], ["Pensacola", "Blue Wahoos", "PNS"], ["Beloit", "Sky Carp", "BEL"], ["Jupiter", "Hammerheads", "JUP"]],
     MIL: [["Nashville", "Sounds", "NAS"], ["Biloxi", "Shuckers", "BLX"], ["Wisconsin", "Timber Rattlers", "WIS"], ["Carolina", "Mudcats", "CAR"]],
     MIN: [["St. Paul", "Saints", "STP"], ["Wichita", "Wind Surge", "WCH"], ["Cedar Rapids", "Kernels", "CR"], ["Fort Myers", "Mighty Mussels", "FTM"]],
@@ -71,19 +72,21 @@
     PIT: [["Indianapolis", "Indians", "IND"], ["Altoona", "Curve", "ALT"], ["Greensboro", "Grasshoppers", "GBO"], ["Bradenton", "Marauders", "BRA"]],
     SD: [["El Paso", "Chihuahuas", "ELP"], ["San Antonio", "Missions", "SA"], ["Fort Wayne", "TinCaps", "FW"], ["Lake Elsinore", "Storm", "LE"]],
     SF: [["Sacramento", "River Cats", "SAC"], ["Richmond", "Flying Squirrels", "RIC"], ["Eugene", "Emeralds", "EUG"], ["San Jose", "Giants", "SJ"]],
-    SEA: [["Tacoma", "Rainiers", "TAC"], ["Arkansas", "Travelers", "ARK"], ["Everett", "AquaSox", "EVE"], ["Modesto", "Nuts", "MOD"]],
+    SEA: [["Tacoma", "Rainiers", "TAC"], ["Arkansas", "Travelers", "ARK"], ["Everett", "AquaSox", "EVE"], ["Inland Empire", "66ers", "MOD", "IE"]],
     STL: [["Memphis", "Redbirds", "MEM"], ["Springfield", "Cardinals", "SPR"], ["Peoria", "Chiefs", "PEO"], ["Palm Beach", "Cardinals", "PB"]],
     TB: [["Durham", "Bulls", "DUR"], ["Montgomery", "Biscuits", "MGM"], ["Bowling Green", "Hot Rods", "BG"], ["Charleston", "RiverDogs", "CHS"]],
-    TEX: [["Round Rock", "Express", "RR"], ["Frisco", "RoughRiders", "FRI"], ["Hickory", "Crawdads", "HKY"], ["Down East", "Wood Ducks", "DE"]],
+    TEX: [["Round Rock", "Express", "RR"], ["Frisco", "RoughRiders", "FRI"], ["Hub City", "Spartanburgers", "HKY", "HUB"], ["Hickory", "Crawdads", "DE", "HKY"]],
     TOR: [["Buffalo", "Bisons", "BUF"], ["New Hampshire", "Fisher Cats", "NH"], ["Vancouver", "Canadians", "VAN"], ["Dunedin", "Blue Jays", "DUN"]],
     WSH: [["Rochester", "Red Wings", "ROC"], ["Harrisburg", "Senators", "HBG"], ["Wilmington", "Blue Rocks", "WIL"], ["Fredericksburg", "Nationals", "FXB"]],
   };
   const CLUBS = Object.keys(AFF);
+  const TAG = {}; for (const rows of Object.values(AFF)) for (const a of rows) if (a[3]) TAG[a[2]] = a[3];
+  const tagOf = (id) => TAG[id] || id; // a saved team key, as a scoreboard shows it
   const AFF_I = { AAA: 0, AA: 1, "A+": 2, A: 3 };
   const clubName = (club) => { const T = TMS() && TMS().byId[club]; return T ? T.name : club; };
   function affiliate(club, level) {
     if (level === "R") { const cx = W.complexOf(club), nm = clubName(club); return { club, level, city: cx, name: nm, id: `${cx[0]}${club}`, tag: club, full: `${cx} ${nm}`, complex: true }; } // tag: what a scoreboard shows (STL, not FSTL); id stays the key in saves
-    const a = AFF[club][AFF_I[level]]; return { club, level, city: a[0], name: a[1], id: a[2], full: `${a[0]} ${a[1]}` };
+    const a = AFF[club][AFF_I[level]]; return { club, level, city: a[0], name: a[1], id: a[2], tag: a[3], full: `${a[0]} ${a[1]}` };
   }
 
   /* ---------- made-up colleges ---------- */
@@ -213,6 +216,7 @@
   const ONE = { hits: "hit", homers: "homer", runs: "run", walks: "walk", doubles: "double", triples: "triple", strikeouts: "strikeout", games: "game", seasons: "season", years: "year", days: "day", wins: "win", fans: "fan" };
   const tidy = (t) => (typeof t !== "string" ? t : t
     .replace(/(^|[^\d.,–\/-])1 (hits|homers|runs|walks|doubles|triples|strikeouts|games|seasons|years|days|wins|fans)\b/gi, (m, pre, w, at, all) => { if (/No\. $/.test(all.slice(0, at + pre.length))) return m; const one = ONE[w.toLowerCase()]; return `${pre}1 ${w[0] === w[0].toLowerCase() ? one : one[0].toUpperCase() + one.slice(1)}`; })
+    .replace(/(^|[^\d.,$])(\d{4,}) (hits|homers|home runs|at-bats|games|RBI)\b/g, (m, pre, n, w) => `${pre}${Number(n).toLocaleString("en-US")} ${w}`)
     .replace(/\bCo\.\.(?!\.)/g, "Co.") // a sponsor's "Co." at the end of a sentence
     .replace(/\b([Aa]) (?=\$?(?:8\d{0,2}|11|18)(?!\d))/g, "$1n "));
   function news(car, t, kind, by) { t = tidy(t); const rival=kind==="rival" || [car.rival?.name,car.people?.ace?.name].some(n=>n&&t.includes(n));
@@ -403,7 +407,7 @@
     else if (lv === "MLB") { const me = Lg && W.byId(Lg, car.club), pool = Lg ? Lg.teams.filter((t) => t.club !== car.club && (r() < 0.75 ? t.lg === me.lg : true)) : []; const c = pool.length ? pick(r, pool).club : pick(r, CLUBS.filter((c) => c !== car.club)); opp = { id: c, full: teamFor({ club: c }, "MLB").full, club: c, mlb: true }; }
     else { const pool = Lg ? Lg.teams.filter((t) => t.club !== car.club) : null; const c = pool && pool.length ? pick(r, pool).club : pick(r, CLUBS.filter((c) => c !== car.club)); opp = Object.assign(affiliate(c, lv), { parent: c }); }
     let home = r() < 0.5;
-    if (ser) home = [0, 1, 4, 6].includes(ser.wa + ser.wb) === (ser.a === car.club); // the higher seed (a) hosts games 1, 2, 5 and 7
+    if (ser) home = W.hostsA(ser) === (ser.a === car.club);
     // the line score without you: each half inning's runs for both sides
     // the better club scores a little more often (strengths from the league table; college games are even)
     const strOf = (id) => { const T = Lg && Lg.teams.find((x) => x.club === id || x.id === id); return T ? T.str : 0.5; };
@@ -597,11 +601,11 @@
       const {h,ab,hr,rbi}=totals;
       ctx.throughAtBat={h,ab,hr,rbi,scope:g.post?"October":big?"MLB":"Pro"};
     }
-    if (pro && res.hit && !car.book.some((m) => m.id === "proHit")) L.memory(car, "proHit", Object.assign({ kind: "first", title: "First professional hit", head: `${car.p.name} gets the first one`, text: `A ${(res.banner || "hit").toLowerCase()} off ${sc.pitcher}. The ball went straight to the dugout with a piece of tape on it.` }, ctx));
+    if (pro && res.hit && !car.book.some((m) => m.id === "proHit")) L.memory(car, "proHit", Object.assign({ kind: "first", title: "First professional hit", head: `${car.p.name} gets the first one`, text: `A ${(res.banner || "hit").toLowerCase()} off ${sc.pitcher}. ${res.kind === "HR" ? "A kid in the bleachers traded the ball for a bat" : "The ball went straight to the dugout with a piece of tape on it"}.` }, ctx));
     if (pro && res.kind === "HR" && !car.book.some((m) => m.id === "proHR")) { L.memory(car, "proHR", Object.assign({ kind: "first", title: "First professional home run", head: `${car.p.name}'s first pro homer${res.dist ? `: ${res.dist} feet` : ""}`, text: `Off ${sc.pitcher}, ${ord(sc.inn)} inning. Somebody in the bullpen caught it and handed it over.`, stats: res.dist ? `${res.dist} ft` : "", gold: true }, ctx)); car.scenes.push({ id: "firstProHR", dist: res.dist, pitcher: sc.pitcher, opp: g.opp.full }); }
     if (big && res.hit && !car.book.some((m) => m.id === "mlbHit")) { L.memory(car, "mlbHit", Object.assign({ kind: "first", title: "First big league hit", head: `${car.p.name} is on the board in the majors`, text: `A ${(res.banner || "hit").toLowerCase()} off ${sc.pitcher}. The first-base coach asked for the ball before you'd stopped running.`, gold: true }, ctx)); trophy(car, "mlbHit"); }
     if (big && res.kind === "HR" && !car.book.some((m) => m.id === "mlbHR")) { L.memory(car, "mlbHR", Object.assign({ kind: "first", title: "First big league home run", head: `${car.p.name} goes deep in the majors${res.dist ? `, ${res.dist} feet` : ""}`, text: `Off ${sc.pitcher}, ${ord(sc.inn)} inning, against the ${g.opp.full}. The dugout gave you the silent treatment. For about four seconds.`, stats: res.dist ? `${res.dist} ft` : "", gold: true }, ctx)); trophy(car, "mlbHR"); car.scenes.push({ id: "firstMLBHR", dist: res.dist, pitcher: sc.pitcher, opp: g.opp.full }); }
-    if (res.walkoff && !car.book.some((m) => m.id === "walkoff")) L.memory(car, "walkoff", Object.assign({ kind: "first", title: "First walk-off", head: `${car.p.name} ends it`, text: `${res.banner}. The dugout emptied before the ball landed.` }, ctx));
+    if (res.walkoff && !car.book.some((m) => m.id === "walkoff")) L.memory(car, "walkoff", Object.assign({ kind: "first", title: "First walk-off", head: `${car.p.name} ends it`, text: `${res.banner}. ${res.kind === "HR" ? "The dugout emptied before the ball landed" : res.kind === "BB" ? "The dugout emptied before you reached first" : "The dugout emptied onto the infield"}.` }, ctx));
     if (big && res.walkoff) trophy(car, "mlbWalkoff");
     if (res.kind === "HR" && (res.runs || 0) >= 4) { if (!car.book.some((m) => m.id === "slam")) L.memory(car, "slam", Object.assign({ kind: "first", title: "First grand slam", head: "Bases loaded. Bases cleared.", text: `Off ${sc.pitcher}, ${ord(sc.inn)} inning.` }, ctx)); if (big) trophy(car, "mlbSlam"); }
     if (g.post && res.hit) { trophy(car, "postHit"); if (!car.book.some((m) => m.id === "postHit")) L.memory(car, "postHit", Object.assign({ kind: "first", title: "First postseason hit", head: `${car.p.name}, in October`, text: `${g.label}. A ${(res.banner || "hit").toLowerCase()} with ${(g.crowd || 45000).toLocaleString("en-US")} on their feet.`, gold: true }, ctx)); }
@@ -629,6 +633,7 @@
     basePath(car, g, sc, o, line, walkoff);
     // say what kind of out or hit it was (its own dice, so the game itself plays out the same)
     const w = simWord(o, runs, rnd(`${g.key}|simWord|${g.i}`));
+    if (/^Sacrifice fly/.test(w)) line.ab = 0; // as in paLine: a sacrifice fly is not an at-bat
     const res = { kind: o, label: w, banner: walkoff ? "Walk-off " + w.toLowerCase() : w, runs, hit: ["1B", "2B", "3B", "HR"].includes(o), walkoff };
     g.pas.push({ started:sc.runners.map(Boolean), kind: o, label: w, banner: res.banner, runs, sim: true, line, inn: k, arm: k >= 7 ? 1 : 0, walkoff, ace: !!sc.ace });
     g.i++; if (walkoff) g.walkoff = true;
@@ -1646,7 +1651,7 @@
         if (!car.book.some((m) => m.id === "allstarMLB")) L.memory(car, "allstarMLB", { kind: "award", title: "Big league All-Star", head: `${car.p.name}, ${lg} All-Star`, text: "A locker between two players you had posters of. You tried to play it cool. You did not play it cool.", stats: `${f3(s.avg)} AVG · ${(se.byLevel.MLB || blank()).hr} HR`, gold: true });
       }
       // eight hitters get the call: the league's top home run hitters at the break (15 or more), or an All-Star with 18
-      const dHR = se.byLevel.MLB?.hr || 0, dStar = car.awards.some(a=>a.y===car.year&&/All-Star/.test(a.name));
+      const dHR = se.byLevel.MLB?.hr || 0, dStar = car.awards.some(a=>a.y===car.year&&/^(AL|NL) All-Star/.test(a.name));
       if((top("hrRank", 8) && dHR >= 15) || (dStar && dHR >= 18))
         car.pending.push({id:"summer",title:"Summer Derby invitation",text:((n)=>n===1?"Your first invitation. ":n===2?"Back again. ":`Invitation number ${n}. `)(car.derbyInv=(car.derbyInv||0)+1)+"Eight hitters. Three rounds. Five pitches per round, then equal extra chances. Your season stats stay separate.",choices:[["sim","Simulate tournament","Follow the bracket"],["play","Play Derby","Step in for each pitch"],["pass","Decline","Take the break"]]});
     }
@@ -1919,7 +1924,7 @@
       J.scene(car,"rafters","Number "+car.p.num+" goes up",loyal+" seasons with "+teamFor(car,"MLB").full+".","The last uniform is framed behind home plate.");
       L.memory(car,"rafters",{kind:"award",title:"Number retired",head:teamFor(car,"MLB").full,text:"Number "+car.p.num+" joins the rafters.",gold:true});
     }
-    if(loyal>=10&&h.inducted)J.scene(car,"statue","Outside the gates","A bronze figure stands in your "+car.p.stance+" stance.","The inscription reads "+car.p.name+" · "+car.mlb.h+" hits.");
+    if(loyal>=10&&h.inducted)J.scene(car,"statue","Outside the gates","A bronze figure stands in your "+car.p.stance+" stance.","The inscription reads "+car.p.name+" · "+car.mlb.h.toLocaleString("en-US")+" hits.");
     car.scenes.push({ id: "retire" }); L.voice(car, "retire"); if (car.debut) TALE.beat(car, "after", { rookie: affiliate(car.club, "R").full });
     DEEP.tell(car, "RETIREMENT", "retire", { significance: car.debut ? `Retires after ${car.svc || 0} big league seasons` : `Retires having reached ${LV[top].name}`, stats: car.debut ? { h: car.mlb.h, hr: car.mlb.hr, rbi: car.mlb.rbi } : { h: car.career.h, hr: car.career.hr, rbi: car.career.rbi }, data: { svc: car.svc || 0, titles: car.titles || 0, score: h.score } });
     if (h.inducted) DEEP.tell(car, "HALL_OF_FAME", "hof", { significance: "Elected to the Hall of Fame", data: { score: h.score, first: h.first, ballot: h.ballot } });
@@ -2047,6 +2052,11 @@
     if (car.plays && typeof car.plays !== "object") delete car.plays;
     if (car.game && car.game.play && !Y.PLAYS[car.game.play.k]) delete car.game.play;
     if (car.cross && (!car.cross.done || typeof car.cross.done !== "object" || !Array.isArray(car.cross.due))) delete car.cross; // a damaged crossroads record starts over
+    // a minor league club that moved or was renamed since this season was saved: one name everywhere
+    if (car.club && AFF_I[car.level] != null && car.league && Array.isArray(car.league.teams) && car.league.level === car.level) {
+      for (const t of car.league.teams) if (t && AFF[t.club]) { const a = affiliate(t.club, car.level); if (t.id === a.id) { t.name = a.full; t.short = a.name; } }
+      const a = affiliate(car.club, car.level); if (car.season?.team) car.season.team = a.full;
+    }
     L.cleanFeed(car);
     if (car.p && car.p.throws === "L" && ["C", "2B", "SS", "3B"].includes(car.p.pos)) car.p.pos = car.p.pos === "SS" || car.p.pos === "2B" ? "CF" : "1B"; // an older save could pair a left arm with a right-handed-only spot
     for (const k of Object.keys(d)) if (car[k] == null) car[k] = d[k];
@@ -2135,7 +2145,7 @@
   }
 
   const api = { tidy, review, strIn, DEEP, ARC, TALE, TIES, DEAL, J, X, Y, VERSION, READS, LEVELS, LV, AFF, CLUBS, COLLEGES, COL, PRESTIGE, POS, POS_NAME, POS_WHO, RATINGS, STYLES, TRAIN, SHOWCASE, PAS, SEASON_FEAT, MLB_FEAT, READY, OBJ, SALARY,
-    newCareer, migrate, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, armKey, recordPA, simPA, finishGame,
+    newCareer, migrate, tagOf, setCrew, buy, trophy, award, rankScore, nameAt, clubAt, overall, ovr, slash, f3, blank, add, affiliate, teamFor, startGame, preview, spotlight, lineup, manager, FARM_PARK, parkFor, moment, rules, armKey, recordPA, simPA, finishGame,
     train, resolve, next, endShowcase, endSeason, endRegular, postEnd, newYear, winterStart, canRetire, mustRetire, topLevel, tally, filmEnd, levelTotal, retire, drafted, projection, scoutingReport, roundWord, money, weakness,
     startDebut, finishDebut, combineOf, relAnswer, release, draftClubs, draftReveal, exportCode, importCode, summary, simGames, parentLeague, maxed, clubWinter, rates, scoreAt, ord, news, nextLevel, readiness, leadersFor, tradeTo, answerOffer, autopilot, atmos, helpers, salary, clubName };
   DEEP.bind(api, L, W); L.bind(api); J.bind(api,L,S,ST,PIT); Y.bind({ rnd, helpers, award, slash, blank, f3, LV, POS_NAME, PAS });

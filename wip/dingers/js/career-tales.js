@@ -183,7 +183,7 @@
   /* ---------- using them ---------- */
   const words = (c, x) => A.words(c, x);
   // the standalone tales join the pool the other two books use
-  for (const e of TALES) e.pool = { id: e.id, once: !e.max, max: e.max, cd: e.cd, book3: true, when: e.when, make: (c) => ({ title: A.fill(e.title, words(c)), text: A.fill(e.text, words(c)), choices: A.afford(c, e.picks).map((p) => [p[0], A.fill(p[1], words(c)), A.fill(p[2], words(c))]) }), pick: (k, H, c) => { const p = e.picks.find((q) => q[0] === k); if (!p) return; A.run(p[3], H); H.news(A.fill(p[4], words(c)), "story"); } };
+  for (const e of TALES) e.pool = { id: e.id, once: !e.max, max: e.max, cd: e.cd, book3: true, when: e.when, make: (c) => ({ title: A.fill(e.title, words(c)), text: A.fill(e.text, words(c)), choices: A.afford(c, e.picks).map((p) => [p[0], A.fill(p[1], words(c)), A.note(c, p, words(c))]) }), pick: (k, H, c) => { const p = e.picks.find((q) => q[0] === k); if (!p) return; A.run(p[3], H); H.news(A.fill(p[4], words(c)), "story"); } };
   if (ST && !ST.EVENTS.some((e) => e.id === TALES[0].id)) ST.EVENTS.push(...TALES.map((e) => e.pool));
 
   // put one of a moment's pages on the table. x: extra words. Returns it, or null
@@ -195,7 +195,7 @@
     const dealt = all.filter((e) => mine(c, e.id, 58)), pool = dealt.length || (BEATS[kind] || []).some((e) => seen[e.id]) ? dealt : all; if (!pool.length) return null; // everyone gets at least one
     const e = r1(c, pool, kind + c.year + (o && o.k || "")); seen[e.id] = c.year; const w = words(c, x);
     let picks = A.afford(c, e.picks); if (o && o.only) picks = picks.filter((p) => o.only.includes(p[0]));
-    const ev = { id: e.id, deep: "beat", kind, title: A.fill(e.title, w), text: A.fill(e.text, w), choices: picks.map((p) => [p[0], A.fill(p[1], w), A.fill(p[2], w)]), x: x || undefined }; c.pending.push(ev); return ev;
+    const ev = { id: e.id, deep: "beat", kind, title: A.fill(e.title, w), text: A.fill(e.text, w), choices: picks.map((p) => [p[0], A.fill(p[1], w), A.note(c, p, w)]), x: x || undefined }; c.pending.push(ev); return ev;
   }
   function resolveBeat(c, ev, k, H) { const e = (BEATS[ev.kind] || []).find((q) => q.id === ev.id), p = e && e.picks.find((q) => q[0] === k); if (!p) return null; if (e.pay && e.pay[k] === "gift") H.cash(-Math.min(30000, Math.round(c.cash * 0.25 / 100) * 100), "For your parents"); A.run(p[3], H); if (p[5] === "nest") c.nest = { y: c.year, pay: 14000 }; H.news(A.fill(p[4], words(c, ev.x)), "story"); return p; }
 
@@ -204,7 +204,7 @@
     const seen = c.chaps || (c.chaps = {}), ok = CHAPTERS.filter((e) => { try { return !seen[e.id] && e.when(c, x); } catch (err) { return false; } }); if (!ok.length) return null;
     const { K: _k, ...keep } = x; // the save keeps the words, not the tools
     const rare = ok.filter((e) => ["c-rookie", "c-mvp", "c-champs", "c-walk", "c-bigdeal", "c-number", "c-lastclass", "c-newtown"].includes(e.id)), dealt = ok.filter((e) => mine(c, e.id, 60)), e = r1(c, rare.length ? rare : dealt, "chapter" + c.year); if (!e) return null; seen[e.id] = c.year; const w = words(c, x);
-    c.pending.push({ id: e.id, deep: "chapter", x: keep, title: A.fill(e.title, w), text: A.fill(e.text, w), choices: A.afford(c, e.picks).map((p) => { const g = p[5](c, x.K); return [p[0], A.fill(p[1], w), `${A.fill(p[2], w)}. Season goal: ${g.t[0].toLowerCase()}${g.t.slice(1)}`]; }) }); return e;
+    c.pending.push({ id: e.id, deep: "chapter", x: keep, title: A.fill(e.title, w), text: A.fill(e.text, w), choices: A.afford(c, e.picks).map((p) => { const g = p[5](c, x.K); return [p[0], A.fill(p[1], w), `${A.note(c, p, w)}. Season goal: ${g.t[0].toLowerCase()}${g.t.slice(1)}`]; }) }); return e;
   }
   function resolveChapter(c, ev, k, H, K) { const e = CHAPTERS.find((q) => q.id === ev.id), p = e && e.picks.find((q) => q[0] === k); if (!p) return null; const g = p[5](c, K); A.run(p[3], H); H.news(A.fill(p[4], words(c, ev.x)), "story"); return Object.assign({ from: e.id }, g); }
   const count = () => ({ tales: TALES.length, beats: Object.values(BEATS).reduce((a, b) => a + b.length, 0), chapters: CHAPTERS.length, arcs: A.ARCS.length, scenes: A.ARCS.reduce((a, b) => a + Object.keys(b.nodes).length, 0) });

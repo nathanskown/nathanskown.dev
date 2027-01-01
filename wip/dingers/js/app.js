@@ -83,7 +83,7 @@
   }
   const GEAR_NAME = { bat: "Bats", helmet: "Helmets", gloves: "Batting gloves", cleats: "Cleats" };
   function gearPick(k) { return GEAR[k].find((g) => g.id === store.gear[k] && gearOpen(g)) || GEAR[k][0]; }
-  function gear3D() { if (look && look.gear) { const g = (k) => GEAR[k].find((x) => x.id === look.gear[k]) || GEAR[k][0], b = g("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: g("helmet").id, gloves: g("gloves").rgb || null, cleats: g("cleats").rgb }; } const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
+  function gear3D() { const worn = look && look.gear && look.gear.wear, wear = worn ? { sleeve: !!worn.sleeve, guard: !!worn.guard, stickers: worn.stickers ? look.gear.num : null, socks: worn.socks === "high" } : null; if (look && look.gear) { const g = (k) => GEAR[k].find((x) => x.id === look.gear[k]) || GEAR[k][0], b = g("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: g("helmet").id, gloves: g("gloves").rgb || null, cleats: g("cleats").rgb, wear }; } const b = gearPick("bat"); return { bat: b.rgb, batSpec: b.spec, helmet: gearPick("helmet").id, gloves: gearPick("gloves").rgb || null, cleats: gearPick("cleats").rgb }; }
   function gear2D() { return { bat: gearPick("bat").color, helmet: myTeam().a, cleats: gearPick("cleats").color, gloves: gearPick("gloves").color || myTeam().b }; }
 
   /* ---------- teams and colours ---------- */
@@ -156,14 +156,16 @@
     stage.shot(scr === "home" ? "home" : scr === "club" || scr === "career" ? "locker" : scr === "day" ? "celebrate" : cur?.top ? "pitch" : "plate");
     displaySettings(); say("Graphics restored.");
   });
+  // your nine in Three Innings each have a number of their own. Yours stays on the pitcher
+  const batNum = (i) => { const n = [4, 12, 23, 35, 9, 44, 18, 7, 51][i]; return n === Number(jerseyNum()) ? 60 + i : n; };
   let oppTeam = null, castKey = "", liveWas = null;
   let homeField = null; // the flat home-screen park, made the first time it's needed
   function cast(ab, seed) {
     oppTeam = look ? look.opp : TM.opponent(myTeam().id, seed || today());
     document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
     if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; field.homeAB = ab || field.homeAB; } return; }
-    const preview = seed === "clubhouse", top = !!(ab && ab.top), key = [preview, myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top].join("|");
-    if (key !== castKey) { castKey = key; stage.setCast({ preview, top, team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum() }); if (stage.ab) stage.setAB(stage.ab); }
+    const preview = seed === "clubhouse", top = !!(ab && ab.top), hitter = !preview && !top && !look && ab && ab.bi != null && game && isInn() ? { name: namesOf(ab).who.split(" ").pop().toUpperCase(), number: batNum(ab.bi % 9) } : null, key = [hitter ? hitter.number : "", preview, myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top].join("|");
+    if (key !== castKey) { castKey = key; stage.setCast({ preview, top, team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum(), hitter }); if (stage.ab) stage.setAB(stage.ab); }
     if (ab) stage.setAB(ab);
     stage.ribbon(`${teamName(myTeam()).toUpperCase()}   ·   DINGERS   ·   ${jerseyName() ? jerseyName() + " " : "NUMBER "}${jerseyNum()}   ·   READ IT. TIME IT. WALK IT OFF.`);
   }
@@ -240,6 +242,7 @@
 
   // hold: between pitches of one at-bat the controls stay where they are
   function setPhase(p, hold) { phase = p; if (p === "windup" || p === "result") SND.hush(p === "windup" ? 1.1 : 0.5); // the music goes down as the pitcher starts
+    if (leaving && !midPitch(p)) setTimeout(() => { if (leaving) goHome(); }, 0); // you asked to leave during the pitch
     if (p !== "after") app.dataset.watch = ""; app.dataset.phase = p; app.dataset.hold = hold ? "1" : ""; }
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   // Career's Summer Derby: only homers count. Its game state carries a stand-in score (0-99) that must never be shown or said
@@ -396,7 +399,7 @@
     if (stage) stage.board({ msg: "DINGERS", no: "CLUBHOUSE" });
     $("dots").innerHTML = "";
     $("ptsNum").textContent = "0";
-    $("innBtn").querySelector("small").textContent = innRec().w + innRec().l ? innRec().w + " wins · " + innRec().l + " losses" : "Pitch and hit";
+    $("innBtn").querySelector("small").textContent = innRec().w + innRec().l ? innRec().w + (innRec().w === 1 ? " win · " : " wins · ") + innRec().l + (innRec().l === 1 ? " loss" : " losses") : "Pitch and hit";
     $("derbyBtn").querySelector("small").textContent = store.derby?.best ? "Best · " + store.derby.best + " pts" : "Ten outs to go deep";
   }
   const sumPts = (log) => log.reduce((a, e) => a + e.pts, 0);
@@ -681,7 +684,7 @@
   }
   function startInnings(park,rematch) {
     sync(); if (heldLine("innings") && !confirm("Replace your unfinished Three Innings game? Cancel to keep it.")) return;
-    if (!store.team) return openClub("uni", () => startInnings(park));
+    if (!store.team) return openClub("uni", () => startInnings(park, rematch));
     const pin = park || new URLSearchParams(location.search).get("park"), pk = S.parks.byId[pin] ? pin : nextStop();
     const seed = `innings-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
     let key=seed+"@"+pk;
@@ -813,6 +816,8 @@
 
   /* ---------- the Home Run Derby ---------- */
   const derbyBest = () => store.derby || { best: 0, far: 0 };
+  // the same hours the leaderboard keeps (isOpen in worker/dingers.js)
+  const derbyOpen = (d) => !!d && (d === today() || (d >= new Date(Date.now() - 13 * 36e5).toISOString().slice(0, 10) && d <= new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10)));
   const derbyDate = (key) => { const m = /^derby-(\d{4}-\d{2}-\d{2})@/.exec(key || ""); return m ? m[1] : null; }; // only the daily derby has a date in its key
   const parkOf = (key) => S.parks.byId[key.split("@")[1]];
   const usedRookie = () => !!game.rookie || game.log.some((e) => e.inp && e.inp.rookie);
@@ -911,7 +916,10 @@
     // Points through each out in the best round at this park.
     const pace = Array.from(game.pace||[]);
     store.derbyParks = Object.assign({}, store.derbyParks, { [pk]: { best: Math.max(at.best, gs.score), pace: game.recPark ? (pace.length===PIT.derby.OUTS && pace.every(Number.isFinite) ? pace : null) : at.pace, far: Math.max(at.far, gs.far), marker: gs.far > at.far ? game.drives?.find(d => d.hr && d.feet === gs.far) : at.marker } });
-    if (date === today()) { const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); game.fullTape = tapeNow(); }
+    if (derbyOpen(date)) {
+      const d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : { key: date, best: 0 }; game.recDay = gs.score > d.best; game.fullTape = tapeNow();
+      if (date === today() || !store.derbyDay || store.derbyDay.key <= date) store.derbyDay = Object.assign({}, d, { best: Math.max(d.best, gs.score) }); // never over a newer day's
+    }
     store.derby = { best: Math.max(was.best, gs.score), far: Math.max(was.far, gs.far) };
     try { // the Derby's own book. A round that was put down has its swings worked out again from its tape
       const whole = game.log.filter((e) => e.inp.action === "swing").length >= gs.hr + gs.outs ? game : Object.assign({}, game, { log: SB.derbyLog(game.key, tapeNow()).log });
@@ -928,8 +936,8 @@
     for(const {ab,res} of game.log){
       if(!ab.top || !ab.pitch) continue;
       if(!trips.length || trips.at(-1).done) trips.push({inn:ab.inning,seq:[]});
-      const trip=trips.at(-1), p=ab.pitch;
-      trip.seq.push(p.t+" "+Math.round(p.mph)+" · "+(p.z>.67?"high":p.z<.33?"low":"middle")+" "+(p.x<-.35?"left":p.x>.35?"right":"center"));
+      const trip=trips.at(-1), p=ab.pitch, across=p.x*(ab.bh==="L"?-1:1); // pitch.x is measured from the batter: negative is inside
+      trip.seq.push(p.t+" "+Math.round(p.mph)+" · "+(p.z>.67?"high":p.z<.33?"low":"middle")+" "+(across<-.35?"left":across>.35?"right":"center"));
       trip.done=res.paEnd; trip.label=res.label;
     }
     return `<details id="inningsBox"><summary>Full box score</summary>
@@ -1181,11 +1189,11 @@
   const POST_ERR = { bad_round:"The saved swings could not be verified. Play a fresh round.", board_unavailable:"Leaderboard offline. Your local record is saved.", too_big:"That round is too long to post.", bad_name: "Use 2 to 16 letters or numbers.", name_not_allowed: "Please pick another name.", name_taken: "Someone else has that name. Try another.", too_many: "That's a lot of posts for one day. Try again tomorrow.", day_over: "That derby has closed. Play today's to post." };
   // post a finished daily round. The leaderboard replays your swings and works the score out itself
   function renderPost(r) {
-    const gs = game.gs, date = derbyDate(game.key) === today() ? today() : null, rookie = usedRookie(), can = !!date && gs.score > 0 && !rookie && !game.posted;
-    $("lbPost").hidden = !can; $("lbDone").hidden = !r && !(date && gs.score > 0 && rookie);
+    const gs = game.gs, day = derbyDate(game.key), date = derbyOpen(day) ? day : null, rookie = usedRookie(), can = !!date && gs.score > 0 && !rookie && !game.posted;
+    $("lbPost").hidden = !can; $("lbDone").hidden = !r && !(date && !game.posted && (rookie || !gs.score));
     if (can && !$("lbName").value) $("lbName").value = store.lbName || "";
-    if (r) $("lbDone").innerHTML = `<p><b>${r.rank ? `You're ${ordinal(r.rank)} today` : "Posted"}</b>${r.count ? ` of ${r.count}${r.rank && r.count>=10 ? " · Top "+Math.ceil(100*r.rank/r.count)+"%" : ""}` : ""}.${r.kept ? ` Your ${r.best} from earlier still stands.` : ""}</p><ol class="dg-lb">${boardRows(r.top || [])}</ol>`;
-    else if (!$("lbDone").hidden) $("lbDone").innerHTML = "<p>Rounds with Rookie timing on don't go on the leaderboard.</p>";
+    if (r) $("lbDone").innerHTML = `<p><b>${r.rank ? `You're ${ordinal(r.rank)} ${date === today() ? "today" : "for that day"}` : "Posted"}</b>${r.count ? ` of ${r.count}${r.rank && r.count>=10 ? " · Top "+Math.ceil(100*r.rank/r.count)+"%" : ""}` : ""}.${r.kept ? ` Your ${r.best} from earlier still stands.` : ""}</p><ol class="dg-lb">${boardRows(r.top || [])}</ol>`;
+    else if (!$("lbDone").hidden) $("lbDone").innerHTML = rookie ? "<p>Rounds with Rookie timing on don't go on the leaderboard.</p>" : "<p>A round needs at least one point to go on the leaderboard.</p>";
   }
   async function postScore(e) {
     e.preventDefault();
@@ -1197,7 +1205,7 @@
     b.disabled = false; if (game !== g || app.dataset.screen !== "day") return;
     if (!r.ok) { $("shareMsg").textContent = POST_ERR[r.error] || "Couldn't post it. Check your connection and try again."; return; }
     store.lbName = r.name || name; recordRank(derbyDate(g.key),r); save(); g.posted = true; $("shareMsg").textContent = ""; renderPost(r); SND.play("click");
-    say(r.rank ? `Posted. You're ${ordinal(r.rank)} today.` : "Posted.");
+    say(r.rank ? `Posted. You're ${ordinal(r.rank)} ${derbyDate(g.key) === today() ? "today" : "for that day"}.` : "Posted.");
   }
   async function shareInnings() {
     const text = BOOTH.inningsCard(report(), myTeam(), oppNow()).caption;
@@ -1564,7 +1572,7 @@
       }
     } else if (derby) {
       if (r.kind === "HR") { call = presentation.roundCall(r.dist,ab.gold,game.gs.run,Math.max(derbyBest().far||0,cur.previousFar||0)); game.idle = 0;
-        if(r.dist>=450){call=(r.dist>=500?"500-foot club":"Upper deck")+(ab.gold?" · +2":"");sub=r.dist+" ft · "+r.ev+" mph";}
+        if(r.dist>=450){if(ab.gold) call=(r.dist>=500?"500-foot club":"Upper deck")+" · +2";else if(r.dist>=500 && !/best|straight/.test(call)) call="500-foot club";sub=r.dist+" ft · "+r.ev+" mph";}
       }
       else if (r.kind === "B") { call = "Let it go"; sub = "No out"; if (++game.idle >= 3) { game.auto = false; game.idle = 0; } }
       else { game.idle = 0; color = "#9aa6c4"; if (r.kind === "OUT") call = r.label; if (!r.dist) sub = r.timingWord; }
@@ -2258,7 +2266,7 @@
     if (r.kind === "HR") return `<b>Crushed.</b> ${r.dist} ft at ${Math.round(r.ev)} mph off a ${P.name.toLowerCase()} ${where(last.ab.pitch)}.`;
     if (looked) return `<b>Tip:</b> with two strikes, protect the plate. That ${S.PITCHES[looked.ab.pitch.t].name.toLowerCase()} was ${where(looked.ab.pitch)}, a strike. A Contact swing fouls off more of those.`;
     if (chased) return `<b>Tip:</b> the ${S.PITCHES[chased.ab.pitch.t].name.toLowerCase()} you swung at was ${where(chased.ab.pitch)}: a ball if you let it go. Watch where the trail starts.`;
-    if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t, last.ab))) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "Fastballs get on you fast: start the swing a touch sooner."}`;
+    if (i.action === "swing" && Math.abs(i.dt) > S.perfectWin(i.touch, S.winFactor(i, last.ab.pitch.t, last.ab))) return `<b>Tip:</b> you were ${Math.abs(i.dt)} ms ${i.dt < 0 ? "early" : "late"} on the ${P.name.toLowerCase()}. ${P.fam === "fb" ? (i.dt < 0 ? "You saw it well and started too soon: let it get a little deeper." : "Fastballs get on you fast: start the swing a touch sooner.") : (i.dt < 0 ? "Off-speed pitches arrive later than they look: wait on them." : "You waited on it, then a beat too long: once you read the spin, go.")}`;
     if (i.action === "swing" && r.la != null && r.la < 8) return `<b>Tip:</b> that was on the ground (${Math.round(r.la)}°). Tap about a fingertip under the ball to lift it.`;
     if (i.action === "swing" && r.la != null && r.la > 42) return `<b>Tip:</b> under it. Tap closer to the ball (or a touch above it) for a line drive.`;
     return `It was ${Math.floor(last.ab.pitch.mph / 10) === 8 ? "an" : "a"} <b>${last.ab.pitch.mph} mph ${P.name.toLowerCase()}</b>, ${where(last.ab.pitch)}.`;
@@ -2397,23 +2405,23 @@
     // older saves didn't keep the jam's name, but each day's jam list is kept (see JAM_ERAS in sim.js), so redraw it
     return { title: sc.title, short: sc.short || sc.title };
   }
-  // the ladder: 50 big-leaguers to compare the day's score with, just for fun. Each rung is about 2% of days for an
+  // the ladder: 50 made-up hitters (nobody real) to compare the day's score with, just for fun. Each rung is about 2% of days for an
   // average player (simulated), so #1 is roughly a top-2% day and the bottom half is mostly nights the closer won
   const PRO = [
-    [613, "Shohei Ohtani"], [569, "Aaron Judge"], [555, "Juan Soto"], [539, "Bobby Witt Jr."], [525, "José Ramírez"],
-    [512, "Mookie Betts"], [496, "Freddie Freeman"], [485, "Gunnar Henderson"], [462, "Kyle Tucker"], [449, "Fernando Tatis Jr."],
-    [442, "Julio Rodríguez"], [427, "Yordan Alvarez"], [418, "Corey Seager"], [413, "Francisco Lindor"], [407, "Vladimir Guerrero Jr."],
-    [403, "Bryce Harper"], [384, "Rafael Devers"], [371, "Ronald Acuña Jr."], [341, "Elly De La Cruz"], [299, "Corbin Carroll"],
-    [282, "Jackson Merrill"], [263, "Cal Raleigh"], [251, "Pete Alonso"], [240, "Kyle Schwarber"], [224, "Manny Machado"],
-    [198, "Adley Rutschman"], [127, "Trea Turner"], [101, "Matt Olson"], [72, "Austin Riley"], [59, "Jazz Chisholm Jr."],
-    [48, "Wyatt Langford"], [42, "James Wood"], [38, "Riley Greene"], [35, "Marcus Semien"], [32, "Ozzie Albies"],
-    [30, "William Contreras"], [27, "Bo Bichette"], [25, "Christian Yelich"], [23, "Mike Trout"], [22, "Paul Goldschmidt"],
-    [21, "Jose Altuve"], [19, "Dansby Swanson"], [18, "Andrés Giménez"], [16, "Ketel Marte"], [14, "Seiya Suzuki"],
-    [12, "Willy Adames"], [10, "CJ Abrams"], [6, "Steven Kwan"], [3, "Nico Hoerner"], [0, "Luis Arraez"]];
+    [613, "Dutch Okonedo"], [569, "Lalo Brightwater"], [555, "Sonny Vandermolen"], [539, "Ignatius Poole"], [525, "Teo Marchetti-Banks"],
+    [512, "Boone Castleberry"], [496, "Rafi Oyelaran"], [485, "Hollis Quackenbush"], [462, "Desmond Farthing"], [449, "Chuy Altamirano-Webb"],
+    [442, "Wendell Stroud"], [427, "Kaz Fujimori-Hale"], [418, "Abel Trudgeon"], [413, "Cyrus Loveless"], [407, "Nico Pennywhistle"],
+    [403, "Otis Barrowclough"], [384, "Ramiro Southgate"], [371, "Jubal Finch"], [341, "Emeka Lindstrom"], [299, "Tuck Abernethy-Cole"],
+    [282, "Silas Merriweather"], [263, "Paco Winterbourne"], [251, "Lonnie Drinkwater"], [240, "Augustin Peltier"], [224, "Birch Halloway"],
+    [198, "Denny Ostrowick"], [127, "Ezra Kilpatrick-Lowe"], [101, "Moe Tarkington"], [72, "Cal Sandoval-Reed"], [59, "Felix Umberland"],
+    [48, "Hank Zielonka"], [42, "Ivo Cranmore"], [38, "Jarrett Delacroix-Nunn"], [35, "Kip Ravensworth"], [32, "Leroy Butterfield-Diaz"],
+    [30, "Manny Thistlewood"], [27, "Ned Sakamoto-Price"], [25, "Orrin Gallowglass"], [23, "Pete Varnadoe-Ruiz"], [22, "Quincy Ashdown"],
+    [21, "Rollie Espinoza-Kent"], [19, "Stu Hackenberry"], [18, "Tavo Lindenhurst"], [16, "Ulysses Brandt-Mora"], [14, "Vern Copperfield"],
+    [12, "Wes Tillinghast"], [10, "Xavi Rutherglen"], [6, "Yancey Dowd"], [3, "Zeke Plunkett"], [0, "Gus Littlejohn-Bass"]];
   const PRO_WHY = (rank) => rank <= 5 ? "an MVP-type night" : rank <= 15 ? "an All-Star night" : rank <= 25 ? "a big night when it counted"
     : rank <= 35 ? "solid, grown-up at-bats" : rank <= 45 ? "you battled; it didn't fall your way" : "even the best have nights like this";
   const proRank = (pts) => PRO.findIndex(([min]) => pts >= min) + 1;
-  function proLike(pts) { const k = proRank(pts); return `MLB comparison: #${k} of ${PRO.length}, ${PRO[k - 1][1].replace(/\.$/, "")}. ${PRO_WHY(k)[0].toUpperCase() + PRO_WHY(k).slice(1)}.`; }
+  function proLike(pts) { const k = proRank(pts); return `On the Dingers ladder: #${k} of ${PRO.length}, level with ${PRO[k - 1][1].replace(/\.$/, "")}. ${PRO_WHY(k)[0].toUpperCase() + PRO_WHY(k).slice(1)}.`; }
   // the whole ladder, your rung marked, with the score each one takes
   function proLadder(pts) {
     const k = proRank(pts);
@@ -2846,7 +2854,11 @@
   });
 
   /* ---------- live region ---------- */
-  function say(t) { const el = $("live"); el.textContent = ""; setTimeout(() => (el.textContent = t), 30); }
+  let sayT = 0; const sayQ = [];
+  function say(t) { // messages that come together are read together, instead of the last one wiping out the others
+    if (!t) return; if (!sayQ.includes(t)) sayQ.push(t); if (sayT) return;
+    $("live").textContent = ""; sayT = setTimeout(() => { sayT = 0; $("live").textContent = sayQ.splice(0).join(" "); }, 60);
+  }
 
   /* ---------- wiring ---------- */
   $("tutBtn").addEventListener("click", () => { $("howDlg").close(); startTutorial(); });
@@ -2968,10 +2980,14 @@
   // mouse clicks shouldn't leave focus on a button (Space would press it again instead of pitching)
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button"); if (b && e.detail > 0 && b.id !== "field" && !b.closest(".dg-house")) b.blur(); });
 
+  let leaving = false, noteT = 0;
+  const midPitch = (p) => p === "windup" || p === "flight" || p === "after";
   function goHome() {
     window.NSKNClips?.stop();
-    if (!isDerby() && (phase === "windup" || phase === "flight" || phase === "after")) return; // finish the pitch first (the derby's pitches never stop coming)
-    if (paused) return;
+    const note = (t) => { $("homeNote").textContent = t; $("homeNote").hidden = false; say(t); };
+    if (paused) { clearTimeout(noteT); noteT = setTimeout(() => { if (!leaving) $("homeNote").hidden = true; }, 3000); return note("Resume first, then tap Dingers to go home"); }
+    if (!isDerby() && midPitch(phase)) { leaving = true; return note("Going home after this pitch"); } // finish the pitch first (the derby's pitches never stop coming)
+    leaving = false; $("homeNote").hidden = true;
     cancelAnimationFrame(filmT); clearTimeout(autoT);
     if (app.dataset.screen !== "home") hold();
     look = null; castKey = "";

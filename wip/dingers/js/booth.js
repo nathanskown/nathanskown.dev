@@ -30,12 +30,12 @@
     xbh: ["{who} finds the gap.", "Extra bases for {who}.", "{who} drives it and keeps running."],
     rbi: ["{who} brings {n} in.", "{who} cashes it in.", "That'll score {n}."],
     lead: ["And {us} go in front, {score}.", "There's the lead. {score}.", "{us} take over, {score}."], leadThem: ["{them} go ahead, {score}.", "That flips it. {score}, {them}."], tie: ["Tied up, {score}.", "All square again, {score}."],
-    k: ["{arm} sits {who} down.", "{who} chases, and that's strike three.", "Strikeout. {arm} liked that one."], kBig: ["Runners on, and {arm} gets the strikeout.", "{arm} needed that one, and got it."],
-    kUs: ["{arm} wins that one.", "Strike three. Shake it off.", "{who} goes down swinging hard."], dp: ["Two for the price of one.", "Double play. The inning looks different now."], dpUs: ["Double play. That stings.", "Rally on hold: they turn two."],
+    k: ["{arm} sits {who} down.", "{who} chases, and that's strike three.", "Strikeout. {arm} liked that one."], kLook: ["{arm} freezes {who}.", "{who} watches strike three go by.", "Caught looking. {arm} painted that one."], kBig: ["Runners on, and {arm} gets the strikeout.", "{arm} needed that one, and got it."],
+    kUs: ["{arm} wins that one.", "Strike three. Shake it off.", "{who} goes down swinging hard."], kUsLook: ["{arm} wins that one.", "Strike three, called. Shake it off.", "{who} thought it was outside. It wasn't."], dp: ["Two for the price of one.", "Double play. The inning looks different now."], dpUs: ["Double play. That stings.", "Rally on hold: they turn two."],
     walkoff: ["{who} ends it! {us} win, {score}.", "Ballgame. {who} sends everybody home happy.", "That's a walk-off. {who} won't get out of that dogpile soon."],
     win: ["{us} win it, {score}.", "Final: {score}. That goes in the win column.", "{us} take this one, {score}."], loss: ["{them} get this one, {score}.", "Final: {score}. {them} go home happy.", "Not tonight. {score}."],
     d3: ["Three straight.", "Three in a row, and the crowd is leaning in."], d5: ["Five straight. This is getting silly.", "That's five in a row."], d8: ["{n} straight. Nobody is getting hot dogs.", "{n} in a row. Somebody check that bat."],
-    dGold: ["Gold ball, gone. That's two.", "Two points for the gold one."], dLast: ["One out left. Make it loud.", "Down to the last out."], dFar: ["{dist} feet. Longest of the round.", "New longest tonight: {dist} feet."], dPr: ["{dist} feet. You've never hit one farther.", "Farthest ball you've ever hit in here: {dist}."],
+    dGold: ["Gold ball, gone. That's two.", "Two points for the gold one."], dLast: ["One out left. Make it loud.", "Down to the last out."], dFar: ["{dist} feet. Longest of the round.", "New longest tonight: {dist} feet."], dPr: ["{dist} feet. You've never hit one farther.", "Farthest ball you've ever hit: {dist}."],
     dBest: ["New best: {n}.", "That's a personal best, {n}."],
     cHr: ["{who} turns on it. {dist} feet.", "{who} knew it off the bat. {dist} feet.", "Number {n} on the year for {who}."], cFirst: ["Save that ball. {what} for {who}.", "{who} will remember this one: {what}."], cBig: ["{what} for {who}. The whole park stood up.", "They're holding up signs: {what}."],
     cRival: ["{who} and {arm}, one more time.", "These two know each other well by now.", "{arm} against {who}. {h2h}."], cClutch: ["Late, close, and it's {who}.", "The game found {who}."],
@@ -76,7 +76,7 @@
     if (hit && res.runs) return line("rbi", d, seed, used);
     if (res.kind === "2B" || res.kind === "3B") return line("xbh", d, seed, used);
     if (res.kind === "DP") return line(c.mine ? "dpUs" : "dp", d, seed, used);
-    if (res.kind === "K" || res.kind === "KL") return line(c.mine ? "kUs" : (ab.runners || []).some(Boolean) ? "kBig" : "k", d, seed, used);
+    if (res.kind === "K" || res.kind === "KL") { const look = res.kind === "KL"; return line(c.mine ? (look ? "kUsLook" : "kUs") : (ab.runners || []).some(Boolean) ? "kBig" : look ? "kLook" : "k", d, seed, used); }
     return "";
   }
   /* ---------- the Derby ---------- */

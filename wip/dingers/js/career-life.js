@@ -210,7 +210,7 @@
     { id: "ofer2", by: "lou", kind: "fun", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `${nm(c)} Takes ${g.line.k} Trips Back to the Dugout; Bat Reportedly "Fine, Just Tired"` },
     { id: "ofer3", by: "sunny", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `Tomorrow's Another Game, Says ${nm(c)} After an 0-for-${g.line.ab} Night` },
     { id: "ofer", by: "marv", kind: "", when: (c, g) => g.line.h === 0 && g.line.k >= 2, t: (c, g) => `0-for-${g.line.ab}, ${g.line.k} Strikeouts. ${nm(c)}'s Swing Has Questions, and I Have More` },
-    { id: "kfun", by: "lou", kind: "fun", when: (c, g) => g.line.k >= 3 && last2(c).hr >= 1 && c.season.games.length >= 2, t: () => `Three Strikeouts One Night, a Bomb the Next. Baseball Makes Absolutely No Sense.` },
+    { id: "kfun", by: "lou", kind: "fun", when: (c, g) => g.line.hr >= 1 && c.season.games.length >= 2 && c.season.games.slice(-2)[0].k >= 3, t: () => `Three Strikeouts One Night, a Bomb the Next. Baseball Makes Absolutely No Sense.` },
     { id: "walks", by: "priya", kind: "", when: (c, g) => g.line.bb >= 2, t: (c, g) => `${nm(c)} Draws ${g.line.bb} Walks. Pitchers Are Starting to Notice.` },
     { id: "quiet2", by: "priya", kind: "", when: (c, g) => g.line.h === 0 && g.line.k < 2, t: (c, g) => `${tn(c).replace(/^the /, "The ")} ${g.won ? "Win" : "Lose"} ${Math.max(g.us, g.them)}-${Math.min(g.us, g.them)}; ${nm(c)} Held Hitless` },
     { id: "quiet", by: "marv", kind: "", when: (c, g) => g.line.h === 0 && g.line.k < 2, t: (c, g) => `Quiet Night for ${nm(c)} as ${tn(c)} ${g.won ? "Win Anyway" : "Drop One to " + g.opp}` },
@@ -529,7 +529,7 @@
       const msg = car.feed.find(x=>x.n===car.n && x.kind==="fan" && !x.act);
       if (msg) msg.act = [["like","Like","Send a heart"],["thank","Say thanks","Acknowledge the fans"]];
     }
-    if (g.slumpTalk) post(car, { who: h("troll"), kind: "troll", t: `${nm(car)} is 0 for the month. Somebody check if the bat has a hole in it.`, likes: 70, act: [["ignore", "Ignore criticism", "Head down, work"], ["defend", "Defend a teammate instead", "Change the subject: a teammate's been great"]] });
+    if (g.slumpTalk) post(car, { who: h("troll"), kind: "troll", t: `${nm(car)} is 0 for the last 10. Somebody check if the bat has a hole in it.`, likes: 70, act: [["ignore", "Ignore criticism", "Head down, work"], ["defend", "Defend a teammate instead", "Change the subject: a teammate's been great"]] });
   }
   function feedAct(car, id, k, H) {
     const p = (car.feed || []).find((x) => x.id === id); if (!p || p.done || !p.act?.some(option=>option[0]===k)) return false;
@@ -644,11 +644,11 @@
     { id: "eq-chrome", cat: "equip", name: "Chrome helmet", cost: 8000, kind: "once", lv: 2, slot: "helmet", v: "chrome", note: "You can see your reflection. So can the pitcher" },
     { id: "eq-goldgl", cat: "equip", name: "Gold batting gloves", cost: 6000, kind: "once", lv: 2, slot: "gloves", v: "gold", note: "Bold. Very bold" },
     { id: "eq-volt", cat: "equip", name: "Volt cleats", cost: 4500, kind: "once", lv: 2, slot: "cleats", v: "volt", note: "Visible from the upper deck" },
-    { id: "eq-sleeve", cat: "equip", name: "Compression arm sleeve", cost: 300, kind: "once", lv: 1, slot: "sleeve", v: "on", note: "Looks fast. +1 Consistency", dev: { cons: 1 } },
+    { id: "eq-sleeve", cat: "equip", name: "Compression arm sleeves", cost: 300, kind: "once", lv: 1, slot: "sleeve", v: "on", note: "In your club's second color. Looks fast. +1 Consistency", dev: { cons: 1 } },
     { id: "eq-guard", cat: "equip", name: "Elbow and shin guards", cost: 900, kind: "once", lv: 1, slot: "guard", v: "on", note: "Lean over the plate without fear. Fewer injuries", perk: true },
     { id: "eq-eyeblack", cat: "equip", name: "Eye black stickers with your number", cost: 60, kind: "once", lv: 0, slot: "stickers", v: "on", note: "Just for looks" },
     { id: "eq-retro", cat: "equip", name: "Retro set: high socks, cherry bat, matte helmet", cost: 2500, kind: "once", lv: 2, set: { bat: "cherry", helmet: "matte", socks: "high" }, note: "Old-school. Old scouts approve: +2 Scout reputation" },
-    { id: "eq-signature", cat: "equip", name: "Signature equipment set", cost: 150000, kind: "once", lv: 6, slot: "signature", v: "on", note: "Your name and number on everything. Marketability up" },
+    { id: "eq-signature", cat: "equip", name: "Signature equipment set", cost: 150000, kind: "once", lv: 6, slot: "signature", v: "on", note: "Your name and number on a whole rack at the sporting goods store. Marketability up" },
     // training (the first six were the original shop)
     { id: "coach", cat: "train", name: "Personal hitting coach", cost: 60000, kind: "season", lv: 1, note: "Training gains up 25% for the rest of the season" },
     { id: "nutri", cat: "train", name: "Nutritionist", cost: 25000, kind: "season", lv: 1, note: "Fewer injuries this season. Also, kale" },
@@ -657,9 +657,9 @@
     { id: "chute", cat: "train", name: "Speed parachute", cost: 600, kind: "once", lv: 0, note: "+1 Speed. You look ridiculous" },
     { id: "curtains", cat: "train", name: "Blackout curtains and a sleep coach", cost: 3000, kind: "once", lv: 0, note: "+1 Clutch. Well rested", dev: { clu: 1 } },
     { id: "tr-private", cat: "train", name: "Private hitting session", cost: 400, kind: "repeat", lv: 1, note: "An hour with a pro. A little Contact", dev: { con: 0.4 } },
-    { id: "tr-film", cat: "train", name: "Film study subscription", cost: 1200, kind: "season", lv: 1, note: "+1 Discipline, and pitchers' scouting reports on you fade faster", dev: { dis: 1 } },
+    { id: "tr-film", cat: "train", name: "Film study subscription", cost: 1200, kind: "season", lv: 1, note: "+1 Discipline. Forty hours of sliders, and a pause button", dev: { dis: 1 } },
     { id: "tr-cage", cat: "train", name: "Batting cage membership", cost: 2000, kind: "season", lv: 1, note: "+1 Contact, +1 Consistency", dev: { con: 1, cons: 1 } },
-    { id:"tr-private",cat:"train",name:"Private hitting coach",cost:65000,kind:"once",lv:5,note:"Every planned session adds 0.15 consistency, up to the cap" },
+    { id:"tr-coach",cat:"train",name:"Private hitting coach",cost:65000,kind:"once",lv:5,note:"Every planned session adds 0.15 consistency, up to the cap" },
     { id:"ls-trip",cat:"life",name:"Team retreat",cost:24000,kind:"season",lv:4,note:"One conversation with your roommate and +0.2 chemistry" },
     { id:"tr-recovery",cat:"train",name:"Private rehab facility",cost:350000,kind:"once",lv:6,note:"An extra day of recovery each time you choose Rest training" },
     { id: "tr-lead", cat: "train", name: "Leadership coaching", cost: 15000, kind: "once", lv: 3, note: "+3 Leadership", dev: { lead: 3 } },
@@ -667,7 +667,7 @@
     { id: "tr-mental", cat: "train", name: "Mental preparation coach", cost: 10000, kind: "once", lv: 3, note: "+2 Clutch, +2 Consistency", dev: { clu: 2, cons: 2 } },
     // lifestyle
     { id: "ls-mattress", cat: "life", name: "A real mattress", cost: 350, kind: "once", lv: 1, note: "Not a folded lawn chair. +1 Consistency", dev: { cons: 1 } },
-    { id: "ls-apartment", cat: "life", name: "A better apartment", cost: 3000, kind: "season", lv: 1, note: "Hot water most days. +1 Consistency this season", dev: { cons: 1 } },
+    { id: "ls-apartment", cat: "life", name: "A better apartment", cost: 3000, kind: "season", lv: 1, note: "Hot water most days. +1 Consistency", dev: { cons: 1 } },
     { id: "ls-furniture", cat: "life", name: "Furniture that matches", cost: 1800, kind: "once", lv: 1, note: "Your mom will be so proud" },
     { id: "ls-pickup", cat: "life", name: "A used pickup truck", cost: 9500, kind: "once", lv: 1, note: "212,000 miles. Runs on hope" },
     { id: "truck", cat: "life", name: "A very shiny truck", cost: 48000, kind: "once", lv: 1, note: "No baseball effect. Huge morale effect" },
@@ -883,16 +883,16 @@
       if (c.opt && c.years - c.left === c.opt && worth(car) > c.salary * 0.9 && car.age <= 37) { c.opt = 0; car.pending.push({ id: "optout", deep: "optout", title: "The way out", text: `Your contract lets you walk away this winter. There ${c.left === 1 ? "is one year" : `are ${c.left} years`} and ${K.money(c.salary * c.left)} left on it. ${(car.people && car.people.agent || {}).name || "Your agent"} thinks the market would say about ${K.money(worth(car))} a year.`, choices: [["stay", "Stay", "The money you know, the room you know"], ["go", "Opt out and test the market", "Maybe more, maybe somewhere else, maybe for fewer years"]] }); }
       return null;
     }
-    // once, between your second and fifth seasons, the club tries to lock you up before free agency
+    // once, after your second through fifth seasons, the club tries to lock you up before free agency
     const lastMLB = car.seasons.filter((s) => s.level === "MLB" || (s.byLevel && s.byLevel.MLB)).slice(-1)[0], lastOps = lastMLB ? K.slash((lastMLB.byLevel && lastMLB.byLevel.MLB) || lastMLB.stats).ops : 0;
-    if (svc >= 2 && svc < 5 && !car.extOffered && devOverall(car) >= 46 && lastOps >= 0.72) { car.extOffered = car.year; const w = worth(car), yrs = 4 + (car.age <= 26 ? 1 : 0); car.offers = [{ kind: "ext", club: car.club, years: yrs, salary: Math.round(w * 0.88 / 50000) * 50000, bonus: Math.round(w * 0.5 / 50000) * 50000, role: role(car), inc: incentives(car, w), comp: compete(strOf(car.club)), ntc: car.trust >= 1 ? 1 : 0, rec: yrs >= 5 || car.age >= 28 ? "Take it. Security and real money." : "Wait. You're worth more on the open market." }]; return "ext"; }
+    if (svc >= 2 && svc < 6 && !car.extOffered && devOverall(car) >= 46 && lastOps >= 0.72) { car.extOffered = car.year; const w = worth(car), yrs = 4 + (car.age <= 26 ? 1 : 0); car.offers = [{ kind: "ext", club: car.club, years: yrs, salary: Math.round(w * 0.88 / 50000) * 50000, bonus: Math.round(w * 0.5 / 50000) * 50000, role: role(car), inc: incentives(car, w), comp: compete(strOf(car.club)), ntc: car.trust >= 1 ? 1 : 0, rec: yrs >= 5 || car.age >= 28 ? "Take it. Security and real money." : "Wait. You're worth more on the open market." }]; return "ext"; }
     return renew(car, strOf);
   }
-  // no extension: the usual path. Near the minimum, then arbitration, then free agency
+  // no extension: the usual path. Near the minimum, then three winters of arbitration, then free agency after six seasons
   function renew(car, strOf) {
     const svc = car.svc || 0;
     if (svc < 3) { car.contract = contract({ club: car.club, years: 1, salary: MIN + svc * 40000, kind: "min" }); K.news(car, `${nm(car)} renews for ${K.money(car.contract.salary)}, near the league minimum. Arbitration is ${3 - svc} season${3 - svc === 1 ? "" : "s"} away.`, "story", "priya"); return null; }
-    if (svc < 5) { const w = worth(car), club = Math.round(w * 0.78 / 50000) * 50000, ask = Math.round(w * 1.05 / 50000) * 50000; car.offers = [{ kind: "arb", club: car.club, years: 1, salary: club, ask, role: role(car), rec: ask - club > 1e6 ? "Go to a hearing. We have the numbers." : "Take the club's number. It's close enough." }]; return "arb"; }
+    if (svc < 6) { const w = worth(car), club = Math.round(w * 0.78 / 50000) * 50000, ask = Math.round(w * 1.05 / 50000) * 50000; car.offers = [{ kind: "arb", club: car.club, years: 1, salary: club, ask, role: role(car), rec: ask - club > 1e6 ? "Go to a hearing. We have the numbers." : "Take the club's number. It's close enough." }]; return "arb"; }
     // free agency: three or four clubs, your old club among them
     const r = rng(`${car.seed}|fa|${car.year}`), w = worth(car), pool = K.CLUBS.filter((x) => x !== car.club);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
@@ -1010,7 +1010,7 @@
     const parts = [
       ["Longevity", Math.min(30, yrs * 2), `${yrs} big league season${yrs === 1 ? "" : "s"}`],
       // a long career at a so-so bat no longer walks in: below an .840 OPS, the rate costs points
-      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.84) * 130 : 0), 0, 50)), `${m.h} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`],
+      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.84) * 130 : 0), 0, 50)), `${m.h.toLocaleString("en-US")} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`],
       ["Awards", Math.min(45, cnt(/^(AL|NL) Most Valuable Player/) * 12 + cnt(/^(AL|NL) All-Star/) * 2 + cnt(/^(AL|NL) Rookie of the Year/) * 4 + cnt(/batting champion/i) * 5 + cnt(/home run leader/i) * 4 + cnt(/RBI leader/i) * 3 + cnt(/World Series MVP/) * 5), `${aw.filter((a) => /^(AL|NL) |World Series/.test(a.name)).length} big league awards`],
       ["Championships", Math.min(12, (car.titles || 0) * 3), `${car.titles || 0} title${car.titles === 1 ? "" : "s"}`],
       ["Milestones", (m.h >= 2000 ? 8 : m.h >= 1500 ? 4 : 0) + (m.hr >= 350 ? 8 : m.hr >= 250 ? 4 : 0), "2,000 hits and 350 homers count most"],

@@ -50,7 +50,7 @@
     g.arms.forEach((a, i) => {
       if (a.ace) return; const pas = g.pas.filter((p, j) => (p.arm != null ? p.arm : g.inns[j] >= 7 ? 1 : 0) === i); if (!pas.length) return;
       const f = meet(c, a, club), k = pas.filter((p) => p.kind === "K" || p.kind === "KL").length, h = pas.filter((p) => HIT.includes(p.kind)).length, hr = pas.filter((p) => p.kind === "HR").length, bb = pas.filter((p) => p.kind === "BB").length, was = { hr: f.hr, k: f.k };
-      f.pa += pas.length; f.ab += pas.length - bb; f.h += h; f.hr += hr; f.k += k; f.bb += bb; f.g++; f.y = c.year; f.n = c.n;
+      f.pa += pas.length; f.ab += pas.reduce((n, p) => n + (p.line ? p.line.ab : +(p.kind !== "BB")), 0); f.h += h; f.hr += hr; f.k += k; f.bb += bb; f.g++; f.y = c.year; f.n = c.n;
       let why = "", d = 0; const add = (n, t) => { d += n; if (!why) why = t; };
       if (pas.some((p) => p.walkoff)) add(3, `You ended a game against him with one swing in ${c.year}.`);
       if (rc.post && !rc.won && rc.series && rc.series.over) add(4, `He was on the mound the night your ${c.year} season ended.`);

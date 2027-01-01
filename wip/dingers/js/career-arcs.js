@@ -42,9 +42,9 @@
           ["keys", "Hand him your keys", "And walk to the lift", "trust+0.2 lead+0.3", "{who} brought the car back with a full tank and a contract.", "e"],
           ["bus", "Look up the bus times", "He's a grown man", "trust+0.3 chem-0.2", "The bus was late. He got two swings. He came back for his bags and shook your hand.", "d"]] },
         c: { wait: [14], title: "An envelope", text: "Your mail has an envelope from {who} with $600 in twenties and a photo of him behind a feed store counter. The note says he's done with baseball. He sounds fine.", picks: [
-          ["call", "Call him", "He might not be fine", "lead+0.5 form-0.03", "You talked for two hours, mostly about hitting. He's coaching the store's softball team by the weekend.", "e"],
-          ["keep", "Pin the photo in your locker", "Let him be done", "cons+0.8", "The photo is the first thing you see every day. It works.", null],
-          ["send", "Send the money back", "He needs it more", "cash-600 lead+0.4 chem+0.2", "He sent it back again. This went on for four rounds.", "e"]] },
+          ["call", "Call him", "He might not be fine. You keep the $600", "cash+600 lead+0.5 form-0.03", "You talked for two hours, mostly about hitting. He's coaching the store's softball team by the weekend.", "e"],
+          ["keep", "Pin the photo in your locker", "Let him be done. The $600 goes in the bank", "cash+600 cons+0.8", "The photo is the first thing you see every day. It works.", null],
+          ["send", "Send the money back", "He needs it more", "lead+0.4 chem+0.2", "He sent it back again. This went on for four rounds.", "e"]] },
         d: { wait: { y: 1 }, title: "The other dugout", text: "{who} is a coach now, for the club across the field. During batting practice he walks over. He remembers exactly what you did that morning.", picks: [
           ["own", "Tell him you should have done more", "It's true", "lead+0.6 form+0.05", say("I had a good year out of being mad at you,") + " says {who}. Then he told you what he sees in your swing.", null],
           ["nod", "Ask how he's been", "Leave the rest alone", "cons+0.5", "He's been good. You both let it be good.", null]] },
@@ -350,9 +350,11 @@
   // what a pick would take out of the bank, and the picks you could pay for (always at least two, or all of them)
   const costOf = (eff) => (String(eff || "").match(/cash-(\d+)/g) || []).reduce((a, x) => a + Number(x.slice(5)), 0);
   const afford = (c, picks) => { const ok = picks.filter((p) => costOf(p[3]) <= c.cash); return ok.length >= 2 ? ok : picks; };
+  // the line under a pick, with its price in front if the words don't already say it
+  const note = (c, p, w) => { const t = fill(p[2], w), v = costOf(p[3]); return !v || /\$\d/.test(p[1] + p[2]) ? t : `$${v.toLocaleString("en-US")}${v > c.cash ? ", and you don't have that much" : ""}. ${t}`; };
   function put(c, q) {
     const a = byId[q.id], nd = a.nodes[q.at], w = words(c, q.d), X = box(c); X.n = c.n;
-    c.pending.push({ id: `arc-${a.id}-${q.at}`, arc: a.id, at: q.at, title: fill(nd.title, w), text: fill(nd.text, w), choices: afford(c, nd.picks).map((p) => [p[0], fill(p[1], w), fill(p[2], w)]) });
+    c.pending.push({ id: `arc-${a.id}-${q.at}`, arc: a.id, at: q.at, title: fill(nd.title, w), text: fill(nd.text, w), choices: afford(c, nd.picks).map((p) => [p[0], fill(p[1], w), note(c, p, w)]) });
   }
   // after a game: a story comes back, or a new one opens. True if something was put on the table
   function afterGame(c, g, H) {
@@ -381,7 +383,7 @@
   const told = (c) => (c.arcs ? Object.entries(c.arcs.done).filter(([id]) => byId[id]).map(([id, d]) => ({ id, name: byId[id].name, y: d.y, end: d.end, said: d.said || [] })).sort((a, b) => a.y - b.y) : []);
   function clean(c) { const X = c.arcs; if (!X) return; if (typeof X !== "object" || !Array.isArray(X.on) || !X.done || typeof X.done !== "object") { delete c.arcs; c.pending = c.pending.filter((e) => !e.arc); return; } X.on = X.on.filter((q) => q && byId[q.id] && byId[q.id].nodes[q.at]); if (!Number.isFinite(X.n)) X.n = -99; c.pending = c.pending.filter((e) => !e.arc || X.on.some((q) => q.id === e.arc && q.at === e.at)); for (const q of X.on) if (q.up && !c.pending.some((e) => e.arc === q.id)) delete q.up; }
 
-  const api = { ARCS, afterGame, resolve, closeAll, open, told, clean, run, fill, words, afford, costOf };
+  const api = { ARCS, afterGame, resolve, closeAll, open, told, clean, run, fill, words, afford, costOf, note };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DingersCareerArcs = api;
 })(typeof self !== "undefined" ? self : globalThis);

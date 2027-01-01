@@ -2091,7 +2091,7 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
   .dg-result .dg-r-top .dg-r-banner {font-size:24px}
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:520px) and (min-width:560px) {
-  .dg-result .dg-next-btn {position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 16px 6px rgba(9,14,30,.92)}
+  .dg-result .dg-next-btn {position:sticky;bottom:-10px;z-index:2;box-shadow:0 -10px 16px 6px rgba(9,14,30,.92),0 12px 0 8px rgb(9,14,30)}
 }
 /* Between batters: the club's colors as a broadcast wipe. The bright layer only leads and trails the edge; the picture layer carries the words. */
 .dg-wipe-a {z-index:1;border-right:12px solid var(--tb);border-left:5px solid #fff;
@@ -2209,3 +2209,7 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 .cr-pair {display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .cr-pair .dg-btn {flex:1 1 130px}
 #training .dg-lab { margin-top: 0; padding-top: 0; }
+
+/* a word about why tapping home has not gone home yet */
+.dg-homenote { position: fixed; z-index: 60; left: 50%; top: calc(var(--top, 56px) + 8px); transform: translateX(-50%); margin: 0; padding: 10px 16px; max-width: calc(100vw - 24px); border-radius: 4px; background: rgb(10, 14, 28); color: #fff; font: 600 var(--fs)/1.3 var(--body); text-align: center; pointer-events: none; box-shadow: inset 0 0 0 1px var(--edge-2); }
+.dg-homenote[hidden] { display: none; }

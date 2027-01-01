@@ -255,7 +255,10 @@
       const mid = (t) => [44 + t * 152, (t < 0.62 ? 70 + arch * 0.4 + (t / 0.62) * (26 + arch * 0.6) : 96 + arch - Math.pow((t - 0.62) / 0.38, 1.5) * 30)];
       x.strokeStyle = `rgba(${hs},.62)`; for (let k = 0; k < 24; k++) { const t = k / 23, m = mid(t), h = (13 - 9.5 * t) * thick; x.lineWidth = h; if (k) { const p = mid((k - 1) / 23); x.beginPath(); x.moveTo(...p); x.lineTo(...m); x.stroke(); } }
       for (let k = 0; k < 170; k++) { const t = rnd() ** 1.15, m = mid(t), h = (12 - 8 * t) * thick, off = (rnd() * 2 - 1) * h, dir = 1.15 - 1.25 * t; x.strokeStyle = `rgba(${hs},.8)`; x.lineWidth = 2.2; x.beginPath(); x.moveTo(m[0], m[1] + off); x.lineTo(m[0] + Math.cos(dir) * 12, m[1] + off + Math.sin(dir) * 9); x.stroke(); }
-      if (o.eyeBlack) { // grease, put on with a finger: solid in the middle, thinning out at every edge
+      if (o.sticker != null) { // a stick-on strip with your number. This side of the face may be drawn mirrored, so the digits are turned back
+        x.fillStyle = "rgb(18,17,20)"; x.beginPath(); x.roundRect(78, -62, 118, 46, 12); x.fill();
+        x.save(); x.translate(137, -39); x.scale(o.flip ? -s : s, -1); x.font = "800 40px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f4f2ec"; x.fillText(String(o.sticker), 0, 2); x.restore();
+      } else if (o.eyeBlack) { // grease, put on with a finger: solid in the middle, thinning out at every edge
         const smear = (k, al) => { x.fillStyle = `rgba(24,21,25,${al})`; x.beginPath(); x.moveTo(82 - 9 * k, -33 + 5 * k); x.quadraticCurveTo(130, -26 + 6 * k, 184 + 11 * k, -20 + 6 * k); x.quadraticCurveTo(190 + 11 * k, -33, 183 + 10 * k, -40 - 5 * k); x.quadraticCurveTo(130, -49 - 6 * k, 84 - 9 * k, -47 - 5 * k); x.quadraticCurveTo(77 - 10 * k, -40, 82 - 9 * k, -33 + 5 * k); x.fill(); };
         for (let k = 9; k >= 0; k--) smear(k / 9, 0.24);
         for (let k = 0; k < 130; k++) { const a = 72 + rnd() * 126, e = rnd() * 2 - 1; x.fillStyle = `rgba(${sk},${0.05 + 0.2 * Math.abs(e)})`; x.beginPath(); x.arc(a, -35 + (a - 130) * 0.05 + e * 13, 0.8 + rnd() * 1.5, 0, TAU); x.fill(); } // skin showing through

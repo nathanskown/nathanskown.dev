@@ -98,6 +98,8 @@
   function ser(round, lg, a, b) { return { round, lg, a, b, wa: 0, wb: 0, best: ROUNDS[round].best, games: [] }; }
   const need = (s) => Math.ceil(s.best / 2);
   const winner = (s) => (s.wa >= need(s) ? s.a : s.wb >= need(s) ? s.b : null);
+  // who's at home for the next game: a is always the club with home field. Best of three is all in one park, then 2-2-1 and 2-3-2
+  const hostsA = (s) => s.best === 3 || (s.best === 5 ? [0, 1, 4] : [0, 1, 5, 6]).includes(s.wa + s.wb);
   // your team's series this round, if it's still alive
   const mine = (P, us) => P.series.find((s) => s.round === P.round && (s.a === us || s.b === us) && !winner(s)) || null;
   const alive = (P, us) => P.series.some((s) => s.round === P.round && (s.a === us || s.b === us) && (!winner(s) || winner(s) === us));
@@ -115,8 +117,8 @@
     if (R === 3) { P.champ = winner(done[0]); P.done = true; return true; }
     P.round++;
     if (R === 0) for (const lg of ["AL", "NL"]) { const s = P.seeds[lg], w = (x, y) => winner(done.find((q) => q.lg === lg && (q.a === x || q.b === x || q.a === y || q.b === y))); P.series.push(ser(1, lg, s[0], w(s[3], s[4])), ser(1, lg, s[1], w(s[2], s[5]))); }
-    if (R === 1) for (const lg of ["AL", "NL"]) { const ws = done.filter((q) => q.lg === lg).map(winner); P.series.push(ser(2, lg, ws[0], ws[1])); }
-    if (R === 2) { const al = winner(done.find((q) => q.lg === "AL")), nl = winner(done.find((q) => q.lg === "NL")); P.series.push(ser(3, "WS", al, nl)); }
+    if (R === 1) for (const lg of ["AL", "NL"]) { const sd = P.seeds[lg], ws = done.filter((q) => q.lg === lg).map(winner).sort((x, y) => sd.indexOf(x) - sd.indexOf(y)); P.series.push(ser(2, lg, ws[0], ws[1])); }
+    if (R === 2) { const al = winner(done.find((q) => q.lg === "AL")), nl = winner(done.find((q) => q.lg === "NL")); const A = byId(L, al), N = byId(L, nl); P.series.push(pct(N) > pct(A) ? ser(3, "WS", nl, al) : ser(3, "WS", al, nl)); }
     return true;
   }
   const roundName = (P, s) => (s.round === 3 ? "World Series" : `${s.lg} ${s.round === 2 ? "Championship Series" : ROUNDS[s.round].name}`);
@@ -150,7 +152,7 @@
     return { avg: by("avg", true), hr: by("hr"), rbi: by("rbi"), ops: by("ops", true), min };
   }
 
-  const api = { others, DIVS, LG, DIV, PLAN, ROUNDS, teamGames, complexOf, make, day, catchUp, byId, standings, seeds, race, bracket, mine, alive, simRound, record, advance, winner, roundName, leaders, pct };
+  const api = { others, DIVS, LG, DIV, PLAN, ROUNDS, teamGames, complexOf, make, day, catchUp, byId, standings, seeds, race, bracket, hostsA, mine, alive, simRound, record, advance, winner, roundName, leaders, pct };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerWorld = api;
 })(typeof self !== "undefined" ? self : this);

@@ -89,7 +89,7 @@
     m=>"Your swing has felt late all week. "+m+" swears by a tee drill. The hitting coach has tape cued up.",
     m=>"A rival hitter said on the radio that your numbers are soft. "+m+" heard it on the drive in.",
     m=>"The front office traded two veterans for prospects. "+m+" counts the empty lockers and looks at you.",
-    m=>"The bus crew from your first pro team is coming to tonight’s game. "+m+" wants to help set something up.",
+    m=>"The bus driver from your college team is coming to tonight’s game. "+m+" wants to help set something up.",
     m=>"This week marks ten years in the organization for "+m+". Somebody should make a fuss."
   ];
   function resolve(c,e,k){
@@ -101,7 +101,7 @@
       else h.fans(1);
       const log=c.legacyDesk||=[];
       log.push({year:c.year,club:c.club,person,k,title:choice[1],follow:e.follow?e.title:null});
-      if(k==="tour") c.tourYear=c.year;
+      if(k==="tour") c.tourYear=c.flags.farewell=c.year;
       C.news(c,c.p.name+" · "+choice[1]+". "+person+" kept the clubhouse photo.","story");
       return true;
     }
@@ -111,7 +111,7 @@
     }
     if(e.id==="jersey"){
       if(k==="new")c.p.num=e.num;
-      if(k==="swap")L.pay(c,-100,"Jersey swap");
+      if(k==="swap"){L.pay(c,-100,"Jersey swap");C.helpers(c).chem(.5);}
       C.news(c,"Uniform desk · "+c.p.name+" will wear number "+c.p.num+" for the "+((c.crewInfo||{}).name||"club")+" in "+c.year+".","story");
       return true;
     }
@@ -294,7 +294,7 @@
     if(c.former&&!once["jersey"+c.club]&&!c.pending.length&&c.cash>=100){
       once["jersey"+c.club]=true;
       const num=(Number(c.p.num)+9)%100;
-      c.pending.push({id:"jersey",num,title:"Two shirts, one number",text:mate+" wore your number here. The equipment manager has options.",choices:[["keep","Trade signed jerseys","Keep your number"],["new","Wear "+num,"New number on future cards"],["swap","Buy the team lunch","Spend $100 and keep your number"]]});
+      c.pending.push({id:"jersey",num,title:"Two shirts, one number",text:mate+" wore your number here. The equipment manager has options.",choices:[["keep","Trade signed jerseys","Keep your number"],["new","Wear "+num,"New number on future cards"],["swap","Buy the team lunch","$100. Keep your number, and the clubhouse likes you more"]]});
     }
     if(!c.writer)c.writer=ST.person(S.rng(c.seed+"hometown"));
     if(g.town||rc.walkoff){
@@ -356,7 +356,7 @@
       scene(c,"deskReturn"+last.year,"A message from "+last.person,last.year+" • "+last.title,note[last.k]);
       L.memory(c,"desk"+last.year,{title:last.title,head:last.person+" remembers "+last.year,text:note[last.k]});
     }
-    const late=c.age>=35&&!c.tourYear;
+    const late=c.age>=35&&!c.tourYear&&!c.flags.farewell;
     if(!late && ![1,4,7,10,13,16].includes(c.svc))return;
     if(late && past.some(d=>d.k==="quiet"))return;
     const junior=ST.person(S.rng(c.seed+"|junior|"+c.year));
@@ -404,7 +404,7 @@
     }
     if(c.plan&&!c.injury&&!g.post){
       const p=c.plan;
-      if(c.perks["tr-private"]) L.grow(c,"cons",.15);
+      if(c.perks["tr-coach"]) L.grow(c,"cons",.15);
       const nm=C.TRAIN.find(x=>x[0]===p.k)[1];
       if(C.maxed(c,p.k)){ rc.drill=nm+" is at your ceiling ("+Math.round(c.cap[p.k])+"). The plan ends early."; delete c.plan; }
       else {
@@ -479,9 +479,9 @@
     if(c.level!=="MLB") return;
     for(const [k,steps] of [["hr",[100,200,300,400,500,600,700]],["h",[500,1000,1500,2000,2500,3000,3500]]]){
       for(const n of steps) if(c.mlb[k]>=n&&c.mlb[k]-line[k]<n){
-        const title=n+(k==="hr"?" home runs":" hits"),text="Kit Rowland on the radio · "+(sim?"Simulated game · ":"")+c.p.name+" reaches "+title+".";
-        L.memory(c,k+n+"radio",{kind:"big",title,head:text,text,gold:true});
-        scene(c,"salute"+k+n,title,text,"The crowd stays on its feet. The video board cuts back to "+(Object.keys(c.visits||{})[0]||"your first park")+".");
+        const title=n.toLocaleString("en-US")+(k==="hr"?" home runs":" hits"),text="Kit Rowland on the radio · "+(sim?"Simulated game · ":"")+c.p.name+" reaches "+title+".";
+        // career.js keeps its own page for these four, and career-plays.js shows the big-number scene for all of them
+        if(!["h500","h1000","hr100","hr200"].includes(k+n)) L.memory(c,k+n+"radio",{kind:"big",title,head:text,text,gold:true});
       }
     }
   }
