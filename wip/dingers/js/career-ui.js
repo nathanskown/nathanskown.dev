@@ -144,6 +144,12 @@
       .map(key=>({key,c:decode(get(key))})).filter(x=>x.c)
       .sort((a,b)=>Number(careerId(b.c)===player)-Number(careerId(a.c)===player)||(b.c.savedAt||0)-(a.c.savedAt||0)||b.c.n-a.c.n);
   }
+  // started over by mistake: the career that was in this slot, offered on the start page
+  function lastCareer() {
+    const x = recoveries().find((r) => r.key === LSB); if (!x) return "";
+    const c = x.c, n = c.n || 0;
+    return `<section class="cr-box"><h3 class="cr-h3">Your last career</h3><p class="cr-note">Started over by mistake? ${esc(c.p.name)} (${esc(c.year)}, ${n} featured game${n === 1 ? "" : "s"}) is still kept on this device.</p><button type="button" class="dg-btn" data-a="recover" data-v="${esc(x.key)}" data-version="${esc(JSON.stringify([c.seed,c.created,c.savedAt,c.n]))}">Bring back ${esc(c.p.name)}</button></section>`;
+  }
   function recoveryOptions() {
     const player=get(LS+".player");
     return recoveries().map(({key,c})=>`<button type="button" class="dg-btn" data-a="recover" data-v="${esc(key)}" data-version="${esc(JSON.stringify([c.seed,c.created,c.savedAt,c.n]))}">
@@ -315,6 +321,7 @@
       <button type="button" class="dg-cta" data-a="create">${d && d.name ? `Keep building ${esc(d.name)}` : d ? "Finish your player" : "Create your player"}</button>
       ${P.fold("how", "How it works", "", `<ol class="cr-steps"><li><b>Showcase</b> Three college games decide your draft spot.</li><li><b>The minors</b> Earn each promotion, from rookie ball to Triple-A.</li><li><b>The big leagues</b> Seasons, October, awards and contracts.</li><li><b>The long run</b> Aging, retirement and the Hall.</li></ol><button type="button" class="dg-btn" data-a="guide">Career guide · Five quick tips</button>`)}
       <p class="cr-note">Free. Your career saves by itself in this browser. A private window erases it when you close it.</p>
+      ${loadNote ? "" : lastCareer()}
       ${P.fold("bring", "Bring back a career", "", `<label class="cr-lbl" for="crLinkIn">Private link from your other device</label><input id="crLinkIn" class="cr-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste it here"><button type="button" class="dg-btn" data-a="openLink">Open this career</button><p class="cr-note" id="crOnMsg" role="status"></p>`)}
       ${H.length ? `<p class="cr-note">${H.length} earlier career${H.length > 1 ? "s" : ""} on this device: you'll find ${H.length > 1 ? "them" : "it"} in More, Hall.</p>` : ""}`;
   }
@@ -1608,7 +1615,8 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       if (!recovered || get(LS)!==observed || JSON.stringify([recovered.seed,recovered.created,recovered.savedAt,recovered.n])!==b.dataset.version) return location.reload();
       const different=get(LS+".player") && careerId(recovered)!==get(LS+".player");
       if(different && !confirm("Restore a different player in this slot? This will disconnect the current online backup.")) return;
-      if (!put(LS + ".unreadable", get(LS)) || !put(LS, JSON.stringify(recovered))) {
+      const bad = get(LS); // nothing to set aside when the slot is empty (started over)
+      if ((bad && !put(LS + ".unreadable", bad)) || !put(LS, JSON.stringify(recovered))) {
         loadNote = "Could not restore the backup. Your original save is unchanged.";
         return render();
       }
@@ -1803,7 +1811,7 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       if(!sandbox && careerId(car)!==careerId(c)) Sync.drop();
       car = c; if(!sandbox) rememberPlayer(car); dressedFor = ""; dress(); Sync.changed(true); return render();
     }
-    if (a === "wipe") { if (!confirm(`Retire ${car.p.name}'s save and start over? The career goes to the Hall on this device, and a backup is kept.`)) return; if (!sandbox) { if (!archive()) return; Sync.drop(); try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } car = null; form = null; view = null; dress(); return render(); }
+    if (a === "wipe") { if (!confirm(`Retire ${car.p.name}'s save and start over? The career goes to the Hall on this device, and a backup is kept.${!sandbox && Sync.link() ? " Your private backup link will be disconnected. Keep a copy of the link." : ""}`)) return; if (!sandbox) { if (!archive()) return; Sync.drop(); try { localStorage.removeItem(LS); observed = null; } catch (err) { /* keep going */ } } car = null; form = null; view = null; dress(); return render(); }
     if (a === "dev" && DEV) return devJump(v);
   });
   function restore(code) {

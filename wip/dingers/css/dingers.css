@@ -986,6 +986,9 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   [data-side=""] .dg-panel .dg-sitq { padding:4px 7px; font-size:12px; line-height:1.15; }
   [data-side=""] .dg-panel > .dg-odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(54px,1fr)); flex:none; gap:3px; }
   [data-side=""] .dg-odds .nm { font-size:12px; }
+  /* four pitches: the bar has the color, so the dot makes way for the whole name (as it does upright) */
+  [data-side=""] .dg-odds li:first-child:nth-last-child(n+4) .tr, [data-side=""] .dg-odds li:first-child:nth-last-child(n+4) ~ li .tr { display:none; }
+  [data-side=""] .dg-odds li:first-child:nth-last-child(n+4) .nm, [data-side=""] .dg-odds li:first-child:nth-last-child(n+4) ~ li .nm { letter-spacing:0; }
   [data-side=""] .dg-odds li { display:flex; flex-direction:column; align-items:stretch; padding:3px; gap:2px; font-size:12px; }
   [data-side=""] .dg-panel .dg-ap { min-height:44px; padding:3px; }
   [data-side=""] .dg-panel .dg-pitch { min-height:46px; }

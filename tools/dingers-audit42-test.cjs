@@ -33,5 +33,27 @@ await ok("a slow connection sees a loading line, and the trouble message waits f
   assert.match(delay('[data-screen="boot"] .dg-boot-load {'),/animation-delay: \.7s/);
   assert.match(css,/^\.dg-boot \{ display: none; \}/m);
 });
+const ui=fs.readFileSync(D+"js/career-ui.js","utf8");
+await ok("starting over offers the kept career on the start page",()=>{
+  assert.match(ui.slice(ui.indexOf("function renderIntro()"),ui.indexOf("const RH_ONLY")),/\$\{loadNote \? "" : lastCareer\(\)\}/);
+  const at=ui.indexOf("function lastCareer()"),fn=ui.slice(at,ui.indexOf("\n  }",at)+4);
+  const make=list=>vm.runInNewContext(`const LSB="bak",esc=x=>String(x),recoveries=()=>list;${fn};lastCareer()`,{list});
+  assert.equal(make([]),"");assert.equal(make([{key:"v1.checkpoint0",c:{p:{name:"A"}}}]),"");
+  const h=make([{key:"bak",c:{p:{name:"Ann One"},n:1,year:2031,seed:"s",created:1,savedAt:2}}]);
+  assert.match(h,/data-a="recover" data-v="bak"/);assert.match(h,/Ann One \(2031, 1 featured game\)/);
+});
+await ok("a kept career comes back into an emptied slot, and a save in the way is still set aside first",()=>{
+  const at=ui.indexOf('if (a === "recover") {'),body=ui.slice(at,ui.indexOf('if (a === "guide")',at));
+  const run=(mem,full)=>{const c={mem,full,opened:0,c0:{seed:"s",created:1,savedAt:2,n:3}};vm.runInNewContext(`
+    const LS="v1",get=k=>k in mem?mem[k]:null,put=(k,v)=>{if(full)return false;mem[k]=String(v);return get(k)===v},observed=get(LS),recoveries=()=>[{key:"bak",c:c0}],careerId=()=>"id",rememberPlayer=()=>{},Sync={drop(){}},confirm=()=>true,location={reload(){throw Error("reload")}},render=()=>{},open=()=>{opened++};
+    let car,loadNote="";const b={dataset:{version:JSON.stringify(["s",1,2,3])}},v="bak";((a)=>{${body}})("recover");`,c);return c};
+  let c=run({});assert.equal(c.opened,1);assert.equal(JSON.parse(c.mem.v1).n,3);assert.ok(!("v1.unreadable" in c.mem));
+  c=run({v1:"broken"});assert.equal(c.opened,1);assert.equal(c.mem["v1.unreadable"],"broken");
+  c=run({v1:"broken"},true);assert.equal(c.opened,0);assert.equal(c.mem.v1,"broken");
+});
+await ok("sideways on a phone, four pitch names have the room three do",()=>{
+  const at=css.indexOf("/* Keep all three guesses above"),block=css.slice(at,css.indexOf("\n}",at));
+  assert.match(block,/li:first-child:nth-last-child\(n\+4\) ~ li \.tr \{ display:none; \}/);
+});
 console.log(n+" checks passed");
 })().catch(e=>{console.error(e);process.exit(1)});
