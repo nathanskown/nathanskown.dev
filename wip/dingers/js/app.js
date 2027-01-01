@@ -163,11 +163,11 @@
   function cast(ab, seed) {
     oppTeam = look ? look.opp : TM.opponent(myTeam().id, seed || today());
     document.documentElement.style.setProperty("--opp", fillOf(oppTeam.a));
-    if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; field.homeAB = ab || field.homeAB; } return; }
-    const preview = seed === "clubhouse", top = !!(ab && ab.top), hitter = !preview && !top && !look && ab && ab.bi != null && game && isInn() ? { name: namesOf(ab).who.split(" ").pop().toUpperCase(), number: batNum(ab.bi % 9) } : null, key = [hitter ? hitter.number : "", preview, myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top].join("|");
-    if (key !== castKey) { castKey = key; stage.setCast({ preview, top, team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum(), hitter }); if (stage.ab) stage.setAB(stage.ab); }
+    if (!stage) { if (field) { field.gear = gear2D(); field.team = myTeam(); field.opp = oppTeam; field.road = !!(look && look.road); field.homeAB = ab || field.homeAB; } return; }
+    const preview = seed === "clubhouse", top = !!(ab && ab.top), hitter = !preview && !top && !look && ab && ab.bi != null && game && isInn() ? { name: namesOf(ab).who.split(" ").pop().toUpperCase(), number: batNum(ab.bi % 9) } : null, key = [hitter ? hitter.number : "", preview, myTeam().id, oppTeam.id, jerseyName(), jerseyNum(), JSON.stringify(gear3D()), look && look.face ? JSON.stringify(look.face) : "", top, !!(look && look.road)].join("|");
+    if (key !== castKey) { castKey = key; stage.setCast({ preview, top, road: !!(look && look.road), team: myTeam(), opp: oppTeam, gear: gear3D(), face: look && look.face, name: jerseyName(), number: jerseyNum(), hitter }); if (stage.ab) stage.setAB(stage.ab); }
     if (ab) stage.setAB(ab);
-    stage.ribbon(`${teamName(myTeam()).toUpperCase()}   ·   DINGERS   ·   ${jerseyName() ? jerseyName() + " " : "NUMBER "}${jerseyNum()}   ·   READ IT. TIME IT. WALK IT OFF.`);
+    stage.ribbon(`${teamName(look && look.road ? oppTeam : myTeam()).toUpperCase()}   ·   DINGERS   ·   ${jerseyName() ? jerseyName() + " " : "NUMBER "}${jerseyNum()}   ·   READ IT. TIME IT. WALK IT OFF.`);
   }
 
   /* ---------- a day's record ---------- */
@@ -943,7 +943,7 @@
     return `<details id="inningsBox"><summary>Full box score</summary>
       ${hitters("Your hitters",r.bats)}
       ${r.facts.mode==="bat"?"<p>Opponent batting was simulated. Only team totals are available.</p>":hitters("Opponent hitters",r.foes)}
-      <h4>Opponent pitching</h4>${r.arms.map(a=>`<p><b>${esc(a.name)}</b> · ${a.role}<br>${a.pitches} pitches · ${a.h} H · ${a.r} R · ${a.bb} BB · ${a.k} K</p>`).join("")}
+      <h4>Opponent pitching</h4>${r.arms.map(a=>`<p><b>${esc(a.name)}</b> · ${a.role}<br>${a.pitches} ${a.pitches === 1 ? "pitch" : "pitches"} · ${a.h} H · ${a.r} R · ${a.bb} BB · ${a.k} K</p>`).join("")}
       ${trips.length?`<details><summary>Your pitch sequences</summary><small>Speed in mph · catcher’s view</small>${trips.map(t=>`<p><b>${esc(t.inn)} · ${esc(t.label)}</b><br>${esc(t.seq.join(" → "))}</p>`).join("")}</details>`:""}
       <h4>Scoring plays</h4>
       ${r.scoring.length ? `<ol class="dg-runlog">${r.scoring.map(p=>`<li>
@@ -2627,7 +2627,7 @@
       const col = res.hit ? "#87f7b5" : inp.action === "take" ? "#accfff" : "#ffc763";
       return `<circle cx="${x}" cy="${y}" r="5" fill="${col}" stroke="#101827"><title>${i+1} · ${esc(S.PITCHES[ab.pitch.t]?.name || "Pitch")}</title></circle>`;
     }).join("");
-    $("pitchMap").innerHTML = `<svg viewBox="0 0 210 194" width="210" role="img" aria-label="Pitch locations from the batter’s view"><rect x="62" y="43" width="86" height="108" fill="#ffffff0c" stroke="white"/><path d="M62 79h86M62 115h86M91 43v108M119 43v108" stroke="#ffffff3c"/>${dots}</svg><p>${pitches.length} pitches · ${swings.length} swings · ${chases} outside the zone</p><small>Green hits · Blue takes · Gold other swings</small>
+    $("pitchMap").innerHTML = `<svg viewBox="0 0 210 194" width="210" role="img" aria-label="Pitch locations from the batter’s view"><rect x="62" y="43" width="86" height="108" fill="#ffffff0c" stroke="white"/><path d="M62 79h86M62 115h86M91 43v108M119 43v108" stroke="#ffffff3c"/>${dots}</svg><p>${pitches.length} ${pitches.length === 1 ? "pitch" : "pitches"} · ${swings.length} ${swings.length === 1 ? "swing" : "swings"} · ${chases} outside the zone</p><small>Green hits · Blue takes · Gold other swings</small>
       <p>${swings.length?Math.round(100*chases/swings.length)+"% of swings chased a ball":"No swings"} · ${pitches.filter(e=>e.inp.action==="take"&&S.isStrike(e.ab.pitch)).length} strikes taken</p>
       <button class="dg-btn" type="button">Practice a pitch</button>`;
     $("pitchMap").querySelector("button").onclick=()=>pitchLab(pitches);
@@ -2750,6 +2750,7 @@
     if (game && game.mode === "tutorial") return startPractice();
     if (game && game.mode === "practice") return startPractice();
     if (isInn()) return startInnings(game.gs.end === "win" ? nextStop() : game.sc.park);
+    if (isDerby() && matchKey === game.key) return startDerby(null, matchKey); // a friend's round: another go at the same one
     if (isDerby()) return startDerby(derbyDate(game.key) ? null : game.sc.park);
     const text = $("shareBtn").dataset.text, msg = $("shareMsg");
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
@@ -3096,7 +3097,7 @@
   self.DingersApp = {
     careerAB(o) { // o: { sc, gs?, log?, label, team, opp, name, num }
       clearTimeout(autoT); cancelAnimationFrame(filmT);
-      look = { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face, mood: o.mood }; castKey = "";
+      look = { team: o.team, opp: o.opp, road: !o.sc.home && !o.sc.summer, name: o.name, num: o.num, gear: o.gear, face: o.face, mood: o.mood }; castKey = "";
       game = { mode: "career", key: o.sc.key, sc: o.sc, gs: o.gs || S.newState(o.sc), log: o.log || [], day: null, label: o.label, song: o.song, entered: o.entered };
       setNo(o.label, o.sc.parkName || (o.sc.park && S.parks.byId[o.sc.park] ? S.parks.byId[o.sc.park].name : "")); // Career can name its own field (a college's park)
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
@@ -3106,14 +3107,14 @@
     },
     leave() { SND.hush(0.4); if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(1); look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
     // the clubhouse: your player, in your uniform and your look, under the locker camera; and the cutscenes' camera
-    dress(o) { look = o ? { team: o.team, opp: o.opp, name: o.name, num: o.num, gear: o.gear, face: o.face } : null; cast(null, today()); if (stage) stage.shot("locker"); },
+    dress(o) { look = o ? { team: o.team, opp: o.opp, road: !!o.road, name: o.name, num: o.num, gear: o.gear, face: o.face } : null; cast(null, today()); if (stage) stage.shot("locker"); },
     // a play in the field or on the bases (career-live.js): your club takes the field with you in your spot, or you're on base. null puts everyone back
     livePlay(o) {
       if (!stage) return;
       if (!o) { if (liveWas) { castKey = ""; const ab = liveWas; liveWas = null; cast(null, today()); stage.setAB(ab); } return; }
       if (!liveWas) liveWas = stage.ab;
-      const field = o.side === "field", you = field ? { "1B": 0, "2B": 1, SS: 2, "3B": 3, LF: 4, CF: 5, RF: 6, C: 8 }[o.pos] : null, key = "live|" + JSON.stringify([o.team.id, o.opp.id, you, o.name, o.num]);
-      if (castKey !== key) { stage.setCast({ top: field, you, team: o.team, opp: o.opp, gear: gear3D(), face: o.face, name: o.name, number: o.num }); castKey = key; stage.setAB({ ...liveWas, runners: [0, 0, 0], shift: "none", top: field, bh: "R", ph: "R" }); }
+      const field = o.side === "field", you = field ? { "1B": 0, "2B": 1, SS: 2, "3B": 3, LF: 4, CF: 5, RF: 6, C: 8 }[o.pos] : null, key = "live|" + JSON.stringify([o.team.id, o.opp.id, you, o.name, o.num, !!o.road]);
+      if (castKey !== key) { stage.setCast({ top: field, you, road: !!o.road, team: o.team, opp: o.opp, gear: gear3D(), face: o.face, name: o.name, number: o.num }); castKey = key; stage.setAB({ ...liveWas, runners: [0, 0, 0], shift: "none", top: field, bh: "R", ph: "R" }); }
       stage.shot("live", { play: o.play, side: o.side, pos: o.pos, pick: o.pick || "", onEnd: o.onEnd, still: o.still, lefty: o.lefty });
     },
     livePick(pick, onEnd) { const s = stage?.shotState; if (s && s.name === "live") { s.pick = pick; s.onEnd = onEnd; } },

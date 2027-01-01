@@ -219,7 +219,7 @@
     ctx.save(); ctx.translate(base[0], base[1]); ctx.scale(k * (hand === "L" ? -1 : 1), k);
     const lean = after ? ease(Math.min(1, after)) : 0;
     ctx.translate(0, lean * 0.4); ctx.scale(1 + lean * 0.06, 1 + lean * 0.06);
-    const home = this.ab2 && this.ab2.top, jersey = home ? "#f1eee5" : "#c3c8d0", trim = (home ? this.team : this.opp).a, pants = home ? "#f1eee5" : "#cfd2d8", skin = "#c58d68", glove = "#6b3e1e"; // the visitors' road greys, or your whites when you pitch
+    const top = !!(this.ab2 && this.ab2.top), home = top !== !!this.road, jersey = home ? "#f1eee5" : "#c3c8d0", trim = (top ? this.team : this.opp).a, pants = home ? "#f1eee5" : "#cfd2d8", skin = "#c58d68", glove = "#6b3e1e"; // the visitors' road greys, or your whites when you pitch
     // legs: right (screen left) is the post leg; left (screen right) kicks then strides
     const kick = p < 0.35 ? 0 : p < 0.62 ? (p - 0.35) / 0.27 : p < 0.85 ? 1 - (p - 0.62) / 0.23 : 0;
     const stride = p < 0.62 ? 0 : Math.min(1, (p - 0.62) / 0.3) + lean * 0.2;
@@ -270,7 +270,7 @@
     const under = (y) => { k = Math.min(k, Math.max(0.5 * f, (base[1] - (y || 0) - 4) / 7.7)); };
     under(0); under(this.tags);
     if (this.board && Math.abs(bx - this.W / 2) - 0.8 * k < this.board.half) under(this.board.bottom); // and off the scoreboard's lettering
-    drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear, this.ab2 && this.ab2.top ? { team: this.opp, helmet: this.opp.a, road: true } : null), this.ab2 && this.ab2.top ? "" : jersey);
+    drawBatterAt(ctx, bx, base[1], k, side, swing, Object.assign({ team: this.team }, this.gear, this.ab2 && this.ab2.top ? { team: this.opp, helmet: this.opp.a, road: !this.road } : { road: !!this.road }), this.ab2 && this.ab2.top ? "" : jersey);
   };
   // soft light from the upper left: a figure reads as round instead of flat paper
   function shade(ctx, x, y, w, h) {
@@ -392,7 +392,7 @@
     list.sort((a, b) => b.y - a.y).forEach((m) => {
       const q = this.P(m.x, m.y, 0);
       if (q[0] < -40 || q[0] > this.W + 40) return;
-      const ours = !m.run === !!ab.top; drawMini(ctx, q, ours ? "#f1eee5" : "#c3c8d0", (ours ? this.team : this.opp).a, m.run, m.stride, m.reach);
+      const ours = !m.run === !!ab.top; drawMini(ctx, q, ours !== !!this.road ? "#f1eee5" : "#c3c8d0", (ours ? this.team : this.opp).a, m.run, m.stride, m.reach);
     });
   };
   // the pitcher leaves the mound only when the play needs him

@@ -409,7 +409,7 @@
       if(C.maxed(c,p.k)){ rc.drill=nm+" is at your ceiling ("+Math.round(c.cap[p.k])+"). The plan ends early."; delete c.plan; }
       else {
         C.train(c,p.k);
-        rc.drill=nm+" · "+p.before+" → "+c.r[p.k].toFixed(1)+(C.maxed(c,p.k)?" · ceiling reached":"")+" · "+(--p.left)+" sessions left";
+        rc.drill=nm+" · "+p.before+" → "+c.r[p.k].toFixed(1)+(C.maxed(c,p.k)?" · ceiling reached":"")+" · "+(--p.left)+(p.left===1?" session left":" sessions left");
         if(!p.left||C.maxed(c,p.k)) delete c.plan;
       }
     }

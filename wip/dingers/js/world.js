@@ -138,7 +138,7 @@
     };
     this.light0 = { dir: this.light.dir, col: this.light.col, dir2: this.light.dir2, col2: this.light.col2, sky: this.light.sky, gnd: this.light.gnd, fogD: this.light.fogD }; // the night look, put back after a day game
     this.cam = { eye: P(0, -14, 8.2), at: P(0, 45, 3.2), fov: 26 };
-    this.shotState = null; this.teamA = [0.2, 0.3, 0.6]; this.teamB = [0.9, 0.7, 0.2];
+    this.shotState = null; this.teamA = this.mineA = [0.2, 0.3, 0.6]; this.teamB = this.mineB = [0.9, 0.7, 0.2];
     this.trail = []; this.tracer = [];
     this.meshes();
     this.buildPark();
@@ -2027,7 +2027,10 @@ return [o, V.cross(Y, Z), Y, Z];
     if (this.cast) for (const it of this.cast) { const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); if (it.surf) this.surfPool[it.surf.key].push(it.surf); }
     const before = this.items.length;
     const r = this.r, h = hexL, team = c.team, opp = c.opp;
-    this.home = team; this.teamA = h(team.a); this.teamB = h(team.b); this.oppA = h(opp.a); this.teamAs = TM.hex(team.a); this.teamBs = TM.hex(team.b);
+    // c.road: a Career road game. Your club wears its greys, the other club its whites, and the park and the seats are theirs
+    const road = !!c.road, host = road ? opp : team, guest = road ? team : opp;
+    this.home = team; this.teamA = h(host.a); this.teamB = h(host.b); this.oppA = h(guest.a); this.mineA = h(team.a); this.mineB = h(team.b); // teamA: the host club, mineA: yours
+    this.teamAs = TM.hex(host.a); this.teamBs = TM.hex(host.b);
     const fill = team.house ? "#1b2f6b" : team.a, edge = team.house ? "#ffb000" : team.b;
     // The torso seam runs down the button placket. Split the front print across it.
     for (const texture of this.kitTextures || []) r.gl.deleteTexture(texture);
@@ -2047,40 +2050,41 @@ return [o, V.cross(Y, Z), Y, Z];
       return kitTexture(cv);
     };
     const back = backDecal(c.name || "", c.number ?? 27, fill, edge), H = c.hitter; // H: in Three Innings, who is up
-    const front = team.hw === "" ? null : chestDecal(team.hw || team.name, fill, edge, team.st);
+    // the word across the chest: the club's home word on its whites, its town on its greys
+    const word = (club, atHome, ink, rim) => atHome ? (club.hw === "" ? null : chestDecal(club.hw || club.name, ink, rim, club.st)) : chestDecal(club.rw || club.city || club.name, ink, rim, club.st === "o" ? "b" : club.st);
+    const front = word(team, !road, fill, edge);
     // c.top: the top of an inning. The visitors bat, and your club is in the field with your name on the pitcher's back
     const top = !!c.top, homeShirt = H ? shirt(front, backDecal(H.name, H.number, fill, edge), false, H.number, fill, edge) : shirt(front, back, false, c.number ?? 27, fill, edge);
     const runnerShirt = shirt(front);
-    const roadFront = chestDecal(opp.rw || opp.city || opp.name, opp.a, opp.b, opp.st === "o" ? "b" : opp.st), roadShirt = shirt(roadFront);
+    const oppFront = word(opp, road, opp.a, opp.b), oppShirt = shirt(oppFront);
     // the battery wear numbers: you look at the catcher's back all game, and the pitcher's in the replays. Made up, never a name
     const digits = [...String(opp.id || opp.name)].reduce((a, ch) => a + ch.charCodeAt(0), 0), numbered = (n, club, word, small) => { const ink = club.house ? fill : club.a, rim = club.house ? edge : club.b; return shirt(word, backDecal("", n, ink, rim), small, n, ink, rim); };
-    const catcherShirt = numbered(6 + digits % 39, top ? team : opp, top ? front : roadFront), pitcherShirt = top && c.you == null ? homeShirt : top ? numbered(47 + digits % 21, team, front) : numbered(46 + digits % 21, opp, roadFront);
+    const catcherShirt = numbered(6 + digits % 39, top ? team : opp, top ? front : oppFront), pitcherShirt = top && c.you == null ? homeShirt : top ? numbered(47 + digits % 21, team, front) : numbered(46 + digits % 21, opp, oppFront);
     const homeCap = kitTexture(capDecal(team.cap || "D", "#f4f2ec", team.b, team.st));
     const oppCap = opp.cap ? kitTexture(capDecal(opp.cap, "#f4f2ec", opp.b, opp.st)) : null;
     // the park is the home club's: its outfield wall colour (Fenway green, Dodger blue, Wrigley's ivy, the Giants' brick)
-    if (this.padMat) this.fenceMat.col = this.padMat.col = V.add(V.mul(h(team.a), 0.4), [0.008, 0.01, 0.016]);
-    if (this.dugRoof) this.dugRoof.col = V.add(V.mul(h(team.a), 0.42), [0.006, 0.008, 0.012]); // the dugout roofs in the home club's colour
-    this.homeWall = { wall: team.wall, ivy: team.ivy }; this.paintWall();
+    if (this.padMat) this.fenceMat.col = this.padMat.col = V.add(V.mul(h(host.a), 0.4), [0.008, 0.01, 0.016]);
+    if (this.dugRoof) this.dugRoof.col = V.add(V.mul(h(host.a), 0.42), [0.006, 0.008, 0.012]); // the dugout roofs in the home club's colour
+    this.homeWall = { wall: host.wall, ivy: host.ivy }; this.paintWall();
     const hel = HEL[c.gear.helmet] || HEL.gloss;
     const lidCol = c.gear.helmet === "chrome" ? V.lerp(h(team.a), [0.85, 0.87, 0.9], 0.35) : h(team.a);
     const profile = ["classic","broad","long","high"].indexOf(c.face?.profile);
     const mine = { profile: profile<0?undefined:profile, build:c.face?.build, inches:c.face?.height, skin: c.face ? c.face.skin % SKINS.length : 4, eyeBlack: c.face ? !!c.face.eyeBlack : true, whiskers: c.face ? c.face.whiskers || null : "stubble", hair: c.face?.gray ? V.lerp(HAIRS[c.face.hair % HAIRS.length],[.48,.46,.44],.1*c.face.gray) : HAIRS[c.face ? c.face.hair % HAIRS.length : 0] }; // your own face and build, at bat or (c.you: which fielder) in the field
-    this.batter = new Person(this, top ? this.lookFor(opp, false, {
-      helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: roadShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
-    }) : this.lookFor(team, true, {
+    this.batter = new Person(this, top ? this.lookFor(opp, road, {
+      helmet: true, capTex: oppCap, lid: h(opp.a), lidSpec: HEL.gloss[0], lidShin: HEL.gloss[1], bat: [0.86, 0.7, 0.5], batSpec: 0.5, batGlove: h(opp.b), shirt: oppShirt, skin: 2, whiskers: "stubble", hair: HAIRS[1],
+    }) : this.lookFor(team, !road, {
       helmet: true, capTex: homeCap, lid: lidCol, lidSpec: hel[0], lidShin: hel[1], bat: c.gear.bat, batSpec: c.gear.batSpec, cleats: c.gear.cleats, batGlove: c.gear.gloves || h(team.b), shirt: homeShirt, stance: c.face?.stance, ...mine, ...(c.gear.wear ? { sleeve: c.gear.wear.sleeve ? h(team.b) : null, guard: c.gear.wear.guard ? V.add(V.mul(h(team.a), 0.5), [0.01, 0.01, 0.012]) : null, sticker: c.gear.wear.stickers, pantEnd: c.gear.wear.socks ? 0.6 : undefined } : null),
     }), { role: "batter", face: true });
     const fld = top ? team : opp;
     // everyone else wears one too: seven fielders and three runners, no two alike on a club
     const NUMS = [3, 5, 8, 11, 16, 22, 25, 31, 34, 41], catNum = 6 + digits % 39, numOf = (k, off) => { const n = NUMS[(k * 3 + off) % 10] + (off % 4); return n === Number(c.number ?? 27) || n === catNum ? 70 + k : n; };
-    const fieldShirt = (k) => numbered(numOf(k, digits), fld, top ? front : roadFront, true);
-    const runShirt = (k) => numbered(numOf(k + 7, digits + 1), top ? opp : team, top ? roadFront : front, true);
-    const oppLook = (k) => this.lookFor(fld, top, { // whoever is in the field
-      mitt: true, pantEnd:[.66,.75,.82][k%3], shirt: top ? runnerShirt : roadShirt, capTex: top ? homeCap : oppCap, skin: k % SKINS.length, lid: h(fld.a),
+    const fieldShirt = (k) => numbered(numOf(k, digits), fld, top ? front : oppFront, true);
+    const runShirt = (k) => numbered(numOf(k + 7, digits + 1), top ? opp : team, top ? oppFront : front, true);
+    const oppLook = (k) => this.lookFor(fld, top !== road, { // whoever is in the field
+      mitt: true, pantEnd:[.66,.75,.82][k%3], shirt: top ? runnerShirt : oppShirt, capTex: top ? homeCap : oppCap, skin: k % SKINS.length, lid: h(fld.a),
       faceWidth: [0.279, 0.296, 0.286, 0.302][k % 4], faceHeight: [0.455, 0.438, 0.448][k % 3],
       whiskers: [null, "stubble", "horseshoe"][k % 3], hair: HAIRS[k % HAIRS.length],
     });
-    this.oppA = h(opp.a);
     this.pitcher = new Person(this, Object.assign(oppLook(2), { hair: HAIRS[0], whiskers: "stubble", shirt: pitcherShirt }), { role: "pitcher", face: true });
     this.catcher = new Person(this, Object.assign(oppLook(3), { helmet: true, mask: true, chest: h(fld.a), shirt: catcherShirt, whiskers: null }, c.you === 8 ? { ...mine, skin: SKINS[mine.skin], shirt: homeShirt } : null), { role: "catcher", face: true });
     // the plate umpire: a powder-blue shirt over his chest protector, heather-grey slacks, black cap, mask and shoes
@@ -2089,7 +2093,7 @@ return [o, V.cross(Y, Z), Y, Z];
     for (let k = 0; k < 7; k++) this.fielders.push(new Person(this, Object.assign(oppLook(k + 4), { shirt: fieldShirt(k) }, k === c.you ? { ...mine, skin: SKINS[mine.skin], faceWidth: undefined, faceHeight: undefined, shirt: homeShirt } : null), { role: "field", face: !c.preview }));
     // base runners: the club at bat, batting helmets on, one for each base
     const bat = top ? opp : team;
-    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, !top, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: !c.preview, shadow: true }));
+    this.runners = [0, 1, 2].map((k) => new Person(this, this.lookFor(bat, top === road, { helmet: true, capTex: top ? oppCap : homeCap, lid: h(bat.a), shirt: runShirt(k), skin: (k + 1) % SKINS.length, batGlove: h(bat.b), whiskers: k === 1 ? "stubble" : null, hair: HAIRS[(k + 3) % HAIRS.length] }), { role: "field", face: !c.preview, shadow: true }));
     // Reuse the home roster's materials across at-bats, including replays.
     // The menu only shows the first hitter. A game builds the full roster.
     this.lineupFaces = (c.preview ? [this.batter] : [this.batter, ...this.runners]).map((player,i) => ({
@@ -2098,7 +2102,7 @@ return [o, V.cross(Y, Z), Y, Z];
     }));
     this.runners.forEach((p) => p.hide(true));
     // two of the home club's reserves, caps on, for the look past them from the dugout (railMates)
-    this.reserves = this.parkTier ? [] : [0, 1].map((k) => new Person(this, this.lookFor(team, true, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: !c.preview }));
+    this.reserves = this.parkTier ? [] : [0, 1].map((k) => new Person(this, this.lookFor(team, !road, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: !c.preview }));
     this.reserves.forEach((p) => p.hide(true)); this.railOn = false;
     this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners, ...this.reserves];
     for (const player of this.people) {
@@ -3107,19 +3111,19 @@ return [o, V.cross(Y, Z), Y, Z];
     this.direct(dt, st);
     // paper falls once per home run, when the camera is down among the players
     const yours = st.bb?.hr && !st.bb.sad && !st.bb.calm && this.shotState?.name === "follow";
-    if (!st.reducedMotion && (st.cheer != null || yours)) { if (!this.papered) { this.papered = true; this.showCols ||= [this.teamA, this.teamB, WHITE]; this.confetti(st.victory || st.bb?.walkoff ? 96 : 36); } }
+    if (!st.reducedMotion && (st.cheer != null || yours)) { if (!this.papered) { this.papered = true; this.showCols ||= [this.mineA, this.mineB, WHITE]; this.confetti(st.victory || st.bb?.walkoff ? 96 : 36); } }
     else if (!st.bb && st.trot == null) this.papered = false;
     if (st.cheer != null && this.batter && !st.reducedMotion) {
       if(st.victory && !this.victory) {
         const b=this.batter.pos;
         for(const side of [-1,1]) this.burst(V.add(b,[side*5,8,-1]),this.eco?22:56,{
-          speed:8,cols:[this.teamA,this.teamB,[1,.78,.22]],g:8,drag:1.5,life:2.4,size:.19,a:2
+          speed:8,cols:[this.mineA,this.mineB,[1,.78,.22]],g:8,drag:1.5,life:2.4,size:.19,a:2
         });
       }
       if (!this.cheering) {
         const b = this.batter.pos;
         for (const sign of [-1,1]) this.burst(V.add(b,[sign*4,1.7,-2]),28,{
-          speed: 12, cols: [this.teamB,[1,.68,.14],[1,.96,.74]], g: 17, drag: 1.1,
+          speed: 12, cols: [this.mineB,[1,.68,.14],[1,.96,.74]], g: 17, drag: 1.1,
           life: 1.3, size: .13, a: 2.2
         });
       }
@@ -3189,7 +3193,8 @@ return [o, V.cross(Y, Z), Y, Z];
       }
       const near = distance * Math.tan(this.cam.fov * D2R / 2) < (st.quality < 1 ? 9 : 16); // how big he is on screen
       if (player.near !== near) { player.near = near; for (const it of player.drawables) { const m = it.fine || it.mesh; if (m.lo) { it.fine = m; it.mesh = near ? m : m.lo; } } }
-      player.head.mesh = distance > (st.quality<1?35:58) ? this.m.distantHead : this.joyHead(distance < 34 ? player.head.mat.p?.[0] || 0 : 0, Math.abs(Math.round(player.look.profile ?? player.look.face ?? ((player.look.faceWidth ?? .288)*1000)))%4);
+      // the simple head is for far away only: a long lens on him gets the one with a face
+      player.head.mesh = distance > (st.quality<1?35:58) && !near ? this.m.distantHead : this.joyHead(distance < 34 ? player.head.mat.p?.[0] || 0 : 0, Math.abs(Math.round(player.look.profile ?? player.look.face ?? ((player.look.faceWidth ?? .288)*1000)))%4);
       // Keep hands and ball positions current. Only stagger distant cloth updates.
       if(distance<(this.eco?95:170) || this.play || player.fs?.vk>.01 || player.role!=="field" || !player.sculptSig ||
          ((this.clothFrame+this.people.indexOf(player))%2===0)) player.sculpt(player.joints);
@@ -3246,7 +3251,7 @@ return [o, V.cross(Y, Z), Y, Z];
     }
     // A gold core fades into the club colour on home runs.
     const gold = st.bb?.hr && !st.bb.sad && !st.reducedMotion; // sad: they hit it, not you
-    const tc = this.teamB.map((v) => Math.min(1, v * 0.6 + 0.45));
+    const tc = this.mineB.map((v) => Math.min(1, v * 0.6 + 0.45));
     const tk = this.eco ? (st.slow?4:2) : st.slow ? 9 : 3, tz = st.slow ? 0.35 : 1; // close up in the replay: finer, closer dots
     const nearBy = (p) => (gold || st.slow || !st.bb ? 1 : clamp(V.len(V.sub(p, this.cam.eye)) / 90, .34, 1)); // and beside a fielder, or just off the bat: a fine unbroken line, not a string of beads
     let seen = null;
@@ -3341,7 +3346,7 @@ return [o, V.cross(Y, Z), Y, Z];
   SP.fireworks = function (tier = 2) { // 1: an ordinary homer, a short bright volley. 2: the full show. 3: a night to remember: the show, confetti and a second finale
     const vivid = (c) => { const m = Math.max(...c, 0.05); return c.map((v) => Math.min(1, (v / m) * 0.95 + 0.04)); }; // full-strength club colours, not washed toward white
     if (this.showT0 != null && this.time - this.showT0 < 5) return; // one show per home run, whoever asks for it
-    this.excite = 1; this.showT0 = this.time; this.showCols = [vivid(this.teamA), vivid(this.teamB), WHITE];
+    this.excite = 1; this.showT0 = this.time; this.showCols = [vivid(this.mineA), vivid(this.mineB), WHITE];
     [0, 380, 760].forEach((t) => setTimeout(() => { this.r.post.flash = 0.07; }, t)); // a flicker of light, never a grey-out
     const style = (this.home && this.home.hr) || "fireworks";
     if (style === "quiet") return; // Wrigley: no fireworks, just the crowd
@@ -3368,7 +3373,7 @@ return [o, V.cross(Y, Z), Y, Z];
       };
       step();
     }
-    const cols = [vivid(this.teamA), vivid(this.teamB), [1, 0.78, 0.32], [1, 0.3, 0.25], [0.35, 0.6, 1]];
+    const cols = [vivid(this.mineA), vivid(this.mineB), [1, 0.78, 0.32], [1, 0.3, 0.25], [0.35, 0.6, 1]];
     const spots = [P(-170, 620, 175), P(165, 620, 185), P(-20, 660, 215), P(-330, 540, 165), P(330, 540, 165)];
     // shells go up from behind the outfield: a first volley of colour, then gold willows and splitting stars, then a finale over the whole wall
     const later = (f, ms) => setTimeout(f, ms), up = (p, c, k) => this.firework(p, c, k);

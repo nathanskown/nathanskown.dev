@@ -281,7 +281,7 @@
     return `${missing?`<p class="cr-note">${missing} older ${missing===1?"game is":"games are"} available only under All games.</p>`:""}
       <div class="cr-scroll cr-lines" role="region" tabindex="0" aria-label="Batting stats, scroll sideways for more columns"><table class="cr-table">${thead}<tbody>${rows.join("") || `<tr><td colspan="8">${source?"No tracked games for these filters":filtered?"No games at this level that year":"No games yet"}</td></tr>`}</tbody>
       <tfoot>${totals}</tfoot></table></div>
-      ${rows.length?`<p class="cr-note">${line.bb} BB · ${line.k} K · ${line.sb} SB · ${line.d} doubles · ${line.t} triples</p>`:""}
+      ${rows.length?`<p class="cr-note">${line.bb} BB · ${line.k} K · ${line.sb} SB · ${line.d} ${line.d === 1 ? "double" : "doubles"} · ${line.t} ${line.t === 1 ? "triple" : "triples"}</p>`:""}
       ${filters}<p class="cr-note">Regular season · ${description} October is separate.</p>
       <details><summary>Reading your stats</summary>
       <p class="cr-note">G games · PA plate appearances · H hits · HR home runs · RBI runs batted in · BB walks · K strikeouts · SB stolen bases</p>

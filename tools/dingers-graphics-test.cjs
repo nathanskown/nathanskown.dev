@@ -96,3 +96,28 @@ console.log(`Graphics: ${Math.round(verts / 1000)}k points sound, ${shots} set-u
     assert.equal(pose(.6, true, false).az, pose(.6, false, false).az);
   }
 }
+
+// Who wears what. At home your club is in whites and the park is yours. On the road in Career it's the other way round: greys on
+// you, whites on them, their wall, seats and dugout roofs. The celebration for your homer stays in your colours either way.
+{
+  const TM = self.DingersTeams, SEA = TM.byId.SEA, CHC = TM.byId.CHC, hex = TM.hex;
+  const dressed = (road, top) => {
+    const worn = [], words = [];
+    const st = Object.create(SP);
+    Object.assign(st, { items: [], surfPool: new Proxy({}, { get: () => [] }), padMat: {}, fenceMat: {}, dugRoof: {}, r: { gl: { deleteTexture() {} }, texture: () => ({}) }, paintWall() {},
+      lookFor(club, home) { worn.push([club.id, home]); throw Object.assign(new Error("dressed"), { stop: true }); } });
+    try { st.setCast({ road, top, team: SEA, opp: CHC, name: "RIVERS", number: 27, gear: {} }); } catch (e) { if (!e.stop) throw e; }
+    return { st, worn };
+  };
+  for (const top of [false, true]) for (const road of [false, true]) {
+    const { st, worn } = dressed(road, top), host = road ? CHC : SEA;
+    assert.deepEqual(worn[0], top ? ["CHC", road] : ["SEA", !road], `batter, road ${road}, top ${top}`);
+    assert.deepEqual(st.teamAs, hex(host.a)); assert.equal(st.homeWall.wall, host.wall); assert.equal(st.homeWall.ivy, host.ivy);
+    assert.deepEqual(st.mineA, dressed(false, top).st.mineA);
+  }
+  assert.notDeepEqual(dressed(true).st.teamA, dressed(true).st.mineA);
+  const src = fs.readFileSync(J + "app.js", "utf8"), ui = fs.readFileSync(J + "career-ui.js", "utf8"), world = fs.readFileSync(J + "world.js", "utf8");
+  assert.match(src, /road: !o\.sc\.home && !o\.sc\.summer/); // the Summer Derby has no visitors' club
+  assert.equal((ui.match(/road: (!!g && )?!g\.home/g) || []).length, 2); // the live plays in the field, and the walk to the plate
+  for (const part of ["fld, top !== road", "bat, top === road", "team, !road, { capTex"]) assert(world.includes(`lookFor(${part}`), part);
+}

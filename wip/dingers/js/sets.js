@@ -20,7 +20,7 @@
     const put = (kind, g, col, at, ry, s) => { parts[kind].push(xform(tint(g, col), M.trs(at, ry || 0, s || 1))); };
     const shop = {
       o, items, lamps: [], moving: [],
-      A: stage.teamA, B: stage.teamB, tier: stage.parkTier || 0,
+      A: stage.mineA || stage.teamA, B: stage.mineB || stage.teamB, tier: stage.parkTier || 0,
       box: (kind, x, y, z, w, h, d, col, ry) => put(kind, box(w, h, d), col, [x, y, z], ry),
       post: (kind, x, y, z, r0, r1, h, col, n) => put(kind, cyl(r0, r1, h, n || 14, true), col, [x, y, z]),
       ball: (kind, x, y, z, rad, col, s) => put(kind, sphere(rad, 18, 12), col, [x, y, z], 0, s),
@@ -307,7 +307,7 @@
     p.look.helmet = false; p.lid.mesh = stage.m.cap; p.lid.mat = p.brim.mat = { col: p.look.lid, mode: 14, spec: 0.06, shin: 16 };
     if (p.capMark) p.capMark.mesh = stage.m.capMark;
     p.handL.mat = p.handR.mat = { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.handL.mesh = p.handR.mesh = stage.m.hand; p.handL.fine = p.handR.fine = null;
-    if (how && !CLOTHES[how]) { const coat = how === "coat", top = coat ? shade(stage.teamA, 0.55) : p.role === "batter" ? shade(stage.teamA, 0.8) : [0.3, 0.3, 0.31], cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(top); p.armS.mat = coat ? cloth(top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.pantsS.mat = p.sockS.mat = cloth(coat ? [0.05, 0.05, 0.055] : [0.017, 0.026, 0.05]); }
+    if (how && !CLOTHES[how]) { const coat = how === "coat", top = coat ? shade(stage.mineA || stage.teamA, 0.55) : p.role === "batter" ? shade(stage.mineA || stage.teamA, 0.8) : [0.3, 0.3, 0.31], cloth = (col) => ({ col, spec: 0.03, shin: 10, surf: 1, p: [0, 0, 0, 0.45], p2: [0, 0, 0, -1] }); p.jerseyS.mat = cloth(top); p.armS.mat = coat ? cloth(top) : { col: p.look.skin, spec: 0.18, shin: 26, surf: 2 }; p.pantsS.mat = p.sockS.mat = cloth(coat ? [0.05, 0.05, 0.055] : [0.017, 0.026, 0.05]); }
     const C = CLOTHES[how];
     if (C && C.cast) { keep.all = p.drawables.map((it) => [it, it.mat, it.hidden]); for (const it of p.drawables) it.mat = { ...it.mat, tex: null, col: C.cast, mode: 0, spec: 0.42, shin: 30, p: [0, 0, 0, 0.3], p2: [0, 0, 0, -1] }; return; } // cast in bronze
     if (C && C.hair && p.hair) { keep.hair = p.hair.mat; p.hair.mat = { ...p.hair.mat, col: C.hair }; }

@@ -737,7 +737,7 @@
   let playing = false; // the clip is running
   function livePark(k, pos, pick, onEnd, still) {
     const LK = lookP(car.p), g = car.game;
-    A.livePlay({ play: k, side: C.Y.PLAYS[k].side, pos, pick, onEnd, still, team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g ? g.opp : null), name: lastName(car.p.name), num: car.p.num, face: LK.face, lefty: car.p.throws === "L" });
+    A.livePlay({ play: k, side: C.Y.PLAYS[k].side, pos, pick, onEnd, still, road: !!g && !g.home, team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g ? g.opp : null), name: lastName(car.p.name), num: car.p.num, face: LK.face, lefty: car.p.throws === "L" });
   }
   const pickWord = (pl) => pl.pick === "hold" ? "hold" : pl.won ? "won" : "lost";
   function renderPlay(g) {
@@ -775,7 +775,7 @@
   function stepIn() {
     const g = car.game, sc = C.moment(car, g), go = () => { car.live = { sc, gs: S.newState(sc), log: [] }; save(); play(car.live); };
     const d = C.Y.duel(car, sc, g); if (!d || prefs.scenes === "short") return go();
-    const LK = lookP(car.p); A.dress({ team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear }); // their colors on the mound
+    const LK = lookP(car.p); A.dress({ road: !g.home, team: P.lookOf(P.myTeam(car)), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear }); // their colors on the mound
     save(); playScene({ ...d, after: go });
   }
   function play(live) {
@@ -842,7 +842,7 @@
         const at=start?(start.length?"On "+start.join(" and "):"Bases empty"):p.extra?"Runner on second":"";
         const path=base[p.kind]?[base[p.kind],p.line.sb?"Stole second":"",p.walkoff?"Game ended":p.line.r?"Scored later":"Did not score"].filter(Boolean).join(" → "):p.kind==="HR"?"Scored on the homer":"";
         return `<p><b>Inning ${esc(p.inn)}${p.sim?" · Simulated":""}</b> · ${esc(at)}<br>
-          ${esc(p.banner||p.label)} · ${esc(p.runs||0)} runs · ${esc(p.line.rbi||0)} RBI
+          ${esc(p.banner||p.label)} · ${esc(p.runs||0)} ${p.runs===1?"run":"runs"} · ${esc(p.line.rbi||0)} RBI
           ${path?`<br>${esc(path)}`:""}</p>`;
       }).join("")}
       <small>Later runs come from the same inning’s simulated team scoring. A run on a double play gives no RBI.</small></details>`;
@@ -1200,7 +1200,7 @@
       }[sc.to];
       return [
         ["locker",sc.mentor || "The manager","Close the door",`${gift} ${say(`You’re going to ${lv.name}.`)} ${sc.skip?"You’re skipping a whole level.":""}`],
-        ["locker",C.LV[sc.from].name,"One last look",`${sc.hits!=null?sc.hits+" hits here. ":""}The only thing left in your locker is a ball signed by everyone on the team. You tuck it in your glove.`],
+        ["locker",C.LV[sc.from].name,"One last look",`${sc.hits!=null?sc.hits+(sc.hits===1?" hit here. ":" hits here. "):""}The only thing left in your locker is a ball signed by everyone on the team. You tuck it in your glove.`],
         ["celebrate",C.FARM_PARK[sc.to],t.full,view],
         ["locker",`Hitting coach ${cr.coach}`,"First cage session",`${say(tip)} Your new roommate, ${cr.mate}, is already warming up.`]];
     }

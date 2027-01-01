@@ -1488,7 +1488,7 @@
       if (car.flags.bounce && LV[to].i >= LV[car.flags.bounce].i) { trophy(car, "bounce"); car.flags.bounce = null; }
       car.scenes.push({ id: "promo", from, to, skip, mentor, hits });
       DEEP.mile(car, "promo", { t: `Promoted to ${LV[to].name}`, stats: { hits }, from }); DEEP.tell(car, "PROMOTION", `up-${car.year}-${car.n}`, { significance: `${LV[from].name} to ${LV[to].name}`, data: { from, to, skip } }); L.voice(car, "promo", { what: LV[to].name });
-      L.post(car,{who:"@FarmReport",kind:"analyst",t:`${car.p.name} is headed to ${affiliate(car.club,to).full} after ${hits} hits in ${LV[from].name}. ${skip?"Skipped a level!":"Next stop, "+FARM_PARK[to]+"."}`,likes:90+car.fans});
+      L.post(car,{who:"@FarmReport",kind:"analyst",t:`${car.p.name} is headed to ${affiliate(car.club,to).full} after ${hits} ${hits===1?"hit":"hits"} in ${LV[from].name}. ${skip?"Skipped a level!":"Next stop, "+FARM_PARK[to]+"."}`,likes:90+car.fans});
       if (!car.book.some((m) => m.id === "promo1")) L.memory(car, "promo1", { kind: "level", title: "First promotion", head: `${LV[from].name} to ${LV[to].name}`, text: `"Close the door." Your stomach dropped. Then he grinned.` });
       news(car, `${car.p.name} is promoted to the ${affiliate(car.club, to).full} (${LV[to].name}).`, "big", "sunny");
       L.aceStep(car, "promo"); rosterMoves(car);
