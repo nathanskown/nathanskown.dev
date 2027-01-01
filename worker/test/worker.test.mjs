@@ -106,9 +106,13 @@ test("on New Year's Day, year to date is still the old year's until the first se
   try {
     const old = ["2025-12-31T14:30:00Z", "2026-01-02T14:30:00Z", "2026-06-15T13:30:00Z", "2026-12-31T14:30:00Z"].map(day);
     const a = await run(old, [80, 82, 90, 100]); // the last session is Dec 31, 2026, whatever today's date is
-    assert.equal(a.ytd, 25); assert.equal(a.charts.YTD.c.length, 3);
+    assert.equal(a.ytd, 25); assert.equal(a.charts.YTD.c.length, 4);
     const b = await run([...old, day("2027-01-04T14:30:00Z")], [80, 82, 90, 100, 103]); // the first session of 2027
-    assert.equal(b.ytd, 3); assert.equal(b.charts.YTD.c.length, 1);
+    assert.equal(b.ytd, 3); assert.equal(b.charts.YTD.c.length, 2);
+    // the chart page prints last point over first, so that has to be the same figure as ytd
+    for (const x of [a, b]) { const c = x.charts.YTD.c; assert.equal(Math.round((c.at(-1) / c[0] - 1) * 1e4) / 100, x.ytd); }
+    const n = await run(old.slice(1), [82, 90, 100]); // listed during the year: no earlier close, so it starts at its first
+    assert.equal(n.ytd, null); assert.deepEqual(n.charts.YTD.c, [82, 90, 100]);
   } finally { globalThis.fetch = real; }
 });
 

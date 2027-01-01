@@ -193,7 +193,9 @@ export async function partPrice(sym) {
     const yearStart = Date.UTC(new Date(lastBar * 1000).getUTCFullYear(), 0, 1) / 1000;
     const [ct, cc] = endOnQuote(t, c, quote);
     for (const [key, days] of [["1M", 31], ["6M", 183], ["1Y", 366]]) charts[key] = pack(...sliceSince(ct, cc, now - days * 86400));
-    charts.YTD = pack(...sliceSince(ct, cc, yearStart));
+    // the line starts at last year's final close, the base of `ytd` below, so the chart's % and the site's agree
+    const y0 = ct.findIndex((x) => x >= yearStart);
+    charts.YTD = pack(...(y0 > 0 ? [ct.slice(y0 - 1), cc.slice(y0 - 1)] : sliceSince(ct, cc, yearStart)));
     charts["5Y"] = pack(ct, cc, 5);
     const px = quote.price;
     const k0 = t.findIndex((x) => x >= yearStart);

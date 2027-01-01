@@ -656,6 +656,13 @@ def end_on_quote(t, c, q):
     return t[:keep] + [q["time"]], c[:keep] + [q["price"]]
 
 
+def year_line(t, c, year_start):
+    """The year-to-date line: last year's final close, then this year's (only this year's if the history starts in it)."""
+    k = next((k for k, x in enumerate(t) if x >= year_start), len(t))
+    k = k - 1 if 0 < k < len(t) else k
+    return t[k:], c[k:]
+
+
 def quote_page(sym, info, mem, spx_daily, cal, u):
     cik, title = sec.tickers().get(sym, (None, None))
     d1 = mk.chart(sym, "1d", "5m")
@@ -678,8 +685,8 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
     for key, days in (("1M", 31), ("6M", 183), ("1Y", 366)):
         tt, cc = _slice_since(ct, cc_, now - days * 86400)
         charts[key] = pack(tt, cc)
-    tt, cc = _slice_since(ct, cc_, year_start)
-    charts["YTD"] = pack(tt, cc)
+    # the line starts at last year's final close, the base of `ytd` below, so the chart's % and the site's agree
+    charts["YTD"] = pack(*year_line(ct, cc_, year_start))
     charts["5Y"] = pack(ct, cc_, 5)
     # stats
     prior_close = next((c[k - 1] for k in range(len(t)) if t[k] >= year_start and k > 0), None)

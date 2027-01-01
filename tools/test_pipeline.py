@@ -683,6 +683,16 @@ def test_screen_new_year():
     check(may["epsTtm"] == {2: 75}, "after the annual season a company that never filed gets no stale trailing figure")
 
 
+def test_year_line():
+    from pipeline.jobs import year_line
+    day = lambda *a: datetime(*a, 14, 30, tzinfo=timezone.utc).timestamp()
+    t, c = [day(2025, 12, 30), day(2025, 12, 31), day(2026, 1, 2), day(2026, 12, 31)], [79, 80, 82, 100]
+    y = lambda n: datetime(n, 1, 1, tzinfo=timezone.utc).timestamp()
+    check(year_line(t, c, y(2026)) == (t[1:], [80, 82, 100]), "the year-to-date line starts at last year's final close")
+    check(year_line(t[2:], c[2:], y(2026))[1] == [82, 100], "listed during the year: it starts at the first close")
+    check(year_line(t, c, y(2027)) == ([], []), "no session this year, no line")
+
+
 def test_quoted_premarket():
     import check_freshness as cf
     old = lambda story: cf.PREMARKET.findall(cf.REPORT_TIME.sub(" ", cf.own_words(story)))
@@ -699,7 +709,7 @@ def test_quoted_premarket():
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_nasdaq_caps, test_screen_year, test_screen_new_year, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_nasdaq_caps, test_screen_year, test_screen_new_year, test_year_line, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed, test_quoted_premarket):
         t()
     print("all pipeline tests passed")
