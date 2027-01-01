@@ -104,4 +104,19 @@ ok("saves: a sensible size, a clean reload, and old saves come along", () => {
   for (let v = 1; v <= C.VERSION; v++) assert(C.READS.includes(v), "version " + v); assert(!/includes\(c\.v\)/.test(require("node:fs").readFileSync(__dirname + "/../wip/dingers/js/career-ui.js", "utf8").replace(/C\.READS\.includes\(c\.v\)/g, "")), "the screens keep their own list of save versions");
   for (const bad of [{ miles: 3 }, { foes: "x" }, { arcs: { on: 1 } }, { spec: { k: "zzz", lv: 9 } }, { sgoal: { k: "nope" } }, { ask: {} }, { recs: [] }, { mk: { h: "x" } }, { press: {} }, { folk: {} }, { hist: 1 }, { vox: 1 }]) { const q = C.migrate(Object.assign(JSON.parse(JSON.stringify(c)), bad)); C.autopilot(q, (y) => y.n > c.n + 12, { max: 200 }); assert(q.n > c.n); }
 });
+ok("back in the majors after a release: a big league contract, and the comeback told once", () => {
+  const c = C.newCareer({ name: "Second Act", seed: "secondact" }, NOW); C.autopilot(c, (q) => q.svc >= 2 && q.stage === "winter" && !q.offers, { max: 9000 });
+  assert.equal(c.stage, "winter"); assert.equal(c.level, "MLB");
+  const minors = () => L.contract({ club: c.club, years: 1, salary: 150000, kind: "minors" }), told = (q) => q.news.filter((x) => /^COMEBACK/.test(x.t)).length;
+  c.mlDeal = 1; c.contract = minors(); const spring = JSON.parse(JSON.stringify(c)); assert(C.newYear(spring)); // made the club out of spring training
+  assert.equal(spring.stage, "mlb"); assert(spring.contract.salary >= L.MIN && spring.contract.kind !== "minors", "a big leaguer on minor league pay"); assert(!spring.mlDeal); assert(spring.trophies.comeback); assert.equal(told(spring), 1);
+  spring.stage = "winter"; spring.offers = null; assert(C.newYear(spring)); assert.equal(told(spring), 1, "told twice");
+  const old = JSON.parse(JSON.stringify(c)); old.stage = "mlb"; const healed = C.migrate(old); assert(healed.contract.salary >= L.MIN); assert(!healed.mlDeal); assert(healed.trophies.comeback); // a save already stuck this way
+  const farm = JSON.parse(JSON.stringify(c)); farm.level = "AAA"; const kept = C.migrate(farm); assert.equal(kept.contract.kind, "minors"); assert.equal(kept.mlDeal, 1); // still working his way back: untouched
+});
+ok("called up after the last day of the Triple-A season: still no more than 162 games", () => {
+  const c = C.newCareer({ name: "Late Call", seed: "latecall" }, NOW); C.autopilot(c, (q) => q.stage === "callup", { max: 9000 }); assert.equal(c.stage, "callup");
+  c.season.stats.g = 134; c.season.played = c.season.feat; C.autopilot(c, (q) => q.stage === "winter" || q.stage === "post", { max: 200 });
+  assert(c.season.byLevel.MLB.g > 20 && c.season.stats.g <= 162, c.season.stats.g + " games"); assert.equal(c.league.day, c.league.total);
+});
 console.log(`${n} checks passed. ${VO.count().lines} lines from ${VO.count().voices} voices, ${VO.count().questions} interviews.`);

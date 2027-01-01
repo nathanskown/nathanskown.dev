@@ -120,7 +120,7 @@
     chemistry: ["Clubhouse chemistry", "How the room feels about you. It opens captaincy, softens slumps in simulated games, and changes who speaks up for you."],
     skills: ["Skill points", "You earn one every so often just by playing. They change simulated games and how the baseball world sees you, never your own swing."],
     specialty: ["Specialties", "Pick one thing to be known for. It helps in one place and costs you in another, and you can change it each winter."],
-    contracts: ["Contracts", "Three years near the minimum, two of arbitration, then free agency. A longer deal is safer. A shorter one lets you try again sooner."],
+    contracts: ["Contracts", "Three years near the minimum, three of arbitration, then free agency. A longer deal is safer. A shorter one lets you try again sooner."],
     agency: ["Free agency", "The most money, the best team and the biggest role are rarely the same offer. Your agent has a favorite. You don't have to agree."],
     sponsors: ["Sponsors", "One brand per kind of product. Each deal has something you owe it. Keep your word and they come back with more; drop one and it won't call for years."],
     objectives: ["Objectives", "Optional. Finishing one pays off in trust, fans or cash. Missing one costs little or nothing, and there's no clock but the season."],

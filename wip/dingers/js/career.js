@@ -711,7 +711,9 @@
         [500,1000,1500,2000,2500,3000,3500].includes(car.mlb.h+tot.h+1)))break;
       const r = rnd(`${car.seed}|bg|${car.year}|${car.level}|${car.season.played}|${car.n}|${tag || ""}|${i}`);
       const str = car.league ? W.byId(car.league, car.league.us).str : 0.5;
-      const benched = tag === "gap" && car.level === "MLB" && car.season.bench && rnd(`${car.seed}|bench|${car.year}|${car.n}|${i}`)() < BENCH_SKIP;
+      // called up after a full year on the farm: a day off near the end, so nobody plays a 163rd game
+      const full = car.level === "MLB" && car.season.longYear && car.season.stats.g + tot.g + car.season.feat - car.season.played >= W.teamGames("MLB");
+      const benched = full || tag === "gap" && car.level === "MLB" && car.season.bench && rnd(`${car.seed}|bench|${car.year}|${car.n}|${i}`)() < BENCH_SKIP;
       if (benched) { const won = r() < str; if (won) w++; res.push(won); boxes.push({won,line:null}); continue; }
       if (car.injury && car.injury.rest) { car.injury.games--; if (car.injury.games <= 0) healed(car); const won = r() < str; if (won) w++; res.push(won); boxes.push({won,line:null}); continue; }
       // a big league regular sits now and then (more often past 31), as every everyday player does
@@ -1550,6 +1552,16 @@
     car.scenes.push({ id: "demote", from: "MLB", to: "AAA" });
     return { down: "AAA", from: "MLB" };
   }
+  // in the majors on a minor league deal: the club replaces it with a big league contract, never below the minimum
+  function majorDeal(car) {
+    if (car.level !== "MLB" || !car.contract || car.contract.kind !== "minors") return;
+    car.contract = L.contract({ club: car.club, years: 1, salary: L.MIN, kind: "min" });
+  }
+  // released once, and back in the majors: told once, whether the call comes in summer or out of spring training
+  function comeback(car) {
+    majorDeal(car);
+    if (car.mlDeal) { car.mlDeal = 0; trophy(car, "comeback"); news(car, `COMEBACK: released, signed to a minor league deal, and now back in the big leagues. ${car.p.name} made it all the way back.`, "big", "sunny"); L.memory(car, `comeback${car.year}`, { kind: "big", title: "The comeback", head: `${car.p.name} is back in the majors`, text: "Released, a minor league deal, a long spring in Triple-A. And then the call, again. The second one meant more.", gold: true }); }
+  }
   // back up after a trip to Triple-A
   function recall(car, from) {
     move(car, "MLB");
@@ -1565,7 +1577,7 @@
     J.mail(car,"Back from "+LV[from].name+" with "+car.mlb.h+" big league hits. Still have room on that luggage tag?");
     car.stage = "mlb"; car.lvGames = 0; car.ready = null;
     if (car.flags.bounce) { trophy(car, "bounce"); car.flags.bounce = null; }
-    if (car.mlDeal) { car.mlDeal = 0; trophy(car, "comeback"); news(car, `COMEBACK: released, signed to a minor league deal, and now back in the big leagues. ${car.p.name} made it all the way back.`, "big", "sunny"); L.memory(car, `comeback${car.year}`, { kind: "big", title: "The comeback", head: `${car.p.name} is back in the majors`, text: "Released, a minor league deal, a long spring in Triple-A. And then the call, again. The second one meant more.", gold: true }); }
+    comeback(car);
     DEEP.tell(car, "PROMOTION", `up-${car.year}-${car.n}`, { significance: "Recalled to the majors", data: { from, to: "MLB", recall: true } });
     news(car, `${car.p.name} is recalled from ${LV[from].name}. Back in the big leagues.`, "big", "sunny");
     car.scenes.push({ id: "promo", from, to: "MLB" });
@@ -1767,7 +1779,7 @@
     // a season counts toward service time only if most of it was in the majors (about 150 plate appearances)
     const mlbPA = (car.season.byLevel.MLB || blank()).pa;
     if (car.level === "MLB" && mlbPA >= 150) car.svc = (car.svc || 0) + 1;
-    else if (mlbPA > 0) news(car, `${car.p.name} spent most of ${car.year} in the minors: it doesn't count as a full big league season.`, "story", "priya");
+    else if (mlbPA > 0) news(car, car.level === "MLB" && !(car.season.byLevel.AAA || blank()).g ? `${car.p.name} didn't get enough trips to the plate for ${car.year} to count as a full big league season.` : `${car.p.name} spent most of ${car.year} in the minors: it doesn't count as a full big league season.`, "story", "priya");
     if (car.contract) car.contract.left = Math.max(0, car.contract.left - 1);
     if ((car.svc || 0) >= 10) trophy(car, "decade");
     if (car.seasons.filter((s) => s.level !== "COL").length >= 10) trophy(car, "decade");
@@ -1787,7 +1799,7 @@
     L.sponsorSeason(car, helpers(car));
     const inMinors = car.level !== "MLB";
     car.stage = inMinors ? "minors" : "mlb"; car.lvGames = 0; startSeason(car);
-    if (inMinors) arrive(car, car.level);
+    if (inMinors) arrive(car, car.level); else comeback(car);
     captainCheck(car);
     if (!inMinors && car.ringOf === car.club) car.scenes.push({ id: "rings", y: car.year - 1 }); // opening day, with the club you won it with
     delete car.ringOf;
@@ -2095,6 +2107,8 @@
       car.season.longYear = true;
       car.season.feat = car.season.played + Math.ceil((162-car.league.day)/3);
     }
+    // back in the majors but still on a minor league deal: the contract is put right, and the comeback trophy handed over quietly
+    if (car.level === "MLB" && car.stage !== "retired") { majorDeal(car); if (car.mlDeal) { car.mlDeal = 0; trophy(car, "comeback"); } }
     car.v = VERSION;
     return car;
   }

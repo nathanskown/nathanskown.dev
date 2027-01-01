@@ -1044,7 +1044,7 @@
     const gap = 100 - h.score;
     if (gap > 0) {
       if (yrs < 15) tips.push(`each full season adds 2 for longevity (${Math.min(30, yrs * 2)} of 30 so far)`);
-      if (m.h < 2000) tips.push(m.h < 1500 ? `${1500 - m.h} more hits reaches 1,500 (+4)` : `${2000 - m.h} more hits reaches 2,000 (+4 more)`);
+      if (m.h < 2000) tips.push(m.h < 1500 ? `${(1500 - m.h).toLocaleString("en-US")} more ${m.h === 1499 ? "hit reaches" : "hits reach"} 1,500 (+4)` : `${2000 - m.h} more ${m.h === 1999 ? "hit reaches" : "hits reach"} 2,000 (+4 more)`);
       if (m.hr < 350) tips.push(m.hr < 250 ? `${250 - m.hr} more homers reaches 250 (+4)` : `${350 - m.hr} more homers reaches 350 (+4 more)`);
       tips.push("an MVP is worth 12, an All-Star team 2, a title 3");
       if (!(car.pr && car.pr.hrSeason >= 35)) tips.push("a 35-homer season adds 4");

@@ -421,13 +421,13 @@
     const status=L.standing(car), tree=L.skillTree(car);
     const phase=car.level!=="MLB"?C.LV[car.level].name:car.svc<1?"Rookie season":car.svc<3?"Finding your place":car.svc<6?"Established":car.svc<10?"Prime years":car.svc<14?"Veteran":"Legacy years";
     const bond=Object.entries(car.bonds||{}).filter(([,x])=>x?.points>0).sort((a,b)=>b[1].points-a[1].points)[0];
-    const goal=tree.points>0?tree.points+" skill point"+(tree.points===1?"":"s")+" ready":tree.next?(tree.next-car.n)+" games to next point":"Development";
+    const goal=tree.points>0?tree.points+" skill point"+(tree.points===1?"":"s")+" ready":tree.next?count(tree.next-car.n,"game")+" to next point":"Development";
     return `<section class="cr-brief"><h3 class="cr-h3">${esc(phase)}</h3>
       <button type="button" class="dg-btn" data-a="skills">${esc(goal)} →</button>
       <button type="button" class="dg-btn" data-a="guide">Career guide</button>
       <details><summary>Manager ${status.trust}% · Clubhouse ${status.chem}%</summary>
       <p>Trust helps your manager back you for a bigger role. Strong teammate relationships help when the clubhouse votes for captain.</p>
-      ${bond?`<p>Closest bond · ${esc(bond[0])} · ${bond[1].points} points</p>`:""}
+      ${bond?`<p>Closest bond · ${esc(bond[0])} · ${count(bond[1].points,"point")}</p>`:""}
       <button type="button" class="dg-btn" data-a="goto" data-v="tab:club">Meet the clubhouse</button></details></section>`;
   }
   function nextLabel() {
@@ -596,19 +596,20 @@
       (d.names.length>2?`<h3 class="cr-h3">The other matchups</h3>`+d.names.map((x,i)=>i%2||!i?"":para(x+" vs. "+d.names[i+1])).join(""):"")+
       (d.results.length?`<h3 class="cr-h3">Results</h3>`+d.results.map(para).join(""):"");
   }
+  const trainName=k=>(C.TRAIN.find(x=>x[0]===k)||[k,k])[1], count=(n,w)=>n+" "+w+(n===1?"":"s");
   const identities=["Slugger","Technician","Complete hitter"], roles=["Showman","Mentor"];
   function journey(){
     const c=car,p=c.plan;
     if(tab==="player") return c.retired?"":fold(p?"Training · "+p.left+" left":"Three-game training plan",
       para("Replaces manual training for three featured games. Pauses during injury. Ratings affect simulations only.")+
-      (p?para(p.k+" started at "+p.before)+action("plan","","Cancel plan"):C.TRAIN.slice(0,4).map(([k,t])=>C.maxed(c,k)?`<button type="button" class="dg-btn" disabled aria-disabled="true">${esc(t)} · Maxed (${Math.round(c.cap[k])})</button>`:action("plan",k,t)).join("")))+
+      (p?para(trainName(p.k)+" started at "+p.before)+action("plan","","Cancel plan"):C.TRAIN.slice(0,4).map(([k,t])=>C.maxed(c,k)?`<button type="button" class="dg-btn" disabled aria-disabled="true">${esc(t)} · Maxed (${Math.round(c.cap[k])})</button>`:action("plan",k,t)).join("")))+
       (c.n<80?"":fold("Playing identity · "+(c.identity||"Choose"),para("Select a stat to follow and an optional clubhouse role.")+identities.concat(roles).map(x=>action("identity",x,x===c.identity||x===c.publicRole?x+" ✓":x)).join("")))+
       fold("Who gets the call?",["a friend","family","a mentor"].map(x=>action("support",x,c.support===x?x+" ✓":x)).join(""));
     if(tab==="club") return fold("Clubhouse bonds",para("Trust "+c.trust.toFixed(1)+" · Chemistry "+c.chem.toFixed(1)+" · −3 to +3, neutral at zero")+
       C.lineup(c).filter(m=>!m.you).map(m=>{const b=c.bonds?.[m.name];return para(m.name+" · "+(b?.points||0)+"/5 · "+(b?.note||m.trait));}).join("")+para(c.lastLetter||""));
     if(tab==="stats"){
       const z=c.zones;
-      return routeLog()+(c.moves?.length?fold("Division trades",c.moves.slice().reverse().map(m=>para(m.year+" · "+m.player+" · "+m.from+" → "+m.to)).join("")):"")+(z?fold("Spray report · played at-bats",para("Approximate direction off the bat. Walks excluded.")+["pull","center","opposite","K","unknown"].map(k=>para(k+" · "+z[k])+`<meter aria-label="${k}" value="${Number(z[k])}" max="${Math.max(1,...Object.values(z))}"></meter>`).join("")):"")+
+      return routeLog()+(c.moves?.length?fold("Division trades",c.moves.slice().reverse().map(m=>para(m.year+" · "+m.player+" · "+m.from+" → "+m.to)).join("")):"")+(z?fold("Spray report · played at-bats",para("Approximate direction off the bat. Walks excluded.")+["pull","center","opposite","K","unknown"].map((k,i)=>[k,["Pulled","Up the middle","Opposite field","Strikeouts","Not tracked"][i]]).map(([k,w])=>para(w+" · "+z[k])+`<meter aria-label="${w}" value="${Number(z[k])}" max="${Math.max(1,...Object.values(z))}"></meter>`).join("")):"")+
         fold("Team splits",Object.entries(c.stints||{}).reverse().map(([k,l])=>para(k+" · "+l.h+"/"+l.ab+" · "+l.hr+" HR")).join("")||para("Starts with your first recorded pro game."))+
         (c.summer?.winner?fold("Summer Derby · "+c.summer.year,c.summer.results.map(para).join("")):"");
     }
@@ -616,8 +617,8 @@
     if(tab!=="home") return "";
     const stat=c.identity==="Slugger"?"Longest measured homers · "+((c.longShots||[]).join(", ")||"—")+" ft":c.identity==="Technician"?"Best featured hit streak · "+(c.bestRun||0):c.identity?"Draw a walk and hit for extra bases in one game":"";
     const style=c.p.style==="speed"?"Steals · "+c.season.stats.sb+" of "+(5+5*Math.floor(c.season.stats.sb/5)):c.p.style==="contact"?"Hit streak · "+(c.hotRun||0)+" featured games":c.p.style==="power"?"Longest measured HR · "+(c.longShots?.[0]?c.longShots[0]+" ft":"—"):"Times on base · "+(c.season.stats.h+c.season.stats.bb);
-    return para(style)+(p?para("Training · "+p.k+" · "+p.left+" left"+(c.injury?" · paused":"")):"")+(stat&&stat!==style?para(stat):"")+
-      (c.campaigns||[]).filter(x=>x.goal).map(x=>para(x.brand+" · "+Math.max(0,x.goal-c.career.h)+" more hits in "+(x.due-c.n)+" featured games")).join("")+
+    return para(style)+(p?para("Training · "+trainName(p.k)+" · "+p.left+" left"+(c.injury?" · paused":"")):"")+(stat&&stat!==style?para(stat):"")+
+      (c.campaigns||[]).filter(x=>x.goal).map(x=>para(x.brand+" · "+count(Math.max(0,x.goal-c.career.h),"more hit")+" in "+count(x.due-c.n,"featured game"))).join("")+
       fold("Ticket collection · "+(c.attendanceDays?.length||0)+"/7",para("Play a featured at-bat on seven different days to save a clipping. Missed days never reset progress.")+para(c.lastLetter||""));
   }
   function lockerLetter(){
@@ -644,7 +645,7 @@
     return fold("Compare careers · this device only",slots.map(i=>{
       const c=decode(get(slotKey(i))); if(!c)return para("Slot "+i+" · Empty");
       const m=C.tally(c).line,best=c.seasons.filter(x=>x.level!=="COL").map(x=>(c.debut?x.byLevel?.MLB:x.stats)?.hr||0);
-      return para(i+" · "+c.p.name+" · "+(m.ab>=130?C.f3(C.slash(m).avg):"Under 130 AB")+" · "+m.hr+" HR · "+(c.titles||0)+" titles · "+C.money(c.salaryTotal||0)+" recorded salary · "+Math.max(0,...best)+" best season HR · "+(c.book.find(x=>x.id==="debut")?.n??"—")+" games to debut · Hall "+L.hof(c).score);
+      return para(i+" · "+c.p.name+" · "+(m.ab>=130?C.f3(C.slash(m).avg):"Under 130 AB")+" · "+m.hr+" HR · "+count(c.titles||0,"title")+" · "+C.money(c.salaryTotal||0)+" recorded salary · "+Math.max(0,...best)+" best season HR · "+((n)=>n==null?"No debut yet":count(n,"game")+" to debut")(c.book.find(x=>x.id==="debut")?.n)+" · Hall "+L.hof(c).score);
     }).join(""))+fold("Trophy room · "+ST.TROPHIES.filter(([id])=>car.trophies[id]).length+" / "+ST.TROPHIES.length,
         '<div class="cr-case">'+car.book.filter(m=>m.card && (m.gold || /^(draft|debut|aim-|champ|mlbHR|proHR)/.test(m.id))).slice().reverse().map(m=>
           `<button class="dg-btn" type="button" data-a="share" data-v="stage" data-id="${esc(m.id)}">${souvenir(m)}${esc(m.y+" · "+m.title)}</button>`).join("")+'</div>'+cAwards())+
