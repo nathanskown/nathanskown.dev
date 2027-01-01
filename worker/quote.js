@@ -187,7 +187,10 @@ export async function partPrice(sym) {
   if (y5.status === "fulfilled") {
     const { t, c, v, div } = y5.value;
     const now = Date.now() / 1000;
-    const yearStart = Date.UTC(new Date().getUTCFullYear(), 0, 1) / 1000;
+    // the year of the last session, not the calendar's: from Jan 1 until the first session of the new year there is no
+    // new year to measure, and the last close is still the old year's (the screener's rule, pipeline/src_screen.py)
+    const lastBar = t.filter((x, i) => c[i] && x <= (quote.time || Infinity)).pop() || now;
+    const yearStart = Date.UTC(new Date(lastBar * 1000).getUTCFullYear(), 0, 1) / 1000;
     const [ct, cc] = endOnQuote(t, c, quote);
     for (const [key, days] of [["1M", 31], ["6M", 183], ["1Y", 366]]) charts[key] = pack(...sliceSince(ct, cc, now - days * 86400));
     charts.YTD = pack(...sliceSince(ct, cc, yearStart));

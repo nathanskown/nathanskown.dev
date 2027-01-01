@@ -95,6 +95,23 @@ test("rate-limit keys and buckets", () => {
   assert.ok(allowLocal("k", 3, t + 61000), "new window");
 });
 
+test("on New Year's Day, year to date is still the old year's until the first session", async () => {
+  const real = globalThis.fetch, day = (iso) => Date.parse(iso) / 1000;
+  const run = async (stamps, closes) => {
+    const chart = { chart: { result: [{ meta: { regularMarketPrice: closes.at(-1), chartPreviousClose: closes.at(-2), regularMarketTime: stamps.at(-1) + 23400, currency: "USD", longName: "Apple", fiftyTwoWeekHigh: 200, fiftyTwoWeekLow: 50 },
+      timestamp: stamps, indicators: { quote: [{ close: closes, volume: closes.map(() => 1e6) }] } }] } };
+    globalThis.fetch = async (url) => String(url).includes("headline") ? new Response("<rss></rss>", { status: 200 }) : new Response(JSON.stringify(chart), { status: 200 });
+    return partPrice("AAPL");
+  };
+  try {
+    const old = ["2025-12-31T14:30:00Z", "2026-01-02T14:30:00Z", "2026-06-15T13:30:00Z", "2026-12-31T14:30:00Z"].map(day);
+    const a = await run(old, [80, 82, 90, 100]); // the last session is Dec 31, 2026, whatever today's date is
+    assert.equal(a.ytd, 25); assert.equal(a.charts.YTD.c.length, 3);
+    const b = await run([...old, day("2027-01-04T14:30:00Z")], [80, 82, 90, 100, 103]); // the first session of 2027
+    assert.equal(b.ytd, 3); assert.equal(b.charts.YTD.c.length, 1);
+  } finally { globalThis.fetch = real; }
+});
+
 test("part=price computes the year change from the quote price", async () => {
   const real = globalThis.fetch;
   const day = (iso) => Date.parse(iso) / 1000;

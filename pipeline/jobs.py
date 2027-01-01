@@ -665,7 +665,10 @@ def quote_page(sym, info, mem, spx_daily, cal, u):
     price = q["price"]
     t, c, v = y5["t"], y5["c"], y5["v"]
     now = time.time()
-    year_start = datetime(today().year, 1, 1, tzinfo=timezone.utc).timestamp()
+    # the year of the last session, not the calendar's (same rule as the screener and worker/quote.js): from Jan 1 until
+    # the first session of the new year, year to date is still the old year's
+    last_bar = next((x for x, y in zip(reversed(t), reversed(c)) if y), now)
+    year_start = datetime(datetime.fromtimestamp(last_bar, timezone.utc).year, 1, 1, tzinfo=timezone.utc).timestamp()
 
     def pack(tt, cc, step=1):
         k = (len(tt) - 1) % step if tt else 0   # count back from the newest point, so the last one is always kept
