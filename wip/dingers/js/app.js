@@ -1681,7 +1681,7 @@
     }
     else if (derby && r.kind === "HR" && !ab.gold) SND.play("roar", "homer");
     else if (cur.deep) SND.play("suspense");
-    else if ((r.kind === "HR" || r.walkoff) && !cur.walk && !cur.bb?.dur) { SND.play("roar", r.walkoff ? true : "homer"); playLater("organ", 900); }
+    else if ((r.kind === "HR" || r.walkoff) && !cur.walk && !cur.bb?.dur) { SND.play("roar", stage?.visiting ? false : r.walkoff ? true : "homer"); playLater("organ", 900); }
     else if (r.hit && !r.walkoff) SND.play("roar", ["2B", "3B"].includes(r.kind) ? "extra" : false);
     else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
@@ -1884,7 +1884,7 @@
               if (cur.bb.ground) SND.play("skid");
               if (cur.deep && !cur.out.res.walkoff) {
                 const r = cur.out.res;
-                if (r.hit || r.walkoff) SND.play("roar", r.walkoff || cur.homer?.tier > 2 ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
+                if (r.hit || r.walkoff) SND.play("roar", stage?.visiting && !cur.top ? false : r.walkoff || cur.homer?.tier > 2 ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
                 else SND.play("groan", cur.bb.rob || r.dist >= 340 ? 1 : 0);
                 if (r.walkoff || cur.bb.hr) playLater("organ", 510);
               }
