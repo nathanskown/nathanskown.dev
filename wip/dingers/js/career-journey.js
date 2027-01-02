@@ -470,7 +470,7 @@
       }
     }
     if(!ml||g.post) return;
-    if(c.league.day===1) scene(c,"opening","Opening Day","The tunnel goes quiet.","The field opens up. Number "+c.p.num+" gets the first introduction of spring.");
+    if(c.league.day===1) scene(c,"opening","Opening Day","Before the first pitch, the tunnel went quiet.","Then the field opened up, and number "+c.p.num+" got the first introduction of spring.");
     scene(c,"telecast","The broadcast booth","The camera finds "+c.p.name+" in the dugout.",mate+" points out the red light. You wave at the wrong camera.");
     if(!g.home&&c.former?.[g.opp.club||g.opp.id]) scene(c,"return"+g.opp.id,"Back on familiar grass","A familiar face waits by the visitors’ dugout.",c.former[g.opp.club||g.opp.id]+" saved your old locker tag.");
     if(c.svc>=6&&c.chem>=1) scene(c,"miniNight","Giveaway night","A kid lifts a tiny number "+c.p.num+" over the rail.","The entire front row copies your celebration.");

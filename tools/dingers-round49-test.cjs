@@ -29,6 +29,6 @@ const L = self.DingersLive, SP = self.DingersStage.Stage.prototype, out = (x, y)
   const cls = (saved) => { const has = []; const btn = { closest: () => ({ classList: { add: (c) => has.push(c) } }), querySelector: () => ({}), addEventListener() {} };
     new Function("document", "localStorage", "location", "self", "addEventListener", "MutationObserver", "setTimeout", read("js/career-load.js"))({ getElementById: () => btn, currentScript: { src: "x.js?v=1" }, readyState: "loading" }, { getItem: () => (saved ? "{}" : null) }, { hash: "", search: "" }, {}, () => {}, class { observe() {} disconnect() {} }, () => {}); return has.join(); };
   assert.equal(cls(false), "ready"); assert.equal(cls(true), "named");
-  assert.match(read("js/app.js"), /"No homers"\}\. Beat it:/); assert.doesNotMatch(read("js/app.js"), /longest \$\{gs\.far \|\| 0\} ft/);
+  assert.match(read("js/app.js"), /"No homers"\}\. \$\{gs\.score \? "Beat it" : "Your turn"\}:/); assert.doesNotMatch(read("js/app.js"), /longest \$\{gs\.far \|\| 0\} ft/);
 }
 console.log("Round 49 passed");

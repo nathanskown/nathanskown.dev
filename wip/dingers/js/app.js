@@ -260,13 +260,17 @@
   let stepping = false, hashNow = location.hash;
   const guard = () => { try { if (!history.state?.dingers) history.pushState({ dingers: 1 }, ""); } catch (e) { /* a browser that won't: Back leaves, as it always did */ } };
   addEventListener("popstate", () => {
-    if (stepping) { stepping = false; if (app.dataset.screen !== "home") guard(); return; }
+    if (stepping) { stepping = false; if (app.dataset.screen !== "home" || document.querySelector("dialog[open]")) guard(); return; }
     if (location.hash !== hashNow) { hashNow = location.hash; if (app.dataset.screen !== "home") guard(); return; } // "Skip to content", not Back
-    if (app.dataset.screen === "home") return;
     const open = [...document.querySelectorAll("dialog[open]")].pop();
-    if (open) { if (open.requestClose) open.requestClose(); else open.close(); } else goHome();
-    if (app.dataset.screen !== "home") guard(); // still here: a window closed, a pitch to finish, or the game is paused
+    if (open) { if (open.requestClose) open.requestClose(); else open.close(); } else if (app.dataset.screen !== "home") goHome();
+    if (app.dataset.screen !== "home" || document.querySelector("dialog[open]")) guard(); // still here: a window closed, a pitch to finish, or the game is paused
   });
+  // a window over the menu is a step too: Back closes it
+  new MutationObserver(() => {
+    if (app.dataset.screen !== "home") return;
+    if (document.querySelector("dialog[open]")) guard(); else if (history.state?.dingers && !stepping) { stepping = true; history.back(); }
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] });
   function show(screen) {
     for (const id of ["home", "play", "day", "club", "career"]) $(id).hidden = id !== screen;
     const from = app.dataset.screen;
@@ -1172,7 +1176,7 @@
   /* ---------- the derby's menu, leaderboard and sharing ---------- */
   // a friend's link (?derby=<their score>) opens the menu with the score to beat. Saved with a matching unfinished round
   let derbyShown = "", matchKey = null, beat = null, boardTab = "today", boardData = null;
-  const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}&round=${encodeURIComponent(game.key)}&dv=1`;
+  const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}${n ? `&round=${encodeURIComponent(game.key)}&dv=1` : ""}`; // nothing to beat: the link just opens the derby
   // A sender can be on the next calendar day. Retain the invitation while
   // keeping the round out of matchKey until local midnight.
   const inviteSlot = "dingers.pendingDerby";
@@ -1281,7 +1285,7 @@
     $("shareMsg").textContent = (await copy(text)) ? "Copied. Paste it anywhere." : text;
   }
   async function shareDerby() {
-    const gs = game.gs, url = derbyUrl(gs.score), text = `${derbyDate(game.key) ? "Dingers Daily Derby" : "Dingers Home Run Derby"}: ${pts(gs.score)} at ${S.parks.byId[game.sc.park].name}\n${gs.hr ? `${gs.hr} homer${gs.hr === 1 ? "" : "s"}, longest ${gs.far} ft` : "No homers"}. Beat it:`;
+    const gs = game.gs, url = derbyUrl(gs.score), text = `${derbyDate(game.key) ? "Dingers Daily Derby" : "Dingers Home Run Derby"}: ${pts(gs.score)} at ${S.parks.byId[game.sc.park].name}\n${gs.hr ? `${gs.hr} homer${gs.hr === 1 ? "" : "s"}, longest ${gs.far} ft` : "No homers"}. ${gs.score ? "Beat it" : "Your turn"}:`;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     $("shareMsg").textContent = (await copy(`${text} ${url}`)) ? "Copied with a link. Paste it anywhere." : `${text} ${url}`;
   }

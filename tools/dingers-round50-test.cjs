@@ -1,5 +1,6 @@
 // Round 50: the phone's Back goes home before it leaves, and a very short sideways screen shows what you have to pick.
 const assert = require("node:assert/strict"), fs = require("node:fs");
+globalThis.MutationObserver ??= class { observe() {} }; // the page watches its windows (Round 51 tests that part)
 const read = (f) => fs.readFileSync(require.resolve("../wip/dingers/" + f), "utf8");
 
 /* 1. Back, run against a small stand-in for the browser's history */
@@ -12,7 +13,7 @@ const read = (f) => fs.readFileSync(require.resolve("../wip/dingers/" + f), "utf
     w.back = () => { if (w.at === 0) { w.left = true; return; } w.at--; w.fire(); w.settle(); };
     w.settle = () => { while (w.queue) { w.queue = false; w.at--; w.fire(); } };
     const app = { dataset: { screen: "home" } }, location = { hash: "" }; w.app = app; w.location = location;
-    const document = { querySelectorAll: () => (w.dialog ? [w.dialog] : []) };
+    const document = { querySelector: () => w.dialog, querySelectorAll: () => (w.dialog ? [w.dialog] : []) };
     const make = new Function("history", "app", "location", "document", "$", "addEventListener", "goHome", src.slice(from, to) + "app.dataset.screen = screen; } return show;");
     w.show = (s) => { w.raw(s); w.settle(); };
     w.raw = make(history, app, location, document, () => ({}), (_, f) => { w.fire = f; }, () => { if (!w.stay) w.raw("home"); });
