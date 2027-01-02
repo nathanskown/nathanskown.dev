@@ -1,6 +1,10 @@
 {
- "updated": "2027-01-02T03:05:31+00:00",
+ "updated": "2027-01-02T15:46:39+00:00",
  "items": [
+  {
+   "at": "2027-01-02T15:45:48+00:00",
+   "msg": "Name the official release schedule as a source"
+  },
   {
    "at": "2027-01-02T03:04:02+00:00",
    "msg": "Dingers Career: at-bats and buttons first after an at-bat, analysis below; one tap to the next at-bat"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-31T03:35:00+00:00",
    "msg": "Dingers: player cards with a real 3D photo, six designs, card backs and serials that never change"
-  },
-  {
-   "at": "2026-12-31T03:28:14+00:00",
-   "msg": "Dingers: Career's regulars remember, letters with voices, far fewer repeated posts, and a 60-career check"
   }
  ]
 }
