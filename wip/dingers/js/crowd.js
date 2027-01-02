@@ -39,6 +39,8 @@
     float near=uReach.y>-900.?smoothstep(15.,5.,length(iP-uReach)):0.;
     float stand=extra?1.:clamp(max(max(keen,wv),max(tense*smoothstep(h5*.6,h5*.6+.4,uTense),near)),0.,1.); stand=stand*stand*(3.-2.*stand);
     float hop=vendor?0.:keen*step(.35,h6)*abs(sin(uTime*(5.2+h3*1.6)+h*20.))*.34*smoothstep(.45,1.,ex);
+    // the few who made the trip sit together and jump together: they came for this
+    float trip=away&&!mate&&uVisit>0.?smoothstep(.4,.8,ex):0., chant=abs(sin(uTime*6.1+floor(c.x/5.)*.35)); hop=mix(hop,chant*.4,trip*step(.18,h6));
     float sway=sin(uTime*(.6+h3*.9)+h*40.)*(.03+.05*stand), kid=mate?1.12+.06*h6:!extra&&h5>.9?.76:.94+.12*h6;
     // Brief, staggered leans in the quiet gaps between big plays.
     float leanIn=smoothstep(.72,.99,sin(uTime*(.73+.55*h5)+h6*42.))*(1.-keen);
@@ -57,11 +59,16 @@
       if(mate) A=vec3(.62+.1*h6,1.42,-.05); // forearms on the rail
       A=mix(A,vec3(.95,1.75,-.05-.42*beat),cl); A=mix(A,vec3(2.55+.18*wave,2.85+.25*wave,.28),up); A=mix(A,vec3(2.3,4.35,-.34),sad*step(h3,.4)*(vendor?0.:1.));
       A=mix(A,vec3(1.7+.85*beat,2.75+.38*beat,.17),pump);
+      A=mix(A,vec3(2.1+.6*chant,2.7+.3*chant,.2),trip*step(h4,.78)*step(.25,h3)); // both fists, on the same beat as the people either side
+      // A bad turn isn't one pose. Some hold their heads; some put a chin in their hands, some fold their arms.
+      float glum=extra?0.:sad*(1.-keen);
+      if(h3>.4&&h3<.62) A=mix(A,vec3(1.02,2.62,-.3),glum);
+      else if(h3>=.62&&h3<.84) A=mix(A,vec3(.42,1.5+.05*sin(uTime*.9+h*20.),-.78),glum);
       if(mate && s>0. && h4>.57) {
         // One hand comes off the rail to point toward the action.
         A=mix(A,vec3(1.44,1.76,.12),leanIn*(1.-sad));
       }
-      if(mate && home){
+      if(mate){ // both benches: theirs gets up for theirs
         // Reserves nearest the action pump a fist first, others clap on their own beat.
         float cheer=smoothstep(.38+.22*h6,.94,ex)*(1.-sad);
         float clap=.5+.5*cos(uTime*(12.+h5*3.)+h*13.);
@@ -83,6 +90,7 @@
       float cn=cos(nod), sn=sin(nod); q=vec3(q.x,q.y*cn+q.z*sn,-q.y*sn+q.z*cn); vec3 m=vec3(n.x,n.y*cn+n.z*sn,-n.y*sn+n.z*cn);
       q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy); n=vec3(m.x*cy+m.z*sy,m.y,-m.x*sy+m.z*cy); p=q+vec3(0.,pv,-.16); }
     if(!vendor && part!=0) p.z+=.065*max(p.y-1.3,0.)*leanIn;
+    if(!extra && part!=0 && part!=4 && h3>.4 && h3<.62) p.z+=.2*max(p.y-1.3,0.)*sad*(1.-stand); // chin in hands: bent forward over the knees
     if(part>0){ float lean=(part==4?0.:1.)*(sway+.24*tense*(1.-stand)*(extra?0.:1.)+(1.-stand)*(h5-.45)*.2); p.z+=lean*(p.y-1.2)*.35; p.x+=(part==4?0.:1.)*sway*(p.y-1.2)*.4; p.y+=hop; p*=kid;
       if(vendor&&part==4){ p.z+=sin(uTime*5.+(p.x>0.?0.:3.1416))*.4*(1.6-p.y)*step(p.y,1.6); } }
     // colours

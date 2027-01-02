@@ -46,6 +46,10 @@
     // only when the box log shows no game at all between the two
     row: [["radio", "Homered last game, homered tonight. No day off in between, and none for the scoreboard crew."], ["numbers", "Back-to-back games with a homer. Consecutive. I checked the log."], ["fan", "TWO GAMES IN A ROW. I haven’t moved. I may need help moving."], ["scout", "Homers in back-to-back games. Same swing, two different arms."]],
     rematch: [["radio", "Last time we had this matchup on, {last} went {wh} for {wab}. Tonight, {th} for {tab}."], ["numbers", "Same opponent, two featured games: {wh} for {wab}, then {th} for {tab}. Filed together."], ["former", "{wh} for {wab} the last time I watched these two, {th} for {tab} tonight. Pitchers remember. So do hitters."], ["local", "We had this same opponent on last time and {last} went {wh} for {wab}. Tonight {th} for {tab}. Same booth, same pie."]],
+    // tonight's opponent used to be home. The line is the one you left behind there, big leagues only
+    oldclub: [["radio", "{oh} hits and {ohr} homers in {og} games for the {old}. Tonight, {th} for {tab} against them."], ["numbers", "For the {old}: {og} games, {oh} hits, {ohr} homers. Against them tonight: {th} for {tab}. I keep both columns."], ["rivalfan", "I still have the {old} shirt with {last} on the back. {th} for {tab} against us. I’m keeping the shirt. I’m not happy about it."], ["local", "We’ve got a {old} photo of {last} by the register. {oh} big league hits in that uniform. Nobody knew where to look tonight."], ["former", "Against an old club, your feet still try to go to the wrong dugout. {oh} big league hits over there. {th} for {tab} tonight."]],
+    // a round number, close enough to count on your fingers
+    near: [["numbers", "{v} big league {what} after tonight. {left} short of {n}. I’ve sharpened a pencil."], ["fan", "After tonight it’s {left} more {what} to {n}. I’ve told my sister to move the wedding."], ["radio", "That’s {v} {what} after tonight, folks. {n} is {left} away."], ["local", "The jar on the counter said {left} at closing tonight. That’s how many {what} to {n}. Guess the day, get the pie."], ["former", "{left} {what} away from {n} after that one. Worst thing you can do is count. So we’ll do it."]],
     cold: [["former", "{h} for {ab} over the last {g} I’ve seen. I’ve been there. Go home, mow something."], ["numbers", "{h} for {ab} in {g} featured games. The season is longer than {g} games. I keep a sign that says so."], ["critic", "{h} for {ab} the last {g} times I tuned in. I’m not angry. I’m taking notes."], ["fan", "{h} for {ab} in {g} featured games. I’ve switched hats twice. It isn’t the hats."], ["scout", "{h} for {ab}, {g} featured games. Ball’s beating the barrel. That’s a fix, not a funeral."], ["local", "{h} for {ab} lately. Soup’s on us, {last}. Come by."]],
   };
   Object.assign(T, PAST);
@@ -56,6 +60,16 @@
     clown: { hot: "“I found a dollar a while back. I’m not spending it.”", power: "“{hr} homers, and I’ve only hit one parked car. Allegedly.”", bounce: "“Same sandwich before the strikeouts and before the hits. So it isn’t the sandwich.”", again: "“I get lonely if I stop at first.”", cold: "“My bat and I are seeing other people.”" },
     quiet: { hot: "“Good pitches to hit.”", power: "“They carried.”", bounce: "“New day.”", again: "“Yes.”", cold: "“It’ll come.”" },
   };
+  // the two looks back that come from the whole career and not the last few boxes: an old club across the field, a round number close by
+  const ROUND = { h: [100, 250, 500, 1000, 1500, 2000, 2500, 3000], hr: [25, 50, 100, 200, 300, 400, 500] };
+  function aside(c, t, post) {
+    if (c.level !== "MLB" || post) return null; const R = c.recalls || {}, can = (k) => c.n - (R[k] ?? -99) >= 9;
+    const at = Object.entries(c.stints || {}).filter(([k]) => { const [, club, lv] = k.split(" · "); return lv === "MLB" && club === t.opp && club !== c.club; }).reduce((a, [, l]) => ({ g: a.g + (l.g || 0), h: a.h + (l.h || 0), hr: a.hr + (l.hr || 0) }), { g: 0, h: 0, hr: 0 });
+    const B = (root.DingersTeams || {}).byId || {}; // no club names loaded, no line
+    if (at.g >= 20 && t.ab && B[t.opp] && can("oldclub")) return ["oldclub", { old: B[t.opp].name, og: at.g, oh: at.h, ohr: at.hr, th: t.h, tab: t.ab }];
+    for (const [k, most, what] of [["hr", 3, "homers"], ["h", 8, "hits"]]) { const v = (c.mlb || {})[k] || 0, n = ROUND[k].find((x) => x > v); if (n && v > 0 && n - v > 1 && n - v <= most && t[k] && can("near")) return ["near", { v: v.toLocaleString("en-US"), n: n.toLocaleString("en-US"), left: n - v, what }]; }
+    return null;
+  }
   // the truest thing the box scores say tonight, or null. Regular season and October are never added together
   function facts(c, post) {
     const all = ((c.season || {}).games || []).filter((x) => x.lv === c.level && !!x.post === !!post), t = all[all.length - 1], w = all[all.length - 2]; if (!t || !w) return null;
@@ -63,6 +77,7 @@
     // what was played in between. The log holds the games you didn't play too, newest first, and tonight isn't in it yet. No log, no claim
     const log = Array.isArray(c.boxLog) ? c.boxLog : [], before = log.find((b) => b && b.gameId === c.n - 1); if (before && before.opp) d.wopp = before.opp;
     const next = !!before && log[0] === before && before.level === c.level && before.year === c.year;
+    const more = aside(c, t, post); if (more) return more;
     const met = all.slice(0, -1).filter((x) => x.opp === t.opp).slice(-1)[0];
     if (full && d.hr >= 3 && t.hr) return ["power", d]; if (w.k >= 3 && !w.h && t.h >= 2) return ["bounce", d]; if (t.hr && w.hr) return [next ? "row" : "again", d];
     if (full && t.h && d.h / d.ab >= 0.4) return ["hot", d]; if (full && !t.h && d.h / d.ab <= 0.12) return ["cold", d];
@@ -88,7 +103,7 @@
     if (sent) { used.push(x.id); if (used.length > 80) used.shift(); } return sent; // a line nobody saw hasn't been used
   }
   // topics that are really the same subject, so one night doesn't get told twice
-  const ABOUT = { homer: "homer", long: "homer", two: "homer", slam: "homer", quiet: "hitless", slump: "hitless", hot: "form", power: "form", bounce: "form", again: "form", row: "form", cold: "form", rematch: "form" };
+  const ABOUT = { homer: "homer", long: "homer", two: "homer", slam: "homer", quiet: "hitless", slump: "hitless", hot: "form", power: "form", bounce: "form", again: "form", row: "form", oldclub: "form", near: "form", cold: "form", rematch: "form" };
 
   /* ---------- after the game: a question worth asking ---------- */
   // each: when it's worth asking, the question, then an answer for each personality and one anybody could give

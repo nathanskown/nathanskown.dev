@@ -159,6 +159,11 @@
     const name = o.mlb ? K && K.teamFor ? K.teamFor({ club: o.club || o.id }, "MLB").name : null : o.name; if (!name || name === (c.crewInfo || {}).name) return null;
     const L = (c.folk || []).filter(working(c)).filter((f) => f.team === name && c.year - f.y <= 3); return L.sort((x, y) => Math.abs(y.bond) - Math.abs(x.bond) || y.y - x.y)[0] || null;
   }
+  // before the game: who's over there, and what the two of you have in common, if the book has it
+  function acrossLine(c, g) {
+    const f = across(c, g); if (!f) return ""; const m = shared(c, f);
+    return `${f.name}, your old ${ROLE[f.role]} from the ${f.team}, is in the other dugout tonight.${m ? ` ${{ mgr: "Filled out the card", coach: "Was on the top step", mate: "Was in the clubhouse" }[f.role]} for ${m.w}, in ${m.y}.` : ""}`;
+  }
   // after the game, one old face has a word. Once a season each, and only with tonight's line or the two of you's real numbers
   const PAST = {
     warm: ["{line} against us tonight. I taught {last} that, and I’d like it back.", "Hugged {last} by the cage, then watched {line}. I’ve had easier friends.", "Kept an old {team} photo in my bag for this. {last} is in the back row, laughing. {line} tonight."],
@@ -166,21 +171,25 @@
     even: ["Strange, seeing {last} from this side. {line} tonight.", "I still know {last}’s coffee order. I don’t know how to get {last} out. {line}.", "{last} and I rode the same {team} bus. {line} tonight, and we both got on different ones."],
     october: ["Of all the Octobers, we get {last}. {line} tonight. See you at the handshake line.", "{last} and I used to talk about October on the {team} bus. Now it’s {line}, and we’re in different dugouts."],
     arm: ["{last} again. Last we did this it was {lv}. All told, {h2h}. I’ve been counting.", "New level, same batter’s box, same {last}. Lifetime off me: {h2h}.", "I left {lv} to get away from {last}. Since we met: {h2h}."],
+    // the same page of your book, from the other dugout
+    thenMgr: ["I wrote {last}’s name on the lineup card the day of {w}. Tonight I wrote it on the scouting report. {line}.", "Somebody asked if I had a plan for {last}. I was there for {w}, in {y}. I had a hope. {line}."],
+    thenCoach: ["I still have the {y} notes from {w}. I checked them for a weakness tonight. I’d crossed them all out. {line}.", "{w}, {y}: I was on the top step. Tonight I was on the other top step. {line}."],
+    thenMate: ["We split a pizza the night of {w}, in {y}. {last} went {line} against us and still owes me half.", "I was in the room for {w}. I know what that grin means. {line} tonight, and there was the grin."],
     club: ["Changed clubs, unpacked, looked up, and there’s {last}. Lifetime off me: {h2h}.", "New cap, old problem. {last} against me, lifetime: {h2h}."],
   };
   function greet(c, g, rc) {
     const R = c.recalls && typeof c.recalls === "object" ? c.recalls : (c.recalls = {}); if (c.n - (R.past ?? -99) < 5 && !rc.post) return null; // old faces are a treat, not a habit
     const last = c.p.name.split(" ").slice(-1)[0], r = rng(`${c.seed}|greet|${g.key}`), at = (n) => "@" + n.replace(/[^A-Za-z]/g, "");
     const fill = (k, d) => pick(r, PAST[k]).replace(/\{(\w+)\}/g, (m, x) => d[x]);
-    const l = rc.line, line = `${l.h} for ${l.ab}${l.hr ? `, ${s(l.hr, "homer")}` : ""}`, f = l.ab && across(c, g);
-    if (f && f.hi !== c.year) { f.hi = c.year; R.past = c.n; return { who: at(f.name), kind: "mate", about: "past", t: fill(rc.post ? "october" : f.bond >= 0.5 ? "warm" : f.bond <= -0.8 ? "cold" : "even", { last, line, team: f.team }) }; }
+    const l = rc.line, line = `${l.h} for ${l.ab}${l.hr ? `, ${s(l.hr, "homer")}` : ""}`, f = l.ab && across(c, g), both = f && shared(c, f), THEN = { mgr: "thenMgr", coach: "thenCoach", mate: "thenMate" };
+    if (f && f.hi !== c.year) { f.hi = c.year; R.past = c.n; return { who: at(f.name), kind: "mate", about: "past", t: fill(both ? THEN[f.role] : rc.post ? "october" : f.bond >= 0.5 ? "warm" : f.bond <= -0.8 ? "cold" : "even", { last, line, team: f.team, w: both ? both.w : "", y: both ? both.y : "" }).replace(/^./, (x) => x.toUpperCase()) }; }
     for (const a of g.arms) { const o = a.from && !a.ace && find(c, a), k = o && `${o.lv}|${o.club}`; if (o && o.pa >= 6 && o.hi !== k && o.y === c.year && o.n === c.n && (!a.from.lv || STEP[a.from.lv] != null)) { o.hi = k; R.past = c.n; return { who: at(o.name), kind: "rival", about: "past", t: fill(a.from.lv ? "arm" : "club", { last, h2h: line2(o), lv: a.from.lv ? K.LV[a.from.lv].name : "" }) }; } }
     return null;
   }
   const line2 = (f) => `${f.h} for ${f.ab}${f.hr ? `, ${s(f.hr, "homer")}` : ""}`;
   function clean(c) { if (c.foes && !Array.isArray(c.foes)) delete c.foes; if (c.folk && !Array.isArray(c.folk)) delete c.folk; if (c.foes) { c.foes = c.foes.filter((f) => f && f.name && f.id && Number.isFinite(f.pa)); for (const f of c.foes) { if (!Array.isArray(f.log)) f.log = []; for (const k of ["ab", "h", "hr", "k", "bb", "g", "heat"]) if (!Number.isFinite(f[k])) f[k] = 0; } } if (c.folk) c.folk = c.folk.filter((f) => f && f.name && ROLE[f.role] && Number.isFinite(f.bond)); }
 
-  const api = { bind, nameArms, afterGame, settle, resolve, winter, say, list, active, line, leave, shared, reunion, across, greet, clean, ROLE, find };
+  const api = { bind, nameArms, afterGame, settle, resolve, winter, say, list, active, line, leave, shared, reunion, across, acrossLine, greet, clean, ROLE, find };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DingersCareerTies = api;
 })(typeof self !== "undefined" ? self : globalThis);

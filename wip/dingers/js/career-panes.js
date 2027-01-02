@@ -264,6 +264,22 @@
     }
     return `<ol class="cr-route" aria-label="Path to the majors">${buttons.join("")}</ol>${panels.join("")}`;
   }
+  // every October on its own line. A year you were there and didn't bat has no line, so it isn't guessed at
+  function octobers(car) {
+    const now = car.season && car.season.postLine && !car.seasons.some((s) => s.year === car.season.year) ? [{ year: car.season.year, post: car.season.postLine, champ: car.post && car.post.champ === car.club }] : [];
+    const L = car.seasons.concat(now).filter((s) => s.post && s.post.pa); if (!L.length) return "";
+    const m = car.mlb || C.blank(), t = car.postStats, a = C.slash(m), b = C.slash(t || C.blank()), sum = t && t.pa && t.ab && m.ab ? `<p class="cr-note">Big league OPS: ${pct(a.ops)} in the regular season, ${pct(b.ops)} in October. ${t.pa < 60 ? `October is only ${t.pa} plate appearances, so it can swing a lot.` : ""}</p>` : "";
+    return `<h3 class="cr-h3" id="crOct">October, year by year</h3><div class="cr-scroll" role="region" tabindex="0" aria-label="Postseason batting by year, scroll sideways for more columns"><table class="cr-table">${thead}<tbody>${L.map((s) => tr(s.year, s.champ ? "Title" : "Post", s.post)).join("")}</tbody>${t && t.pa && L.length > 1 ? `<tfoot>${tr("All", "Post", t)}</tfoot>` : ""}</table></div>${sum}`;
+  }
+  // round numbers: what's next and how far, then the ones already in the book with the year and the level
+  function milestones(car) {
+    const M = C.Y && C.Y.MARKS, m = car.mlb || C.blank(), N = (n) => n.toLocaleString("en-US"), W2 = { h: "hits", hr: "homers" };
+    const next = M && m.pa && car.stage !== "retired" ? Object.keys(W2).map((k) => { const n = M[k].find((x) => x > (m[k] || 0)); return n ? `<p class="cr-note"><b>${N(n - (m[k] || 0))} to go</b> to ${N(n)} big league ${W2[k]}</p><div class="cr-ready">${meter(m[k] || 0, n, "", `Big league ${W2[k]}: ${N(m[k] || 0)} of ${N(n)}`)}<b>${N(m[k] || 0)}</b></div>` : ""; }).join("") : "";
+    const done = (car.book || []).filter((b) => b && b.title && (b.kind === "mile" || b.kind === "first" && /^(proHit|proHR|walkoff|slam|mlbHit|mlbHR|postHit)$/.test(b.id) || b.id === "debut")).slice().sort((a, b) => b.y - a.y || (b.n || 0) - (a.n || 0));
+    if (!next && !done.length) return "";
+    return `<h3 class="cr-h3" id="crMiles">Milestones</h3>${next || (car.stage !== "retired" && !m.pa ? '<p class="cr-note">Round numbers count big league games only. They start with your debut.</p>' : "")}
+      ${next ? '<p class="cr-note">Regular season, big leagues only.</p>' : ""}${done.length ? `<ul class="cr-list-plain">${done.map((b) => `<li><b>${esc(b.title)}</b> <small>${b.y}${C.LV[b.level] ? ` · ${esc(C.LV[b.level].name)}` : ""}</small></li>`).join("")}</ul>` : ""}`;
+  }
   function careerStats(car,ui) {
     const seasons=seasonHistory(car);
     const lines=seasons.flatMap(se=>Object.entries(se.byLevel||{}).filter(([lv,s])=>C.LV[lv] && s.pa).map(([lv,s])=>({year:String(se.year),lv,s,source:se.bySource?.[lv]})));
@@ -301,7 +317,7 @@
       <details><summary>Reading your stats</summary>
       <p class="cr-note">G games · PA plate appearances · H hits · HR home runs · RBI runs batted in · BB walks · K strikeouts · SB stolen bases</p>
       <p class="cr-note">AVG is hits per official at-bat. OPS adds on-base percentage and slugging percentage. A dash means no official at-bats yet.</p></details>
-      ${filtered?"":splits(car)}${!filtered && rec.length ? `<h3 class="cr-h3">Personal records</h3><ul class="cr-list-plain">${rec.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+      ${filtered?"":octobers(car)+milestones(car)+splits(car)}${!filtered && rec.length ? `<h3 class="cr-h3">Personal records</h3><ul class="cr-list-plain">${rec.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
   }
   function splits(car) {
     const sp = car.splits || {}, rows = [["vsR", "Vs. righties"], ["vsL", "Vs. lefties"], ["home", "Home"], ["away", "Road"], ["late", "Late and close"], ["post", "Postseason"]].filter(([k]) => sp[k] && sp[k].pa);
@@ -321,7 +337,7 @@
     const team = car.league ? W.byId(car.league,car.league.us) || se : se;
     return `<p class="cr-season">${st.pa ? `${st.ab?pct(x.avg):"—"} / ${pct(x.obp)} / ${st.ab?pct(x.slg):"—"} · ${st.hr} HR · ${st.rbi} RBI · ${st.g} G` : "No games yet this season"}</p>
       <p class="cr-note">${esc(se.team)}, ${se.year}. Team record ${team.w}–${team.l}. Your ${C.LV[car.level].short} stats include simulated games.</p>
-      ${lvRows(se)}
+      ${lvRows(se)}${se.postLine && se.postLine.pa ? `<h3 class="cr-h3">October ${se.year} <small>not in the totals above</small></h3><p class="cr-season">${se.postLine.ab ? pct(C.slash(se.postLine).avg) : "—"} / ${pct(C.slash(se.postLine).obp)} / ${se.postLine.ab ? pct(C.slash(se.postLine).slg) : "—"} · ${se.postLine.hr} HR · ${se.postLine.rbi} RBI · ${se.postLine.g} G</p>` : ""}
       <h3 class="cr-h3">Game log <small>featured games</small></h3>
       <p class="cr-note">Featured matchups${featHR(se)}. The rest of the season was simulated.</p>
       <div class="cr-scroll"><table class="cr-table"><thead><tr><th scope="col">Opp</th><th scope="col">Result</th><th scope="col">AB</th><th scope="col">H</th><th scope="col">HR</th><th scope="col">RBI</th><th scope="col">BB</th><th scope="col">K</th></tr></thead>

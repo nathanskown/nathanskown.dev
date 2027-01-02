@@ -72,6 +72,7 @@
       if (!this.roofed()) name = "glove"; else if (name === "orbit") { name = "fans"; o = { v: 1, sad: 1 }; }
       o = { ...o, glove: this.play?.who };
     }
+    if (name === "orbit" && this.play?.big === "dp" && this.play.cover[2] >= 0 && this.play.cover[2] < 7 && !this.shotState?.glove) { name = "glove"; o = { ...o, glove: this.play.cover[2] }; } // two outs on one ball: the man in the middle of it
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
     if ((name === "plate" || name === "pitch") && !o && this.shotState && this.shotState.name === name) return;
     // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
@@ -174,7 +175,8 @@
       if (s.glove != null && t > 2.6 && !st.reducedMotion) { const who = s.glove; this.shot("glove", { glove: who }); }
     } else if (s.name === "glove" && this.fielders?.[s.glove]?.pos) { // the outfielder on his way back to his spot, the wall behind him
       const p = this.fielders[s.glove].pos, far = Math.hypot(p[0], p[2]) || 1, out = [p[0] / far, 0, p[2] / far], side = V.cross(out, [0, 1, 0]), sd = p[0] >= 0 ? 1 : -1, g = st.reducedMotion ? 1 : sm(t / 4);
-      s.man = s.man ? V.lerp(s.man, p, 1 - Math.exp(-dt * 6)) : p.slice(); // he walks, the lens keeps up with him
+      const pl = this.play, pal = pl?.big && s.glove === pl.star && this.fielders[pl.pal]?.pos, near = pal ? sm((11 - Math.hypot(pal[0] - p[0], pal[2] - p[2])) / 6) : 0; // a teammate comes by: both of them in the picture
+      s.man = s.man ? V.lerp(s.man, near ? V.lerp(p, pal, near * .5) : p, 1 - Math.exp(-dt * 6)) : p.slice(); // he walks, the lens keeps up with him
       at = V.add(s.man, [0, 3.5, 0]); eye = V.add(at, V.add(V.mul(out, -lerp(19, 15.5, g)), V.add(V.mul(side, sd * lerp(7, 5, g)), [0, .7, 0]))); fov = 29;
     } else if (s.name === "mound") {
       // Long lens from the first/third-base well. Pitch immediately overrides it.

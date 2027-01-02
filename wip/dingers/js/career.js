@@ -369,7 +369,7 @@
     if (g.post) return g.label;
     if (g.town) return "Hometown night. Look for the bus crew behind first base.";
     if (g.arms && TIES.active(car).some((f) => f.name === g.arms[0].name)) return TIES.say(car, g.arms[0], true);
-    const old = TIES.across(car, g); if (old) return `${old.name}, your old ${TIES.ROLE[old.role]} from the ${old.team}, is in the other dugout tonight.`;
+    const old = TIES.acrossLine(car, g); if (old) return old;
     if (car.level==="MLB") {
       if (car.teams.some(t=>t.club===g.opp.id && t.club!==car.club)) return `A reunion with your old club, ${g.opp.full}.`;
       for (const [stat,marks] of [["hr",[1,10,50,100,200,300,400,500,600,700]],["h",[1,100,500,1000,1500,2000,2500,3000,3500]]]) {

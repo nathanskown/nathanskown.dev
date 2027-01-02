@@ -91,12 +91,35 @@
     }
     return q;
   }
+  /* The club in the field enjoys a big out: a double play, or a ball caught at the wall. The man who did it pumps a fist (or
+     shows his glove), the nearest teammate who had a hand in it comes over and they slap hands, and the rest do their own
+     small thing a beat apart. Pictures only, and over before the next pitch. t: seconds since the last ball was in a glove;
+     seen: since the camera found him, or the same when it is already there. Returns how much of him it has. */
+  const STAY = 8;
+  function joy(q, pl, i, t, seen, gap) {
+    if (!pl.big || !(t > 0) || t > STAY + 1) return 0;
+    const star = i === pl.star, u0 = star ? seen : t, wait = star ? .25 : i === 8 ? .3 : i === 7 ? .45 : .6 + .11 * i, hold = star ? 1.5 : 1.7, over = (1 - sm((t - STAY) / .6)) * (pl.metAt == null ? 1 : 1 - sm((t + pl.done - pl.metAt - .95) / .35));
+    const met = (star || i === pl.pal) && gap < 7 ? sm((7 - gap) / 2.4) * over : 0, k = Math.max(met, sm((u0 - wait) / .28) * (1 - sm((u0 - wait - hold) / .5))); if (!(k > 0)) return 0;
+    const u = u0 - wait, beat = .5 + .5 * Math.cos(u * 11), pump = Math.max(0, Math.sin(u * 7.2)), put = (g, h, o) => { q.gHand = V.lerp(q.gHand, g, k); q.tHand = V.lerp(q.tHand, h, k); q.nod = lerp(q.nod || 0, o?.nod || 0, k); q.lean = lerp(q.lean, o?.lean ?? .06, k * .7); };
+    if (met > 0) { q.pelvis = [q.pelvis[0], lerp(q.pelvis[1], 3.16, met), q.pelvis[2]]; q.footL = V.lerp(q.footL, [.55, q.footL[1], .1], met); q.footR = V.lerp(q.footR, [-.55, q.footR[1], -.1], met); q.kneeOut = lerp(q.kneeOut || 0, .25, met); }
+    if (met > 0) put([.8, 3.3, .8], [-.42, 4.2 + 1.15 * met + .12 * Math.sin(t * 9), 1.55], { nod: -.05 }); // hands up, and a slap
+    else if (star && pl.big === "wall") put([1.55, 5.85, .55], [-.72, 3.5 + .5 * pump, 1.05], { nod: .06 });     // shows them the glove
+    else if (star) put([.75, 3.4, .9], [-.85, 3.7 + 1.45 * pump, 1.2], { lean: .02, nod: -.08 });             // turned it: a fist, twice
+    else if (i === pl.pal) return 0;                                                                          // on his way over
+    else if (i === 8) put([.85, 3.3, .8], [-.62, 4.75, 1.72], { nod: -.06 });                                 // points at the man who did it
+    else if (i === 7) put([.92, 4.9 + .25 * pump, .85], [-.95, 5.35 + .35 * pump, .75], { nod: -.12 });       // the pitcher, who owes somebody a dinner
+    else put([.2 + .2 * beat, 3.95, 1.25], [-.22 - .36 * beat, 3.95, 1.25]);                                  // hand into the glove
+    return k;
+  }
   SP.fieldPlay = function (st, dt, crouch) {
     const F = this.fielders; if (!F.length || !this.fieldHome) return;
     const bb = st.bb && !st.bb.foul ? st.bb : null;
     const key = bb ? `${bb.to.x}|${bb.to.y}|${bb.dur}` : null;
     if (!bb && this.play && st.mode === "result") this.play.free = true; // the card is up: let the throw finish behind it
-    else if (key !== this.playKey) { this.playKey = key; this.play = bb ? this.planPlay(bb) : null; if (!bb && this.ab) this.battery(this.ab); }
+    else if (key !== this.playKey) { this.playKey = key; this.play = bb ? this.planPlay(bb) : null; if (!bb && this.ab) this.battery(this.ab);
+      const P0 = this.play; if (P0 && P0.out && !bb.stay) { P0.big = bb.dp ? "dp" : P0.air && P0.who >= 4 && P0.who < 7 && this.atWall?.(bb.to) ? "wall" : ""; P0.done = Math.max(P0.grab || 0, ...P0.throws.map((t) => t.arr), P0.carry ? P0.beat || 0 : 0);
+        P0.star = P0.big === "dp" ? P0.cover[2] : P0.who; const near = (L) => L.filter((i) => i !== P0.star).sort((a, b) => far(this.spotOf(a), this.spotOf(P0.star)) - far(this.spotOf(b), this.spotOf(P0.star)))[0];
+        P0.pal = P0.big === "dp" ? (P0.who < 4 && P0.who !== P0.star ? P0.who : near([1, 2])) : near([4, 5, 6]); if (!(P0.star >= 0 && P0.star < 7)) P0.big = ""; } }
     const pl = this.play;
     // the play runs on the ball's clock (the page's real time), not the animation's: on a slow phone the animation clock
     // falls behind, and the fielder would still be running after the ball had landed
@@ -201,6 +224,15 @@
           i===8 ? [0,60] : [-goal[0],-goal[1]];
         if(distance<.1 && st0.restAt==null) st0.restAt=this.time;
       } else st0.restAt=null;
+      // a big out: the man who made it takes his time going back, and a teammate comes by
+      const party = reset && pl?.big && !st.reducedMotion && !(st.outs >= 3) && T - pl.done < STAY && !(pl.metAt != null && T - pl.metAt > 1.2) ? T - pl.done : -1, other = party >= 0 && (i === pl.star || i === pl.pal) ? this.actor(i === pl.star ? pl.pal : pl.star)?.fs : null;
+      const gap = other ? far(st0.at, other.at) : 99;
+      if (other) {
+        if (gap < 4) pl.metAt ??= T;
+        if (i === pl.star) { goal = pl.big === "dp" ? [-5, 117] : gap < 14 ? st0.at : goal; speed = pl.big === "dp" ? 9 : 6.5; face = gap < 9 ? [other.at[0] - st0.at[0], other.at[1] - st0.at[1]] : far(goal, st0.at) > .4 && pl.big !== "dp" ? [goal[0] - st0.at[0], goal[1] - st0.at[1]] : [-st0.at[0], -st0.at[1]]; }
+        else { const d = gap || 1; goal = gap > 3.6 ? [other.at[0] + (st0.at[0] - other.at[0]) / d * 3.3, other.at[1] + (st0.at[1] - other.at[1]) / d * 3.3] : st0.at; speed = Math.min(pl.big === "dp" ? 13 : 23, 3 + gap * 1.4); face = [other.at[0] - st0.at[0], other.at[1] - st0.at[1]]; }
+        st0.restAt = null;
+      }
       const elapsed=st0.restAt==null ? -1 : this.time-st0.restAt;
       const routine=st.reducedMotion || st.outs>=3 ? -1 : this.routine;
       if(reset && i===7 && routine===2 && elapsed>=0) {
@@ -259,6 +291,7 @@
       if(pl && !reset) fieldAction(q,pl,i,T,base,st0);
       const rest=reset && elapsed>=0 ? settle(this,p,i,st.reducedMotion?9:elapsed,st.reducedMotion?0:st.outs,routine) : null;
       if (rest) q=rest;
+      const glad = pl?.big && !st.reducedMotion && !pose ? joy(q, pl, i, T - pl.done, this.shotState?.name === "glove" ? this.time - this.shotState.t0 : pl.big === "wall" ? -1 : T - pl.done, gap) : 0;
       if ((pl || reset) && st0.q && mdt<.3) {
         const target = q;
         q = lerpPose(st0.q, target, 1 - Math.exp(-dt * (reset ? 10 : 26)));
@@ -275,8 +308,8 @@
         const c = pl.throws.find((t) => t.to === base), when = c ? c.arr : pl.beat, k = sm((T - when + 0.36) / 0.2) * (1 - sm((T - when - (c && pl.throws.some((t) => t.from === i && t.rel > when) ? 0.14 : 0.42)) / 0.22));
         if (k > 0) { const f = this.forceSpot(base, pl.feed[base]).foot; q = plantFoot(p, q, f, base, k * clamp((3.6 - far(st0.at, f)) / 0.8, 0, 1)); st0.onBag = { b: base, foot: f, k }; }
       }
-      q.brimTouch=rest?.brimTouch || 0;
-      q.count=rest?.count || 0;
+      q.brimTouch=(rest?.brimTouch || 0)*(1-glad);
+      q.count=glad>.2 ? 0 : rest?.count || 0;
       if(reset) q.kneel=0;
       p.pose(q);
       if(i===7 && rest?.bag && this.moveRosin) {
