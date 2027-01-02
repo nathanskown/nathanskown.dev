@@ -17,7 +17,7 @@ register("data:text/javascript," + encodeURIComponent(`
 
 const { dispatchesFor, cronMatches, fieldMatches, SCHEDULES } = await import("../cron.js");
 const { rateKey, bucketFor, allowLocal, errorTtl } = await import("../guard.js");
-const { errorCode, partPrice, form4Rows, endOnQuote } = await import("../quote.js");
+const { errorCode, partPrice, form4Rows, oneReport, endOnQuote } = await import("../quote.js");
 const { isWebLink, parseFeed } = await import("../live.js");
 const { cleanParams } = await import("../sports.js");
 const { ipHashInput, readJson, MusicBoard } = await import("../music.js");
@@ -288,7 +288,7 @@ test("part=lite: one Yahoo call, small answer, measured against the prior day's 
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/v8\/finance\/chart\/TEST\?range=5d&interval=1d/);
   assert.deepEqual(j.quote, { price: 101.5, prev: 100, chg: 1.5, pct: 1.5, time: now, currency: "USD", name: "Test Co" });
-  assert.equal(j.api, 13);
+  assert.equal(j.api, 14);
   assert.match(res.headers.get("cache-control"), /max-age=120/);
 });
 
@@ -547,4 +547,16 @@ test("daily charts end on the quote, never a day behind it", () => {
   assert.deepEqual(endOnQuote(bars, [10, 11], same), [[bars[0], same.time], [10, 11.5]]);
   assert.deepEqual(endOnQuote(bars, [10, 11], { price: null, time: quote.time }), [bars, [10, 11]]);
   assert.deepEqual(endOnQuote([], [], quote), [[], []]);
+});
+
+test("related owners' Form 4s for one sale count once", () => {
+  const row = (acc, shares, left, direct = false) => ({ acc, date: "2026-11-16", code: "S", price: 145, shares, left, direct, name: acc });
+  const lots = [[75000, 3231078], [75000, 3290715], [150000, 4916666], [150000, 2014138]];
+  const rows = [...lots.map(([s, n]) => row("manager", s, n)), row("parent", 450000, 19978521), ...lots.map(([s, n], i) => row("lp" + i, s, n, true)),
+    row("two", 75000, 3231078), row("two", 75000, 3290715)];
+  const got = oneReport(rows);
+  assert.equal(got.reduce((a, x) => a + x.shares, 0), 450000);
+  assert.deepEqual(got.map((x) => x.name), ["lp0", "lp1", "lp2", "lp3"]);
+  assert.ok(!("acc" in got[0]) && !("left" in got[0]));
+  assert.equal(oneReport([row("a", 1000, 5000, true), row("b", 1000, 9000, true)]).length, 2);
 });

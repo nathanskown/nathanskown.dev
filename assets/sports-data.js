@@ -213,6 +213,8 @@
     (e.groupings || []).forEach(function (g) {
       var gname = (g.grouping || {}).displayName || '';
       if (!/singles/i.test(gname)) return;
+      // a shared tournament comes back whole under both tours: each tour keeps its own draw
+      if (/women/i.test(gname) ? lg === 'atp' : /\bmen/i.test(gname) && lg === 'wta') return;
       (g.competitions || []).forEach(function (m) {
         var st = status(m.status);
         var ps = (m.competitors || []).map(function (p) {

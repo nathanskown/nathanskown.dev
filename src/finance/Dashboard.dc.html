@@ -463,7 +463,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1320px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #c99442; font-size:var(--fs); letter-spacing: .04em">
 <span>Prices: Yahoo Finance · Yields: U.S. Treasury · Economic data: FRED · Earnings: Nasdaq · Prices delayed ~15 min · rechecked about every minute while this page is open</span>
-<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
+<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © <a href="/career/">Nathan Skown</a></span>
 </div>
 </div>
 
@@ -644,7 +644,7 @@ class Component extends DCLogic {
     // US index moves belong to one NYSE session: say which, from the indexes' own last trade (never Bitcoin's or futures')
     var sessTag = F.sess(idxTime), sessLabel = sessTag;
     var tradeClock = idxTime ? F.day(idxTime) + ' ' + F.time(idxTime) + ' ' + window.TZL : '';
-    var stockAsOf = tradeClock ? 'as of ' + tradeClock : '';
+    var stockAsOf = tradeClock && !/^as of/i.test(sessTag) ? 'as of ' + tradeClock : '';   // the session label already says when
     // an index whose last trade is from an earlier session than the S&P 500's (Yahoo's ^RUT often lags the open) is
     // labeled with that session's close, so it never reads as today's move (audit 9:45 C1)
     var idxDay = function (t) { return t && t.time ? F.nyDate(new Date(t.time * 1000)) : ''; };

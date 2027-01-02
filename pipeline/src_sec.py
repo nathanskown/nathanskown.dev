@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
-from .net import get, r, read, write
+from .net import get, num, r, read, write
 
 _TICKERS = None
 
@@ -274,8 +274,39 @@ def form4(cik, acc, doc):
         out.append({"name": owner_names(owners), "nameFmt": "first-last", "role": role, "code": code, "type": CODES.get(code, code),
                     "plan": plan or plan_note(foot), "shares": r(sh, 0), "price": price if price else None,
                     "value": r(float(sh) * price, 0) if price and sh else None,
-                    "ad": ad, "date": _t(tx, "transactionDate/value")})
+                    "ad": ad, "date": _t(tx, "transactionDate/value"),
+                    "left": num(_t(tx, "postTransactionAmounts/sharesOwnedFollowingTransaction/value")),
+                    "direct": _t(tx, "ownershipNature/directOrIndirectOwnership/value") == "D"})
     return out
+
+
+def one_report(rows):
+    """Count a trade once. Related owners (a family's partnerships, their managers and the people behind them) each file
+    their own Form 4 for the same sale: Constellation Brands' 450,000 shares on Nov 16, 2026 came in four times over.
+    The same trade has the same date, code, shares and price and leaves the same balance; the filing by the owner that
+    holds the shares directly is kept. A parent can also report the whole block as one line: an indirect
+    row equal to the sum of another filing's rows for that date and price, with a balance that covers theirs, is dropped. Same rule as oneReport in worker/quote.js."""
+    by = {}
+    for x in rows:
+        by.setdefault((x.get("date"), x["code"], x["price"]), []).append(x)
+    drop = set()
+    for (_, code, price), xs in by.items():
+        if code not in ("P", "S") or not price or len({x.get("acc") for x in xs}) < 2:
+            continue
+        for x in xs:
+            for acc in {y.get("acc") for y in xs} - {x.get("acc")}:
+                parts = [y for y in xs if y.get("acc") == acc]
+                if (len(parts) > 1 and not x.get("direct") and x.get("left") is not None and abs(sum(y["shares"] for y in parts) - x["shares"]) < 1
+                        and x["left"] >= sum(y.get("left") or 0 for y in parts)):
+                    drop.add(id(x))
+        seen = {}
+        for x in sorted((x for x in xs if id(x) not in drop), key=lambda x: not x.get("direct")):
+            if x.get("left") is None:
+                continue
+            first = seen.setdefault((x["shares"], x["left"]), x)
+            if first is not x and first.get("acc") != x.get("acc"):
+                drop.add(id(x))
+    return [{k: v for k, v in x.items() if k not in ("acc", "left", "direct")} for x in rows if id(x) not in drop]
 
 
 _ENTITY = re.compile(r"\b(llc|inc|corp|corporation|trust|lp|l\.p\.|fund|capital|holdings?|partners|ltd|plc|group|management|company|co|foundation|bank|n\.a\.|ag|sa)\b", re.I)
@@ -308,10 +339,11 @@ def insiders(cik, filings, days=365, limit=80):
     for f in [x for x in filings if x["form"] == "4" and x["filingDate"] >= since][:limit]:
         try:
             for tx in form4(cik, f["accessionNumber"], f["primaryDocument"]):
-                tx["filed"] = f["filingDate"]
+                tx["filed"], tx["acc"] = f["filingDate"], f["accessionNumber"]
                 rows.append(tx)
         except Exception as e:  # one malformed filing should not sink the rest
             print("form4 skip", f["accessionNumber"], e)
+    rows = one_report(rows)
     rows.sort(key=lambda x: str(x.get("date") or x.get("filed") or ""), reverse=True)
     return rows
 

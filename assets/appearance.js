@@ -170,13 +170,16 @@ window.NSKN = (() => {
   }
   // Wide tables: marks the box each one scrolls in, so its CSS can pin the first column and fade the side with more.
   function tables(root){
+    // a redraw can also turn a marked box into something else: take the marks off again
+    for(const box of root.querySelectorAll('[data-named]')) if(!box.querySelector('table')) for(const name of ['role','aria-label','tabindex','data-table','data-named','data-more']) box.removeAttribute(name);
     for(const table of root.querySelectorAll('main table')){
       let box=table.parentElement;
       while(box&&box.tagName!=='MAIN'&&!/auto|scroll/.test(getComputedStyle(box).overflowX)) box=box.parentElement;
       if(!box||box.tagName==='MAIN') continue;
       box.dataset.table='';
       if(!box.hasAttribute('role'))box.setAttribute('role','region');
-      if(!box.hasAttribute('aria-label')&&!box.hasAttribute('aria-labelledby'))box.setAttribute('aria-label', (table.caption?.textContent.trim()||table.getAttribute('aria-label')||'Data table')+', scroll horizontally');
+      // a redraw can hand this box another table, so a name set here is always set again
+      if('named' in box.dataset||!box.hasAttribute('aria-label')&&!box.hasAttribute('aria-labelledby'))box.dataset.named='',box.setAttribute('aria-label', (table.caption?.textContent.trim()||table.getAttribute('aria-label')||'Data table')+', scroll horizontally');
       if(table.rows[0]?.cells[0]?.textContent.trim()==='#') table.dataset.pin='2';   // a rank column scrolls away; the name after it stays
       edges(box);
     }

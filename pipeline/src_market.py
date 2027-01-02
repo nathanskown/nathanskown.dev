@@ -210,6 +210,11 @@ class _Tables(HTMLParser):
             self._cell.append(data)
 
 
+def no_marks(s):
+    """Wikipedia footnote marks ("MKS Inc.[18]", "[a]") are not part of a name."""
+    return re.sub(r"\s*\[(?:\d{1,3}|[a-z]{1,2}|note \d+)\]", "", s or "").strip()
+
+
 def index_members(page):
     """Wikipedia constituents table -> [{sym, name, sector}] (sym in Yahoo form)."""
     html = get(f"https://en.wikipedia.org/wiki/{page}", kind="text", tries=6)
@@ -226,9 +231,9 @@ def index_members(page):
         for row in t[1:]:
             if len(row) <= max(si, sec):
                 continue
-            sym = row[si].strip().replace(".", "-")
+            sym = no_marks(row[si]).replace(".", "-")
             if sym:
-                out.append({"sym": sym, "name": row[name] if name is not None else sym, "sector": row[sec]})
+                out.append({"sym": sym, "name": no_marks(row[name]) if name is not None else sym, "sector": no_marks(row[sec])})
         return out
     raise RuntimeError(f"no constituents table on {page}")
 

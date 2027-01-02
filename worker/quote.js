@@ -14,7 +14,7 @@ import { settle } from "./session.js";
 const SEC_UA = "nathanskown.dev finance data bot skownclaude@agentmail.to";
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
 const YAHOO = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
-const API_VERSION = 13; // bump when the output changes: new cache namespace, and the deploy check waits for it
+const API_VERSION = 14; // bump when the output changes: new cache namespace, and the deploy check waits for it
 const TTL = { price: 900, lite: 120, fin: 43200, filings: 3600 };
 // Outbound requests one SEC part may make, retries included, so a cache miss can never hit the free plan's 50 cap
 // (the cached submissions/concept fetches still count as requests).
@@ -441,7 +441,7 @@ export function planNote(text) {
 async function form4(cik, f, budget) {
   const doc = f.primaryDocument.replace(/^xsl[^/]+\//, "");
   const x = await getUp(furl(cik, f.accessionNumber, doc), { kind: "text", sec: true, cacheTtl: 86400 * 30, budget });
-  return form4Rows(cik, x, f.filingDate);
+  return form4Rows(cik, x, f.filingDate).map((t) => ({ ...t, acc: f.accessionNumber }));
 }
 
 // rows of one Form 4. A company's filing list also holds the Form 4s it filed about its own trades in other companies
@@ -470,9 +470,33 @@ export function form4Rows(cik, x, filed) {
     const foreign = /\b(?:pesos?|ARS|BRL|EUR|JPY|TWD|MXN|CNY|reais|euros?|yen|yuan)\b/i.test((refs.length ? refs.map(id => notes[id]) : Object.values(notes)).join(" "));
     if (foreign) px = null;
     out.push({ name: owner, nameFmt: "first-last", role, foreign, code, type: CODES[code] || code, plan, shares: r(+sh, 0), price: px ? r(+px, 2) : null,
-      ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed });
+      ad: xv(t, "transactionAmounts/transactionAcquiredDisposedCode"), date: xv(t, "transactionDate"), filed,
+      left: r(+(xv(t, "postTransactionAmounts/sharesOwnedFollowingTransaction") || NaN), 0), direct: xv(t, "ownershipNature/directOrIndirectOwnership") === "D" });
   }
   return out;
+}
+
+/* Count a trade once: related owners each file their own Form 4 for the same sale, and a parent can report the whole
+   block as one line. Same rule as one_report in pipeline/src_sec.py, where it is explained. */
+export function oneReport(rows) {
+  const by = new Map(), drop = new Set();
+  for (const x of rows) { const k = [x.date, x.code, x.price].join("|"); by.set(k, [...(by.get(k) || []), x]); }
+  for (const xs of by.values()) {
+    const accs = [...new Set(xs.map((x) => x.acc))];
+    if (!/^[PS]$/.test(xs[0].code) || !xs[0].price || accs.length < 2) continue;
+    for (const x of xs) for (const acc of accs) {
+      const parts = acc === x.acc ? [] : xs.filter((y) => y.acc === acc);
+      if (parts.length > 1 && !x.direct && Number.isFinite(x.left) && Math.abs(parts.reduce((a, y) => a + y.shares, 0) - x.shares) < 1
+        && x.left >= parts.reduce((a, y) => a + (y.left || 0), 0)) drop.add(x);
+    }
+    const seen = new Map();
+    for (const x of xs.filter((y) => !drop.has(y)).sort((a, b) => b.direct - a.direct)) {
+      if (!Number.isFinite(x.left)) continue;
+      const k = x.shares + "|" + x.left, first = seen.get(k);
+      if (!first) seen.set(k, x); else if (first.acc !== x.acc) drop.add(x);
+    }
+  }
+  return rows.filter((x) => !drop.has(x)).map(({ acc, left, direct, ...x }) => x);
 }
 
 // [filer name, subject company CIK] from a 13D/G index header (same rule as pipeline/src_sec.py filed_by). A company's
@@ -559,7 +583,7 @@ async function partFilings(cik) {
       if (rel) { deal.url = rel; deal.cash = dealCash(await getUp(rel, { kind: "text", sec: true, cacheTtl: 86400 * 30, budget })); }
     } catch (e) { /* keep the link to the 8-K, without terms */ }
   }
-  const ins = txs.flat().filter(Boolean).sort((a, b) => String(b.date || b.filed).localeCompare(String(a.date || a.filed)));
+  const ins = oneReport(txs.flat().filter(Boolean)).sort((a, b) => String(b.date || b.filed).localeCompare(String(a.date || a.filed)));
   const cutoff = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
   const yr = ins.filter((x) => (x.date || x.filed) >= cutoff);
   const buys = yr.filter((x) => x.code === "P"), sells = yr.filter((x) => x.code === "S");

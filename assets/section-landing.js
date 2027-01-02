@@ -1,9 +1,9 @@
 // The Markets and Sports landing pages: big versions of each page's own drawing, filled from the same published files.
 (() => {
   if (!document.documentElement.classList.contains('modern')) return;
-  const $ = id => document.getElementById(id), F = window.F, TZ = 'America/New_York';
+  const $ = id => document.getElementById(id), F = window.F, TZ = window.TZ || 'America/New_York', TZL = window.TZL || 'ET';
   const get = path => fetch('/data/' + path).then(r => {if (!r.ok) throw new Error(path); return r.json();});
-  const when = (at, time = true) => new Date(at).toLocaleString('en-US', {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', ...(time ? {hour: 'numeric', minute: '2-digit'} : {})}) + (time ? ' ET' : '');
+  const when = (at, time = true) => new Date(at).toLocaleString('en-US', {timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', ...(time ? {hour: 'numeric', minute: '2-digit'} : {})}) + (time ? ' ' + TZL : '');
   const n = v => Number(v).toLocaleString('en-US');
   const paint = (show, v) => show.querySelector('page-art').setAttribute('data-v', JSON.stringify(v));
   const rgb = hex => 'rgb(' + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(' ') + ')';
@@ -155,7 +155,7 @@
     // Followed teams, then live, upcoming, finals. The big leagues lead the college boards.
     const state = {in: 0, pre: 1, post: 2}, big = e => /^(nfl|nba|mlb|nhl)$/.test(e.lg) ? 0 : 1;
     const six = list.slice().sort((a, b) => b.mine - a.mine || state[a.state] - state[b.state] || big(a) - big(b) || (a.start < b.start ? -1 : 1)).slice(0, 6);
-    $('gm-h').textContent = six.some(e => e.state === 'in') ? 'Live now' : six.some(e => e.state === 'pre') ? 'Next up' : 'Latest scores';
+    $('gm-h').textContent = six.length && six.every(e => e.state === 'in') ? 'Live now' : six.some(e => e.state === 'in') ? 'Live and next' : six.some(e => e.state === 'pre') ? 'Next up' : 'Latest scores';
     if (!six.length) {$('games').replaceChildren(el('p', '', 'No games in the next day and a half.')); return;}
     $('games').replaceChildren(...six.map(e => {
       const a = el('a'), pre = e.state === 'pre';

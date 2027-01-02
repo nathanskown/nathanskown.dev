@@ -323,6 +323,7 @@ def log_index_changes(old, new, russell_asof=None):
         c = {**c, "date": _last_business_day(d).isoformat()}
         if not c.get("name") or c["name"] == c["sym"]:
             c["name"] = nm(c["sym"])
+        c["name"] = mk.no_marks(c["name"])
         kept.append(c)
     # an add and a drop of the same stock in the same index within three days is a flip-flop, not two changes
     flip = set()
@@ -1392,6 +1393,51 @@ MAJOR_RELEASES = [
 ]
 
 
+# The government's own yearly schedule (Office of Management and Budget, "Schedule of release dates for principal federal
+# economic indicators"), day of the month, January to December. FRED's release calendar had none of the January 2027 dates
+# for these at New Year, so the site listed auctions and left out the jobs report and CPI. FRED's date wins when it has one
+# (agencies do move releases); this fills the gaps. Add the next year each fall, when the White House posts it.
+OFFICIAL_SCHEDULE = {2027: {
+    # https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf
+    "Jobs report (Employment Situation)": (8, 5, 5, 2, 7, 4, 2, 6, 3, 8, 5, 3),
+    "Consumer Price Index (CPI)": (13, 11, 10, 13, 12, 10, 14, 11, 14, 14, 10, 10),
+    "Producer Price Index (PPI)": (14, 12, 12, 14, 13, 11, 15, 10, 10, 15, 12, 15),
+    "Retail sales": (15, 17, 16, 16, 14, 16, 16, 16, 16, 15, 16, 15),
+    "Industrial production": (15, 17, 15, 15, 17, 16, 16, 17, 16, 18, 17, 16),
+    "Housing starts": (20, 18, 17, 20, 18, 17, 20, 17, 21, 19, 17, 16),
+    "Durable goods orders": (27, 25, 25, 27, 27, 25, 28, 25, 27, 27, 24, 22),
+    "GDP": (28, 25, 31, 29, 27, 25, 29, 25, 30, 28, 24, 22),
+    "Personal income & PCE inflation": (28, 25, 31, 29, 27, 25, 29, 25, 30, 28, 24, 22),
+}}
+
+
+def official_releases(start, end):
+    """[{date, name, et}] from the yearly schedule for start..end, both included."""
+    et = {name: t for _, name, t in MAJOR_RELEASES}
+    out = []
+    for y in range(start.year, end.year + 1):
+        for name, days in OFFICIAL_SCHEDULE.get(y, {}).items():
+            out += [{"date": ds(d), "name": name, "et": et[name]} for d in (date(y, m, n) for m, n in enumerate(days, 1)) if start <= d <= end]
+    return sorted(out, key=lambda c: (c["date"], c["et"]))
+
+
+def fill_releases(cal, start, end):
+    """The calendar plus every scheduled major release it lacks. One FRED already dates within ten days of the schedule
+    has been moved, so FRED's date stands alone. -> (calendar, names filled in)"""
+    near = lambda a, b: abs((date.fromisoformat(a) - date.fromisoformat(b)).days) <= 10  # noqa: E731
+    add = [{**c, "id": None, "src": "OMB schedule"} for c in official_releases(start, end)
+           if not any(x["name"] == c["name"] and near(x["date"], c["date"]) for x in cal)]
+    return cal + add, [c["name"] for c in add]
+
+
+def schedule_gap(day):
+    """The year whose official schedule is still to be added, from December 1 on; None when nothing is missing."""
+    for y in (day.year, day.year + (day.month == 12)):
+        if y not in OFFICIAL_SCHEDULE and y > 2026:
+            return y
+    return None
+
+
 # curated release name -> FRED series it updates on this site (the economic data table and tiles)
 RELEASE_SERIES = {"Consumer Price Index (CPI)": ["CPIAUCSL", "CPILFESL"], "Jobs report (Employment Situation)": ["UNRATE", "PAYEMS"],
                   "GDP": ["A191RL1Q225SBEA"], "Personal income & PCE inflation": ["PCEPILFE"], "Retail sales": ["RSAFS"],
@@ -1720,6 +1766,8 @@ def macro():
             a, b, d1 = f"{y[-1][1]:.1f}%", f"{y[-2][1]:.1f}%", y[-1][0]
             if o[-1][0] > d1:  # newer month out, but its year-ago month was never published (BLS skipped Oct 2025)
                 note = f"{mon(o[-1][0])} is out, but its yearly rate can't be computed: {mon(str(int(o[-1][0][:4]) - 1) + o[-1][0][4:])} was never published"
+            elif (int(d1[:4]) * 12 + int(d1[5:7])) - (int(y[-2][0][:4]) * 12 + int(y[-2][0][5:7])) > 1:  # the month between has no yearly rate
+                note = f"Prior is {mon(y[-2][0])}. The month between has no yearly rate, because BLS never published its year-ago figure"
         elif kind == "mom":
             a, b, d1 = f"{(o[-1][1] / o[-2][1] - 1) * 100:+.1f}%", f"{(o[-2][1] / o[-3][1] - 1) * 100:+.1f}%", o[-1][0]
         elif kind == "diff":
@@ -1731,6 +1779,12 @@ def macro():
         latest.append({"n": label, "id": sid, "act": a, "prior": b, "period": d1, **({"note": note} if note else {})})
     cal = attempt("fred release calendar", mi.fred_release_calendar, default=[]) or []
     cal = curate_calendar(cal, fomc_dates())
+    first, last_ = today(), today() + timedelta(days=21)
+    cal = [c for c in cal if c.get("name") != "FOMC rate decision"] + [
+        {"date": d, "name": "FOMC rate decision", "et": "14:00", "id": None} for d in fomc_dates() if ds(first) <= d <= ds(last_)]
+    cal, filled = fill_releases(cal, first, last_)
+    if filled:
+        record("release calendar filled from the official schedule", True, note=", ".join(filled))
     cal = add_market_events(cal, attempt("treasury auctions", mi.treasury_auctions, default=[]) or [])
     fomc = next((d for d in fomc_dates() if d >= ds(today())), None)
     rel_today, rel_base = releases_today(cal, {sid: f"{o[-1][0]}|{o[-1][1]}" for sid, o in raw.items() if o}, read("macro.json", {}))
@@ -2107,6 +2161,8 @@ def _rate_read(bp, ixic, spx, rut, secs, past):
     sec = {s["name"]: s.get("pct") for s in secs}
     if bp > 0:
         if ixic is not None and ixic < 0:
+            if spx is not None and abs(ixic - spx) < 0.3:  # the same fall everywhere says nothing about growth stocks
+                return f"Yields rose {bp:.0f} bp and the Nasdaq and S&P 500 {'fell' if past else 'are down'} by about the same amount."
             return (f"Rising yields weighed on high-valuation growth stocks: the Nasdaq {'fell' if past else 'is down'} {abs(ixic):.1f}%." if spx is None or ixic <= spx
                     else f"Yields rose {bp:.0f} bp and stocks slipped, though the Nasdaq held up better than the S&P 500.")
         if ixic is not None:
@@ -2733,6 +2789,10 @@ def screener():
         if v is None and sub in ("a", "a0", "v") and cik in PREDECESSOR_CIK:
             v = (fund.get(key) or {}).get(sub, {}).get(PREDECESSOR_CIK[cik])
         return v
+
+    def of_year(key, cik):  # a new holding company's year comes from the company it replaced, like its figures (Exxon, Sysco)
+        have = fund.get(key) or {}
+        return have.get(cik, have.get(PREDECESSOR_CIK.get(cik)))
     earn = read("earnings.json", {}) or {}
     ecache = read("earnings_cache.json", {}) or {}
     nxt = {}
@@ -2813,7 +2873,7 @@ def screener():
     for x in rows:
         sym, px, mcap = x["sym"], x["px"], x["mcap"]
         f, rev0, ni0, eps0, qr, qr0, bs, own, _ = extra[sym]
-        frame_year = fund.get("period", {}).get(x["cik"])
+        frame_year = of_year("period", x["cik"])
         k = factor.get(sym)
         if x["capK"] in ("u", "x") or k is None:
             eps, dps = None, None  # per-share figures are on an unknown basis
@@ -2837,7 +2897,7 @@ def screener():
         tl = (own or {}).get("tiles") or {}
         out = {k2: x[k2] for k2 in ("sym", "name", "exch", "sector", "idx", "px", "d1", "m1", "m3", "m6", "y1", "ytd", "offHi", "aboveLo", "v50", "v200", "rsi")}
         out.update({
-            "fyEnd": fund.get("fyEnd", {}).get(x["cik"]), "frameYear": frame_year, "sh": r(x["sh"], 0) if x.get("sh") else None, "mcap": r(mcap, 0), "capK": x["capK"], "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
+            "fyEnd": of_year("fyEnd", x["cik"]), "frameYear": frame_year, "sh": r(x["sh"], 0) if x.get("sh") else None, "mcap": r(mcap, 0), "capK": x["capK"], "rev": r(f["rev"] / 1e6, 0) if f.get("rev") is not None else None,
             "revG": pct(f.get("rev") - rev0, abs(rev0)) if f.get("rev") is not None and rev0 else None,
             "qRevG": pct(qr - qr0, abs(qr0)) if qr is not None and qr0 else None,
             "gm": (lambda v: v if v is not None and -100 <= v <= 100 else None)(pct(f.get("gp"), f.get("rev")) if f.get("rev") and f.get("rev") > 0 else None),

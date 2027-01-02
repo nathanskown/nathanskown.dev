@@ -38,3 +38,5 @@ html.modern .t main .restbox svg{height:48px!important}
 }
 html.modern body .t .dash-main:has(>.waitbox)>:not(.waitbox){display:none!important}
 html.modern body .t .dash-main>.waitbox{grid-column:1/-1;width:100%;box-sizing:border-box}
+
+html.modern body .t main.q-main .restbox :is(h1,#state-title){display:block;margin:0!important;max-width:none;font:650 19px/1.3 var(--sans)!important;letter-spacing:-.03em!important;text-transform:none}

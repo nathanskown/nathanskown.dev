@@ -16,10 +16,11 @@ import math
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))   # so the macro check can read the release schedule in pipeline/jobs.py
 DATA = ROOT / "data"
 
 
@@ -119,6 +120,16 @@ def macro(d, c):
     for e in d.get("calendar") or []:  # every calendar entry needs a real date and time
         c.ok(bool(re.match(r"^\d{4}-\d{2}-\d{2}$", str(e.get("date") or ""))) and bool(e.get("at")) and bool(e.get("name")),
              f"calendar entry {e!r:.80}")
+    try:
+        from pipeline.jobs import official_releases
+        made = datetime.fromisoformat(str(d.get("updated")).replace("Z", "+00:00")).date()
+    except (ImportError, ValueError):
+        made = None
+    if made:  # the jobs report, CPI and the other scheduled releases of the next two weeks are all listed
+        have = [(e.get("name"), str(e.get("date"))) for e in d.get("calendar") or []]
+        for s in official_releases(made + timedelta(days=1), made + timedelta(days=14)):
+            c.ok(any(n == s["name"] and abs((date.fromisoformat(x) - date.fromisoformat(s["date"])).days) <= 10 for n, x in have),
+                 f"calendar is missing {s['name']} ({s['date']})")
     for r_ in d.get("releasedToday") or []:
         c.ok(r_.get("landed") in (True, False, None) and r_.get("series"), f"releasedToday entry {r_!r:.80}")
 

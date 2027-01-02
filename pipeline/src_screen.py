@@ -11,7 +11,7 @@ FRAMES = "https://data.sec.gov/api/xbrl/frames"
 
 # (key, taxonomy, tags in priority order, unit, kind)  kind: "d" = duration over a period, "i" = instant at a date
 CONCEPTS = [
-    ("rev", "us-gaap", ["RevenuesNetOfInterestExpense", "Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
+    ("rev", "us-gaap", ["RevenuesNetOfInterestExpense", "Revenues", "RegulatedAndUnregulatedOperatingRevenue", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
                         "SalesRevenueGoodsNet"], "USD", "d"),
     ("ni", "us-gaap", ["NetIncomeLoss", "ProfitLoss"], "USD", "d"),
     ("eps", "us-gaap", ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"], "USD-per-shares", "d"),
@@ -47,7 +47,8 @@ def merged(tax, tags, unit, period, dates=None):
     out = {}
     for tag in tags:
         for cik, v in frame(tax, tag, unit, period, dates).items():
-            out.setdefault(cik, v)
+            if out.get(cik) in (None, 0):  # a zero under one tag (Flowserve's "Revenues") gives way to the real figure under the next
+                out[cik] = v
     return out
 
 
@@ -61,6 +62,26 @@ def quarter_ids(today, n=5):
         out.append((y, q))
         q -= 1
     return out
+
+
+def full_year(annual, ends, cik, year, before):
+    """Is this year's frame the company's annual report? Some quarterly reports carry a trailing-12-month net income and
+    cash flow (Amazon's), and a proxy statement repeats net income alone (Clorox's). The SEC files either under the newest
+    year, where it must not replace the last full annual figures. `before`: the year the company is on now."""
+    if before is None:
+        return True
+    has = lambda key, y: cik in annual.get((key, f"CY{y}"), {})  # noqa: E731
+    if has("rev", year):
+        return True
+    had = [k for k in ("rev", "eps") if has(k, before)]
+    if had and not any(has(k, year) for k in had):
+        return False
+    end = lambda y: next((ends[(k, f"CY{y}")][cik] for k in ("rev", "ni", "eps") if cik in ends.get((k, f"CY{y}"), {})), None)  # noqa: E731
+    a, b = end(before), end(year)
+    if a and b:  # a real annual report ends about a whole number of years after the last one
+        gap = (date.fromisoformat(b) - date.fromisoformat(a)).days
+        return abs(gap - 365.25 * (year - before)) <= 20
+    return True
 
 
 def fundamentals(today, failures):
@@ -107,8 +128,9 @@ def fundamentals(today, failures):
     # Keep one reporting period per company, even if a metric is missing.
     periods = {}
     for year in (fy-1, fy, fy+1):
-        for key in ("rev", "ni", "eps"):
-            periods.update(dict.fromkeys(annual.get((key, f"CY{year}"), {}), year))
+        for cik in set().union(*(annual.get((key, f"CY{year}"), {}) for key in ("rev", "ni", "eps"))):
+            if full_year(annual, ends, cik, year, periods.get(cik)):
+                periods[cik] = year
     for key, _, _, _, kind in CONCEPTS:
         if kind != "d":
             continue

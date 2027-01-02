@@ -169,7 +169,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 </div></section>
 <div class="modern-only" role="status">
 <sc-if value="{{waiting}}"><div class="waitbox quote"><b>{{waitTitle}}</b><small>{{waitNote}}</small><div class="sheets" aria-hidden="true"><i></i><i></i></div></div></sc-if>
-<sc-if value="{{stopped}}"><div class="restbox"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="20" cy="20" r="14"/><path d="m30 30 12 12M13 21h14"/></svg><div><b>{{missingText}}</b><small>{{missingNote}}</small></div>
+<sc-if value="{{stopped}}"><div class="restbox"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="20" cy="20" r="14"/><path d="m30 30 12 12M13 21h14"/></svg><div><h1>{{missingText}}</h1><small>{{missingNote}}</small></div>
 <sc-if value="{{retryable}}"><button type="button" class="state-go" onClick="{{retryState}}">Try again</button></sc-if>
 <sc-if value="{{browse}}"><a class="state-go" href="/finance/overview/">Markets overview →</a></sc-if>
 </div></sc-if></div>
@@ -295,7 +295,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <section class="t-card" aria-label="Quarterly financials" style="background: #0A0704; border: 1px solid #382811; border-radius: 0; padding: 18px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
 <h2 style="margin: 0; font-size: var(--fs-lg); font-weight: 600; color: #FFD89D">Quarterly financials</h2>
-<span style="color: #A87933; font-size:var(--fs)">USD millions except per share · SEC XBRL filings · quarter ended (tap a quarter to open its filing)</span>
+<span style="color: #A87933; font-size:var(--fs)">USD millions except per share · SEC XBRL filings · quarter ended (tap a quarter to open its filing){{epsNote}}</span>
 </div>
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 560px; font-size: var(--fs-md)"><caption class="sr">Quarterly financials</caption>
@@ -511,7 +511,7 @@ position:relative;min-height:100vh;background:#050403;color:var(--a);font-family
 <div class="t-foot" role="region" aria-label="Data sources">
 <div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #A87933; font-size:var(--fs)">
 <span>Prices: Yahoo Finance (delayed) · Financials, insiders, 13D/G, 13F: SEC EDGAR · Earnings dates: Nasdaq · Refreshed daily</span>
-<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © 2026 <a href="/career/">Nathan Skown</a></span>
+<span><a href="Notes.dc.html">Data notes</a> · <a href="Calendar.dc.html">Index dates</a> · Not investment advice · © <a href="/career/">Nathan Skown</a></span>
 </div>
 </div>
 
@@ -687,6 +687,7 @@ class Component extends DCLogic {
       waiting: !st.choose && !Q && !st.err && !st.notTracked, stopped: !!(st.choose||st.notTracked||st.err),
       waitTitle: 'Loading '+(st.sym||'market')+' prices', waitNote:'Checking price history and company filings.',
       retryable: !!st.err||!!st.notTracked&&st.notFoundWhy!=='unknown', browse: !st.err&&st.notFoundWhy==='unknown',
+      epsNote: Q && (Q.fin || []).length && Q.fin.every(function (x) { return x.eps === null || x.eps === undefined; }) ? ' · EPS is blank because the filings give no single company-wide figure, usually because there is more than one share class. P/E uses market cap and net income.' : '',
       retryState: function(){location.reload();}, ready: !!Q, classicAbout: !!A && !document.documentElement.classList.contains('modern'), modernAbout: !!A && document.documentElement.classList.contains('modern'), aboutText: A ? A.text : '', aboutKind: A ? A.kind : '', aboutUrl: A ? A.url : '',
       missingText: st.choose ? 'Choose a stock' : st.loading ? 'Loading ' + st.loading + '…' : (st.err ? 'Quote data is not available yet.' : (st.notTracked ? st.notTracked + (why[st.notFoundWhy] || ' was not found.') : '')),
       missingNote: st.choose ? 'Search by ticker or company name for a quote and financial statements.' : st.loading ? 'Pulling prices from Yahoo Finance and filings from SEC EDGAR. The first look at a ticker takes a few seconds; repeat visits are cached.' :

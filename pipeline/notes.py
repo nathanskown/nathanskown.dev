@@ -8,6 +8,7 @@ macro, index changes) and data/sports (the house model's graded picks).
 Output: data/finance/notes/<YYYY-MM>.json and data/finance/notes/index.json.
 """
 import json
+import re
 import statistics
 import sys
 from datetime import date, datetime, timezone
@@ -181,10 +182,19 @@ def index_section(log, month):
     add = [c for c in ch if c["change"] == "added"]
     rem = [c for c in ch if c["change"] == "removed"]
     bul = []
+    firm = lambda c: re.sub(r"[^a-z0-9 ]|\b(inc|corp|co|ltd|plc|company|corporation|the)\b", "", re.sub(r"\[\w+\]", "", c["name"].lower())).split()  # noqa: E731
     for idx in sorted({c["index"] for c in ch}):
         a = [c for c in add if c["index"] == idx]
         r = [c for c in rem if c["index"] == idx]
-        bul.append(f"{idx}: added " + (", ".join(f"{c['name']} ({c['sym']})" for c in a) or "none") + "; removed " + (", ".join(f"{c['name']} ({c['sym']})" for c in r) or "none") + ".")
+        # the same company leaving under one ticker and joining under another only changed its ticker
+        same = [(x, y) for x in r for y in a if x["sym"] != y["sym"] and firm(x) == firm(y)]
+        a = [c for c in a if all(c is not y for _, y in same)]
+        r = [c for c in r if all(c is not x for x, _ in same)]
+        swaps = "".join(f" {x['name']} changed its ticker from {x['sym']} to {y['sym']}." for x, y in same)
+        if swaps and not a and not r:
+            bul.append(f"{idx}:{swaps}")
+            continue
+        bul.append(f"{idx}: added " + (", ".join(f"{c['name']} ({c['sym']})" for c in a) or "none") + "; removed " + (", ".join(f"{c['name']} ({c['sym']})" for c in r) or "none") + "." + swaps)
     return {"h": "Index changes", "src": "S&P DJI and FTSE Russell member lists", "items": bul}
 
 

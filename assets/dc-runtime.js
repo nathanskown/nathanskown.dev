@@ -194,7 +194,7 @@
     var final = trading && (p.iso < m.today || (p.iso === m.today && m.mins >= close)) &&
       p.mins >= close - 1 && p.mins <= close + 5;
     var label = final ? day + ' close' : 'As of ' + day + ' ' + d.toLocaleTimeString('en-US',
-      {hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}) + ' ET';
+      {hour:'numeric',minute:'2-digit',timeZone:TZ}) + ' ' + window.TZL;
     return lower || G.modern ? label : label.toUpperCase();
   };
   /* Lay live tiles over saved ones. The newer trade wins (the feed has rolled an index back to the day before after the

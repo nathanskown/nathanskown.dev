@@ -73,7 +73,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
 <link rel="stylesheet" href="/assets/interior.css?v=4c66098b">
 <link rel="stylesheet" href="/assets/interior-layout.css?v=e5fdd0b4">
 <link rel="stylesheet" href="/assets/interior-responsive.css?v=cb8f6e21">
-<script src="/assets/appearance.js?v=a74442b3"></script>
+<script src="/assets/appearance.js?v=f3bbc3b0"></script>
 <link rel="stylesheet" href="/assets/navigation.css?v=73c87ff1">
 </head>
 <body>
@@ -174,7 +174,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
   // 2) scheduled jobs. Only the public jobs are listed; one-off experiments ("lab-…") are never shown.
   //    Each timetable copies the cron lines in .github/workflows (times in UTC): minute, hours, day of month, days of week.
   var EVERY = null, WKDAY = [1, 2, 3, 4, 5], WKEND = [0, 6], range = function (a, b) { var o = []; for (var i = a; i <= b; i++) o.push(i); return o; };
-  var FIN_MARKET = [[7, range(13, 21), EVERY, WKDAY], [7, [14, 22], EVERY, WKEND]], FIN_DAILY = [[17, [11], EVERY, EVERY]];
+  var FIN_MARKET = [[7, range(13, 21), EVERY, WKDAY, true], [7, [14, 22], EVERY, WKEND]], FIN_DAILY = [[17, [11], EVERY, EVERY]];
   var JOBS = {
     'finance:market': { name: 'Market prices and headlines', runs: 'hourly in US trading hours (twice a day on weekends)', cron: FIN_MARKET, miss: 3 },
     'finance:daily': { name: 'Quotes, earnings and macro', runs: 'daily', cron: FIN_DAILY, miss: 3 },
@@ -190,6 +190,9 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
      saved run is older than the last slot that was already due. */
   var HAND = { 'sports:history': 'Past seasons download', 'sports:tune': 'Model tuning', 'sports:extra': 'Extra player and team stats' };
   // the most recent scheduled start at or before `t` (looks back up to 40 days, an hour at a time)
+  // On an NYSE holiday the market job runs only at 14:00 and 22:00 UTC (HOLIDAY_HOURS_UTC in pipeline/run.py). A copy of the
+  // list in pipeline/nyse.py; tools/test_pipeline.py fails if they differ.
+  var HOLIDAYS = ['2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24', '2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04', '2028-09-04', '2028-11-23', '2028-12-25'];
   function lastExpected(cron, t) {
     var h = new Date(t); h.setUTCMinutes(0, 0, 0);
     for (var i = 0; i < 24 * 40; i++, h = new Date(h.getTime() - 3600000)) {
@@ -198,6 +201,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
         if (at > t || C[1].indexOf(h.getUTCHours()) < 0) continue;
         if (C[2] && C[2].indexOf(h.getUTCDate()) < 0) continue;
         if (C[3] && C[3].indexOf(h.getUTCDay()) < 0) continue;
+        if (C[4] && [14, 22].indexOf(h.getUTCHours()) < 0 && HOLIDAYS.indexOf(new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) >= 0) continue;
         return at;
       }
     }
@@ -380,7 +384,7 @@ a.cue::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);
     checks.push(['No implausible new 13F stakes (AAPL)', !huge.length, huge.length ? huge.length + ' holder' + (huge.length === 1 ? '' : 's') + ' to review' : 'ok']);
     // a company that reported after the last refresh is still in the file; the pages already show it as "results pending"
     var mkt = lastDue(FIN_MARKET), mktDay = nyIso(mkt), wk = [0, 6].indexOf(new Date(mkt).getUTCDay()) >= 0;
-    var closures = new Set(["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"]);
+    var closures = new Set(HOLIDAYS);
     function closed(d){return [0,6].includes(new Date(d+"T12:00:00Z").getUTCDay()) || closures.has(d);}
     wk=closed(mktDay);
     while(closed(mktDay)) mktDay=new Date(Date.parse(mktDay+"T12:00:00Z")-86400000).toISOString().slice(0,10);

@@ -92,6 +92,9 @@ def test_holiday_lists_match():
     check(hol == set(nyse.HOLIDAYS) and early == set(nyse.EARLY_CLOSE), "page clock holidays match pipeline/nyse.py")
     js = (Path(__file__).resolve().parent.parent / "worker" / "nyse.js").read_text()
     check(set(re.findall(r'"(\d{4}-\d{2}-\d{2})"', js)) == set(nyse.HOLIDAYS), "worker/nyse.js holidays match pipeline/nyse.py")
+    page = (Path(__file__).resolve().parent.parent / "status" / "index.html").read_text()
+    page = page[page.index("var HOLIDAYS = ["):]
+    check(set(re.findall(r"'(\d{4}-\d{2}-\d{2})'", page[:page.index("]")])) == set(nyse.HOLIDAYS), "status page holidays match pipeline/nyse.py")
     check(set(jobs.HOLIDAYS) == set(nyse.HOLIDAYS) and set(jobs.EARLY_CLOSE) == set(nyse.EARLY_CLOSE),
           "the data bots read the same holiday list")
 
@@ -663,6 +666,68 @@ def test_screen_year():
     check(d["period"][2] == 2025 and 2 not in d["rev"]["a"], "partial bank revenue is withheld")
 
 
+def test_screen_not_annual():
+    """A trailing-12-month figure from a quarterly report, or net income alone from a proxy, never replaces the last full
+    annual report (Amazon, Clorox); a zero under one revenue tag gives way to the real figure (Flowserve)."""
+    from datetime import date
+    from unittest.mock import patch
+    from pipeline import src_screen as screen
+    tag = {key: names for key, _, names, _, _ in screen.CONCEPTS}
+    facts = [("rev", 2, 2025, 1, 700, "2025-12-31"), ("ni", 0, 2025, 1, 77, "2025-12-31"), ("eps", 0, 2025, 1, 7, "2025-12-31"),
+             ("ni", 0, 2026, 1, 134, "2026-09-30"),                                        # trailing twelve months
+             ("rev", 3, 2025, 2, 71, "2025-06-30"), ("ni", 0, 2025, 2, 8, "2025-06-30"), ("ni", 0, 2026, 2, 6, "2026-06-30"),  # proxy only
+             ("ni", 0, 2025, 3, 5, "2025-12-31"), ("ni", 0, 2026, 3, 6, "2026-12-31"),      # a bank with no revenue line moves on
+             ("rev", 1, 2025, 4, 0, "2025-12-31"), ("rev", 3, 2025, 4, 47, "2025-12-31"), ("ni", 0, 2025, 4, 3, "2025-12-31")]
+    def fake(url, **kwargs):
+        return {"data": [dict(cik=c, val=v, end=e) for k, i, y, c, v, e in facts if f"/{tag[k][i]}/" in url and url.endswith(f"/CY{y}.json")]}
+    with patch.object(screen, "get", fake):
+        d = screen.fundamentals(date(2027, 1, 2), [])
+    check(d["fyEnd"][1] == "2025-12-31" and d["rev"]["a"][1] == 700, "a trailing figure from a quarterly report is not a fiscal year")
+    check(d["fyEnd"][2] == "2025-06-30" and d["rev"]["a"][2] == 71, "net income alone from a proxy is not a fiscal year")
+    check(d["fyEnd"][3] == "2026-12-31", "a company that never tags revenue still moves to its new year")
+    check(d["rev"]["a"][4] == 47, "a zero revenue tag gives way to the real one")
+
+
+def test_official_schedule():
+    """The jobs report and CPI are on the calendar even when FRED has no dates for them."""
+    from datetime import date
+    from pipeline import jobs
+    a, b = date(2027, 1, 1), date(2027, 1, 22)
+    got, filled = jobs.fill_releases([], a, b)
+    days = {c["name"]: c["date"] for c in got}
+    check(days["Jobs report (Employment Situation)"] == "2027-01-08" and days["Consumer Price Index (CPI)"] == "2027-01-13"
+          and days["Housing starts"] == "2027-01-20" and "GDP" not in days and len(filled) == 6, "the official schedule fills an empty calendar")
+    moved, filled = jobs.fill_releases([{"date": "2027-01-15", "name": "Consumer Price Index (CPI)", "et": "08:30"}], a, b)
+    check([c["date"] for c in moved if c["name"] == "Consumer Price Index (CPI)"] == ["2027-01-15"], "FRED's own date for a moved release wins")
+    for y, names in jobs.OFFICIAL_SCHEDULE.items():
+        check(all(len(d) == 12 for d in names.values()) and all(date(y, m, n).weekday() < 5 for d in names.values() for m, n in enumerate(d, 1)),
+              "every scheduled release falls on a weekday")
+    check(jobs.schedule_gap(date(2027, 11, 30)) is None and jobs.schedule_gap(date(2027, 12, 1)) == 2028, "next year's schedule is asked for in December")
+
+
+def test_one_report():
+    """Related owners' filings of the same sale count once (Constellation Brands, Nov 16, 2026: real filed figures)."""
+    from pipeline import src_sec as sec
+    row = lambda acc, sh, left, direct=False, who="x": {"acc": acc, "date": "2026-11-16", "code": "S", "price": 145.0, "shares": sh, "left": left, "direct": direct, "name": who}  # noqa: E731
+    lots = [(75000, 3231078), (75000, 3290715), (150000, 4916666), (150000, 2014138)]
+    rows = [row("manager", s, n) for s, n in lots] + [row("parent", 450000, 19978521)] + \
+        [row(f"lp{i}", s, n, True, f"lp{i}") for i, (s, n) in enumerate(lots)] + [row(f"person{i}", s, n) for i, (s, n) in enumerate(lots)] + \
+        [row("two", 75000, 3231078), row("two", 75000, 3290715)]
+    got = sec.one_report(rows)
+    check(sum(x["shares"] for x in got) == 450000 and {x["name"] for x in got} == {"lp0", "lp1", "lp2", "lp3"}, "one family sale is counted once, under its direct owners")
+    two = [row("a", 1000, 5000, True, "a"), row("b", 1000, 9000, True, "b"), row("a", 1000, 4000, True, "a")]
+    check(len(sec.one_report(two)) == 3, "different people's equal sales all count")
+
+
+def test_names_and_tickers():
+    from pipeline import notes, src_market
+    check(src_market.no_marks("MKS Inc.[18]") == "MKS Inc." and src_market.no_marks("Yum! Brands [a]") == "Yum! Brands", "footnote marks are stripped")
+    ch = [{"date": "2026-12-11", "index": "S&P MidCap 400", "sym": "TXCP", "name": "Texas Capital Bancshares[35]", "change": "added"},
+          {"date": "2026-12-04", "index": "S&P MidCap 400", "sym": "TCBI", "name": "Texas Capital Bancshares", "change": "removed"}]
+    line = notes.index_section({"changes": ch}, "2026-12")["items"][0]
+    check("changed its ticker from TCBI to TXCP" in line and "added" not in line, "a ticker change is not an add and a removal")
+
+
 def test_screen_new_year():
     """January 1 must not blank growth or trailing earnings for companies still to file last year's annual report."""
     from datetime import date
@@ -720,7 +785,7 @@ def test_quoted_premarket():
 if __name__ == "__main__":
     import test_shares
     test_shares.main()
-    for t in (test_nasdaq_caps, test_screen_year, test_screen_new_year, test_year_line, test_year_back, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
+    for t in (test_nasdaq_caps, test_screen_not_annual, test_official_schedule, test_one_report, test_names_and_tickers, test_screen_year, test_screen_new_year, test_year_line, test_year_back, test_end_on_quote, test_market_sessions, test_calendar_shape, test_malformed_day_retries, test_redact, test_clock, test_merge, test_pick, test_holiday_lists_match, test_earnings_feed_down, test_form4_issuer,
               test_missing_session, test_results_search_retries, test_spark_movers, test_sec_reports_fill_gaps, test_holder_rules, test_industry_peers, test_earnings_relay, test_estimated_dates, test_announced_dates, test_pending_deal, test_pick_grid, test_holds_clear, test_one_class, test_fill_targets, test_no_betting_fields, test_releases_landed, test_quoted_premarket):
         t()
     print("all pipeline tests passed")
