@@ -27,6 +27,7 @@
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const saved = () => ["", ".2", ".3"].some((s) => get("dingers.career.v1" + s));
   const warm = () => { load().catch(() => {}); };
+  const card = btn.closest?.(".dg-feature"); if (card) card.classList.add(saved() ? "named" : "ready"); // nothing saved: nothing to wait for. Otherwise the button has its words while the rest of the card is read
   if (saved()) btn.querySelector("span").textContent = "Open career"; // never "Start a career" at someone who has one, even for the second it takes to read it
 
   let pending = null;

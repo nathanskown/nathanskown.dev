@@ -2102,7 +2102,7 @@ return [o, V.cross(Y, Z), Y, Z];
     }));
     this.runners.forEach((p) => p.hide(true));
     // two of the home club's reserves, caps on, for the look past them from the dugout (railMates)
-    this.reserves = this.parkTier ? [] : [0, 1].map((k) => new Person(this, this.lookFor(team, !road, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: !c.preview }));
+    this.reserves = [0, 1].map((k) => new Person(this, this.lookFor(team, !road, { capTex: homeCap, lid: h(team.a), shirt: numbered(numOf(k + 4, digits + 2), team, front), skin: [4, 2][k], build: ["regular", "lean"][k], inches: [73, 76][k], whiskers: [null, "stubble"][k], hair: HAIRS[[2, 1][k]], faceWidth: [0.286, 0.296][k], faceHeight: 0.448 }), { role: "mate", face: !c.preview }));
     this.reserves.forEach((p) => p.hide(true)); this.railOn = false;
     this.people = [this.batter, this.pitcher, this.catcher, this.ump, ...this.fielders, ...this.runners, ...this.reserves];
     for (const player of this.people) {
@@ -2316,7 +2316,7 @@ return [o, V.cross(Y, Z), Y, Z];
     if(r.d>=end && (hr || out)){
       dir=r.at || at;
       const exitDt = r.exit ? dt : Math.min(dt,.05);
-      const guest=hr && this.guestsUp(), met=hr && !this.parkTier && !this.ab.top, spot=guest?GREET:GREET_HOME; // his own bench is out to meet him
+      const guest=hr && this.guestsUp(), met=hr && !this.ab.top, spot=guest?GREET:GREET_HOME; // his own bench is out to meet him
       r.exit=Math.min(met?spot:100,(r.exit||0)+exitDt*17);
       at=hr?(guest?visitorsDugout:dugout)(r.exit):[at[0]+.39*r.exit,at[1]-.65*r.exit];
       r.ph=advanceGait(r.ph,exitDt*17,.7);

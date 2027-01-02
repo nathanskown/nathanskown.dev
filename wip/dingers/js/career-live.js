@@ -7,7 +7,7 @@
   if (!root.DingersStage || root.DingersLive) return;
   const SP = root.DingersStage.Stage.prototype, { V } = root.DGL, M = root.DingersMotion, S = root.DingersSim, PI = Math.PI;
   const P = (x, y, z) => [x, z, -y], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const B1 = [63.6, 63.6], B2 = [0, 127.3], B3 = [-63.6, 63.6], FEET = 2.4, HOLD = 0.02; // HOLD: how fast the clock runs while the question is up
+  const B1 = [63.6, 63.6], B2 = [0, 127.3], B3 = [-63.6, 63.6], THRU = [64.9, 62.3], FEET = 2.4, HOLD = 0.02; // HOLD: how fast the clock runs while the question is up. THRU: the foul side of first, where a batter runs through the bag and leaves the fielder his half
   const POS = { "1B": 0, "2B": 1, SS: 2, "3B": 3, LF: 4, CF: 5, RF: 6, P: 7, C: 8 };
   const away = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / L * d, b[1] + (b[1] - a[1]) / L * d]; }; // d feet past b, coming from a
 
@@ -41,7 +41,7 @@
             acts: go ? [[-1, .85, "lead", .2], [foot - .55, foot, "slide", .22, v === "won" ? foot + .55 : 99], ...(v === "won" ? [[foot + .5, foot + 1.05, "pop", .1], [foot + 1.1, 99, "pump", .25]] : [])] : [[-1, 1, "lead", .2], [1.75, 99, "lead", .3]] },
           f7: { pitch: [.35, 1.2], p: [[0, 0, 60.5]], look: [[0, [0, 0]]] }, f8: { p: [[0, 0, -2.6]], look: [[0, [0, 60]]], acts: [[-1, 1.7, "crouch", .1], ...(go ? [[1.85, 2.55, "throwin", .16]] : [])] },
           f1: go ? { p: [[0, 31, 132], [1.4, 31, 132], [3.1, -1.4, 129.6]], look: [[0, [0, 0]], [2, "f8"], [arr + .05, B1]], acts: [[2.9, arr + .06, "recv", .3], [arr + .02, 4.9, "tag", .12]] } : { p: [[0, 31, 132]], look: [[0, [0, 0]]] },
-          f0: { p: [[0, 61.4, 61.8], [1.2, 61.4, 61.8], [2.4, 57, 76]], look: [[0, "f7"], [1.2, [0, 0]]] },
+          f0: { p: [[0, 61.4, 61.8], [1.2, 61.4, 61.8], go ? [2.4, 57, 76] : [2.4, 53, 64]], look: [[0, "f7"], [1.2, [0, 0]]] },
           ump: { p: [[0, 10, 143]], look: [[0, B2]], acts: go ? [[-1, foot + .35, "idle", .1], [foot + .35, 99, v === "won" ? "safe" : "out", .05]] : [[-1, 99, "idle", .1]] },
         },
         ball: [[0, "hold", "f7", "R"], [1.28, "fly", 1.7, "f7", "f8", 0], [1.7, "hold", "f8", "L"], ...(go ? [[1.95, "hold", "f8", "R"], [1.85 + .7 * REL, "fly", arr, "f8", "f1", 5], [arr, "hold", "f1", "L"]] : [])],
@@ -69,7 +69,7 @@
           you: { fast: 1, p: go ? [[0, ...h], [.32, ...h], [on, ...me], [on + .35, me[0] + 1.6 * d, me[1]]] : [[0, ...h], [.32, ...h], [1.15, h[0] + 8.5 * d, h[1] - 3]], look: go ? [[0, [0, 0]], [.4, [X[0] + 60 * d, X[1]]], ...(got ? [[rel - .45, B1]] : [])] : [[0, [0, 0]]],
             acts: [[-1, .35, "lead", .2], ...(go ? [[on - .3, on + .75, got ? "dive" : "miss", .14, got ? rel - .35 : on + 1, got ? .28 : 1.1]] : [[.95, 2, "low", .22]]), ...(got ? [[rel - .3, rel - .02, "gather", .16], [rel, rel + .6, one ? "throwin" : "throwin", .12], [arr + .25, 99, "pump", .25]] : go ? [[on + 1.9, 99, "sag", .7]] : [])] },
           [bag]: { fast: 1, p: one ? [[0, 0, 60.5], [.3, 0, 60.5], [2.9, 61, 62]] : [[0, 60, 88], [.25, 60, 88], [1.6, 61, 62.4]], look: [[0, "you"]], acts: got ? [[arr - .75, arr + .7, "stretch", .3]] : [], bag: got ? [1, me, arr - .8, arr + .7] : null },
-          run0: { fast: 1, p: [[0, 1, 2], [.35, 4, 5], [got ? 4.25 : 3.9, 63, 64.4], [got ? 5.1 : 4.8, 77, 78]], look: [[0, "move"]] },
+          run0: { fast: 1, p: [[0, 1, 2], [.35, 5, 3.6], [got ? 4.25 : 3.9, ...THRU], [got ? 5.1 : 4.8, 78.7, 76.3]], look: [[0, "move"]] },
           ump: { p: [[0, 72, 47]], look: [[0, B1]], acts: [[-1, arr + .15, "idle", .1], ...(got ? [[arr + .15, 99, "out", .05]] : [])] },
         },
         ball: [[0, "roll", on, [0, 3], go ? X : [h[0] + 8.5 * d, h[1] - 5], 4], ...(got ? [[on, "hold", "you", "L"], [rel - .2, "hold", "you", "R"], [rel + .6 * REL, "fly", arr, "you", bag, 4], [arr, "hold", bag, "L"]] : go ? [[on, "roll", 3.4, X, past, 3]] : [[on, "roll", 1.7, [h[0] + 8.5 * d, h[1] - 5], [h[0] + 7 * d, h[1] - 7], 1], [1.7, "roll", 99, [h[0] + 7 * d, h[1] - 7], [h[0] + 7 * d, h[1] - 7], 0]])],
@@ -83,7 +83,7 @@
           you: { fast: 1, p: [[0, ...c.home], [.3, ...c.home], [1.85, -1.6 - (ss ? 1.2 : 0), 129.6], [2.3, ...(go ? spot : [-1, 129.4])]], look: [[0, mate], ...(go ? [[2.15, B1]] : [])], step: [2, [-.45, 128.05], 1.8, go ? 2.4 : 2.7], acts: [[-1, .3, "lead", .2], [1.55, go ? 2.3 : 2.4, "recv", .26], ...(go ? [[rel - .1, rel + .5, "turn", .14], ...(got ? [[arr + .3, 99, "pump", .25]] : [[arr + .3, 99, "sag", .4]])] : [[2.5, 99, "show", .35]])] },
           [mate]: { fast: 1, p: [[0, 32 * s, 138], [.15, 32 * s, 138], [.9, ...feed]], look: [[0, [0, 0]], [1.05, B2]], acts: [[.6, 1.15, "low", .2], [1.3, 1.85, "throwin", .16]] },
           run1: { fast: 1, p: [[0, 50, 77], [.1, 50, 77], [2.72, .8, 126.2]], look: [[0, "move"]], acts: [[2.17, 2.72, "slide", .22, 99]] },
-          run0: { fast: 1, p: [[0, 1, 2], [.3, 4, 5], [got ? 3.95 : 3.72, 63, 64.4], [got ? 4.8 : 4.6, 77, 78]], look: [[0, "move"]] },
+          run0: { fast: 1, p: [[0, 1, 2], [.3, 5, 3.6], [got ? 3.95 : 3.72, ...THRU], [got ? 4.8 : 4.6, 78.7, 76.3]], look: [[0, "move"]] },
           f0: { fast: 1, p: got || !go ? [[0, 62, 66], [.8, 61, 62.6]] : [[0, 62, 66], [.8, 61, 62.6], [3.1, 61, 62.6], [arr, 60.2, 60.6]], look: [[0, "you"]], acts: go ? [[arr - .7, arr + .8, got ? "stretch" : "recv", .3]] : [], bag: got ? [1, spot, arr - .8, arr + .8] : null },
           ump: { p: [[0, 72, 47]], look: [[0, B1]], acts: [[-1, arr + .15, "idle", .1], [arr + .15, 99, got ? "out" : go ? "safe" : "idle", .05]] },
         },
@@ -97,7 +97,7 @@
         actors: {
           you: { bag: [1, [-27, 131], .8, go ? (got ? 2.6 : 2.3) : 1.4], p: go ? [[0, 60.5, 74], [.85, ...at]] : [[0, 60.5, 74], [.85, ...at], [1.35, ...at], [1.75, at[0] - 3.2, at[1] + 2.4]], look: [[0, "f2"]], acts: go ? [[.95, 1.55, "stretch", .3], [1.5, got ? on + .75 : 2.6, "scoop", .22], ...(got ? [[on + .75, 99, "show", .3]] : [[2.7, 99, "sag", .4]])] : [[1.5, 2.6, "low", .22]] },
           f2: { p: [[0, -27, 131]], look: [[0, B1]], acts: [[.35, .95, "throwin", .16]] },
-          run0: { fast: 1, p: [[0, 20, 21], [2.22, 63.4, 65.2 - 1.6], [3.0, 77, 77]], look: [[0, "move"]] },
+          run0: { fast: 1, p: [[0, 21.4, 19.6], [2.22, ...THRU], [3.0, 78.2, 75.8]], look: [[0, "move"]] },
           ump: { p: [[0, 75, 57]], look: [[0, B1]], acts: [[-1, 2.35, "idle", .1], [2.35, 99, got ? "out" : "safe", .05]] },
         },
         ball: [[0, "hold", "f2", "R"], [.35 + .6 * REL, "fly", bnc, "f2", [...front, .15], 4], ...(got ? [[bnc, "fly", on, [...front, .15], "you", .5], [on, "hold", "you", "L"]] : go ? [[bnc, "roll", 3.6, front, [86, 48], 3]] : [[bnc, "fly", on, [...front, .15], "you", .5], [on, "roll", 3, [at[0] - 5, at[1] + 2], [at[0] - 10, at[1] + 2], 2], [3, "roll", 99, [at[0] - 10, at[1] + 2], [at[0] - 10, at[1] + 2], 0]])],

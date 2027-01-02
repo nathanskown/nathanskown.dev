@@ -247,8 +247,8 @@
         }
       } else if(this.bRun?.exit>58 && st.mode==="result"){
         // The picture waits on the grass up the line by his own dugout: his teammates out to meet him and the seats behind them
-        // (on the road, only the few who travelled are up). When the other club hit it, or in a small park with no such dugout, it rests on the pitcher.
-        if(this.roofed() && !this.ab?.top && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.welcome(st.reducedMotion?1:clamp((t-s.bench)/5,0,1),t,this.visiting?-1:1,aspect)); }
+        // (on the road, only the few who travelled are up). When the other club hit it, it rests on the pitcher.
+        if(!this.ab?.top && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.welcome(st.reducedMotion?1:clamp((t-s.bench)/5,0,1),t,this.visiting?-1:1,aspect)); }
         else { at=V.add(this.pitcher.pos,[0,3,0]); eye=V.add(at,[14,1,12]); fov=30; }
       } else if(s.base){
         // Fixed sideline orientation prevents a whip-pan as the runner turns.

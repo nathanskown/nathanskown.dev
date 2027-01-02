@@ -666,7 +666,7 @@
       const streak=rounds.every(r=>Number.isSafeInteger(r.streak))?Math.max(...rounds.map(r=>r.streak)):"—";
       out.innerHTML=`<h4>Points · oldest to newest</h4>
         <div class="dg-bars" aria-hidden="true">${rounds.map(r=>`<span style="height:${74*r.score/peak}%"><b>${r.score}</b></span>`).join("")}</div>
-        ${cells([["Longest",Math.max(...rounds.map(r=>r.far))+" ft"],["HR / swing",swings?Math.round(100*total("hr")/swings)+"%":"—"],["Best streak",streak]])}
+        ${cells([["Longest",rounds.some(r=>r.far)?Math.max(...rounds.map(r=>r.far))+" ft":"—"],["HR / swing",swings?Math.round(100*total("hr")/swings)+"%":"—"],["Best streak",streak]])}
         <p>Scores in order · ${rounds.map(r=>r.score).join(", ")}</p>
         ${!swings||streak==="—"?"<p>Some older rounds lack swing or streak data.</p>":""}
         <details><summary>Round details</summary>${rounds.map(r=>`<p>${esc(r.date)} · ${esc(S.parks.byId[r.park]?.name||"Derby")} · ${esc(r.mode||"Unclassified")}<br>${r.score} pts · ${r.hr} HR · ${r.far} ft</p>`).join("")}</details>`;
@@ -1267,7 +1267,7 @@
     $("shareMsg").textContent = (await copy(text)) ? "Copied. Paste it anywhere." : text;
   }
   async function shareDerby() {
-    const gs = game.gs, url = derbyUrl(gs.score), text = `${derbyDate(game.key) ? "Dingers Daily Derby" : "Dingers Home Run Derby"}: ${pts(gs.score)} at ${S.parks.byId[game.sc.park].name}\n${gs.hr} homer${gs.hr === 1 ? "" : "s"}, longest ${gs.far || 0} ft. Beat it:`;
+    const gs = game.gs, url = derbyUrl(gs.score), text = `${derbyDate(game.key) ? "Dingers Daily Derby" : "Dingers Home Run Derby"}: ${pts(gs.score)} at ${S.parks.byId[game.sc.park].name}\n${gs.hr ? `${gs.hr} homer${gs.hr === 1 ? "" : "s"}, longest ${gs.far} ft` : "No homers"}. Beat it:`;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     $("shareMsg").textContent = (await copy(`${text} ${url}`)) ? "Copied with a link. Paste it anywhere." : `${text} ${url}`;
   }
@@ -2520,7 +2520,7 @@
     const title=derby ? "Home Run Derby" : "Three Innings";
     const score=derby ? gs.score+(gs.score===1?" PT":" PTS") : gs.us+" – "+gs.them;
     const hits=presentation.roundMetrics(game.drives || []);
-    const metrics=derby ? [["Homers",gs.hr],["Longest",gs.far+" ft"],["Average",hits.average+" ft"],["Streak",gs.bestRun]]
+    const metrics=derby ? [["Homers",gs.hr],["Longest",gs.hr?gs.far+" ft":"—"],["Average",gs.hr?hits.average+" ft":"—"],["Streak",gs.bestRun]]
       : game.bat ? [["Hits",batting.hits],["Homers",batting.hr],["Runs",gs.us],["Allowed",gs.them]] : [["Hits",gs.tally.h],["Walks",gs.tally.bb],["Strikeouts",gs.tally.k],["Pitches",gs.tn]];
     const drives=(game.drives||[]).filter(d=>Number.isFinite(d?.angle)&&Number.isFinite(d.feet));
     const caption=derby ? hits.total+" ft total · "+hits.gold+(hits.gold===1?" gold homer":" gold homers") : $("stars").dataset.caption||"";
@@ -2862,11 +2862,11 @@
   }
   function openStats() {
     const r = innRec();
-    const cells = [["Wins",r.w],["Losses",r.l],["Road trips",r.trips],["Derby best",store.derby?.best || 0],["Longest HR",(store.derby?.far || 0) + " ft"],["Stamps",Object.keys(stamps()).length]];
+    const cells = [["Wins",r.w],["Losses",r.l],["Road trips",r.trips],["Derby best",store.derby?.best || 0],["Longest HR",store.derby?.far ? store.derby.far + " ft" : "—"],["Stamps",Object.keys(stamps()).length]];
     $("statsGrid").innerHTML = cells.map(([n,v]) => `<div><b>${v}</b><span>${n}</span></div>`).join("");
     renderPassport(); lagShow();
     const top=(store.rounds||[]).filter(r=>r.far).sort((a,b)=>b.far-a.far).slice(0,5);
-    $("history").textContent=top.length?top.map(r=>r.date+" · "+(S.parks.byId[r.park]?.name||"Derby")+" · "+r.far+" ft").join("\n"):"Finish a Derby to record your longest homers.";
+    $("history").textContent=top.length?top.map(r=>r.date+" · "+(S.parks.byId[r.park]?.name||"Derby")+" · "+r.far+" ft").join("\n"):"Hit one out in a Derby and your longest homers land here.";
     $("ranks").textContent=(store.ranks||[]).slice(0,5).map(r=>r.date+" · #"+r.rank+" at posting · "+r.best+" pts").join("\n");
     // open at the top: showModal focuses the first live control, which is the Tap delay slider near the bottom
     $("statsDlg").showModal(); $("statsH").focus({ preventScroll: true }); $("statsDlg").scrollTop = 0;
