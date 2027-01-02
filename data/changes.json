@@ -1,6 +1,10 @@
 {
- "updated": "2027-01-02T15:46:39+00:00",
+ "updated": "2027-01-02T16:34:11+00:00",
  "items": [
+  {
+   "at": "2027-01-02T16:33:55+00:00",
+   "msg": "Recover damaged Career entries, streamline results and preserve Derby invitations across time zones"
+  },
   {
    "at": "2027-01-02T15:45:48+00:00",
    "msg": "Name the official release schedule as a source"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-31T03:36:44+00:00",
    "msg": "Dingers: Derby scoreboard and crowd rise to the moment, no two cheers alike, seams on the changeover"
-  },
-  {
-   "at": "2026-12-31T03:35:00+00:00",
-   "msg": "Dingers: player cards with a real 3D photo, six designs, card backs and serials that never change"
   }
  ]
 }
