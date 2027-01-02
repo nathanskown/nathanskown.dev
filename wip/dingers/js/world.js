@@ -2121,7 +2121,7 @@ return [o, V.cross(Y, Z), Y, Z];
   const {BASES, LEAD, along, roundBag, baseStride, dugout, planRuns}=root.DingersRunning;
   /* The home club has the first-base dugout, the visitors the third-base one. A visitor who has just crossed the plate comes
      round behind it, a tight half turn to his right, and jogs up the other line. Feet after the plate, like dugout(). */
-  const TURN=5, ARC=TURN*Math.PI*.75, GREET=94; // GREET: where he pulls up, on the grass in front of his own bench
+  const TURN=5, ARC=TURN*Math.PI*.75, GREET=94, GREET_HOME=90.3; // where he pulls up, on the grass in front of his own bench: the same spot either side of the park
   const visitorsDugout=d=>{
     if(d<ARC) { const a=Math.PI*.75+d/TURN, c=TURN*Math.SQRT1_2; return [-c-TURN*Math.cos(a), -c+TURN*Math.sin(a)]; }
     const x=d-ARC, x0=-TURN*Math.SQRT1_2, y0=x0-TURN; return [x0-x, y0+.00138*x*x];
@@ -2316,15 +2316,15 @@ return [o, V.cross(Y, Z), Y, Z];
     if(r.d>=end && (hr || out)){
       dir=r.at || at;
       const exitDt = r.exit ? dt : Math.min(dt,.05);
-      const guest=hr && this.guestsUp(), met=guest && !this.parkTier && !this.ab.top; // his own bench is out to meet him
-      r.exit=Math.min(met?GREET:100,(r.exit||0)+exitDt*17);
+      const guest=hr && this.guestsUp(), met=hr && !this.parkTier && !this.ab.top, spot=guest?GREET:GREET_HOME; // his own bench is out to meet him
+      r.exit=Math.min(met?spot:100,(r.exit||0)+exitDt*17);
       at=hr?(guest?visitorsDugout:dugout)(r.exit):[at[0]+.39*r.exit,at[1]-.65*r.exit];
       r.ph=advanceGait(r.ph,exitDt*17,.7);
       if(r.exit>=100) B.hide(true);
-      r.met=met && r.exit>=GREET ? (r.met||0)+dt : 0;
+      r.met=met && r.exit>=spot ? (r.met||0)+dt : 0;
     }
     const moving = dir && Math.hypot(at[0] - dir[0], at[1] - dir[1]) > 1e-3;
-    const face = moving ? [at[0] - dir[0], at[1] - dir[1]] : r.met ? [-.5, .86] : [-at[0], 60.5 - at[1]];
+    const face = moving ? [at[0] - dir[0], at[1] - dir[1]] : r.met ? [this.visiting ? -.5 : .5, .86] : [-at[0], 60.5 - at[1]];
     r.at = at; r.vk = lerp(r.vk, moving ? (hr ? 0.6 : 1) : 0, 1 - Math.exp(-dt * 10));
     const fw = P(face[0], face[1], 0), want = Math.atan2(fw[0], fw[2]), cur = r.yaw == null ? want : r.yaw;
     let dy = want - cur; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
@@ -2720,7 +2720,7 @@ return [o, V.cross(Y, Z), Y, Z];
   SP.guestsUp = function () { return !!this.ab?.top !== !!this.visiting; };
   SP.railMates = function (st) {
     const s = this.shotState, b = s && s.name === "opener" && s.beats[this.beat().i], party = s && s.name === "follow" && s.bench != null, on = (party || !!b && b.cam === "dugout") && !!this.reserves && this.reserves.length > 0;
-    const met = party && !!this.visiting; // on the road the picture is from the grass: the roof stays on and the whole bench is in it
+    const met = party; // the picture is from the grass: the roof stays on and the whole bench is in it
     if (on !== !!this.railOn) {
       this.railOn = on; this.railSide = met ? -1 : this.visiting ? 1 : 0; (this.dugTops || []).forEach((lid, i) => { for (const it of lid) it.hidden = on && i === this.railSide; }); if (this.netItem) this.netItem.hidden = on;
       for (const p of this.reserves || []) p.hide(!on);
@@ -2729,16 +2729,16 @@ return [o, V.cross(Y, Z), Y, Z];
     const t = st.reducedMotion ? 0 : this.time;
     this.reserves.forEach((p, i) => {
       if (met) { // two of them have come out on the grass, either side of where he pulls up
-        const [x, y] = visitorsDugout(GREET), hop = st.reducedMotion ? 0 : Math.max(0, Math.sin(t * 7.4 + 1.9 * i)), up = sm((this.time - s.t0 - s.bench) / .5), clap = .5 + .5 * Math.cos(t * 13 + i), q = readyPose(t, 0);
-        const px = x - [1.75, 4.1][i], py = y + [3, -1.5][i], met0 = this.bRun?.met ? (s.metAt ??= this.time) : null, tall = met0 == null ? 0 : 1 - sm((this.time - met0 - 2.4) / .6); p.place(P(px, py, .3 * hop * tall), Math.atan2(x - px, py - y), false);
+        const sd = this.visiting ? 1 : -1, [x, y] = this.visiting ? visitorsDugout(GREET) : dugout(GREET_HOME), hop = st.reducedMotion ? 0 : Math.max(0, Math.sin(t * 7.4 + 1.9 * i)), up = sm((this.time - s.t0 - s.bench) / .5), clap = .5 + .5 * Math.cos(t * 13 + i), q = readyPose(t, 0);
+        const px = x - sd * [1.75, 4.1][i], py = y + [3, -1.5][i], met0 = this.bRun?.met ? (s.metAt ??= this.time) : null, tall = met0 == null ? 0 : 1 - sm((this.time - met0 - 2.4) / .6); p.place(P(px, py, .3 * hop * tall), Math.atan2(x - px, py - y), false);
         q.pelvis = [0, 3.1 + .1 * hop, 0]; q.lean = .05; q.nod = .04; q.kneeOut = .22; q.footL = [.52, 0, .12]; q.footR = [-.52, 0, -.12];
         q.gHand = V.lerp([.12 + .5 * clap * up, 4.5, 1.15], [1.05, 5.6, 1], tall); q.tHand = V.lerp([-.12 - .5 * clap * up, 4.5, 1.15], [-1.05, 5.6, 1], tall); // up when he gets there, then back to clapping
         p.pose(q); return;
       }
-      const a = (this.visiting ? 360 - [102.4, 99.2][i] : [102.4, 99.2][i]) * D2R, R = [107.05, 107.2][i], sway = Math.sin(t * 0.9 + i * 2), k = i ? 1 : -1, clap = .5 + .5 * Math.cos(t * 12); // one claps, one has both arms up
+      const a = (this.visiting ? 360 - [102.4, 99.2][i] : [102.4, 99.2][i]) * D2R, R = [107.05, 107.2][i], sway = Math.sin(t * 0.9 + i * 2), k = i ? 1 : -1;
       p.place(P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), Math.atan2(-Math.sin(a), Math.cos(a)) , false);
-      p.pose({ pelvis: [0.05 * k + 0.02 * sway, 3.36, -0.12], hipYaw: 0.05 * k, chestYaw: 0.1 * k, lean: (party ? .1 : .34) + 0.015 * sway, tilt: 0.03 * k, footL: [0.5, 0, i ? 0.5 : -0.2], footR: [-0.5, 0, i ? -0.25 : 0.45], fyL: 0.2, fyR: -0.2,
-        gHand: party ? i ? [1.5, 6.1 + .25 * Math.sin(t * 7), .5] : [.1 + .55 * clap, 4.75, 1.5] : [0.62, 3.36, 1.47], tHand: party ? i ? [-1.5, 6.1 + .25 * Math.sin(t * 7 + .5), .5] : [-.1 - .55 * clap, 4.75, 1.5] : [-0.62, 3.36, 1.47], head: 0.5 + 0.12 * Math.sin(t * 0.5 + i * 3), nod: -0.04 + 0.02 * sway, kneeOut: 0.2, poleL: [1.2, -0.6, -0.2], poleR: [-1.2, -0.6, -0.2] });
+      p.pose({ pelvis: [0.05 * k + 0.02 * sway, 3.36, -0.12], hipYaw: 0.05 * k, chestYaw: 0.1 * k, lean: .34 + 0.015 * sway, tilt: 0.03 * k, footL: [0.5, 0, i ? 0.5 : -0.2], footR: [-0.5, 0, i ? -0.25 : 0.45], fyL: 0.2, fyR: -0.2,
+        gHand: [0.62, 3.36, 1.47], tHand: [-0.62, 3.36, 1.47], head: 0.5 + 0.12 * Math.sin(t * 0.5 + i * 3), nod: -0.04 + 0.02 * sway, kneeOut: 0.2, poleL: [1.2, -0.6, -0.2], poleR: [-1.2, -0.6, -0.2] });
     });
   };
   // The real fans near this camera (crowd.js). Never in the batting or pitching view: what you see behind a pitch stays exactly as it was.
@@ -2784,8 +2784,8 @@ return [o, V.cross(Y, Z), Y, Z];
     M.on = true; M.since = this.time - M.t0;
     const fade = 1 - sm((M.since - 1.1 - 2.6 * M.size) / 2.2), full = Math.min(1, M.size);
     M.sad = M.good ? 0 : Math.min(1, full * 1.15) * fade; M.visit = M.good ? 0 : full * fade;
-    { const s = this.shotState, met = !M.good && this.visiting && s?.name === "follow" && s.bench != null ? this.time - s.t0 - s.bench : -1; // they wait for him: the bench and the few behind it are still up when he gets there, the rest still down
-      if (met >= 0) { const k = 1 - sm((met - 4.5) / 2.5); M.visit = Math.max(M.visit, .95 * k); M.sad = Math.max(M.sad, .8 * k); } }
+    { const s = this.shotState, met = s?.name === "follow" && s.bench != null ? this.time - s.t0 - s.bench : -1; // they wait for him: the bench and the few behind it are still up when he gets there, the rest still down
+      if (met >= 0) { const k = 1 - sm((met - 4.5) / 2.5); if (M.good) return Math.max(this.excite, full * fade, .9 * k); M.visit = Math.max(M.visit, .95 * k); M.sad = Math.max(M.sad, .8 * k); } }
     if (!M.good) { this.excite = Math.min(this.excite, .06); return this.excite; }
     return Math.max(bb?.reach && !ab.top || st.mode === "result" ? this.excite : 0, full * fade);
   };

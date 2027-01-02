@@ -61,9 +61,9 @@
     dugout(u, t, v) { const g = lerp(u, sm(u), 0.5), far = v % 2;
       return { eye: inBowl(far ? lerp(99.5, 99.8, g) : lerp(101, 100, g), lerp(114.6, 113.2, g), 5.5), at: far ? P(-4, 22, 12) : P(4, 6, 11.5), fov: 40 }; },
     // turned round on the crowd, from the front of the seats
-    // the visitors' dugout from the infield grass, with the seats behind it: his own bench up, the home crowd down
+    // his own dugout from the infield grass, with the seats behind it. v: -1 the visitors' side, 1 the home side
     welcome(u, t, v, aspect) { const g = sm(u), tall = aspect < 1;
-      return { eye: P(lerp(-65, -67.5, g), lerp(21, 17.5, g), lerp(5.6, 5, g)), at: P(-89, 2, tall ? 6.2 : 5), fov: tall ? 29 : 27 }; },
+      return { eye: P(v * lerp(65, 67.5, g), lerp(21, 17.5, g), lerp(5.6, 5, g)), at: P(v * 89, 2, tall ? 6.2 : 5), fov: tall ? 29 : 27 }; },
     fans(u, t, v) { const a = [140, 217, 128, 231][v % 4], d = v % 2 ? -1 : 1;
       return { eye: inBowl(a + d * lerp(-3, -2, u), 110, lerp(10.8, 11.4, u)), at: seat(a + d * lerp(4, 4.8, u), 3.2, 3.5), fov: 19 }; },
   };
@@ -246,11 +246,9 @@
           fov-=3*arc;
         }
       } else if(this.bRun?.exit>58 && st.mode==="result"){
-        // Down the steps: at home the picture goes in with him, past his own bench on the rail. On the road it waits on the grass
-        // up the third-base line: his teammates out to meet him, the few who travelled up behind them, everybody else in their
-        // seats. When the other club hit it, or in a small park with no such dugout, it rests on the pitcher.
-        if(this.roofed() && !this.ab?.top && this.visiting && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.welcome(st.reducedMotion?1:clamp((t-s.bench)/5,0,1),t,0,aspect)); }
-        else if(this.roofed() && !this.ab?.top && !this.visiting && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.dugout(st.reducedMotion?.5:clamp((t-s.bench)/7,0,1),t,0)); }
+        // The picture waits on the grass up the line by his own dugout: his teammates out to meet him and the seats behind them
+        // (on the road, only the few who travelled are up). When the other club hit it, or in a small park with no such dugout, it rests on the pitcher.
+        if(this.roofed() && !this.ab?.top && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.welcome(st.reducedMotion?1:clamp((t-s.bench)/5,0,1),t,this.visiting?-1:1,aspect)); }
         else { at=V.add(this.pitcher.pos,[0,3,0]); eye=V.add(at,[14,1,12]); fov=30; }
       } else if(s.base){
         // Fixed sideline orientation prevents a whip-pan as the runner turns.
@@ -378,7 +376,10 @@
         const back = Math.min(Math.max(-6, gone - lerp(16, 46, sm(gone / 200))), wall - 34);
         const chase = P(ux * back - uy * 7, uy * back + ux * 7, Math.max(6, ball[1] * 0.8 + 5)), k = sm((air - 320) / 900);
         const look = V.norm(V.sub(ball, low)), early = V.lerp(plate, V.add(low, V.mul(look, 15)), sm((air - 60) / 700) * 0.93);
-        eye = V.lerp(low, chase, k); at = V.lerp(early, ball, k); fov = lerp(fov, 40, k);
+        eye = V.lerp(low, chase, k); fov = lerp(fov, lerp(56, 40, k), sm((air - 230) / 230));
+        // turn from where he was looking to the ball as seen from here: aiming between two places left behind lost the ball in the sky
+        const was = V.sub(early, low), now = V.sub(ball, eye), dir = V.norm(V.lerp(V.norm(was), V.norm(now), sm((air - 230) / 330)));
+        at = V.add(eye, V.mul(dir, lerp(V.len(was), V.len(now), k)));
       }
     } else if (s.name === "orbit") { // behind the result card: a slow crane over the infield while the defense resets, the park behind it
       const b = 0.75 * Math.sin(this.time * 0.1 + (s.a0 || 0)), tall = clamp(1.2 / aspect, 1, 1.5);

@@ -2098,6 +2098,7 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 @media (orientation:landscape) and (max-height:520px) and (max-width:760px) {
   #play:has(#call.is-on) :is(#abTag,#sitHands) {visibility:hidden} /* no room for both on the smallest phones */
 }
+#play:has(#coach:not([hidden])) #call {visibility:hidden} /* the lesson card says the same words */
 @media (min-width:900px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:520px) and (min-width:560px) {
   .dg-result .dg-next-btn {position:sticky;bottom:-10px;z-index:2;box-shadow:0 -10px 16px 6px rgba(9,14,30,.92),0 12px 0 8px rgb(9,14,30)}
 }
