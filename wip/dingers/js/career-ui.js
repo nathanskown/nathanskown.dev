@@ -25,14 +25,14 @@
   let KEY = LS, sandbox = false, loadNote = "";
 
   // load: an older save is backed up before it's upgraded; a save that can't be read is kept, never thrown away
-  function decode(raw) {
+  function decode(raw, report) {
     try {
       const c = JSON.parse(raw);
       if (!C.READS.includes(c.v) || !c.season?.stats || !Array.isArray(c.season.games) ||
           !C.LV[c.level] || typeof c.p?.name !== "string" || !c.r ||
           (c.game && (!Array.isArray(c.game.pas) || !c.game.arms?.length)) ||
           (c.live && (!c.game || !c.live.sc || !c.live.gs || !Array.isArray(c.live.log)))) return null;
-      return C.migrate(c);
+      return C.migrate(c, report);
     } catch { return null; }
   }
   // The creation pair is stable across imports, promotions and name edits.
@@ -44,13 +44,20 @@
   function load() {
     const raw = get(LS); observed = raw; loadNote = "";
     if (!raw) return null;
-    const up = decode(raw);
+    let repaired = false;
+    const up = decode(raw, () => { repaired = true; });
     if (!up) {
       // Never replace a good backup with an unreadable primary save.
       loadNote = "This career couldn't be opened. The original is still on this device.";
       return null;
     }
-    if (JSON.parse(raw).v < C.VERSION) {
+    if (repaired) {
+      // A separate original per slot keeps restart backups and checkpoints intact.
+      if (get(LS) !== raw || !put(LS+".beforeRepair", raw) || get(LS) !== raw || !put(LS, JSON.stringify(up))) {
+        loadNote = "Couldn’t safely save the repaired career. Your original is unchanged. Free up space and reopen Career.";
+        return null;
+      }
+    } else if (JSON.parse(raw).v < C.VERSION) {
       if (!put(LSB,raw)) {
         loadNote = "There isn’t enough space to back up this career. Your original save is unchanged.";
         return null;
@@ -759,7 +766,7 @@
   function today(game) {
     const g = car && car.game; if (!g) return null;
     const r = game.log[game.log.length - 1].res, inns = g.debut ? [7] : g.inns, more = !g.debut && g.i + 1 < C.PAS && !r.walkoff;
-    const now = { kind: r.kind, banner: r.walkoff ? "Walk-off " + r.banner.toLowerCase() : r.banner, runs: r.runs || 0, dist: r.dist, walkoff: r.walkoff, inn: game.sc.inn };
+    const now = { kind: r.kind, banner: game.log.length === 1 ? "1 pitch" : game.log.length + " pitches", runs: r.runs || 0, dist: r.dist, walkoff: r.walkoff, inn: game.sc.inn };
     const rows = inns.map((inn, i) => i < g.i ? paRow(g.pas[i], i) : i === g.i ? paRow(now, i).replace("is-done", "is-done is-new")
       : more ? `<li><span class="cr-pa-n">${i + 1}</span><span><b>${i === g.i + 1 ? "Up next" : "Later"}</b><small>${inn === 9 && g.home ? "8th or 9th inning" : `${esc(C.ord(inn))} inning`}</small></span></li>` : "").join("");
     return { rows, next: more ? "Next at-bat" : g.debut ? "Continue" : "See the final", sim: more };
@@ -842,7 +849,10 @@
     const match = live.sc.summer ? car.summer : g;
     const entered = !!(match.entered || live.log?.length || (live.sc.summer ? match.pitches : g.pas?.length && g.pas.some(pa => pa && !pa.sim)));
     if (!match.entered) { match.entered = true; save(); }
-    A.careerAB({ entered, song: car.p.song, sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
+    const previous = g.pas?.at(-1);
+    const quick = !live.sc.summer && !live.sc.big && !g.post && previous && !previous.sim &&
+      previous.arm === (live.sc.inn >= 7 ? 1 : 0);
+    A.careerAB({ quick, entered, song: car.p.song, sc: live.sc, gs: live.gs, log: live.log, label: g.debut ? "Big league debut" : g.label || (car.level === "COL" ? "Showcase" : C.LV[car.level].name), team: P.lookOf(t), opp: P.lookOf(g.opp), name: lastName(car.p.name), num: car.p.num, face: LK.face, gear: LK.gear, mood: car.p.personality });
   }
   // the at-bat screen calls these
   function pitched(game) {

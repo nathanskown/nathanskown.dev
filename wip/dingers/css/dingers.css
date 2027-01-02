@@ -2261,3 +2261,11 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
   .dg-r-day .dg-next-btn {min-height:46px}
   .dg-r-day .dg-btn {min-height:44px;padding-block:4px}
 }
+
+/* Once the Career card opens, it owns the call and the commentary. */
+#app:has(#result:not([hidden]) #rDay:not([hidden])) :is(#call,#booth,#abTag) {
+  visibility:hidden;
+}
+#result:has(#rDay:not([hidden])) {
+  background:linear-gradient(115deg,#142c48,#071428 70%);
+}

@@ -2067,8 +2067,23 @@
   function postEnd(car) { if (car.stage !== "post") return null; return winterStart(car); }
 
   // a career saved by an older version: fill in what it's missing, keep everything it has
-  function migrate(car) {
+  // Only optional presentation records can be skipped. Leave game and choice
+  // validation to the normal recovery path. Legacy scenes can be plain IDs.
+  function cleanPresentation(car) {
+    const valid = x => x && typeof x.id === "string" && x.id.trim();
+    let repaired = false;
+    for (const key of ["book", "scenes"]) {
+      const rows = car[key];
+      if (rows == null) { car[key] = []; continue; }
+      if (!Array.isArray(rows)) throw new TypeError("Invalid career " + key);
+      const keep = rows.filter(x => valid(x) || (key === "scenes" && typeof x === "string" && x.trim()));
+      if (keep.length !== rows.length) { car[key] = keep; repaired = true; }
+    }
+    return repaired;
+  }
+  function migrate(car, report) {
     if (!car || typeof car !== "object" || !car.p || !car.r) return null;
+    if (cleanPresentation(car) && typeof report === "function") report();
     if (car.armNotes != null) {
       const notes = Array.isArray(car.armNotes) ? car.armNotes : [];
       car.armNotes = notes.filter(x => x && typeof x.id === "string" && typeof x.name === "string" &&

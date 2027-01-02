@@ -34,13 +34,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 for tab in ["player","club","stats","feed","more","home"]:
                     page.click("#crTab-"+tab)
                     assert page.evaluate("crBody.scrollWidth<=crBody.clientWidth+1"),(w,tab)
-            page.evaluate("""()=>{let c=DingersCareerUI.car;DingersCareer.J.start(c);localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
+            page.evaluate("""()=>{let c=DingersCareerUI.car;DingersCareer.J.start(c);c.summer.key="summer-auditdec0-2032";localStorage.setItem('dingers.career.v1',JSON.stringify(c))}""")
             page.reload()
             page.evaluate("()=>DingersCareerLoad()")
             page.click("#careerBtn")
             # the Summer Derby's stand-in score (0-99) must never be shown, spoken or put on the big board; the pitch below is a homer
             page.evaluate("""()=>{ const said=window.__said=[], D=DingersPitching.derby, play=D.play, st=__dg.stage;
-              D.play=(g,gs,ab,i)=>play(g,gs,ab,{...i,action:'swing',dt:0,under:.2,side:0});
+              // Pin both sides of the wall for this pitch. Keep the real flight and scoring logic.
+              D.play=(g,gs,ab,i)=>{
+                const swing=under=>play(g,gs,ab,{...i,action:'swing',dt:0,under,side:0});
+                const out=swing(.2), homer=swing(.32);
+                window.__flight=[out.res.kind,out.res.dist,homer.res.kind,homer.res.dist];
+                return homer;
+              };
               for(const id of ['live','call','rLine','rNote','broadcast','wipe']) new MutationObserver(()=>said.push(document.getElementById(id).textContent)).observe(document.getElementById(id),{childList:true,subtree:true,characterData:true});
               if(st){ const b=st.board; st.board=function(o){ said.push(JSON.stringify(o)); return b.call(this,o); }; } }""")
             page.click('[data-a=summerBat]')
@@ -49,6 +55,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.click("#pitchBtn")
             page.evaluate("""()=>{ const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30); }""")
             page.wait_for_timeout(120)
+            assert page.evaluate("__flight")==["OUT",396,"HR",407]
             said = page.evaluate("__said")
             assert any("ome run" in s for s in said), said
             import re

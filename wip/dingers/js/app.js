@@ -548,7 +548,7 @@
       beat = h.rival;
     }
     game = { driveClip:h.driveClip, pace:Array.isArray(h.pace)?h.pace.slice(0,10):[], drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
-    setNo(derby ? (derbyDate(h.key) ? "Daily derby" : "Derby") : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
+    setNo(derby ? (matchKey === h.key ? "Friend challenge" : derbyDate(h.key) ? "Daily derby" : "Derby") : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
     if (field) { field.setDay(derby ? "DERBY" : "3 INNINGS"); field.jersey = String(jerseyNum()); }
     cur = null; show("play");
     if (derby) return setupSwing();
@@ -715,7 +715,7 @@
   }
   function inningCard(top) {
     const gs = game.gs, a = I.armFor(game.sc, gs.inn), n = gs.inn, behind = gs.them - gs.us;
-    const did = top.mercy ? `They score ${top.runs}. Seven runs is the limit, so their half ends there.` : top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "No runs, no hits. Nice inning.";
+    const did = top.mercy ? `They score ${top.runs}. Their half ends once they reach seven or more.` : top.runs ? `They score ${top.runs} on ${top.hits} hit${top.hits === 1 ? "" : "s"}.` : top.hits ? `They get ${top.hits} hit${top.hits === 1 ? "" : "s"} but don't score.` : "No runs, no hits. Nice inning.";
     const T = scouted(), booth = n === 1 ? (game.bat ? BOOTH.pregame(T, myTeam(), oppNow(), game.key, said) : "") : BOOTH.between(gs, I.INNINGS, myTeam(), oppNow(), said, game.key);
     const arm = n === 1 || n === I.INNINGS ? ` ${n === 1 ? "On the mound" : T.starter.name+" exits. Their closer is in"}: ${(n === 1 ? T.starter : T.closer).name}, a ${a.ph === "R" ? "right" : "left"}-handed ${a.kind.toLowerCase()} throwing up to ${a.velo + 1} mph.` : "";
     const need = n < I.INNINGS ? (n === 1 ? " You bat until the third out." + tipOnce("clubs", innRec().w + innRec().l) : "") : behind > 0 ? ` You need ${behind} to tie and ${behind + 1} to win it.` : " Score one and it's over.";
@@ -1157,12 +1157,39 @@
   // a friend's link (?derby=<their score>) opens the menu with the score to beat. Saved with a matching unfinished round
   let derbyShown = "", matchKey = null, beat = null, boardTab = "today", boardData = null;
   const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}&round=${encodeURIComponent(game.key)}&dv=1`;
+  // A sender can be on the next calendar day. Retain the invitation while
+  // keeping the round out of matchKey until local midnight.
+  const inviteSlot = "dingers.pendingDerby";
+  let pendingInvite = null;
+  function dailyInvite(key, score) {
+    const day = derbyDate(key);
+    if (!day || !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0,10) !== day ||
+        day > addDays(today(), 2) || key !== PIT.derby.daily(day) ||
+        !Number.isInteger(score) || score < 1 || score > 999999) return null;
+    return { key, day, score };
+  }
+  function rememberInvite(invite) {
+    pendingInvite = invite;
+    try {
+      if (invite) localStorage.setItem(inviteSlot, JSON.stringify(invite));
+      else localStorage.removeItem(inviteSlot);
+    } catch { /* In private mode the original link still works. */ }
+  }
   function openDerby() {
+    if (pendingInvite && pendingInvite.day <= today()) {
+      matchKey = pendingInvite.key;
+      beat = pendingInvite.score;
+      rememberInvite(null);
+    }
     $("dkEligibility").textContent = store.rookie ? "Assisted · Personal records only. Turn off Rookie timing in Settings to compete." : "Ranked · Post a positive score to compete today.";
     const date = derbyShown = today(), d = store.derbyDay && store.derbyDay.key === date ? store.derbyDay : null, pk = parkOf(PIT.derby.daily(date)), best = store.derbyParks || {};
     $("matchDerby").hidden = !matchKey;
     if (matchKey) $("matchDerby").textContent = "Play the same round · " + parkOf(matchKey).name;
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
+    if (pendingInvite) {
+      $("dkBeat").hidden = false;
+      $("dkBeat").textContent = `Friend challenge · ${pendingInvite.score} points. Opens ${fromKey(pendingInvite.day).toLocaleDateString(undefined, {month:"short", day:"numeric"})} at midnight in your time zone. Come back to Derby then.`;
+    }
     $("dkPark").textContent = pk.name; $("dkMine").textContent = d ? `Your best today: ${pts(d.best)}` : "You haven't played today's yet.";
     $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Played · Best ${best[p.id].best}` : `${Math.round(S.parks.wall(p.id, 0))} ft to center` }));
     renderDerbyBook();
@@ -2294,6 +2321,7 @@
     const d = isCareer() && !inSummer() && game.log.length ? self.DingersCareerUI.today(game) : null;
     $("rDay").hidden = !d;
     (d ? $("rGo") : $("result")).append($("nextBtn"));
+    if (d && cur?.booth) $("rNote").append(document.createElement("br"), cur.booth);
     if (d) { $("rAbs").innerHTML = d.rows; $("nextLbl").textContent = d.next; $("rSim").hidden = !d.sim; }
   }
   function zoneFeedback(){
@@ -3106,15 +3134,22 @@
     requestAnimationFrame(() => setTimeout(startPark, 0));
   }
   { const q = new URLSearchParams(location.search), v = q.get("derby");
+    try {
+      const saved = JSON.parse(localStorage.getItem(inviteSlot));
+      if (typeof saved?.key === "string") pendingInvite = dailyInvite(saved.key, saved.score);
+    } catch { /* An unreadable invite must not prevent startup. */ }
     if (v != null) {
+      const score = /^\d{1,6}$/.test(v) ? +v : 0;
       const key = q.get("round") || "";
       if (q.get("dv") === "1" && /^derby-[a-z0-9-]{1,40}@[a-zA-Z0-9_-]+$/.test(key) && Object.hasOwn(S.parks.byId,key.split("@")[1])) {
         const day = derbyDate(key);
-        if (!day || (day <= today() && Number.isFinite(Date.parse(day)) && key === PIT.derby.daily(day))) matchKey = key;
+        const invite = dailyInvite(key, score);
+        if (invite && day > today()) rememberInvite(invite);
+        else if (invite || (!day && score)) matchKey = key;
       }
       q.delete("round"); q.delete("dv");
-      if ((!key || matchKey) && /^\d{1,6}$/.test(v) && +v > 0) beat = +v;
-      q.delete("derby"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); openDerby();
+      if ((!key || matchKey) && score) { beat = score; rememberInvite(null); }
+      q.delete("derby"); if (!pendingInvite) history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); openDerby();
     } }
   // Career mode (career-ui.js) plays its at-bats through the same screen as every other mode
   self.DingersApp = {
@@ -3126,7 +3161,7 @@
       $("ptsNum").textContent = "0"; $("dots").innerHTML = "";
       if (field) { field.setDay(o.label.toUpperCase()); field.jersey = String(o.num); }
       if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(o.sc.atmos ? o.sc.atmos.crowd : 1);
-      show("play"); setupPitch({ first: !o.log || !o.log.length, quiet: !!(o.log && o.log.length) });
+      show("play"); setupPitch({ first: !o.quick && !o.log?.length, quiet: !!o.log?.length });
     },
     leave() { SND.hush(0.4); if (self.DingersSound && self.DingersSound.crowdSize) self.DingersSound.crowdSize(1); look = null; castKey = ""; clearTimeout(autoT); cancelAnimationFrame(filmT); cur = null; setPhase("idle"); $("coach").hidden = true; $("result").hidden = true; $("broadcast").hidden = true; },
     // the clubhouse: your player, in your uniform and your look, under the locker camera; and the cutscenes' camera
