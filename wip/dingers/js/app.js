@@ -2289,7 +2289,15 @@
     const good=correctRead(entry);
     return S.isStrike(entry.ab.pitch) ? (good?"Good swing decision":"Strike taken") : (good?"Good take":"Chased a ball");
   }
+  // a Career game: the day's at-bats and the way on sit above the analysis. Everywhere else the button stays at the foot of the card
+  function dayBlock() {
+    const d = isCareer() && !inSummer() && game.log.length ? self.DingersCareerUI.today(game) : null;
+    $("rDay").hidden = !d;
+    (d ? $("rGo") : $("result")).append($("nextBtn"));
+    if (d) { $("rAbs").innerHTML = d.rows; $("nextLbl").textContent = d.next; $("rSim").hidden = !d.sim; }
+  }
   function zoneFeedback(){
+    dayBlock();
     setPhase("result");
     const log=game.log, last=log.at(-1), pitch=last.ab.pitch;
     const strike=S.isStrike(pitch), correct=log.filter(correctRead).length;
@@ -2341,7 +2349,9 @@
     $("nextLbl").textContent = game.mode === "showcase" ? "Home" : isCareer() ? "Continue" : gs.over ? "See the final" : gs.half === "done" ? `On to the ${ordinal(gs.inn + 1)}` : "Next batter";
     $("labAtBat").hidden=isDerby()||inSummer()||game.mode==="tutorial"||game.mode==="showcase"||last.ab.top===true;
     $("labAtBat").onclick=()=>pitchLab(pa);
+    dayBlock();
     $("result").hidden = false;
+    $("result").scrollTop = 0;
     renderDots();
     countTo($("rPts"), pts, 900);
     film();
@@ -2375,7 +2385,7 @@
     };
     step();
   }
-  function next() {
+  function next(to = "bat") {
     if (phase !== "result" || $("result").hidden) return;
     cancelAnimationFrame(filmT);
     if(game.zoneDrill){
@@ -2388,7 +2398,7 @@
       game.gs={...S.newState(game.sc),h:"read-"+game.log.length};
       return setupPitch({quiet:true});
     }
-    if (isCareer() && game.gs.over) return self.DingersCareerUI.paDone(game);
+    if (isCareer() && game.gs.over) return self.DingersCareerUI.paDone(game, to);
     if (game.gs.over) return game.mode === "showcase" ? goHome() : showDay();
     if (game.gs.half === "done") { game.gs = I.nextInning(game.gs); return theirHalf({ half: true }); }
     setupPitch();
@@ -2957,7 +2967,9 @@
     $("replay").firstElementChild.textContent=rep.angle.toUpperCase();
   };
   $("repSkip").addEventListener("click", skipCut);
-  $("nextBtn").addEventListener("click", next);
+  $("nextBtn").addEventListener("click", () => next());
+  $("rSim").addEventListener("click", () => next("sim"));
+  $("rHub").addEventListener("click", () => next("hub"));
   $("filmBtn").addEventListener("click", film);
   $("resumeBtn").addEventListener("click", resume);
   $("coachGo").addEventListener("click", coachGo);

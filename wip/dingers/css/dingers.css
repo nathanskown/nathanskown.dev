@@ -2243,3 +2243,21 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
   .cr-scene .cr-banner strong {font-size:14px}
   .cr-scene .cr-banner span {display:none}
 }
+/* after a Career at-bat: the day's at-bats as one-line rows, then the buttons, so the next one is a tap away without scrolling */
+.dg-r-day {display:grid;gap:8px}
+.dg-r-day[hidden] {display:none}
+.dg-r-day .cr-pas {gap:3px}
+.dg-r-day .cr-pas li {padding:5px 9px}
+.dg-r-day .cr-pas li > span:last-child {flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}
+.dg-r-day .cr-pas .is-new {background:rgba(255,210,87,.1);box-shadow:inset 0 0 0 1px rgba(255,210,87,.45)}
+.dg-r-alt {display:flex;gap:8px}
+.dg-r-alt .dg-btn {flex:1;min-width:0;padding-inline:6px}
+.dg-r-day .dg-next-btn {position:static;box-shadow:none}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px) {
+  .dg-result:has(.dg-r-day:not([hidden])) {gap:6px}
+  .dg-r-day {gap:6px}
+  .dg-r-day .cr-pas li {padding:2px 8px;gap:8px}
+  .dg-r-day .cr-pa-n {width:22px;height:22px}
+  .dg-r-day .dg-next-btn {min-height:46px}
+  .dg-r-day .dg-btn {min-height:44px;padding-block:4px}
+}

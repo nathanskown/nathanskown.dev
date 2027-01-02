@@ -269,7 +269,7 @@
   $("guideBack").onclick=()=>showGuide(step-1);
   $("guideNext").onclick=()=>step===guide.length-1 ? $("careerGuide").close() : showGuide(step+1);
   $("careerGuideBtn").onclick=()=>showGuide();
-  function open() { view = null; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); if (Sync.status() === "waiting") Sync.sync(); }
+  function open() { view = null; if (!car?.game?.play || car.game.play.done) wanted = ""; A.setNo("Career"); A.show("career"); dress(); boardUp(); render(); if (Sync.status() === "waiting") Sync.sync(); }
   function render() {
     const b = body(); b.scrollTop = 0; $("career").classList.remove("is-look");
     if (scene) return renderScene();
@@ -754,6 +754,16 @@
     return `<aside class="cr-air"><small>${esc(label)}</small><strong>${esc(sc.pitcher)}</strong>
       <span>${esc(stat)}</span>${line?para(line):""}${stakes?para(stakes):""}${lastPitch(last?.finish)}</aside>`;
   }
+  const paRow = (p, i) => `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? (p.kind === "DP" ? " · a run scored" : ` · ${p.runs} RBI`) : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
+  // for the card after an at-bat: the day so far, this at-bat included, and where its main button leads
+  function today(game) {
+    const g = car && car.game; if (!g) return null;
+    const r = game.log[game.log.length - 1].res, inns = g.debut ? [7] : g.inns, more = !g.debut && g.i + 1 < C.PAS && !r.walkoff;
+    const now = { kind: r.kind, banner: r.walkoff ? "Walk-off " + r.banner.toLowerCase() : r.banner, runs: r.runs || 0, dist: r.dist, walkoff: r.walkoff, inn: game.sc.inn };
+    const rows = inns.map((inn, i) => i < g.i ? paRow(g.pas[i], i) : i === g.i ? paRow(now, i).replace("is-done", "is-done is-new")
+      : more ? `<li><span class="cr-pa-n">${i + 1}</span><span><b>${i === g.i + 1 ? "Up next" : "Later"}</b><small>${inn === 9 && g.home ? "8th or 9th inning" : `${esc(C.ord(inn))} inning`}</small></span></li>` : "").join("");
+    return { rows, next: more ? "Next at-bat" : g.debut ? "Continue" : "See the final", sim: more };
+  }
   function renderGame() {
     const g = car.game, t = P.myTeam(car), live = car.live;
     // Resolve a skipped bottom ninth before building either the score or the inning list.
@@ -763,7 +773,7 @@
     const innWord = (inn) => inn === 9 && g.home ? "8th or 9th inning" : `${esc(C.ord(inn))} inning`;
     const rows = (g.debut ? [7] : g.inns).map((inn, i) => {
       const p = g.pas[i];
-      if (p) return `<li class="is-done"><span class="cr-pa-n">${i + 1}</span><span><b class="${p.kind === "HR" || p.walkoff ? "is-big" : ["1B", "2B", "3B", "BB"].includes(p.kind) ? "is-good" : ""}">${esc(p.banner)}</b><small>${esc(C.ord(p.inn))} inning${p.runs ? (p.kind === "DP" ? " · a run scored" : ` · ${p.runs} RBI`) : ""}${p.dist ? ` · ${p.dist} ft` : ""}${p.sim ? " · simmed" : ""}</small></span></li>`;
+      if (p) return paRow(p, i);
       if (i === g.i) { const a = i ? C.scoreAt(g, g.inns[i - 1]) : null, gap = a && (sc.us - a.us || sc.them - a.them) ? ` · since your last at-bat: ${sc.us - a.us ? `your side scored ${sc.us - a.us}` : "your side didn't score"}, ${sc.them - a.them ? `they scored ${sc.them - a.them}` : "they didn't score"}` : a ? " · no runs since your last at-bat" : "";
         return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${innWord(inn)}${gap}</small></span></li>`; }
       return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${innWord(inn)}</small></span></li>`;
@@ -771,16 +781,16 @@
     const kick = g.debut ? "Major league debut" : g.label || (car.level === "COL" ? `Showcase game ${car.season.played + 1} of ${car.season.feat}` : `${C.LV[car.level].name} · game ${car.season.played + 1} of ${car.season.feat}`);
     body().innerHTML = `${head(`${g.home ? "vs" : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}`, kick)}
       ${(() => { const us = [esc(t.tag || t.id || car.club || ""), sc.us], them = [esc(g.opp.tag || (g.opp.complex && g.opp.club) || g.opp.id), sc.them], [v, h] = g.home ? [them, us] : [us, them]; return `<p class="cr-score" aria-label="${v[0]} ${v[1]}, ${h[0]} ${h[1]}"><span>${v[0]}</span> <b>${v[1]}</b> <span class="cr-dash">–</span> <b>${h[1]}</b> <span>${h[0]}</span></p>`; })() /* the visitors first, the home team second, like the scoreboard */}
+      <ol class="cr-pas">${rows}</ol>
+      ${done ? `<button type="button" class="dg-cta" data-a="final">See the final</button>` : live ? `<p class="cr-sit">You left in the middle of this at-bat (count ${live.gs.b}-${live.gs.s}).</p><button type="button" class="dg-cta" data-a="resume">Finish the at-bat</button><button type="button" class="dg-btn" data-a="simLive">Let the sim take this one</button>` : `
+        <button type="button" class="dg-cta" data-a="stepIn">${g.i ? "Next at-bat" : "Step in"}</button>
+        <button type="button" class="dg-btn" data-a="simPA">Sim this at-bat</button>`}
+      <button type="button" class="dg-btn" data-a="hub">Back to the clubhouse</button>
+      ${done || live ? "" : `<p class="cr-sit"><b>${esc(sc2.title)}</b>${esc(sc2.goal)}. ${esc(sc2.pitcher)} on the mound, a ${sc2.ph === "R" ? "righty" : "lefty"} up to ${sc2.velo + 1} mph.${car.age >= 30 ? ` Your bat speed: ${batSpeed(car)} mph${car.age >= 33 ? ", a tick slower than your prime" : ""}.` : ""}</p>`}
+      ${g.play && g.play.pick ? `<p class="cr-note"><b>${esc(C.ord(g.play.inn))} inning, ${C.Y.PLAYS[g.play.k].side === "run" ? "on the bases" : "in the field"}:</b> ${esc(C.Y.end(g.play).big)}</p>` : ""}
       <p class="cr-note cr-crowd">${(g.crowd || 0).toLocaleString("en-US")} in the stands${g.ace ? ` · ${esc(L.people(car).ace.name)} is pitching` : ""}</p>
       ${C.spotlight(car,g)?`<p class="cr-promo">${esc(C.spotlight(car,g))}</p>`:""}
-      ${!live && sc2 && (!g.i || g.post || car.armNotes?.some(x=>x.id===C.armKey(sc2))) ? broadcastNote(g,sc2) : ""}
-      <ol class="cr-pas">${rows}</ol>
-      ${g.play && g.play.pick ? `<p class="cr-note"><b>${esc(C.ord(g.play.inn))} inning, ${C.Y.PLAYS[g.play.k].side === "run" ? "on the bases" : "in the field"}:</b> ${esc(C.Y.end(g.play).big)}</p>` : ""}
-      ${done ? `<button type="button" class="dg-cta" data-a="final">See the final</button>` : live ? `<p class="cr-sit">You left in the middle of this at-bat (count ${live.gs.b}-${live.gs.s}).</p><button type="button" class="dg-cta" data-a="resume">Finish the at-bat</button><button type="button" class="dg-btn" data-a="simLive">Let the sim take this one</button>` : `
-        <p class="cr-sit"><b>${esc(sc2.title)}</b>${esc(sc2.goal)}. ${esc(sc2.pitcher)} on the mound, a ${sc2.ph === "R" ? "righty" : "lefty"} up to ${sc2.velo + 1} mph.${car.age >= 30 ? ` Your bat speed: ${batSpeed(car)} mph${car.age >= 33 ? ", a tick slower than your prime" : ""}.` : ""}</p>
-        <button type="button" class="dg-cta" data-a="stepIn">Step in</button>
-        <button type="button" class="dg-btn" data-a="simPA">Let the sim bat for you</button>`}
-      <button type="button" class="dg-btn" data-a="hub">Back to the clubhouse</button>`;
+      ${!live && sc2 && (!g.i || g.post || car.armNotes?.some(x=>x.id===C.armKey(sc2))) ? broadcastNote(g,sc2) : ""}`;
   }
   /* ---------- a play on the bases or in the field, between two at-bats (career-plays.js decides, career-live.js shows it) ---------- */
   let playing = false; // the clip is running
@@ -817,7 +827,7 @@
     if (!A.hasStage) paint("play", e.big, "ballpark");
     body().querySelector(".dg-cta").focus({ preventScroll: true });
   }
-  function playOk() { const g = car.game; if (g && g.play) g.play.done = 1; save(); parkBack(); render(); }
+  function playOk() { const g = car.game; if (g && g.play) g.play.done = 1; save(); parkBack(); const to = wanted, clear = onward(); wanted = ""; render(); if (to && clear) go(to); }
   function parkBack() { $("career").classList.remove("is-scene"); if (A.hasStage) { A.livePlay(null); A.shot("locker"); } dress(); boardUp(); }
   // a scouting number only: age shows here and in the simulated games, never in the swing you take
   const batSpeed = (c) => Math.round(66 + (c.r.pow - 20) / 60 * 10 + (c.r.con - 20) / 60 * 3);
@@ -850,13 +860,26 @@
     const where = r.kind === "HR" ? "Around the bases." : r.kind === "BB" || r.kind === "HBP" || r.hit ? "You're on base." : "Back to the dugout.";
     return `${g.i + 1 < C.PAS ? `${where} ${C.PAS - g.i - 1} at-bat${C.PAS - g.i - 1 === 1 ? "" : "s"} left.` : "That's your last at-bat of the game."} Score: ${us}-${sc.them}.`;
   }
-  function paDone(game) {
+  // to: where the button you pressed leads (the next at-bat, the sim, the clubhouse). Anything waiting to be seen or decided comes first
+  function paDone(game, to) {
     if(game.sc.summer){C.J.settle(car);save();A.leave();return open();}
     if (!car || !car.game) return A.goHome();
     C.recordPA(car, game.sc, game.gs, game.log);
     if (car.game.debut) { C.finishDebut(car); save(); A.leave(); return open(); }
     C.Y.maybe(car, car.game, game.sc);
-    save(); A.leave(); dressedFor = ""; open();
+    save(); A.leave(); dressedFor = "";
+    const clear = onward();
+    wanted = clear ? "" : to; // a play in the field comes first, then your button still does what it said
+    open();
+    if (clear && to) go(to);
+  }
+  let wanted = "";
+  const onward = () => !!car.game && !Sync.clash() && !(car.game.play && !car.game.play.done) && C.next(car).k === "game";
+  function go(to) {
+    if (to === "hub") { view = "hub"; tab = "home"; return render(); }
+    if (car.game.i >= C.PAS) return finish();
+    if (to === "sim") { C.simPA(car, car.game); save(); return render(); }
+    stepIn();
   }
 
   /* ---------- after the game ---------- */
@@ -2092,7 +2115,7 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     if (car || loadNote) showSlots(); else open();
   }
   Sync.sync();
-  self.DingersCareerUI = { open, invited: (code) => { if (!A.inCareerPlay) openInvite(code).then((m) => m && alert(m)); }, paDone, left, pitched, booth, spot, get car() { return car; },
+  self.DingersCareerUI = { open, today, invited: (code) => { if (!A.inCareerPlay) openInvite(code).then((m) => m && alert(m)); }, paDone, left, pitched, booth, spot, get car() { return car; },
     get venueStyle(){
       if(car?.stage==="post")return car.post?.round===3?"final":"october";
       if(car?.game?.session==="Day game"||car?.game?.session==="Opening Day")return "day";
