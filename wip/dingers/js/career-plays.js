@@ -164,7 +164,7 @@
     out.push(["open", "October " + P.year, say.club(car.club), `${seed ? `The No. ${seed} seed${mine[0].round ? ", with a bye in the first round" : ""}. ` : ""}${many(total, "game")} of October baseball.`]);
     mine.slice(0, -1).forEach((x, i) => { // the rounds you got through, each with your best game in it
       const best = games(x).filter((g) => g.hr || g.rbi || g.h > 1).sort((a, b) => b.hr - a.hr || b.rbi - a.rbi || b.h - a.h)[0];
-      out.push([["rail", "walk", "long"][i % 3], say.round(x), `Won ${us(x)}–${them(x)}`, `Past the ${say.club(foe(x))}.${best ? ` Your best night: ${line(best)} in a ${score(best)} ${best.won ? "win" : "loss"}.` : ""}`]);
+      out.push([["rail", "walk", "long"][i % 3], say.round(x), `Won ${us(x)}–${them(x)}`, `Past the ${say.club(foe(x))}.${best ? ` Your best night: ${line(best)} in a${/^(8|1[18]\b)/.test(score(best)) ? "n" : ""} ${score(best)} ${best.won ? "win" : "loss"}.` : ""}`]);
     });
     const duel = s.duelClip; if (duel && duel.post) out.push(["best", "October rematch", duel.name, `Last meeting: ${duel.before}. This time: ${duel.after}.`]);
     const rv = car.rivalSeries && car.rivalSeries.octoberLast;

@@ -133,7 +133,7 @@
   function recap(c) {
     const F = c.facts, m = c.me.name, o = c.opp.name, sc = `${Math.max(F.us, F.them)}-${Math.min(F.us, F.them)}`, ex = F.extra ? ` in ${F.innings} innings` : "", P = PK.byId[F.park], at = P ? ` at ${P.name}` : "", last = c.plays.find((p) => p.walkoff);
     const short = F.won ? (F.walkoff ? `${last ? last.who.split(" ").slice(1).join(" ") : m} ends it. ${m} walk off, ${sc}${ex}.` : F.shutout ? `${m} blank ${o}, ${sc}${ex}.` : F.comeback >= 2 ? `Down ${F.comeback}, ${m} come back to win ${sc}${ex}.` : F.margin >= 5 ? `${m} run away with it, ${sc}${ex}.` : F.margin === 1 ? `${m} hold on, ${sc}${ex}.` : `${m} beat ${o}, ${sc}${ex}.`)
-      : F.blanked ? `${o} shut out ${m}, ${sc}${ex}.` : F.blown >= 2 ? `${m} let a ${F.blown}-run lead get away. ${o} win ${sc}${ex}.` : F.margin === 1 ? `One run short. ${o} win ${sc}${ex}.` : `${o} beat ${m}, ${sc}${ex}.`;
+      : F.blanked ? `${o} shut out ${m}, ${sc}${ex}.` : F.blown >= 2 ? `${m} let a${[8, 11, 18].includes(F.blown) ? "n" : ""} ${F.blown}-run lead get away. ${o} win ${sc}${ex}.` : F.margin === 1 ? `One run short. ${o} win ${sc}${ex}.` : `${o} beat ${m}, ${sc}${ex}.`;
     const out = [`${short.slice(0, -1)}${at}.`];
     // each inning that mattered, once
     const seen = new Set();

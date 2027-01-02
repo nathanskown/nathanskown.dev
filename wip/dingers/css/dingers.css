@@ -2291,3 +2291,11 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
   .dg-career .cr-body {padding-block:8px}
   .dg-career .cr-body .cr-lead {margin-block:4px 6px}
 }
+
+/* Round 52. A phone's own font is wider than a computer's: the long Settings choices get a full line on every phone */
+@media (max-width:520px) {
+  #settingsDlg label:has(select) {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  #settingsDlg label select {width:100%}
+}
+/* titles take focus so a screen reader starts there; they aren't buttons, so no box is drawn through the slanted letters */
+:is(#settingsDlg,#career,#day,#pitchLab) :is(h1,h2,h3)[tabindex="-1"]:focus-visible {outline:none}
