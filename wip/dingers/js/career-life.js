@@ -960,6 +960,19 @@
     const v = typeof key === "string" ? key.split("|") : []; if (v.length !== LOOK.length) return now;
     return Object.assign({}, now, Object.fromEntries(LOOK.map((k, i) => [k, k === "skin" || k === "hair" ? +v[i] || 0 : k === "eyeBlack" ? v[i] === "1" : v[i] || null])));
   }
+  // the rest of that day's picture, just as short: what you wore (sleeves, guards, stickers, high socks), your build, and the
+  // club's two colors. Kept beside the look, so cards from before this still read the way they always did
+  const WORN = ["sleeve", "guard", "stickers", "socks"];
+  function fitKey(car) {
+    const e = (car.inv && car.inv.eq) || {}, p = car.p, t = car.level === "COL" ? K && K.COL && K.COL[car.college] : root.DingersTeams && root.DingersTeams.byId[car.club];
+    return [WORN.map((k) => (k === "socks" ? e[k] === "high" : e[k]) ? "1" : "0").join(""), p.height, p.build, p.stance, p.bats, (t && t.a) || "", (t && t.b) || ""].join("|");
+  }
+  // null for a card that never had one, or a damaged one: nobody guesses what you wore
+  function fitFrom(key) {
+    const m = typeof key === "string" && /^([01]{4})\|(\d{2})\|([a-z]+)\|([a-z]+)\|([LRS])\|(#[0-9a-f]{6})?\|(#[0-9a-f]{6})?$/i.exec(key); if (!m) return null;
+    const wear = {}; WORN.forEach((k, i) => { if (m[1][i] === "1") wear[k] = k === "socks" ? "high" : "on"; });
+    return { wear, height: +m[2], build: m[3], stance: m[4], bats: m[5], a: m[6] || null, b: m[7] || null };
+  }
   function memory(car, id, o) {
     const B = car.book || (car.book = []);
     if (B.some((x) => x.id === id)) return null;
@@ -972,6 +985,7 @@
       m.card = { club:car.club, college:car.college, pos:car.p.pos, scope:major ? "MLB" : car.level === "COL" ? "College" : "Career",
         h:line.h, ab:line.ab, hr:line.hr, rbi:line.rbi, lk:lookKey(car.p) };
     }
+    if (m.card && !m.card.fit) m.card.fit = fitKey(car);
     if(m.card && o.throughAtBat) Object.assign(m.card,o.throughAtBat);
     delete m.throughAtBat;
     B.push(m);
@@ -1053,7 +1067,7 @@
     return { score: h.score, need: 100, parts: h.parts, eligible: h.eligible, tips: tips.slice(0, 4) };
   }
 
-  const api = { apart, lookKey, lookFrom, voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
+  const api = { apart, lookKey, lookFrom, fitKey, fitFrom, voice, clauses, optAnswer, loyal, renewal, BIG, bind, skillTree, learn, DEV, STAND, dev, devAll, grow, devOverall, standing, market, word, relWord, pv, fanMove, people, meetPros, rel, mentorCheck, mentorWork, mentorWinter, aceStep, aceAB, ARM_MIX, REPORTERS, cover, beats, edition, cleanFeed, post, react, feedAct, GOALS, dayKey, daily, reroll, dailyTick, tx, pay, SHOP, CATS, canBuy, buy, equip, owned, CAMPAIGNS, BRANDS, sponsorOffer, sponsorAnswer, sponsorSeason, MIN, role, compete, worth, winter, arbAnswer, extAnswer, faAnswer, incentivesPaid, contract, memory, MORE_TROPHIES, hof, ballot, hofPath, lvIdx };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DingersCareerLife = api;
 })(typeof self !== "undefined" ? self : this);

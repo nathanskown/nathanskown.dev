@@ -42,6 +42,10 @@
     city: (c, L, r) => `${L === "night" ? stars(r) : ""}${Array.from({ length: 12 }, (_, i) => { const h = 40 + ((i * 53) % 80); return `<rect x="${i * 30}" y="${150 - h}" width="28" height="${h}" fill="${i % 3 ? "#39415a" : "#2d3449"}"/>` + Array.from({ length: Math.floor(h / 16) }, (_, j) => `<rect x="${i * 30 + 6}" y="${150 - h + 8 + j * 16}" width="6" height="6" fill="${r() < 0.5 ? "#ffd977" : "#1f2536"}"/>`).join(""); }).join("")}<rect y="150" width="360" height="10" fill="#22283a"/>`,
   };
   const KINDS = Object.keys(SCENES);
+  // the last light on in an empty clubhouse: a film's quiet ending. Only ever asked for by name, so no event changes its picture
+  SCENES.lastlight = (c) => `<rect width="360" height="160" fill="#0d1220"/>${[0, 1, 2, 3, 4].map((i) => { const on = i === 2; return `<rect x="${14 + i * 68}" y="18" width="60" height="106" rx="3" fill="${on ? "#5b4026" : "#1c2233"}"/><rect x="${20 + i * 68}" y="24" width="48" height="94" fill="${on ? "#241a12" : "#121726"}"/>${on ? `<path d="M${30 + i * 68} 44 l10 -7 h8 l10 7 -5 9 -4 -2 v28 h-10 v-28 l-4 2z" fill="${c.a}" stroke="${c.b}" stroke-width="1.5"/>` : ""}`; }).join("")}<path d="M180 0 L128 132 H232Z" fill="#ffe6a8" opacity=".13"/><rect y="132" width="360" height="28" fill="#090d18"/><rect x="146" y="122" width="68" height="7" rx="2" fill="#4a3320"/>`;
+  // without the 3D park, which drawing stands in for each of a film's shots
+  const FILM = { open: "ballpark", long: "ballpark", rail: "ballpark", rush: "fans", party: "fans", alone: "lastlight", sit: "lastlight", walk: "ballpark", best: "fans", end: "lastlight" };
   // what kind of picture an event gets: by its id first, then by words in its title
   const BY_ID = { mattress: "hotel", bus: "bus", hotel: "hotel", luggage: "airport", bagGone: "airport", snow: "snow", rain: "rain", rainout: "rain", tacos: "diner", breakfast: "diner", dinner: "diner",
     family: "family", familyTown: "family", hometown: "home", grandma: "home", proposal: "fans", kid: "fans", kidfence: "fans", kidBack: "fans", autograph: "fans", bobble: "fans", mascot: "fans", mascotWed: "fans",
@@ -131,6 +135,6 @@
   const campuses = (list) => { const used = new Set(), out = list.map((c) => { const m = SUITS.find(([re, k]) => re.test(c.name) && !used.has(k)); if (m) used.add(m[1]); return m ? m[1] : -1; });
     return out.map((k, i) => { if (k < 0) { k = hash(list[i].id + list[i].name) % CAMPUS.length; while (used.has(k)) k = (k + 1) % CAMPUS.length; used.add(k); } return CAMPUS[k]; }); };
 
-  root.DingersCareerArt = { scene, face, pennant, campus, campuses, shelf, october, kindFor, KINDS };
+  root.DingersCareerArt = { scene, face, pennant, campus, campuses, shelf, october, kindFor, KINDS, FILM };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DingersCareerArt;
 })(typeof self !== "undefined" ? self : globalThis);

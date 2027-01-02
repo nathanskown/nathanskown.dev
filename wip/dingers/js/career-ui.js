@@ -504,7 +504,8 @@
   function aimBox(){
     const AI=self.DingersCareerAims; if(!AI||!car.debut)return "";
     const p=AI.progress(car,C), a=p&&AI.AIMS[p.k];
-    const now=p?`<section class="cr-box cr-pinned cr-aimed"><h3 class="cr-h3">${esc(p.t)}${p.done?" · Done":""}</h3><p>${esc(p.done?a.yes:a.span?"MLB · Since you picked this goal":p.d+".")}</p>
+    const step=goalStep(p);
+    const now=p?`<section class="cr-box cr-pinned cr-aimed"><h3 class="cr-h3">${esc(p.t)}${p.done?" · Done":""}</h3><p>${esc(p.done?a.yes:a.span?"MLB · Since you picked this goal":p.d+".")}</p>${step?`<div class="cr-step"><b>Next: ${esc(step[0])}</b><small>${esc(step[1])}</small></div>`:""}
       ${p.done||p.n<2?"":`<progress aria-label="${esc(p.t)}" max="${p.n}" value="${p.v}" aria-valuetext="${p.v} of ${p.n} ${esc(p.unit)}"></progress><p>${p.v.toLocaleString("en-US")} of ${p.n.toLocaleString("en-US")} ${esc(p.unit)}</p>`}</section>`:"";
     if(!AI.can(car))return now;
     const list=Object.keys(AI.AIMS).filter(k=>AI.open(car,k)&&!(p&&!p.done&&p.k===k));
@@ -535,15 +536,54 @@
       (car.book.some(m=>m.id==="rafters")?para("#"+car.p.num+" · Retired in your honor"):""));
   }
   function careerFilm(){
-    const cards=[["locker","From the archive",car.p.name,"Number "+car.p.num+" · "+(car.p.town||"The journey begins")]];
+    const cards=[["open","From the archive",car.p.name,"Number "+car.p.num+" · "+(car.p.town||"The journey begins")]];
     const seen=new Set();
     for(const m of car.book){
-      if(!m.head||seen.has(m.level)&&!["champ","rafters","mlbHR","debut"].includes(m.id))continue;
+      if(!m.head||seen.has(m.level)&&!["rafters","mlbHR","debut"].includes(m.id)&&!/^champ\d/.test(m.id))continue;
       if(cards.length>=10)break;
-      cards.push([m.kind==="champ"?"celebrate":"home",String(m.y||""),m.title,m.head]);
+      cards.push([m.kind==="champ"?"party":m.id==="debut"?"walk":m.id==="mlbHR"?"long":cards.length%2?"locker":"home",String(m.y||""),m.title,m.head,m.card?dayTeam(m):null]);
       seen.add(m.level);
     }
     return cards.concat(C.filmEnd(car));
+  }
+  // October again, from the saved bracket and box scores. Nothing here plays, pays or moves the calendar
+  function octoberFilm(){
+    return C.Y.october(car,{club:P.clubFull,round:s=>W.roundName(car.post,s)});
+  }
+  // a film you asked for: it plays whatever the cutscene setting says, then puts you back on the button you pressed
+  function watch(cards,a){
+    if(!cards?.length)return render();
+    const y=body().scrollTop;
+    return playScene({id:"film",cards,explicit:true,after:()=>{
+      render(); body().scrollTop=y;
+      const b=body().querySelector(`[data-a="${a}"]`); if(b){b.focus({preventScroll:true}); b.scrollIntoView({block:"nearest"});}
+    }});
+  }
+  // the next thing in reach on the way to a long goal, and why it counts. Read from the save: no new target, nothing paid
+  function goalStep(p){
+    if(!p||p.done||self.DingersCareerAims.AIMS[p.k].span)return null;
+    const n=x=>x.toLocaleString("en-US"), club=TM.byId[car.club]?.name||"club", up=(size,unit,why)=>{const to=Math.min(p.n,(Math.floor(p.v/size)+1)*size);return [`${n(to)} ${unit}, ${n(to-p.v)} to go`,why];};
+    if(car.level!=="MLB")return ["Earn your way back to the majors","Only big league seasons count toward this goal."];
+    if(p.k==="hits")return up(100,"hits","Hits build your Hall of Fame score, and 2,000 earns its biggest hitting bonus.");
+    if(p.k==="homers")return up(25,"home runs","Homers build your Hall of Fame score, with a bonus at 250.");
+    if(p.k==="iron")return up(50,"games","Staying in the lineup turns into full seasons. Ten of those put you on the Hall of Fame ballot.");
+    if(p.k==="jersey")return [`Season ${p.v+1} in a row with the ${club}`,"Changing clubs starts the count again."];
+    if(p.k==="ring"){
+      const s=car.stage==="post"&&car.post&&W.mine(car.post,car.club);
+      if(s){const need=Math.ceil(s.best/2)-(s.a===car.club?s.wa:s.wb);return [`${need} more ${need===1?"win":"wins"} in the ${W.roundName(car.post,s)}`,s.round===3?"Win this series and the ring is yours.":"Win this series and you play for the next round."];}
+      if(car.stage!=="mlb"||!car.league)return null;
+      const r=W.race(car.league);
+      return [r.in?`Hold on to the No. ${r.seed} playoff spot`:r.wcGb>0?`Make up ${r.wcGb} ${r.wcGb===1?"game":"games"} for the last playoff spot`:"Break the tie for the last playoff spot","Six clubs in each league get to play for the title."];
+    }
+    if(p.k==="best"){
+      const o=car.season.lead?.opsRank;
+      return [!o?"Bat enough to be ranked in OPS":o>2?`Climb from No. ${o} to the top two in OPS`:o===2?"Take over first place in OPS":"Stay first in OPS","Voters start with the league's best OPS, then look at winning, homers and average."];
+    }
+    if(p.k==="captain"){
+      const st=L.standing(car), lead=Math.floor(L.dev(car,"lead")), svc=car.svc||0;
+      return [lead<72?`Raise Leadership from ${lead} to 72`:st.chem<83?`Raise clubhouse chemistry from ${st.chem}% to 83%`:st.trust<67?`Raise manager trust from ${st.trust}% to 67%`:svc<5?`Finish big league season ${svc+1} of 5`:`Earn spring vote ${Math.min(3,(car.votes||0)+1)} of 3`,"The clubhouse votes each spring, starting after five big league seasons. Three votes earn the C."];
+    }
+    return null;
   }
   function bigLeague() {
     const day=car.league.day, hits=car.mlb.h;
@@ -1074,7 +1114,7 @@
       ${C.review(car)?`<article class="cr-paper-extra"><b>The Diamond Dispatch · ${esc(se.year)}</b><h3>${esc(car.p.name)} in review</h3><p>${esc(C.review(car))}</p></article>`:""}
       <p class="cr-note">Team record: ${record.w}-${record.l}.${r ? (r.in ? ` You're in: the No. ${r.seed} seed.` : " Not enough to make the playoffs.") : " Over the winter you'll grow a little, most of all while you're young."}</p>
       ${mlb ? "" : winterBox()}
-      ${C.Y.film(car) ? `<button type="button" class="dg-btn" data-a="film">Watch your season</button>` : ""}
+      ${C.Y.film(car) ? `<button type="button" class="dg-btn" data-a="film">Watch your season</button>` : `<p class="cr-note cr-nofilm"><b>No season film this year.</b> It takes five featured games to cut one, and you played ${se.played}. Next season starts a new reel.</p>`}
       <button type="button" class="dg-cta" data-a="nextSeason">${mlb ? (r && r.in ? "On to October" : "On to the winter") : `On to ${se.year + 1}`}</button>`;
   }
   function renderPostEnd() {
@@ -1085,6 +1125,7 @@
       <p class="cr-lead">${won ? `The ${esc(P.clubFull(car.club))} win the World Series.` : P0 && P0.champ ? `The ${esc(P.clubFull(P0.champ))} won it all this year.` : "The season's done."}</p>
       <p class="cr-season">You in October: ${esc(P.lineWord(pl))}</p>
       ${P.postPath(car)}
+      ${octoberFilm() ? `<button type="button" class="dg-btn" data-a="october">Watch your October</button>` : `<p class="cr-note cr-nofilm">This save has no October games of yours to replay.</p>`}
       <button type="button" class="dg-cta" data-a="postEnd">On to the winter</button>`;
   }
   // the club's winter, as a box: lineup changes (out, then in), the pitching staff, and the outlook
@@ -1150,8 +1191,8 @@
   const BIG = ["recruit", "draft", "call", "debut", "firstMLBHR", "champ", "retire", "hof"];
   function scenesFor(sc) {
     if(sc.id==="chapter" && sc.key?.startsWith("oct")) {
-      const exit=sc.key==="octExit";
-      return [["locker","October",sc.title,sc.a],[exit?"locker":"celebrate",exit?"After the season":"After the game",sc.title,sc.b]];
+      const exit=sc.key==="octExit", then={octExit:"The room empties",octAdvance:"One for the bag",octDecider:"Win or go home",octAlive:"The chant",octWalk:"Curtain call",octWin:"Hold on to the marker"}[sc.key]||sc.title;
+      return [["locker","October",sc.title,sc.a],[exit?"locker":"celebrate",exit?"After the season":"After the game",then,sc.b]];
     }
     if(sc.id==="chapter" && sc.key?.startsWith("notebook")) {
       sc.at = [[ "clubhouse", "wide", "sit", {mlb:1}],["clubhouse","face","look",{mlb:1}]];
@@ -1245,19 +1286,28 @@
   function playScene(sc) {
     if (!sc.explicit && prefs.scenes === "short" && !BIG.includes(sc.id) && !(sc.id === "cross" && !sc.after)) return sc.after ? sc.after() : render();
     const cards = scenesFor(sc); if (!cards.length) return sc.after ? sc.after() : render();
-    scene = { cards, i: 0, historic: sc.id==="mile" && sc.n >= (sc.stat==="hr"?500:3000), after: sc.after, id: sc.id, at: sc.at || (sc.id === "chapter" ? CHAPTER_AT[sc.key] : null), art: sc.art };
+    scene = { cards, i: 0, historic: sc.id==="mile" && sc.n >= (sc.stat==="hr"?500:3000), after: sc.after, id: sc.id, lead: LEAD[sc.key || sc.id], at: sc.at || (sc.id === "film" ? cards.map((c) => FILM_AT[c[0]] || null) : null) || (sc.id === "chapter" ? CHAPTER_AT[sc.key] : null), art: sc.art };
     if (sc.id === "mile") { A.board({ big: sc.n.toLocaleString("en-US"), sub: sc.stat === "hr" ? "CAREER HOME RUNS" : "CAREER HITS" }); A.celebrate(true); }
     if (sc.id === "rings") A.board({ big: `${sc.y} CHAMPIONS`, sub: "RING NIGHT" });
     if (sc.id === "duel") A.board({ big: L.people(car).ace.name.split(/\s+/).pop().toUpperCase(), sub: "NOW PITCHING" });
     if (["champ", "hof", "firstMLBHR"].includes(sc.id)) { A.board({ big: sc.id === "champ" ? "CHAMPIONS" : sc.id === "hof" ? "HALL OF FAME" : "FIRST HOMER", sub: car.p.name.toUpperCase() }); A.celebrate(sc.id !== "firstMLBHR"); }
     renderScene();
   }
+  // the first look at a big moment: a couple of seconds on the place, then the camera goes to your player. The words and both
+  // buttons are up the whole time, so it never makes you wait. Left out with reduced motion
+  const LEAD = { call: ["bedroom", "window", "window", { clock: "11:48", wear: "plain" }], champ: "park", octExit: ["dugout", "wide", "rail", { yaw: Math.PI, extra: "alone", mlb: 1 }] };
+  let leadT = 0;
+  // where a film's own shots happen; the other shots (the park, your player, a play you made) stay at the ballpark
+  const FILM_AT = {
+    rail: ["dugout", "wide", "rail", { yaw: Math.PI, extra: "bench" }], alone: ["dugout", "face", "rail", { yaw: Math.PI, extra: "alone" }], rush: ["dugout", "leap", "charge", { yaw: Math.PI, extra: "rush" }],
+    party: ["clubhouse", "wide", "party", { champ: 1, extra: "party", up: 1, mlb: 1 }], sit: ["clubhouse", "face", "sit"], end: ["clubhouse", "face", "sit"], walk: ["tunnel", "wide", "walk", { mlb: 1 }],
+  };
   // where each card of a scene takes place: [set, view, what your player does, extras]. Anything not listed stays at the park
   const CHAPTER_AT = {
-    octExit: [["clubhouse","back","look",{mlb:1}],["clubhouse","close","sit",{mlb:1}]],
-    octAdvance: [["clubhouse","wide","party",{mlb:1,extra:"party",up:1}],["clubhouse","close","look",{mlb:1}]],
+    octExit: [["clubhouse", "back", "look", { mlb: 1, yaw: Math.PI }], ["clubhouse", "face", "sit", { mlb: 1 }]],
+    octAdvance: [["clubhouse","wide","party",{mlb:1,extra:"party",up:1}],["clubhouse","face","look",{mlb:1}]],
     octDecider: [["clubhouse","wide","sit",{mlb:1}],["press","face","talk"]],
-    octAlive: [["clubhouse","wide","sit",{mlb:1}],["clubhouse","close","look",{mlb:1}]],
+    octAlive: [["clubhouse","wide","sit",{mlb:1}],["clubhouse","face","look",{mlb:1}]],
     captainNight: [["clubhouse","back","look",{yaw:Math.PI,mlb:1}],["press","photo","wave"]],
     rafters: [["numbers", "wide", "lookUp", { yaw: 2.75 }], ["numbers", "face", "cap"]],
     statue: [["statue", "wide", "lookUp", { yaw: 2.75 }], ["statue", "close", "look", { yaw: 0.35 }]],
@@ -1272,7 +1322,7 @@
     promo: [["office", "wide", "listen"], ["clubhouse", "back", "look", { yaw: Math.PI, bare: 1 }], null, ["clubhouse", "wide", "look"]],
     back: [["office", "wide", "listen"], ["clubhouse", "wide", "look", { mlb: 1 }]],
     demote: [["office", "face", "listen"]], sponsor: [["office", "wide", "listen"], ["press", "photo", "wave"], ["clubhouse","face","sit"]], trade: [["clubhouse", "back", "look", { yaw: Math.PI }]],
-    fa: [["press", "wide", "talk"]], allstar: [["clubhouse", "wide", "sit"]], champ: [null, ["clubhouse", "wide", "party", { champ: 1, extra: "party", up: 1 }], null],
+    fa: [["press", "wide", "talk"]], allstar: [["clubhouse", "wide", "sit"]], champ: [["dugout", "leap", "charge", { yaw: Math.PI, extra: "rush", mlb: 1 }], ["clubhouse", "wide", "party", { champ: 1, extra: "party", up: 1 }], null],
     retire: [null, ["press", "wide", "talk"], ["clubhouse", "wide", "sit"]], hof: [["hall", "wide", "wave"], ["hall", "face", "cap"]], chapter: [["clubhouse", "face", "sit"]],
     call: [["bedroom", "wide", "phone", { clock: "11:48", wear: "plain" }], ["bedroom", "face", "phone", { clock: "11:49", wear: "plain" }], ["bedroom", "wide", "party", { clock: "11:51", wear: "plain", extra: "mate", up: 1 }], ["bedroom", "window", "window", { clock: "12:04", wear: "plain" }], ["tunnel", "wide", "walk"], ["clubhouse", "back", "look", { yaw: Math.PI, mlb: 1 }]],
     debut: [["clubhouse", "wide", "sit", { mlb: 1 }], null, ["clubhouse", "face", "look", { mlb: 1 }]],
@@ -1291,7 +1341,7 @@
     const reveal = scene.id === "draft" && scene.i === 2;
     const farewell = scene.id === "retire", hall = scene.id === "hof";
     const victory = scene.id === "champ" || scene.id === "firstMLBHR" || scene.id === "firstProHR";
-    const ceremony = scene.id==="champ" && scene.i===0 ? "cup" : reveal ? "draft" : farewell || hall ? "salute" : victory ? "victory" : "";
+    const ceremony = scene.id==="champ" && scene.i===(A.hasStage?2:0) ? "cup" : reveal ? "draft" : farewell || hall ? "salute" : victory ? "victory" : "";
     const team = reveal && TM.byId[car.draft.club];
     if (scene.id === "debut" || (scene.id === "call" && scene.i >= 4)) {
       dress(TM.byId[car.club]);
@@ -1304,7 +1354,9 @@
     if (farewell) A.board({ big: "THANK YOU", sub: car.p.name.toUpperCase() });
     const place = A.hasStage ? placeFor(scene.id, scene.i, scene.at && scene.at[scene.i]) : null;
     if (scene.live) { scene.live = 0; A.livePlay(null); dress(); }
-    if (c[0].startsWith("play:")) { // the season film shows the real play again
+    clearTimeout(leadT);
+    if (c[4] || scene.worn) { scene.worn = !!c[4]; dress(c[4] || undefined); } // an old page of the career film, in that year's uniform
+    const shoot = () => { if (c[0].startsWith("play:")) { // the season film shows the real play again
       if (A.hasStage) { scene.live = 1; livePark(c[0].slice(5), car.p.pos, "won", null, A.calm); }
     } else if (scene.historic && !scene.i) {
       A.shot("celebrate", { venueReveal:true });
@@ -1315,7 +1367,14 @@
       A.shot("locker", { portrait: ["full", "face", "back"][scene.i % 3] });
     } else if (c[0] === "celebrate" && ["promo","bus","call"].includes(scene.id)) {
       A.shot("celebrate", { venueReveal:true });
-    } else A.shot(["open", "long", "end"].includes(c[0]) ? "celebrate" : c[0] === "best" ? "locker" : c[0]);
+    } else if (c[0] === "open") A.shot("home", { venueReveal: true });
+    else if (c[0] === "best") A.shot("locker", { portrait: "face" });
+    else A.shot(["long", "end"].includes(c[0]) ? "celebrate" : c[0]); };
+    const lead = !scene.i && scene.lead && A.hasStage && !A.calm, here = scene;
+    if (lead) {
+      if (scene.lead === "park") A.shot("celebrate", { venueReveal: true }); else A.shot("set", placeFor(scene.id, 0, scene.lead));
+      leadT = setTimeout(() => { if (scene === here && !scene.i && !$("career").hidden) shoot(); }, 2400);
+    } else shoot();
     $("career").classList.add("is-scene");
     const ribbon = reveal ? `<div class="cr-selection" style="--ink-team:${A.fillOf(team.a)};--trim-team:${team.b}">
       <b>#${esc(car.p.num)}</b><span>Selected by<strong>${esc(P.clubFull(car.draft.club))}</strong></span></div>`
@@ -1328,12 +1387,12 @@
       ${A.hasStage&&!sandbox&&["draft","promo","call","debut","champ","rings","firstMLBHR","hof","retire","mile"].includes(scene.id)?`<button type="button" class="dg-btn cr-photo" data-a="snapshot">${car.photos?.length>=3?"Review oldest photo":"Keep photo · "+(3-(car.photos?.length||0))+" slots left"}</button>`:""}
       <div class="cr-scene-btns"><button type="button" class="dg-cta" data-a="sceneNext">${last ? "Continue" : "Next"}</button>${last ? "" : `<button type="button" class="dg-btn" data-a="sceneSkip">Skip</button>`}</div></div>`;
     // no 3D ballpark behind the cutscene (flat mode, or no WebGL): a drawn scene fills the empty screen instead
-    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind0 = scene.art || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]), kind = car.level === "R" && kind0 === "city" ? "ballpark" : kind0;
+    if (!A.hasStage && ART) { const big = body().querySelector(".cr-scene-big"), c2 = colors(), kind0 = scene.art || ART.FILM[c[0]] || SCENE_ART[scene.id] || ART.kindFor(scene.id, c[2]), kind = car.level === "R" && kind0 === "city" ? "ballpark" : kind0;
       if (big) big.insertAdjacentHTML("beforebegin", ART.scene({ kind, id: scene.id + "|" + scene.i, title: c[2], a: c2.a, b: c2.b, short: c2.short, seed: car.seed, size: parkSize(), light: ["retire", "hof"].includes(scene.id) ? "dusk" : car.level === "R" ? "day" : undefined }).replace('class="cr-art"', 'class="cr-art is-pan"').replace(/^/, '<div class="cr-pan">').replace(/$/, "</div>")); }
     const b = body().querySelector(".cr-scene .dg-cta"); if (b) b.focus({ preventScroll: true });
   }
   const SCENE_ART = { recruit: "college", draft: "draft", bus: "bus", promo: "ballpark", call: "phone", debut: "ballpark", firstProHR: "ballpark", firstMLBHR: "ballpark", champ: "fans", retire: "ballpark", hof: "press", chapter: "city" };
-  function sceneEnd() { const after = scene && scene.after; if (scene?.id === "draft") dress(); if (scene?.live) { A.livePlay(null); dress(); } scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
+  function sceneEnd() { clearTimeout(leadT); const after = scene && scene.after; if (scene?.id === "draft") dress(); if (scene?.live || scene?.worn) { if (scene.live) A.livePlay(null); dress(); } scene = null; $("career").classList.remove("is-scene"); A.shot("locker"); boardUp(); if (after) return after(); render(); }
 
   /* ---------- draft night ---------- */
   function renderDraft() {
@@ -1383,7 +1442,7 @@
       <div class="cr-grid2"><button type="button" class="dg-btn" data-a="maskCard" aria-pressed="${!!s.mask}">${s.mask?"Show name":"Hide name & hometown"}</button>
       ${["stage","card"].includes(s.kind)?`<button type="button" class="dg-btn" data-a="flipCard">${s.back?"Show jersey":"Show stats"}</button>`:""}</div>
       ${s.url ? `<img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">` : ""}
-      <p class="cr-note">${esc(s.text)}</p>
+      ${photoNote(s)}<p class="cr-note">${esc(s.text)}</p>
       ${navigator.share ? `<button type="button" class="dg-cta" data-a="shareGo">Share</button>` : ""}
       ${s.url ? `<a class="dg-btn cr-dl" href="${s.url}" download="${s.kind==="timeline"?"dingers-timeline":"dingers-career"}.png">Download the image</a>` : ""}
       <button type="button" class="dg-btn" data-a="shareCopy">Copy text &amp; game link</button><p class="cr-note" id="crShareMsg" role="status"></p>
@@ -1406,15 +1465,26 @@
   // the card's photograph: your player in the uniform of that day, posed for the kind of moment it was. One is kept, so
   // hiding your name or turning the card over doesn't mean another trip to the photographer
   let photoWas = { key: "" };
+  // the uniform on a memory's card: that day's club or college, in the colors it was saved with
+  function dayTeam(m) {
+    const s = m && m.card, fit = L.fitFrom(s && s.fit), team = P.lookOf(s && m.level !== "COL" && s.club ? (m.level === "MLB" ? { mlb: true, club: s.club } : C.affiliate(s.club, m.level)) : s && s.college && m.level === "COL" ? { college: true, id: s.college } : P.myTeam(car));
+    return fit && fit.a && fit.b && (team.a !== fit.a || team.b !== fit.b) ? { ...team, a: fit.a, b: fit.b } : team;
+  }
   function cardPhoto(kind, m, mask) {
     const CD = self.DingersCareerCards; if (!A.cardPhoto || !CD || kind === "mem") return null;
-    const s = m && m.card, now = car.p, p = { ...now, look: L.lookFrom(s && s.lk, now.look) }, LK = lookP(p), pose = CD.poseOf(kind, m);
+    const s = m && m.card, now = car.p, p = { ...now, look: L.lookFrom(s && s.lk, now.look) }, LK = lookP(p), pose = CD.poseOf(kind, m), fit = L.fitFrom(s && s.fit);
     if (m && m.age) LK.face.gray = Math.min(5, Math.max(0, Math.floor((m.age - 30) / 2)));
-    const team = P.lookOf(s && m.level !== "COL" && s.club ? (m.level === "MLB" ? { mlb: true, club: s.club } : C.affiliate(s.club, m.level)) : s && s.college && m.level === "COL" ? { college: true, id: s.college } : P.myTeam(car));
-    const name = mask ? "" : lastName((m && m.name) || now.name);
-    const key = JSON.stringify([car.seed,team.id,team.name,pose,LK,m ? m.num : now.num,name,now.bats,mask]);
-    if (photoWas.key !== key) photoWas = { key, pic: A.cardPhoto({ team, name, num: m ? m.num : now.num, face: LK.face, gear: LK.gear, bats: now.bats, pose }) };
+    if (fit) { Object.assign(LK.face, { height: fit.height, build: fit.build, stance: fit.stance }); LK.gear.wear = fit.wear; }
+    const team = dayTeam(m);
+    const name = mask ? "" : lastName((m && m.name) || now.name), bats = fit ? fit.bats : now.bats;
+    const key = JSON.stringify([car.seed,team.id,team.name,team.a,team.b,pose,LK,m ? m.num : now.num,name,bats,mask]);
+    if (photoWas.key !== key) photoWas = { key, pic: A.cardPhoto({ team, name, num: m ? m.num : now.num, face: LK.face, gear: LK.gear, bats, pose }) };
     return photoWas.pic;
+  }
+  // an older card's photograph is honest about what it can't know
+  function photoNote(s) {
+    if (!A.hasStage || s.back || !s.m?.card || !["stage", "card"].includes(s.kind) || L.fitFrom(s.m.card.fit)) return "";
+    return `<p class="cr-note">${s.m.card.lk ? "This card was made before outfits were saved. Build, sleeves and guards are shown as they are today." : "This card was made before looks were saved, so your player is shown as they look today."}</p>`;
   }
   // the card on the Player tab carries your photograph too. The page comes up first, with the drawn jersey, and the picture
   // replaces it a moment later; it's kept until you change your look, your number or your club
@@ -1528,12 +1598,12 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
       const y=body().scrollTop; render(); body().scrollTop=y; const box=body().querySelector(".cr-pinned"); if(box){ box.tabIndex=-1; box.focus({preventScroll:true}); box.scrollIntoView({block:"nearest"}); }
       return;
     }
-    if(a==="documentary")return playScene({id:"film",cards:careerFilm(),explicit:true});
+    if(a==="documentary")return watch(careerFilm(),a);
     if(a==="ballot"){
       const results=car.retired.hof.ballot;
-      return playScene({id:"film",explicit:true,cards:results.map((x,i)=>[
+      return watch(results.map((x,i)=>[
         x.pct>=75?"celebrate":"locker","Ballot "+(i+1)+" · "+x.y,x.pct+"% of the vote",
-        x.pct>=75?"The phone rings. Welcome to the Hall of Fame.":x.pct<5?"Under 5%. This is the last ballot.":i===results.length-1?"The final vote falls short.":(75-x.pct).toFixed(1)+" points short. Another vote next year."])});
+        x.pct>=75?"The phone rings. Welcome to the Hall of Fame.":x.pct<5?"Under 5%. This is the last ballot.":i===results.length-1?"The final vote falls short.":(75-x.pct).toFixed(1)+" points short. Another vote next year."]),a);
     }
     if(a==="counterFA"){
       const o=car.offers?.[Number(v)];
@@ -1659,7 +1729,8 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     if (a === "playPick") return playPick(v);
     if (a === "playSkip") return playEnd(car.game);
     if (a === "playOk") return playOk();
-    if (a === "film") { const cards = C.Y.film(car); return cards ? playScene({ id: "film", cards }) : render(); }
+    if (a === "film") return watch(C.Y.film(car), a);
+    if (a === "october") return watch(octoberFilm(), a);
     if (a === "stepIn") return stepIn();
     if (a === "resume") return play(car.live);
     if (a === "simLive" || a === "simPA") {

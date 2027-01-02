@@ -2217,3 +2217,29 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 /* a word about why tapping home has not gone home yet */
 .dg-homenote { position: fixed; z-index: 60; left: 50%; top: calc(var(--top, 56px) + 8px); transform: translateX(-50%); margin: 0; padding: 10px 16px; max-width: calc(100vw - 24px); border-radius: 4px; background: rgb(10, 14, 28); color: #fff; font: 600 var(--fs)/1.3 var(--body); text-align: center; pointer-events: none; box-shadow: inset 0 0 0 1px var(--edge-2); }
 .dg-homenote[hidden] { display: none; }
+
+/* Career films: the next step toward a long goal, and the line shown when there is nothing to replay yet */
+.cr-aimed .cr-step {margin:8px 0;padding:8px 0 0;border-top:1px solid #ffffff24}
+.cr-step b {display:block;font-size:15px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.cr-step small {display:block;margin-top:2px;font-size:14px;line-height:1.4;color:#d2dfed}
+.cr-nofilm {padding:10px 12px;border-left:3px solid #ffffff38;background:#ffffff0d}
+.cr-nofilm b {color:#fff}
+/* the champions' banner: readable on a phone, and on its side short enough to leave both buttons on the screen */
+.cr-scene .cr-banner span {font-size:12px}
+.cr-scene.is-party {overflow:clip} /* hides the confetti's edges without stopping the buttons from staying in view */
+@media (max-height:520px) and (orientation:landscape) {
+  .dg-career.is-scene .cr-card:has(.cr-banner) {width:min(56vw,530px);max-height:100%}
+  .cr-body:has(.cr-banner) {padding:8px}
+  .cr-scene:has(.cr-banner) {gap:5px;padding:8px 10px}
+  .cr-scene:has(.cr-banner) .cr-scene-kick {display:none}
+  .cr-scene .cr-banner {display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;padding:4px 8px;font-size:13px}
+  .cr-scene .cr-banner strong {font-size:14px}
+  .cr-scene .cr-banner span {display:none}
+  .cr-scene .cr-photo {margin-bottom:4px}
+}
+@media (max-height:700px) and (orientation:portrait) {
+  .dg-career.is-scene .cr-card:has(.cr-banner):not(:has(.is-ask)) {max-height:84%}
+  .cr-scene .cr-banner {gap:0;padding:4px 8px;font-size:13px}
+  .cr-scene .cr-banner strong {font-size:14px}
+  .cr-scene .cr-banner span {display:none}
+}

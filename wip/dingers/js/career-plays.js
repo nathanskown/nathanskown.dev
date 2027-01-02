@@ -151,7 +151,35 @@
     out.push(["end", "The last page", `${H.f3(o.avg)} · ${line.hr} HR · ${line.rbi} RBI`, o.ops >= .85 ? "A year people will bring up when they talk about you." : o.ops >= .7 ? "A solid year. You know exactly which at-bats you want back." : "Not the year you wanted. The cage opens in January."]);
     return out;
   }
+  /* ---------- October, as a film: only what the save remembers ---------- */
+  // say: { club: id => full name, round: series => its name }. Reads the career and changes nothing
+  const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  function october(car, say) {
+    const P = car.post, s = car.season; if (!P || !s || !Array.isArray(P.series) || P.year !== s.year) return null;
+    const mine = P.series.filter((x) => x && (x.a === car.club || x.b === car.club) && x.wa + x.wb > 0).sort((a, b) => a.round - b.round); if (!mine.length) return null;
+    const us = (x) => (x.a === car.club ? x.wa : x.wb), them = (x) => (x.a === car.club ? x.wb : x.wa), foe = (x) => (x.a === car.club ? x.b : x.a);
+    const games = (x) => (s.games || []).filter((g) => g.post && g.opp === foe(x)), score = (g) => `${g.us}–${g.them}`, many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    const line = (g) => [`${g.h} for ${g.ab}`, g.hr && many(g.hr, "homer"), g.rbi && `${g.rbi} RBI`].filter(Boolean).join(", ");
+    const last = mine[mine.length - 1], champ = P.champ === car.club, total = mine.reduce((n, x) => n + x.wa + x.wb, 0), seed = s.post && s.post.seed, out = [];
+    out.push(["open", "October " + P.year, say.club(car.club), `${seed ? `The No. ${seed} seed${mine[0].round ? ", with a bye in the first round" : ""}. ` : ""}${many(total, "game")} of October baseball.`]);
+    mine.slice(0, -1).forEach((x, i) => { // the rounds you got through, each with your best game in it
+      const best = games(x).filter((g) => g.hr || g.rbi || g.h > 1).sort((a, b) => b.hr - a.hr || b.rbi - a.rbi || b.h - a.h)[0];
+      out.push([["rail", "walk", "long"][i % 3], say.round(x), `Won ${us(x)}–${them(x)}`, `Past the ${say.club(foe(x))}.${best ? ` Your best night: ${line(best)} in a ${score(best)} ${best.won ? "win" : "loss"}.` : ""}`]);
+    });
+    const duel = s.duelClip; if (duel && duel.post) out.push(["best", "October rematch", duel.name, `Last meeting: ${duel.before}. This time: ${duel.after}.`]);
+    const rv = car.rivalSeries && car.rivalSeries.octoberLast;
+    if (rv && rv.year === P.year && car.rival && rv.club !== foe(last) && mine.some((x) => foe(x) === rv.club)) out.push(["rail", "The rivalry", `${car.rival.name}, again`, `Your last October meeting finished ${rv.score}.${rv.play ? ` ${rv.play}.` : ""}`]);
+    // the last game: the score, your line, and the swing that mattered most, if there was one
+    const end = games(last).pop(), R = car.last, same = end && R && R.post && R.oppId === end.opp && R.us === end.us && R.them === end.them;
+    const big = same ? (R.pas || []).filter((p) => p.walkoff || p.runs || ["1B", "2B", "3B", "HR"].includes(p.kind)).sort((a, b) => !!b.walkoff - !!a.walkoff || b.runs - a.runs || (b.kind === "HR") - (a.kind === "HR"))[0] : null;
+    out.push([champ ? "rush" : "alone", `${say.round(last)} · Game ${last.wa + last.wb}`, end ? score(end) : `${champ ? "Won" : "Lost"} ${us(last)}–${them(last)}`,
+      `${end ? `The series ${champ ? "won" : "lost"}, ${us(last)}–${them(last)}, against the ${say.club(foe(last))}.` : `Against the ${say.club(foe(last))}.`}${end ? ` You went ${line(end)}.` : ""}${big ? ` ${nth(big.inn)} inning: ${big.banner || big.label}.` : ""}`]);
+    const pl = s.postLine, mvp = (car.awards || []).some((a) => a.y === P.year && a.name === "World Series MVP");
+    out.push([champ ? "party" : "sit", champ ? (mvp ? "World Series MVP" : "Champions") : "The season stops here", pl && pl.ab ? `${pl.h} for ${pl.ab}${pl.hr ? ` · ${pl.hr} HR` : ""}` : champ ? `${P.year} champions` : `${P.year}`,
+      champ ? "Your whole October, on one line. Nobody in this room is going home early." : last.round === 3 ? `Your whole October, on one line. The ${say.club(foe(last))} take the title.` : "Your whole October, on one line. The lights go off one row at a time."]);
+    return out;
+  }
   const seen = (m) => ({ h: under((m && m.h) || 0, MARKS.h), hr: under((m && m.hr) || 0, MARKS.hr) });
-  const api = { bind, seen, PLAYS, odds, maybe, view, end, decide, gloveAward, chase, mark, duel, film, MARKS };
+  const api = { bind, seen, PLAYS, odds, maybe, view, end, decide, gloveAward, chase, mark, duel, film, october, MARKS };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.DingersCareerPlays = api;
 })(typeof self !== "undefined" ? self : globalThis);
