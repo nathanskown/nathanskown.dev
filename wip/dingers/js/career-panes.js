@@ -5,6 +5,7 @@
   "use strict";
   const C = self.DingersCareer, L = self.DingersCareerLife, W = self.DingersCareerWorld, ST = self.DingersCareerStory, S = self.DingersSim, A = self.DingersApp;
   const TM = A.teams, esc = A.esc, R = self.DingersCareerRooms; // the front office's pages (career-rooms.js)
+  const AI = self.DingersCareerAims;
   const pct = (v) => C.f3(v);
   const cash = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e8 ? 0 : 1)}M` : v >= 1e4 ? `$${Math.round(v / 1000)}K` : `$${Math.round(v).toLocaleString("en-US")}`);
   const lineWord = (l) => { const bits = [`${l.h} for ${l.ab}`]; if (l.hr) bits.push(l.hr > 1 ? `${l.hr} HR` : "HR"); if (l.d) bits.push(l.d > 1 ? `${l.d} doubles` : "double"); if (l.t) bits.push("triple"); if (l.rbi) bits.push(`${l.rbi} RBI`); if (l.bb) bits.push(l.bb > 1 ? `${l.bb} walks` : "walk"); if (l.sb) bits.push(`${l.sb} SB`); return bits.join(", "); };
@@ -37,7 +38,21 @@
   // a round number close enough to feel
   function chase(car) {
     const x = C.Y.chase(car); if (!x) return ""; const N = x.n.toLocaleString("en-US");
-    return `<section class="cr-box"><h3 class="cr-h3">${N} career ${x.word} <small>${x.left} to go</small></h3><div class="cr-ready">${meter(x.pct, 100, "", `${x.v} of ${x.n} career ${x.word}`)}<b>${x.v.toLocaleString("en-US")}</b></div><p class="cr-note">Regular-season big league ${x.word}. They'll stop the game when you get there.</p></section>`;
+    return `<section class="cr-box"><h3 class="cr-h3">${N} career ${x.word} <small>${x.left} to go</small></h3><div class="cr-ready">${meter(x.pct, 100, "", `${x.v} of ${x.n} career ${x.word}`)}<b>${x.v.toLocaleString("en-US")}</b></div><p class="cr-note">Regular-season big league ${x.word}. They'll stop the game when you get there.</p>${formLine(car)}</section>`;
+  }
+  // the last few featured games in one line, for the boxes about where you're headed
+  function formLine(car) {
+    const f = AI && AI.form(car); if (!f) return "";
+    return `<p class="cr-note"><b>Lately: ${f.h} for ${f.ab}${f.hr ? `, ${f.hr} ${f.hr === 1 ? "homer" : "homers"}` : ""}${f.rbi ? `, ${f.rbi} RBI` : ""}</b> in your last ${f.g === 1 ? "featured game" : `${f.g} featured games`} here.</p>`;
+  }
+  // the long goal: what's left, how you've been going, your best. The goals themselves are picked just above this
+  function road(car) {
+    const x = AI && car.stage !== "retired" && AI.trail(car, C); if (!x) return "";
+    return `<section class="cr-box" aria-labelledby="crRoad"><h3 class="cr-h3" id="crRoad">The long road <small>${esc(x.t)}</small></h3>
+      <p class="cr-lead"><b>${x.left.toLocaleString("en-US")} ${esc(x.unit)} to go.</b>${x.lines.length ? " " + esc(x.lines[0]) : ""}</p>
+      ${x.n > 1 ? `<div class="cr-ready">${meter(x.v, x.n, "", `${x.v} of ${x.n}`)}<b>${x.v.toLocaleString("en-US")}</b></div>` : ""}
+      ${formLine(car)}${x.best.map((b) => `<p class="cr-note">${esc(b)}</p>`).join("")}
+      ${x.fresh ? '<p class="cr-note">After your first featured game, your last five games and your personal bests show up here.</p>' : ""}</section>`;
   }
   // the standings table: your division in the majors; in the minors your league, then the big league club's division
   function divTable(d, me, cap) {
@@ -111,7 +126,7 @@
   }
   function goals(car) {
     const D = L.daily(car);
-    return `${R.today(car)}<section class="cr-box" aria-labelledby="crDay"><h3 class="cr-h3" id="crDay">Today's Career goals <small>${D.list.filter((g) => g.done).length} of 3</small></h3>
+    return `${road(car)}${R.today(car)}<section class="cr-box" aria-labelledby="crDay"><h3 class="cr-h3" id="crDay">Today's Career goals <small>${D.list.filter((g) => g.done).length} of 3</small></h3>
       <ul class="cr-goals">${D.list.map((g, i) => `<li class="${g.done ? "is-done" : ""}"><span><b>${esc(g.t)}</b> <small>${g.done ? "Done" : `${g.p} of ${g.n}`} · ${esc(g.rw.t)}</small></span>${!g.done && !D.reroll ? `<button type="button" class="dg-btn" data-a="reroll" data-v="${i}" aria-label="Swap the goal: ${esc(g.t)}">Swap</button>` : ""}</li>`).join("")}</ul>
       <p class="cr-note">Three new goals each day. One swap a day. Miss a day and nothing's lost.</p></section>`;
   }

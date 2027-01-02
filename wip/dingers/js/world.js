@@ -2029,7 +2029,7 @@ return [o, V.cross(Y, Z), Y, Z];
     const r = this.r, h = hexL, team = c.team, opp = c.opp;
     // c.road: a Career road game. Your club wears its greys, the other club its whites, and the park and the seats are theirs
     const road = !!c.road, host = road ? opp : team, guest = road ? team : opp;
-    this.home = team; this.teamA = h(host.a); this.teamB = h(host.b); this.oppA = h(guest.a); this.mineA = h(team.a); this.mineB = h(team.b); // teamA: the host club, mineA: yours
+    this.visiting = road; this.home = team; this.teamA = h(host.a); this.teamB = h(host.b); this.oppA = h(guest.a); this.mineA = h(team.a); this.mineB = h(team.b); // teamA: the host club, mineA: yours
     this.teamAs = TM.hex(host.a); this.teamBs = TM.hex(host.b);
     const fill = team.house ? "#1b2f6b" : team.a, edge = team.house ? "#ffb000" : team.b;
     // The torso seam runs down the button placket. Split the front print across it.
@@ -2136,7 +2136,8 @@ return [o, V.cross(Y, Z), Y, Z];
   SP.planRuns=planRuns;
   // How a runner goes from his stride into the slide (animation.js) and, if he is safe, back up onto his feet. The front ankle
   // follows the original path to the bag, so only the pose changes, never where he is or when he gets there.
-  const intoSlide = (run, u) => lerpPose(run, slidePose(u), sm(u / 0.3)), outOfSlide = (run, v) => lerpPose(popPose(v / 0.62), run, sm((v - 0.5) / 0.5));
+  const intoSlide = (run, u) => lerpPose(run, slidePose(u), sm(u / 0.3)), outOfSlide = (run, v) => { // the back foot pushes off where it is, then steps up beside the bag: it is picked up, not dragged
+    const k = sm((v - 0.5) / 0.5), q = lerpPose(popPose(v / 0.62), run, k); q.footR = V.add(q.footR, [0, 0.36 * Math.sin(Math.PI * k), 0]); return q; };
   SP.runPlay = function (st, dt) {
     if (!this.runners) return;
     // a walk plays out like a ball in play with nothing to field: forced runners jog up a base
@@ -2323,7 +2324,7 @@ return [o, V.cross(Y, Z), Y, Z];
     B.place(P(at[0], at[1], 0), r.yaw, false);
     const ready = readyPose(this.time, 0), bk = bb.trot || hr ? 0.7 : 0.9;
     if (!out && !hr) {
-      ready.pelvis=[0,3.42+.018*Math.sin(this.time*2),0]; ready.kneeOut=.14;
+      ready.pelvis=[-.24,3.58+.012*Math.sin(this.time*2),-.27]; ready.kneeOut=.14; // his weight over both feet
       ready.footL=[.17,.02,0]; ready.footR=[-.69,.02,-.22];
       ready.lean=.12; ready.gHand=[.86,2.94,.35]; ready.tHand=[-.86,2.94,.35];
       if(d>=end && !bb.walk && !this.calm && cheer==null) { // safe: a few claps, then a finger to the dugout
@@ -2702,7 +2703,7 @@ return [o, V.cross(Y, Z), Y, Z];
   // The look out from the home dugout: two reserves lean on the rail in front of the camera, which would otherwise be looking at
   // the underside of the roof, and the net is left out so the field, the seats and the lights are all in the picture.
   SP.railMates = function (st) {
-    const s = this.shotState, b = s && s.name === "opener" && s.beats[this.beat().i], on = !!b && b.cam === "dugout" && !!this.reserves && this.reserves.length > 0;
+    const s = this.shotState, b = s && s.name === "opener" && s.beats[this.beat().i], party = s && s.name === "follow" && s.bench != null, on = (party || !!b && b.cam === "dugout") && !!this.reserves && this.reserves.length > 0;
     if (on !== !!this.railOn) {
       this.railOn = on; for (const it of this.dugTop || []) it.hidden = on; if (this.netItem) this.netItem.hidden = on;
       for (const p of this.reserves || []) p.hide(!on);
@@ -2713,7 +2714,7 @@ return [o, V.cross(Y, Z), Y, Z];
       const a = [102.4, 99.2][i] * D2R, R = [107.05, 107.2][i], sway = Math.sin(t * 0.9 + i * 2), k = i ? 1 : -1;
       p.place(P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), Math.atan2(-Math.sin(a), Math.cos(a)) , false);
       p.pose({ pelvis: [0.05 * k + 0.02 * sway, 3.36, -0.12], hipYaw: 0.05 * k, chestYaw: 0.1 * k, lean: 0.34 + 0.015 * sway, tilt: 0.03 * k, footL: [0.5, 0, i ? 0.5 : -0.2], footR: [-0.5, 0, i ? -0.25 : 0.45], fyL: 0.2, fyR: -0.2,
-        gHand: [0.62, 3.36, 1.47], tHand: [-0.62, 3.36, 1.47], head: 0.5 + 0.12 * Math.sin(t * 0.5 + i * 3), nod: -0.04 + 0.02 * sway, kneeOut: 0.2, poleL: [1.2, -0.6, -0.2], poleR: [-1.2, -0.6, -0.2] });
+        gHand: party && i ? [0.95, 5.5 + 0.3 * Math.sin(t * 7), 0.9] : [0.62, 3.36, 1.47], tHand: party ? [-0.95, 5.55 + 0.3 * Math.sin(t * 7 + 1 + i), 0.9] : [-0.62, 3.36, 1.47], head: 0.5 + 0.12 * Math.sin(t * 0.5 + i * 3), nod: -0.04 + 0.02 * sway, kneeOut: 0.2, poleL: [1.2, -0.6, -0.2], poleR: [-1.2, -0.6, -0.2] });
     });
   };
   // The real fans near this camera (crowd.js). Never in the batting or pitching view: what you see behind a pitch stays exactly as it was.
@@ -2721,6 +2722,40 @@ return [o, V.cross(Y, Z), Y, Z];
     if(!this.rosin) return;
     this.rosin.model=M.trs(pos,.42,[.26,.095,.16]); this.rosin.nm=null;
     this.rosinRaised=pos[1]>.84;
+  };
+  /* ---------- whose park is it ----------
+     What the seats feel about a play that has just been settled. The people in them are the home club's, so a homer for the
+     visitors drops them back in their chairs while a few travelling fans and the other dugout go up. It starts from where the
+     ball came down and runs round the park, stays longer the more it meant, and is over before the next pitch. Pictures only. */
+  const PLAY_SIZE = { HR: 1, "3B": .78, "2B": .68, "1B": .52, BB: .34, K: .5, KL: .55, DP: .66, OUT: .3 };
+  // A complex-league morning draws a hundred or so: scouts, families, a few kids. The lowest setting still filled two seats in five
+  SP.turnout = function (a) { return a == null ? a : this.parkTier === 1 ? Math.min(a, .4) * .38 : this.parkTier === 2 ? a * .8 : this.parkTier ? a : Math.min(1.3, a * a * .92); }; // a big league number turned back into seats filled: about three in four on an ordinary night, every one in October
+  SP.crowdMood = function (st) {
+    const M = this.mood ||= { key: null, t0: 0, size: 0, good: true, from: [0, 0, 0] }, ab = this.ab, bb = st.bb && !st.bb.foul ? st.bb : null;
+    const quiet = () => { M.key = null; M.on = false; M.sad = 0; M.visit = -1; M.since = 99; return this.excite; };
+    if (!ab || st.reducedMotion || !["play", "result"].includes(st.mode) || bb?.stay || st.noFans) return quiet();
+    const said = st.mode === "play" && !st.bb && ["K", "KL", "BB"].includes(st.call) ? st.call : null;
+    if (st.mode === "play" && !bb && !said) return quiet(); // between pitches and while one is on its way, nothing here moves
+    const kind = said || (bb && bb.u >= 1 && st.replay == null ? bb.bk : null);
+    if (kind && PLAY_SIZE[kind]) {
+      const key = `${ab.bi}|${ab.pa ?? ""}|${kind}`;
+      if (M.key !== key) {
+        const late = parseInt(String(ab.inning || "").slice(1), 10) >= 7, gap = Math.abs((ab.us || 0) - (ab.them || 0)), runs = bb?.runs || 0;
+        let size = PLAY_SIZE[kind] + .1 * Math.min(3, kind === "HR" ? 0 : runs) + (kind === "OUT" && bb && Math.hypot(bb.to.x, bb.to.y) >= 320 ? .14 : 0);
+        if (/^(october|final)$/.test(this.venueStyle || "")) size += .16; // every play of a playoff game is somebody's season
+        else if (late && gap <= 1) size += .1; else if (gap >= 6) size *= .72;
+        if (st.attendance < .6) size *= .84; // a few hundred people can only make so much of it
+        const batter = !!bb?.reach || kind === "BB" || kind === "OUT" && runs > 0;
+        Object.assign(M, { key, t0: this.time, held: bb ? Math.min(this.excite, M.was ?? 1) : this.excite, // what they were already feeling, before this play settled: hope on a deep drive doesn't switch off and on
+           size: bb?.walkoff ? 1.2 : Math.min(1.1, size), good: batter === (!!ab.top === !!this.visiting), from: bb ? P(bb.to.x, bb.to.y, 0) : [0, 0, 0] });
+      }
+    }
+    if (!M.key) { const e = quiet(); if (bb && !!ab.top !== !!this.visiting) this.excite = Math.min(e, .22); return M.was = this.excite; } // the other side's fly ball is watched from the seats, not cheered
+    M.on = true; M.since = this.time - M.t0;
+    const fade = 1 - sm((M.since - 1.1 - 2.6 * M.size) / 2.2), full = Math.min(1, M.size);
+    M.sad = M.good ? 0 : Math.min(1, full * 1.15) * fade; M.visit = M.good ? 0 : full * fade;
+    if (!M.good) { this.excite = Math.min(this.excite, .06); return this.excite; }
+    return Math.max(bb?.reach && !ab.top || st.mode === "result" ? this.excite : 0, full * fade);
   };
   SP.seatFans = function (st, ball) {
     const C = root.DingersCrowd, name = this.shotState?.name, F = this.fans ||= { keys: ["", "", ""], tense: 0, sad: 0 };
@@ -2737,8 +2772,8 @@ return [o, V.cross(Y, Z), Y, Z];
     const ab=this.ab;
     const close=ab && Math.abs(ab.us-ab.them)<=1;
     const pressure=close && st.mode==="play" && !st.bb ?
-      (ab.s===2?.26:0)+(ab.b===3?.15:0)+(ab.runners?.[2]?.32:ab.runners?.[1]?.19:0) : 0;
-    F.tense = ease(F.tense, Math.max((b && b.tense) || s.tense || 0,pressure), 0.06); F.sad = ease(F.sad, s.sad || 0, 0.08); F.reach = this.homerFx?.reach || null; F.beatNo = b;
+      (ab.s===2?.26:0)+(ab.b===3?.15:0)+(ab.runners?.[2]?.32:ab.runners?.[1]?.19:0) +(/^(october|final)$/.test(this.venueStyle||"")?.2:parseInt(String(ab.inning||"").slice(1),10)>=7?.1:0) : 0;
+    F.tense = ease(F.tense, Math.max((b && b.tense) || s.tense || 0,pressure), 0.06); F.sad = ease(F.sad, this.mood?.on ? this.mood.sad : s.sad || 0, 0.08); F.visit = this.mood?.visit ?? -1; F.since = this.mood?.since ?? 99; F.at = this.mood?.from; F.held = this.mood?.held || 0; F.reach = this.homerFx?.reach || null; F.beatNo = b;
     F.beat = this.time * 2; F.opp = this.oppA;
     // people with somewhere to be: the reserves along both dugout rails, and vendors working the stairs
     const near = this.parkTier ? [] : [94, 239].flatMap((a0, side) => Array.from({ length: this.railOn && !side ? 0 : 9 }, (_, j) => { const a = (a0 + 3 + j * 2.55) * D2R, R = 107.1 + (j % 3) * 0.44; return [...P(Math.sin(a) * R, 55 + Math.cos(a) * R, 0), -Math.sin(a), Math.cos(a), 1, side * 100 + j, -2]; }));
@@ -2848,8 +2883,9 @@ return [o, V.cross(Y, Z), Y, Z];
           V.rotY(V.rotX([0,0,1],-angle),yaw),rig.model);
       }else rig.model=M.trs(anchor,yaw+.19*Math.sin(beat*.65),1,rig.model);
     }
+    const feel = this.crowdMood(st); // the home side's heart, this frame
     for (const [i,bench] of this.benches.entries()) {
-      const roar=st.victory ? 1 : this.excite;
+      const roar=st.victory ? 1 : this.mood.on && i ? Math.max(0,this.mood.visit) : feel;
       const rise = st.reducedMotion ? 0 : roar * (st.victory?.44:.29) * (.5+.5*Math.sin(this.time*9+i*2));
       bench.model = M.trs([0,rise,0],0,1); bench.hidden = !!(this.fans?.on && this.fans.mates) || !i && !!this.railOn; // their full-size stand-ins are on the rail (seatFans)
     }
@@ -3312,7 +3348,7 @@ return [o, V.cross(Y, Z), Y, Z];
     const W = this.cv.clientWidth, H = this.cv.clientHeight; this.r.resize(W, H, st.quality || 2);
     if (this.netItem && this.items[this.items.length - 1] !== this.netItem) { this.items.splice(this.items.indexOf(this.netItem), 1); this.items.push(this.netItem); } // see-through: drawn last
     let nearest = null; for (const p of this.people) if (!p.culled && p.pos && !p.head?.hidden) nearest = Math.min(nearest ?? 1e9, V.len(V.sub([p.pos[0], 3, p.pos[2]], this.cam.eye)));
-    const scene = { mow: this.mow || 0, fieldWear: this.fieldWear || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:st.attendance, wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.excite, teamA: this.teamA, teamB: this.teamB, teamC: this.oppA };
+    const scene = { mow: this.mow || 0, fieldWear: this.fieldWear || 0, fans: this.seatFans(st, ballW), still: !!st.reducedMotion || !this.shotState || this.shotState.name === "plate", nearest, towers: this.towers, show: this.eco || this.showK < .01 ? 0 : this.showK, showA: (this.showCols || [])[0], showB: (this.showCols || [])[1], fx: this.fx, attendance:this.turnout(st.attendance), wall:this.wallProfile, foul:this.foul, eco:st.quality<1, items: this.items, sky: this.sky, cam: this.cam, light: this.light, pts: this.pts, nPts: total, time: st.reducedMotion ? 0 : this.time, excite: st.reducedMotion ? 0 : this.mood?.on ? feel : this.excite, teamA: this.teamA, teamB: this.teamB, teamC: this.oppA };
     // Warm skyline at first pitch. Fade the horizon independently of field lighting.
     if(!this.light.day && !this.setNow && this.light.horizon && st.dusk!=null){
       this.dusk=lerp(this.dusk??st.dusk,st.dusk,st.reducedMotion?1:1-Math.exp(-dt*.55));

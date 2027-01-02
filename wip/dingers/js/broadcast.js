@@ -12,24 +12,32 @@
     const speed = bb.hr ? 20 : 25;
     const arrival = base ? .32 + 90*base/speed : 0;
     const watch = bb.hr ? (short ? .5 : 1.15) : 0; // stay with a homer while it comes down in the seats and bounces
+    // A hit is read before the lens leaves it: the ball is seen down and through, then the runner. The moment comes out of the
+    // run-up that follows, so nothing takes longer.
+    const hold = base && !bb.hr && !short ? (bb.ground ? .28 : .36) : 0;
     const cut = base ? Math.max(0, arrival - land - watch - (short ? .85 : 1.55)) : 0;
-    const finish = Math.max(play.end, score, arrival + (base && !bb.hr ? .36 : 0));
-    const relay = play.throws.find(t => t.to===5);
-    return {base, land, watch, score, arrival, cut, tag, relay, scorer, throws:play.throws,
+    // The toss back to the mound is the story only when it is your pitcher on it. After your own hit the picture stays with the
+    // hitter, and after a routine fly with the glove that caught it: both throws finish behind the card.
+    const back = play.throws.find(t => t.to===5), relay = bb.sad ? back : undefined;
+    const routine = !!bb.out && !bb.ground && !tag && !(bb.ra || []).some((on,i) => on && !bb.rb?.[i]);
+    const live = play.throws.filter(t => t.to!==5), last = live.length ? live[live.length-1].arr : 0;
+    const end = routine && live.length ? Math.min(play.end, land+1) : back && !relay ? Math.max(last, arrival+1.05) : play.end;
+    const finish = Math.max(end, score, arrival + (base && !bb.hr ? .36 : 0));
+    return {base, land, watch, hold, score, arrival, cut, tag, routine, relay, scorer, throws:play.throws,
       duration: Math.ceil(1000*(finish-cut+(short ? .16 : .46)))};
   }
   function frame(plan, elapsed) {
     const landed = elapsed >= plan.land + (plan.watch||0);
-    const time = elapsed + (landed ? plan.cut : 0);
+    const time = elapsed + (elapsed >= plan.land + (plan.watch||0) + (plan.hold||0) ? plan.cut : 0);
     let shot = null;
     if (plan.base === 4) { if (landed) shot = {name:"follow",base:0}; } // a homer: up with the ball, where it lands, the trot. Nothing else
     else if (plan.relay && time >= plan.relay.rel-.16) shot = {name:"relay"};
     else if (plan.base && plan.scorer && plan.score>plan.arrival+.7 &&
              time>=plan.score-1.35 && time<plan.score+.28)
       shot={name:"tag",base:plan.scorer.base};
-    else if (plan.base && landed) shot = {name:"follow",base:plan.base};
+    else if (plan.base && landed) shot = {name:"follow",base:plan.base,hold:plan.hold||0};
     else if (plan.tag && elapsed >= plan.land+.22) shot = {name:"tag"};
-    else if (!plan.base) {
+    else if (!plan.base && !plan.routine) {
       const play = plan.throws.find(t => t.to>=1 && t.to<=4 && time>=t.arr-.54 && time<t.arr+.38);
       if (play) shot={name:"bag",base:play.to};
     }

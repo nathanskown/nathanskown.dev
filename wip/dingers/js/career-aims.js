@@ -68,6 +68,35 @@
     const used = (c.once || {}).turned || [], L = back(c, 2).filter((m) => !used.includes(m.id)), m = L.length ? L[(c.year * 7 + c.seasons.length) % L.length] : null, [t, a, b] = f(c, m);
     if (!push(c, C, "turn-" + phase, t, a, b)) return false; if (m) c.once.turned = used.concat(m.id).slice(-6); return true;
   }
+  /* ---------- the long road: what's left, how you've been going, and the best you've done ----------
+     Read from the save, nothing stored and nothing paid. It follows the goal you're already on (the pinned one, then your aim),
+     or the next round number when you haven't picked one, so a rookie has something to look at too. */
+  const ROUND = { h: [1, 10, 25, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4000], hr: [1, 10, 25, 50, 100, 200, 300, 400, 500, 600, 700, 800] };
+  const WORDS = { h: ["hit", "hits"], hr: ["homer", "homers"], rbi: ["RBI", "RBI"], sb: ["steal", "steals"] }, KEY = { hits: "h", homers: "hr", spark: "h", seats: "hr" };
+  const said = (n, k) => `${num(n)} ${WORDS[k][n === 1 ? 0 : 1]}`;
+  // tonight's level only, and October kept apart. The box scores are featured games
+  function form(c) {
+    const g = ((c.season || {}).games || []).filter((x) => x && x.lv === c.level && !x.post && Number.isFinite(x.ab) && Number.isFinite(x.h)).slice(-5); if (!g.length) return null;
+    const sum = (k) => g.reduce((a, x) => a + (x[k] || 0), 0); return { g: g.length, h: sum("h"), ab: sum("ab"), hr: sum("hr"), rbi: sum("rbi"), bb: sum("bb") };
+  }
+  // the most of something in one finished season, every level added up, and this season's count beside it
+  function bestYear(c, k) {
+    let top = null; for (const s of c.seasons || []) { const v = Object.values((s && s.byLevel) || {}).reduce((a, x) => a + ((x && x[k]) || 0), 0); if (v && s.year !== c.year && (!top || v > top.v)) top = { v, y: s.year }; }
+    return top && { ...top, now: ((c.season || {}).stats || {})[k] || 0 };
+  }
+  function trail(c, C) {
+    const pin = c.focusGoal, p = progress(c, C), mlb = c.level === "MLB", tot = (mlb ? c.mlb : c.career) || {}; let k = "h", t, left, v, n, unit, far = false;
+    if (pin && WORDS[pin.k] && pin.n > 0 && ((c.career || {})[pin.k] || 0) < pin.n) { k = pin.k; n = pin.n; v = (c.career || {})[k] || 0; left = n - v; t = `${num(n)} career ${WORDS[k][1]}`; }
+    else if (p && !p.done) { k = KEY[p.k] || null; n = p.n; v = p.v; left = n - v; unit = p.unit; t = p.t; far = !mlb; }
+    else { n = ROUND.h.find((x) => x > (tot.h || 0)); if (!n) return null; v = tot.h || 0; left = n - v; t = n === 1 ? `Your first ${mlb ? "big league " : c.level === "COL" ? "" : "pro "}hit` : `${num(n)} ${mlb ? "big league" : "career"} hits`; }
+    const f = form(c), pr = c.pr || {}, best = [], lv = c.lvStats || {}, lines = [];
+    if (k && lv[k] > 0 && lv.g >= 10 && left > 0 && !far) { const games = Math.ceil(left / (lv[k] / lv.g)); if (games <= 1500) lines.push(`About ${num(games)} more ${games === 1 ? "game" : "games"} at the rate you’ve kept up here.`); }
+    if (far) lines.push("This one counts again when you’re back in the majors.");
+    const y = k && bestYear(c, k); if (y) best.push(y.now > y.v ? `This season is your best yet: ${said(y.now, k)}. It was ${num(y.v)} in ${y.y}.` : y.now === y.v ? `${said(y.v, k)} this season, level with your best (${y.y}).` : `Best season, all levels: ${said(y.v, k)} in ${y.y}. You have ${num(y.now)} this year.`);
+    if (k === "hr" && pr.longHR && pr.longHR.d) best.push(`Longest homer: ${pr.longHR.d} feet, in ${pr.longHR.y}.`);
+    const rec = { h: pr.hGame, hr: pr.hrGame, rbi: pr.rbiGame }[k || "h"]; if (rec && rec.v) best.push(`Best featured game: ${said(rec.v, k || "h")}${rec.opp ? ` against the ${rec.opp.full || rec.opp}` : ""}, in ${rec.y}.`);
+    return { k, t, left, v, n, unit: k ? WORDS[k][left === 1 ? 0 : 1] : left === 1 ? String(unit).replace(/s$/, "") : unit, form: f, lines, best: best.slice(0, 2), fresh: !f && !best.length };
+  }
   // the last word on it, for the retirement
   function coda(c) { const a = c.aim && AIMS[c.aim.k]; return a ? { t: a.t, text: c.aim.done ? a.yes : a.no, done: !!c.aim.done } : null; }
   function clean(c) {
@@ -76,6 +105,6 @@
     if (c.aimWas != null) { if (typeof c.aimWas !== "object" || Array.isArray(c.aimWas)) delete c.aimWas; else for (const k of Object.keys(c.aimWas)) if (!Object.hasOwn(AIMS, k) || !Number.isFinite(c.aimWas[k]) || c.aimWas[k] < 0) delete c.aimWas[k]; }
     if (c.once && c.once.turned != null && !Array.isArray(c.once.turned)) delete c.once.turned;
   }
-  const api = { AIMS, TURNS, progress, open, can, choose, after, turn, coda, clean };
+  const api = { AIMS, TURNS, progress, open, can, choose, after, turn, trail, form, coda, clean };
   root.DingersCareerAims = api; if (typeof module !== "undefined") module.exports = api;
 })(typeof self !== "undefined" ? self : globalThis);

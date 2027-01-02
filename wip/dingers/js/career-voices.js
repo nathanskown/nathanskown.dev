@@ -36,6 +36,41 @@
     star: [["wire", "Around the league: {star} at it again."], ["numbers", "{star} leads the league. {last} is on the same page. It's a good page."], ["rivalfan", "Would you rather have {star} or {last}? Wrong. The answer is {star}."], ["fan", "They keep talking about {star}. We have a {star} at home. Named {last}."]],
     phase: [["scout", "File on {last}, one word changed today: \"{what}.\""], ["beat", "Somewhere in the last few months {last} stopped being a story about later. File under: {what}."]],
   };
+  /* ---------- what the last few games say ----------
+     Each voice remembers in its own way, and every number is added up from the saved box scores ({g} featured games, tonight's included). */
+  const PAST = {
+    hot: [["numbers", "{h} for {ab} over {g} featured games. I checked it twice, for fun."], ["former", "{h} for {ab} the last {g}. Nobody say anything. Nobody move."], ["critic", "{h} for {ab} in {g} games and I had a whole speech ready."], ["radio", "{h} for {ab} in the last {g}. You could set the dinner table by it."], ["local", "{h} for {ab}. The cook has started naming eggs after {last}."], ["scout", "{g} games, {h} hits. Same quiet feet in all of them."], ["rivalfan", "{h} for {ab} lately. Against other teams, please."], ["mate", "{h} for {ab} and still borrows my pine tar."]],
+    power: [["numbers", "{hr} homers in {g} featured games. Small sample. Large baseballs."], ["fan", "{hr} homers in {g} games and I was in the bathroom for one. ONE."], ["former", "{hr} in {g}. The trick is not to go looking for the next one."], ["radio", "{hr} homers in {g} games. We’re running low on ways to say goodbye."], ["critic", "{hr} homers in {g} games. I’m out of complaints until Thursday."], ["local", "{hr} in {g} games. We’ve moved the patio tables."]],
+    bounce: [["former", "{wk} strikeouts last time, {th} hits tonight. That’s the job. You turn the page."], ["numbers", "{wk} strikeouts, then {th} hits. This is why I don’t write on Tuesdays."], ["fan", "Last game: {wk} strikeouts. This game: {th} hits. My heart: a yo-yo."], ["scout", "The timing was lost last time out. Whoever found it, {th} hits tonight."], ["critic", "{wk} strikeouts last game, {th} hits in this one. Make up your mind, I have a column."], ["mate", "Went from {wk} strikeouts to {th} hits. Changed nothing but the music."]],
+    again: [["radio", "Homered last time out, homered tonight. Somebody check the calendar for a rerun."], ["numbers", "A homer in two straight featured games. The line on my chart has run into the title."], ["fan", "TWO GAMES IN A ROW. I’m not leaving this exact chair."], ["rivalfan", "Two games running with a homer. Fine. Get it out of your system before you see us."], ["scout", "A homer in each of the last two. They’ll start pitching around that."]],
+    rematch: [["radio", "Last time against these folks {last} went {wh} for {wab}. Tonight, {th} for {tab}."], ["numbers", "Same opponent, two games: {wh} for {wab}, then {th} for {tab}. Filed together."], ["former", "{wh} for {wab} last time they met, {th} for {tab} tonight. Pitchers remember. So do hitters."], ["local", "We had this same opponent on last time and {last} went {wh} for {wab}. Tonight {th} for {tab}. Same booth, same pie."]],
+    cold: [["former", "{h} for {ab} over {g}. I’ve been there. Go home, mow something."], ["numbers", "{h} for {ab} in {g} featured games. The season is longer than {g} games. I keep a sign that says so."], ["critic", "{h} for {ab} the last {g}. I’m not angry. I’m taking notes."], ["fan", "{h} for {ab} in {g} games. I’ve switched hats twice. It isn’t the hats."], ["scout", "{h} for {ab}, {g} games. Ball’s beating the barrel. That’s a fix, not a funeral."], ["local", "{h} for {ab} lately. Soup’s on us, {last}. Come by."]],
+  };
+  Object.assign(T, PAST);
+  // and the player, asked about it: four people who would never give the same answer
+  const SAID = {
+    showman: { hot: "“{h} for {ab}? Tell them to round up.”", power: "“{hr} in {g} games. I’m pacing myself.”", bounce: "“Every good show has an intermission.”", again: "“They asked for an encore.”", cold: "“I’m building suspense.”" },
+    grinder: { hot: "“{ab} at-bats. I didn’t like four of them. That’s what tomorrow’s for.”", power: "“I wasn’t trying to. I was trying to be on time.”", bounce: "“I watched all {wk} strikeouts before breakfast. Then again at lunch.”", again: "“Same work both days.”", cold: "“{h} for {ab}. I know the number. I’ll be in early.”" },
+    clown: { hot: "“I found a dollar {g} games ago. I’m not spending it.”", power: "“{hr} homers, and I’ve only hit one parked car. Allegedly.”", bounce: "“I ate the same sandwich both nights. So it isn’t the sandwich.”", again: "“I get lonely if I stop at first.”", cold: "“My bat and I are seeing other people.”" },
+    quiet: { hot: "“Good pitches to hit.”", power: "“They carried.”", bounce: "“New day.”", again: "“Yes.”", cold: "“It’ll come.”" },
+  };
+  // the truest thing the box scores say tonight, or null. Regular season and October are never added together
+  function facts(c, post) {
+    const all = ((c.season || {}).games || []).filter((x) => x.lv === c.level && !!x.post === !!post), t = all[all.length - 1], w = all[all.length - 2]; if (!t || !w) return null;
+    const five = all.slice(-5), sum = (k) => five.reduce((a, x) => a + (x[k] || 0), 0), d = { g: five.length, h: sum("h"), ab: sum("ab"), hr: sum("hr"), th: t.h, tab: t.ab, wh: w.h, wab: w.ab, wk: w.k }, full = five.length === 5 && d.ab >= 12;
+    const met = all.slice(0, -1).filter((x) => x.opp === t.opp).slice(-1)[0];
+    if (full && d.hr >= 3 && t.hr) return ["power", d]; if (w.k >= 3 && !w.h && t.h >= 2) return ["bounce", d]; if (t.hr && w.hr) return ["again", d];
+    if (full && t.h && d.h / d.ab >= 0.4) return ["hot", d]; if (full && !t.h && d.h / d.ab <= 0.12) return ["cold", d];
+    if (met && met.ab && t.ab && Math.abs(met.h - t.h) >= 2) return ["rematch", Object.assign(d, { wh: met.h, wab: met.ab })]; return null;
+  }
+  // one look back, at most every third featured game, and the same kind of look no more than every ninth
+  function recall(c, g, post) {
+    if (c.level === "COL") return false; const f = facts(c, g.post); if (!f) return false; const R = c.recalls && typeof c.recalls === "object" ? c.recalls : (c.recalls = {});
+    if (c.n - (R.n ?? -99) < 3 || c.n - (R[f[0]] ?? -99) < 9) return false; const q = (SAID[c.p.personality] || {})[f[0]], key = `said-${f[0]}`, used = c.vox || (c.vox = []); let ok = false;
+    if (q && !used.includes(key) && S.rng(`${c.seed}|said|${c.n}|${c.year}`)() < 0.4) { const t = fillIn(q, f[1]); ok = !!t && post(c, { who: V.beat[0], kind: V.beat[1], about: "form", t: `${c.p.name.split(" ").slice(-1)[0]}, asked about ${ASKED[f[0]]}: ${t}`, likes: Math.round(30 + c.fans * 5) }); if (ok) { used.push(key); if (used.length > 80) used.shift(); } }
+    if (!ok) ok = say(c, f[0], f[1], post); if (ok) { R.n = c.n; R[f[0]] = c.n; } return ok;
+  }
+  const ASKED = { hot: "the last few games", power: "all the homers", bounce: "last time out", again: "two in a row", cold: "the last few games" };
   const tag = (t) => String(t || "").replace(/[^A-Za-z0-9]/g, "") || "Hometown";
   function fillIn(t, d) { const o = t.replace(/\{(\w+)\}/g, (m, k) => (d[k] == null || d[k] === "" ? m : d[k])); return /\{\w+\}/.test(o) ? null : o; }
   // a post about one thing that happened. Returns true if somebody had something new to say
@@ -44,9 +79,11 @@
     const w = Object.assign({ name: nm, last: nm.split(" ").slice(-1)[0], team: (c.crewInfo || {}).name, age: c.age, townTag: tag(c.p.town || c.collegeName), mateTag: c.crew ? tag(c.crew.mate) : null }, d || {});
     const heard = new Set((c.feed || []).slice(0, 8).map((f) => f.who)), ok = all.map((x, i) => ({ id: `${topic}${i}`, who: fillIn(V[x[0]][0], w), kind: V[x[0]][1], t: fillIn(x[1], w) })).filter((x) => x.who && x.t && !used.includes(x.id)); if (!ok.length) return false;
     const fresh = ok.filter((x) => !heard.has(x.who)), pool = fresh.length ? fresh : ok, x = pool[Math.floor(r() * pool.length)];
-    used.push(x.id); if (used.length > 80) used.shift();
-    return post(c, { who: x.who, kind: x.kind, t: x.t, likes: Math.round((20 + c.fans * (3 + r() * 9)) * (c.level === "MLB" ? 4 : 1)) });
+    const sent = post(c, { who: x.who, kind: x.kind, about: ABOUT[topic] || topic, t: x.t, likes: Math.round((20 + c.fans * (3 + r() * 9)) * (c.level === "MLB" ? 4 : 1)) });
+    if (sent) { used.push(x.id); if (used.length > 80) used.shift(); } return sent; // a line nobody saw hasn't been used
   }
+  // topics that are really the same subject, so one night doesn't get told twice
+  const ABOUT = { homer: "homer", long: "homer", two: "homer", slam: "homer", quiet: "hitless", slump: "hitless", hot: "form", power: "form", bounce: "form", again: "form", cold: "form", rematch: "form" };
 
   /* ---------- after the game: a question worth asking ---------- */
   // each: when it's worth asking, the question, then an answer for each personality and one anybody could give
@@ -92,7 +129,7 @@
     if (n === 1) H.news(line, "story"); else if (n <= LATER.length + 1) H.news(LATER[(n - 2 + q.id.length) % LATER.length].replace("{last}", c.p.name.split(" ").slice(-1)[0]).replace("{y}", c.year), "story"); }
   const LATER = ["Same question, same answer from {last}. The writers underlined it in {y}.", "{last} gave the short version this time, and signed a ball for the kid holding the recorder.", "Three minutes with {last} in {y}. The best part was off the record.", "{last} answered, then asked the reporter how their season was going."];
   const count = () => ({ voices: Object.keys(V).length, lines: Object.values(T).reduce((a, b) => a + b.length, 0), questions: Q.length, answers: Q.length * 5 });
-  const api = { V, T, Q, say, ask, answer, topic, count };
+  const api = { V, T, SAID, Q, facts, recall, say, ask, answer, topic, count };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DingersCareerVoices = api;
 })(typeof self !== "undefined" ? self : globalThis);

@@ -80,9 +80,27 @@
       this.cutCount[name]=((this.cutCount[name]??-1)+1)%3;
       o={...o,angle:this.cutCount[name]-1};
     }
+    const was = this.shotState;
     this.shotState = Object.assign({ delayLift: name === "track" && this.shotState?.name === "plate", name, t0: this.time, from: { eye: raw.eye.slice(), at: raw.at.slice(), fov: raw.fov } }, o || {});
+    if (name === "follow" && o?.hold > 0 && was?.name === "track") this.shotState.ball = was; // stay on the ball a moment longer (broadcast.js)
+  };
+  // Is anybody standing in the lens? Looks at where each player is and the way he walks back to his spot, so a cover man
+  // heading home doesn't fill the picture either. Feet of daylight beside the line of sight, 9 when it is wide open.
+  SP.sightline = function (eye, at, hero) {
+    const d = V.sub(at, eye), L = V.len(d), n = V.mul(d, 1 / (L || 1)); let room = 9;
+    for (const p of this.people || []) {
+      if (p === hero || !p.pos || p.away || p.head?.hidden) continue;
+      const i = (this.fielders || []).indexOf(p), home = i >= 0 && this.fieldHome?.[i], ends = [p.pos];
+      if (home) { const go = [home[0] - p.pos[0], 0, -home[1] - p.pos[2]], far = Math.hypot(go[0], go[2]); if (far > 2) for (const k of [5, 10, 15]) ends.push(V.add(p.pos, V.mul(go, Math.min(1, k / far)))); }
+      for (const q of ends) {
+        const v = V.sub([q[0], eye[1], q[2]], eye), z = V.dot(v, n); if (z < -2 || z > L - 1.2) continue;
+        room = Math.min(room, Math.hypot(...V.sub(v, V.mul(n, Math.max(0, z)))));
+      }
+    }
+    return room;
   };
   SP.cutHome = function () { this.shotState = { name: "plate", t0: this.time - 1, cut: true }; this.r.post.dof = 0.45; };
+  SP.roofed = function () { return !this.parkTier && !!this.seatFans && !!this.fielders; }; // a big park, with a bowl full of people to cut to
   // which beat of a game's intro is up, and how far into it
   SP.beat = function () {
     const s = this.shotState; let t = this.time - s.t0, i = 0;
@@ -94,7 +112,9 @@
     if (this.shotState && this.shotState.name === "walkup" && this.shotState.v === 2 && this.time - this.shotState.t0 > (this.shotState.hold || 2)) this.cutHome(); // from the front the way back is a cut: a glide would whip round past nothing
     if (!this.view) this.view = { x: 0, y: 0, w: this.cv.clientWidth || 1, h: this.cv.clientHeight || 1 };
     if (this.viewGoal) { const g = this.viewGoal, e = st.reducedMotion || st.s != null ? 1 : 1 - Math.exp(-dt * 10); for (const q of ["x", "y", "w", "h"]) this.view[q] = lerp(this.view[q], g[q], e); }
-    const s = this.shotState || { name: "plate", t0: 0 }, t = this.time - s.t0, aspect = this.view.w / Math.max(1, this.view.h);
+    let s = this.shotState || { name: "plate", t0: 0 };
+    if (s.ball) { if (this.time - s.t0 < s.hold && st.mode === "play" && !st.reducedMotion) s = s.ball; else { s.t0 += s.hold; s.ball = null; } }
+    const t = this.time - s.t0, aspect = this.view.w / Math.max(1, this.view.h);
     const short = aspect > 0.95 && this.view.h < 430; // a phone on its side: the field is a short box beside the controls
     // keep a similar width of view on tall phones and wide desktops
     const fovFix = (f) => aspect > 1 ? f * 1.22 : Math.max(f, (2 * Math.atan(Math.tan((f * 0.86 * D2R) / 2) / Math.max(0.45, aspect)) * 180) / Math.PI);
@@ -153,11 +173,17 @@
       eye=V.add(p,[lerp(-9,-6,k)+offset*2.4,3.8+.8*offset,14-k]);
       at=V.add(p,[0,s.act?4.5:3.9,0]); fov=s.act?29:26;
     } else if (s.name === "tag") {
-      const runner=this.runners[(s.base||3)-1]?.pos || P(0,0,0);
-      const left=Math.hypot(runner[0],runner[2]);
+      // The scorer stays in the picture from first sight to the plate, which slides in from the side he is running to.
+      const man=this.runners[(s.base||3)-1], runner=man?.pos || P(0,0,0);
+      const left=Math.hypot(runner[0],runner[2]), rs=man?.rs;
       const k=sm(1-left/36), follow=st.reducedMotion?0:(s.angle||0);
-      at=V.lerp(V.add(runner,[0,2.8,0]),P(0,0,2.1),.1+.9*k);
-      eye=V.add(at,[-14+follow*2,3+3*k+follow,15-follow*k]); fov=32;
+      const wide=aspect<1, lead=Math.min(wide?2.4:5.2,left*.5), home=V.mul(runner,-lead/Math.max(.01,left));
+      if(rs?.exit>0 || rs?.gone) s.safe ??= this.time; // across: hold the plate for the call and let him jog out of it
+      const gone=s.safe==null?0:st.reducedMotion?1:sm((this.time-s.safe)/.5);
+      if(s.safe==null) s.plate=V.add(V.add(runner,home),[0,2.8-.7*k,0]);
+      at=V.lerp(s.plate || P(0,0,2.1),P(0,0,2.1),gone);
+      if(st.mode==="result" && s.safe!=null && this.time-s.safe>1.7 && this.roofed()) this.shot("fans",{v:(this.ab?.bi||0)%4,sad:0});
+      eye=V.add(at,[-14+follow*2,3+3*k+follow,15-follow*k]); fov=wide?35:32;
     } else if (s.name === "bag") {
       if(st.mode==="result"){ // the card is up: stay for the umpire's call, then drift off round the park
         s.card=(s.card||0)+dt; if(s.card>1.5 && s.then) this.shot("orbit",s.then);
@@ -171,21 +197,31 @@
       eye=P(x+(x>0?1:-1)*(17-3*push+angle*2),y-19-push+angle,7-2.6*push+angle*1.7-1.6*close);
       fov=26+push-2*close;
     } else if (s.name === "relay") {
-      const mound=P(0,60.5,4);
-      at=V.lerp(st.ballW || mound,mound,.18);
+      // Your pitcher gets it back: he is in the picture from the start and the ball comes to him, never a tour of empty grass.
+      const mound=P(0,60.5,4), ball=st.ballW || mound, off=V.sub(ball,mound), far=V.len(off);
+      at=V.add(mound,V.mul(off,Math.min(1.5,far*.3)/Math.max(.01,far)));
       const pan = st.reducedMotion ? 0 : sm(clamp(t / 1.6, 0, 1));
-      eye=V.add(at,[19+3*pan,4+2*pan,16-5*pan]); fov=26+3*pan;
+      eye=V.add(mound,[19+3*pan,4+2*pan,16-5*pan]); fov=26+3*pan;
     } else if (s.name === "follow" && this.batter) {
-      if(s.base && st.mode==="result" && this.bRun?.d>=90*s.base){
+      const run=this.bRun, stood=s.base && run?.d>=90*s.base && (st.mode==="result" ||
+        st.bb?.playTime!=null && !st.bb.quick && !st.reducedMotion && (s.base===1 ? run.glad>.3 : run.recover>.8));
+      if(stood){
         // Look across the bag from the infield flank so the runner faces
         // the audience and the covering infielder stays out of the lens.
         const b=this.batter.pos, inward=V.norm(V.sub(P(0,60.5,0),b));
         const side=V.cross(inward,[0,1,0]);
-        // A short arcing push after the runner stops, never during the play.
-        if(s.arrived==null) s.arrived=t;
+        // A short arcing push after the runner stops, never during the play. The side with nobody standing in it is chosen once.
+        if(s.arrived==null) {
+          s.arrived=t; let best=-1;
+          for(const [i,w] of [[6,12],[6,-12],[12,5],[12,-5]]) {
+            const c=V.add(b,[0,3.2,0]), room=Math.min(2.6,this.sightline(V.add(c,V.add(V.mul(inward,i),V.mul(side,w))),c,this.batter));
+            if(room>best+.05) { best=room; s.from2=[i,w]; }
+          }
+        }
+        const [near,wide]=s.from2;
         const arc=st.reducedMotion?0:sm(clamp((t-s.arrived)/2.4,0,1));
         at=V.add(b,[0,3.18+.24*arc,0]);
-        eye=V.add(at,V.add(V.mul(inward,6+2*arc),V.mul(side,12-3*arc)));
+        eye=V.add(at,V.add(V.mul(inward,near+(near>6?-1:2)*arc),V.mul(side,wide-Math.sign(wide)*(near>6?0:3)*arc)));
         eye[1]-=.7*arc; fov=29-2*arc;
         if(s.decisive && !st.reducedMotion) {
           at[1]+=.44*arc;
@@ -193,9 +229,10 @@
           fov-=3*arc;
         }
       } else if(this.bRun?.exit>58 && st.mode==="result"){
-        // Hold on the mound once the scorer enters the dugout.
-        at=V.add(this.pitcher.pos,[0,3,0]);
-        eye=V.add(at,[14,1,12]); fov=30;
+        // Down the steps: at home the picture goes in with him, past his own bench on the rail. On the road, or in a small
+        // park with no such dugout, it rests on the beaten pitcher.
+        if(this.roofed() && !this.visiting && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.dugout(st.reducedMotion?.5:clamp((t-s.bench)/7,0,1),t,0)); }
+        else { at=V.add(this.pitcher.pos,[0,3,0]); eye=V.add(at,[14,1,12]); fov=30; }
       } else if(s.base){
         // Fixed sideline orientation prevents a whip-pan as the runner turns.
         const [x,y]=BASES[s.base], [px,py]=BASES[s.base-1];

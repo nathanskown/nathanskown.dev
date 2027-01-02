@@ -9,7 +9,7 @@
   const VS = `#version 300 es
   layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aQ; layout(location=3) in vec3 aK;
   layout(location=4) in vec3 iP; layout(location=5) in vec3 iD; layout(location=6) in vec2 iS;
-  uniform mat4 uVP; uniform vec3 uCam, uTA, uTB, uOpp, uLook, uReach; uniform vec2 uFan; uniform float uTime, uExcite, uAttendance, uTense, uSad, uBeat;
+  uniform mat4 uVP; uniform vec3 uCam, uTA, uTB, uOpp, uLook, uReach; uniform vec2 uFan; uniform float uTime, uExcite, uAttendance, uTense, uSad, uBeat, uVisit, uSince, uHeld; uniform vec3 uFrom;
   out vec3 vW, vN, vC, vS2; out vec3 vE; out float vL; out vec4 vH; out vec2 vA; // vH: where on the head, and his mood; vA: how far down the arm, and where the sleeve ends
   ${NOISE}
   float popFlash(vec2 c, float lit, float per){ float P=per*(.6+.8*h21(c+4.1)), t=uTime/P+h21(c*1.71+.3), n=floor(t), s=fract(t)*P;
@@ -24,13 +24,18 @@
     vec3 f=vec3(iD.x,0.,iD.y), r=vec3(f.z,0.,-f.x); // facing the field, and his left
     bool here=extra||h<=occ, home=iS.x<100.;
     if(k<= (extra?.01:.12+.68*h21(c+91.))||(part>0&&!here)||(part==0&&extra)){ gl_Position=vec4(2.,2.,2.,1.); vW=iP; vN=f; vC=vec3(0.); return; }
-    float ex=mate&&!home?0.:uExcite, wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65)*(1.-uSad);
+    // whose side he is on: the visitors' dugout and the few who travelled go up when the home seats go quiet (uVisit<0: nothing settled)
+    bool away=mate?!home:!vendor&&fanSide(c,vec3(0.),vec3(1.)).x>.5;
+    float ex=away?(uVisit<0.?(mate?0.:uExcite):uVisit):uExcite, sad=away?0.:uSad;
+    // nobody sees it at the same moment: it starts nearest the ball and each of them is a beat quicker or slower
+    float late=(mate?0.:.0011*length(iP.xz-uFrom.xz))+.5*h5; ex=mix(away?min(uHeld,uExcite):uHeld,ex,smoothstep(late,late+.34,uSince)); sad*=smoothstep(late,late+.5,uSince);
+    float wv=extra?0.:exp(-pow(mod((c.x+.5)*.018+row*.004-uTime*.28,7.)-3.5,2.)*2.2)*step(h4,.65)*(1.-sad);
     // Nearby seats react together, with individual variation inside each group.
     // A cheer travels around the bowl in sections, with a smaller delay up the rows.
     float front=.5+.5*cos(c.x*.023+row*.11-uTime*4.2);
     if(!extra) ex*=mix(.73+.27*front,1.,1.-smoothstep(.23,.84,ex));
     float threshold=.34*h2+.21*pocket;
-    float keen=smoothstep(threshold,threshold+.25,ex), tense=uTense*step(h2,.72)*(1.-uSad);
+    float keen=smoothstep(threshold,threshold+.25,ex), tense=uTense*step(h2,.72)*(1.-sad);
     float near=uReach.y>-900.?smoothstep(15.,5.,length(iP-uReach)):0.;
     float stand=extra?1.:clamp(max(max(keen,wv),max(tense*smoothstep(h5*.6,h5*.6+.4,uTense),near)),0.,1.); stand=stand*stand*(3.-2.*stand);
     float hop=vendor?0.:keen*step(.35,h6)*abs(sin(uTime*(5.2+h3*1.6)+h*20.))*.34*smoothstep(.45,1.,ex);
@@ -44,21 +49,21 @@
       float s=aK.z, t=aK.y, up=max(max(keen*step(.3,h3),wv),near), cl=max(tense,keen*step(h3,.3))*(1.-near);
       float beat=.5+.5*cos(uBeat*6.28318+(h5-.5)*1.65+.37*sin(h6*12.+uTime*1.7)), wave=sin(uTime*(6.+h4*3.)+h*30.+s);
       // Pockets of fans pump a fist together at the peak of a rally.
-      float pump=extra||s<0.||h4>.86?0.:smoothstep(.55,.95,ex)*step(.58,pocket)*(1.-near)*(1.-uSad);
+      float pump=extra||s<0.||h4>.86?0.:smoothstep(.55,.95,ex)*step(.58,pocket)*(1.-near)*(1.-sad);
       vec3 A=vec3(.62+.12*h5,1.32+.2*h6,-.12);                                   // resting in the lap
       if(h6>.72&&s>0.) A=vec3(.95,2.35,.02);                                     // a drink, or a scorecard
       if(h4>.93&&s<0.) A=vec3(1.05,2.35,-.1);                                    // filming it on a phone
       if(vendor) A=s<0.?vec3(2.75,2.95,.16):vec3(.35+.2*sin(uTime*2.4),.5,.1);
       if(mate) A=vec3(.62+.1*h6,1.42,-.05); // forearms on the rail
-      A=mix(A,vec3(.95,1.75,-.05-.42*beat),cl); A=mix(A,vec3(2.55+.18*wave,2.85+.25*wave,.28),up); A=mix(A,vec3(2.3,4.35,-.34),uSad*step(h3,.4)*(vendor?0.:1.));
+      A=mix(A,vec3(.95,1.75,-.05-.42*beat),cl); A=mix(A,vec3(2.55+.18*wave,2.85+.25*wave,.28),up); A=mix(A,vec3(2.3,4.35,-.34),sad*step(h3,.4)*(vendor?0.:1.));
       A=mix(A,vec3(1.7+.85*beat,2.75+.38*beat,.17),pump);
       if(mate && s>0. && h4>.57) {
         // One hand comes off the rail to point toward the action.
-        A=mix(A,vec3(1.44,1.76,.12),leanIn*(1.-uSad));
+        A=mix(A,vec3(1.44,1.76,.12),leanIn*(1.-sad));
       }
       if(mate && home){
         // Reserves nearest the action pump a fist first, others clap on their own beat.
-        float cheer=smoothstep(.38+.22*h6,.94,ex)*(1.-uSad);
+        float cheer=smoothstep(.38+.22*h6,.94,ex)*(1.-sad);
         float clap=.5+.5*cos(uTime*(12.+h5*3.)+h*13.);
         vec3 salute=h4<.48 ? vec3(1.54,2.21,-.15-.19*clap)
           : s>0. ? vec3(2.17+.64*clap,2.78,.11) : vec3(.82,1.45,-.05);
@@ -71,10 +76,10 @@
       p=ctr+off; armIt=t;
     }
     if(part==4) n=normalize(mix(aN,vec3((p.x-sign(p.x)*.3)*4.,.05,(p.z-.04)*4.),stand));
-    if(part==2&&aP.y>3.1) vH=vec4((aP-vec3(0.,3.72,-.14))/vec3(.44,.53,.47),clamp(max(keen,near)*(.3+.75*h6)+.3*tense-uSad,-1.,1.));
+    if(part==2&&aP.y>3.1) vH=vec4((aP-vec3(0.,3.72,-.14))/vec3(.44,.53,.47),clamp(max(keen,near)*(.3+.75*h6)+.3*tense-sad,-1.,1.));
     if(part==2||part==3){ // the head turns to follow the ball
       vec3 to=uLook-(iP+vec3(0.,3.6,0.)); vec2 l=vec2(dot(to,r),dot(to,f)); float yaw=clamp(atan(l.x,max(l.y,.01)),-1.15,1.15)*step(h6,.86)+(h5-.5)*.35+sway;
-      float nod=clamp(to.y/max(length(l),1.),-.5,.8)*.6-uSad*.35*step(h3,.6), cy=cos(yaw), sy=sin(yaw), pv=mix(3.05,4.22,stand); vec3 q=p-vec3(0.,pv,-.16);
+      float nod=clamp(to.y/max(length(l),1.),-.5,.8)*.6-sad*.35*step(h3,.6), cy=cos(yaw), sy=sin(yaw), pv=mix(3.05,4.22,stand); vec3 q=p-vec3(0.,pv,-.16);
       float cn=cos(nod), sn=sin(nod); q=vec3(q.x,q.y*cn+q.z*sn,-q.y*sn+q.z*cn); vec3 m=vec3(n.x,n.y*cn+n.z*sn,-n.y*sn+n.z*cn);
       q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy); n=vec3(m.x*cy+m.z*sy,m.y,-m.x*sy+m.z*cy); p=q+vec3(0.,pv,-.16); }
     if(!vendor && part!=0) p.z+=.065*max(p.y-1.3,0.)*leanIn;
@@ -211,9 +216,9 @@
     if (!this.fanP) this.initCrowd();
     const p = this.fanP; gl.useProgram(p); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true); gl.frontFace(gl.CCW);
     gl.uniformMatrix4fv(p.u("uVP"), false, vp);
-    for (const [k, v] of [["uCam", S.cam.eye], ["uTA", S.teamA], ["uTB", S.teamB], ["uOpp", F.opp || S.teamB], ["uL1D", L.dir], ["uL1C", L.col], ["uL2D", L.dir2], ["uL2C", L.col2], ["uSky", L.sky], ["uGnd", L.gnd], ["uFog", L.fog], ["uLook", F.look], ["uReach", F.reach || [0, -999, 0]]]) gl.uniform3fv(p.u(k), v);
+    for (const [k, v] of [["uCam", S.cam.eye], ["uTA", S.teamA], ["uTB", S.teamB], ["uOpp", F.opp || S.teamB], ["uL1D", L.dir], ["uL1C", L.col], ["uL2D", L.dir2], ["uL2C", L.col2], ["uSky", L.sky], ["uGnd", L.gnd], ["uFog", L.fog], ["uLook", F.look], ["uReach", F.reach || [0, -999, 0]], ["uFrom", F.at || [0, 0, 0]]]) gl.uniform3fv(p.u(k), v);
     gl.uniform4f(p.u("uFx"), ...(S.fx || [0, 0, 0]), 0);
-    for (const [k, v] of [["uFogD", L.fogD], ["uOut", this.out], ["uExcite", S.excite || 0], ["uTime", S.time], ["uAttendance", S.attendance ?? 1], ["uTense", F.tense], ["uSad", F.sad], ["uBeat", F.beat]]) gl.uniform1f(p.u(k), v);
+    for (const [k, v] of [["uFogD", L.fogD], ["uOut", this.out], ["uExcite", S.excite || 0], ["uTime", S.time], ["uAttendance", S.attendance ?? 1], ["uTense", F.tense], ["uSad", F.sad], ["uVisit", F.visit ?? -1], ["uSince", F.since ?? 99], ["uHeld", F.held || 0], ["uBeat", F.beat]]) gl.uniform1f(p.u(k), v);
     gl.uniform2f(p.u("uFan"), F.size, F.from);
     this.fanLod.forEach((d, i) => {
       if (i < 3 && d.key !== F.keys[i]) { d.key = F.keys[i]; d.count = F.lists[i].length / 8; gl.bindBuffer(gl.ARRAY_BUFFER, d.inst); gl.bufferData(gl.ARRAY_BUFFER, F.lists[i], gl.DYNAMIC_DRAW); }

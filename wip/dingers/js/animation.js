@@ -220,13 +220,14 @@
       footL:[.3,0,5.1],footR:[-.62,2.3,1.75],fyL:.16,fyR:0,
       gHand:[1.72,2.8,4.1],tHand:[1.12,2.72,5.96],head:-.72,nod:-.24,kneeOut:.3,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
     [.5,{pelvis:[-.12,2.95,4],hipYaw:.6,chestYaw:1.02,lean:.98,tilt:.08,
-      footL:[.32,0,5.1],footR:[-.62,2.15,2.45],fyL:.2,fyR:.1,
+      footL:[.3,0,5.1],footR:[-.62,2.15,2.45],fyL:.2,fyR:.1,
       gHand:[1.72,2.8,4.28],tHand:[1.34,2.5,5.62],head:-.76,nod:-.2,kneeOut:.32,poleL:[1,-.8,-.4],poleR:[-1,.2,.6]}],
     // the bare hand comes back round in front of the glove, not through it
-    [.76,{pelvis:[-.08,2.96,4.16],hipYaw:.26,chestYaw:.46,lean:.68,tilt:.03,
-      footL:[.54,0,5.05],footR:[-.76,.75,3.7],fyL:.2,fyR:-.06,
-      gHand:[1.34,2.98,4.92],tHand:[.24,2.98,6.1],head:-.34,nod:-.08,kneeOut:.42,poleL:[1,-1,-.3],poleR:[-.95,-.6,.1]}],
-    [1, { pelvis: [-0.05, 2.98, 4.3], hipYaw: 0, chestYaw: 0, lean: 0.42, tilt: 0, footL: [0.75, 0, 5.0], footR: [-0.85, 0, 4.5], fyL: 0.2, fyR: -0.2, gHand: [0.66, 3.42, 5.5], tHand: [-0.52, 3.38, 5.36], head: 0, nod: 0, kneeOut: 0.5, poleL: [0.9, -1.2, -0.2], poleR: [-0.9, -1.2, -0.2] }],
+    // the landing leg is a post: that foot never leaves its mark, and the back leg comes round to it and squares him up
+    [.76,{pelvis:[-.19,2.96,4.18],hipYaw:.26,chestYaw:.46,lean:.68,tilt:.03,
+      footL:[.3,0,5.1],footR:[-.92,.75,3.78],fyL:.2,fyR:-.06,
+      gHand:[1.23,2.98,4.94],tHand:[.13,2.98,6.12],head:-.34,nod:-.08,kneeOut:.42,poleL:[1,-1,-.3],poleR:[-.95,-.6,.1]}],
+    [1, { pelvis: [-0.48, 2.98, 4.4], hipYaw: 0, chestYaw: 0, lean: 0.42, tilt: 0, footL: [0.3, 0, 5.1], footR: [-1.28, 0, 4.6], fyL: 0.16, fyR: -0.2, gHand: [0.23, 3.42, 5.6], tHand: [-0.95, 3.38, 5.46], head: 0, nod: 0, kneeOut: 0.5, poleL: [0.9, -1.2, -0.2], poleR: [-0.9, -1.2, -0.2] }],
   ];
   // One curve through release keeps the throwing arm moving into the finish.
   const delivery = PK.concat(PF.slice(1).map(([t,q])=>[1+t*.48,q]));
@@ -381,7 +382,7 @@
   const POP = [
     [0, SLIDE[SLIDE.length-1][1]],
     [.45, { pelvis: [-.02,1.72,-1.5], hipYaw: -.1, chestYaw: .04, lean: .22, tilt: -.04, footL: [.2,.05,0], footR: [-.3,.05,-1.62], fyL: .08, fyR: -.6, gHand: [1.12,2.7,-.72], tHand: [-1.12,2.7,-.95], head: 0, nod: 0, tuck: .5, kneeOut: .6, poleL: [1,-.8,-.4], poleR: [-1,-.8,-.4] }],
-    [1, { pelvis: [0,2.86,-.42], hipYaw: 0, chestYaw: 0, lean: .2, tilt: 0, footL: [.22,.02,0], footR: [-.5,.03,-.95], fyL: .06, fyR: -.25, gHand: [.92,3,.25], tHand: [-.92,3,.05], head: 0, nod: 0, tuck: 0, kneeOut: .3, poleL: [1,-.8,-.4], poleR: [-1,-.8,-.4] }],
+    [1, { pelvis: [0,2.86,-.42], hipYaw: 0, chestYaw: 0, lean: .2, tilt: 0, footL: [.22,.02,0], footR: [-.38,.17,-1.56], fyL: .06, fyR: -.4, gHand: [.92,3,.25], tHand: [-.92,3,.05], head: 0, nod: 0, tuck: 0, kneeOut: .3, poleL: [1,-.8,-.4], poleR: [-1,-.8,-.4] }],
   ];
   const slidePose = (u) => keyed(SLIDE, clamp(u,0,1)), popPose = (v) => keyed(POP, clamp(v,0,1));
   function umpPose(t) {

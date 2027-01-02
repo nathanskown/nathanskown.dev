@@ -297,9 +297,16 @@
       return true;
     }).slice(0,64);
   }
+  // what a post is about, for the subjects people repeat. One night gets one post on each, from one account each
+  const SUBJECT = [["homer",/\b(homers?|home run|fence|souvenir|heirloom|tape measure|went deep)\b|\d+[ -]f(t|oot|eet)\b|disappear/i],["hitless",/strikeouts?\b|hitless|no hits|blank hit/i],["box",/^(Scorebook|Final against)/]];
+  const about = (p) => p.about || (SUBJECT.find(([,x])=>x.test(p.t)) || [])[0];
   function post(car, o, fallback=false) {
     const F = car.feed || (car.feed = []);
     if (K) o = Object.assign({}, o, { t: K.tidy(o.t) });
+    if (!fallback && !o.act && o.kind !== "biz") {
+      const tonight = F.slice(0,12).filter(p=>p.n===car.n && p.y===car.year), what = about(o);
+      if (tonight.some(p=>p.who===o.who || (what && (o.about ? p.about : about(p))===what))) return false;
+    }
     const key = wording(o.t);
     if (!key || F.some(p=>wording(p.t)===key || (o.template && o.template===p.template))) return false;
     // Keep a bounded history beyond the visible feed. Don't discard decisions.
@@ -460,7 +467,7 @@
     const r = rng(`${car.seed}|feed|${car.n}`), L = g.line, P = people(car);
     const h = (k) => pick(r, HANDLES[k]);
     pressBox(car,g);
-    FANS.regular(car,g,post); // the accounts that have been here the whole time, and what tonight reminds them of
+    if (!VO.recall(car,g,post)) FANS.regular(car,g,post); // a look back at the last few games, or the accounts that have been here the whole time, and what tonight reminds them of
     // Give interactive posts fresh alternatives without rerolling their rewards.
     function reaction(o, alternatives) {
       if (post(car,o)) return;

@@ -66,6 +66,7 @@
         else if (k >= 2) { f.lost = (f.lost || 0) + 1; out.push({ k: "lost", f }); H.news(`${f.name} got ${H.nm} twice tonight and held on to the ball a second longer than he had to. Lifetime: ${line(f)}.`, "rival", "marv"); }
       }
     });
+    const LF = need("DingersCareerLife", "./career-life.js"), hi = LF && greet(c, g, rc); if (hi) LF.post(c, Object.assign({ likes: Math.round(60 + c.fans * 6) }, hi));
     return out;
   }
   // a rivalry ends in one of three ways: you settle it with him, he retires, or it cools because you stopped meeting
@@ -108,31 +109,62 @@
 
   /* ---------- the people you worked with ---------- */
   const ROLE = { mgr: "manager", coach: "hitting coach", mate: "roommate" };
+  const atClub = (c, lv, id) => { const t = K && K.teamFor && STEP[lv] != null && K.teamFor(c, lv); return !!t && t.id === id; };
   // leaving a stop: remember who was there, and how you parted
   function leave(c) {
-    if (!c.crew || c.level === "COL" || !c.crewInfo) return; const L = c.folk || (c.folk = []), last = (c.season && c.season.decisions || []).slice(-1)[0];
+    if (!c.crew || c.level === "COL" || !c.crewInfo) return;
+    // by now you've already moved: the place they belong to is the one the old crew was hired for
+    const [lv, id] = String(c.crewKey || "").split("|"), was = lv === "MLB" && id ? id : (c.teams || []).filter((t) => t.club !== c.club).length && !atClub(c, lv, id) ? c.teams.filter((t) => t.club !== c.club).slice(-1)[0].club : c.club, L = c.folk || (c.folk = []), last = (c.season && c.season.decisions || []).slice(-1)[0];
     for (const k of ["mgr", "coach", "mate"]) {
       const name = c.crew[k]; if (!name) continue; let f = L.find((x) => x.name === name);
       const bond = Math.round(cl(k === "mgr" ? c.trust : k === "mate" ? c.chem + 0.4 : (c.trust + c.chem) / 2 + 0.3, -3, 3) * 10) / 10;
-      if (!f) { f = { name, role: k, y: c.year, lv: c.level, team: c.crewInfo.name, club: c.club, bond, met: 1 }; L.push(f); } else { f.bond = Math.round((f.bond + bond) * 5) / 10; f.role = k; f.y = c.year; f.team = c.crewInfo.name; f.club = c.club; }
+      if (!f) { f = { name, role: k, y: c.year, lv: STEP[lv] != null || lv === "COL" ? lv : c.level, team: c.crewInfo.name, club: was, bond, met: 1 }; L.push(f); } else { f.bond = Math.round((f.bond + bond) * 5) / 10; f.role = k; f.y = c.year; if (STEP[lv] != null) f.lv = lv; f.team = c.crewInfo.name; f.club = was; }
       if (last && k === "mgr") f.saw = [last.title, last.choice];
     }
     while (L.length > 18) { const i = L.findIndex((x) => x.met < 2 && Math.abs(x.bond) < 1.5); L.splice(Math.max(0, i), 1); }
   }
-  // arriving somewhere: now and then, someone's already there. Call before the news of the move goes out. Returns the words for it
+  // arriving somewhere: now and then, someone's already there. Call before the news of the move goes out. Returns the words for it.
+  // Whoever it is has a reason to be: they never left this club, they came up through the same organization, or the two of you go back
+  const working = (c) => (f) => !(c.crew && [c.crew.mgr, c.crew.coach, c.crew.mate].includes(f.name));
   function reunion(c) {
-    const L = (c.folk || []).filter((f) => c.year > f.y && c.crew && ![c.crew.mgr, c.crew.coach, c.crew.mate].includes(f.name)); if (!L.length || c.level === "COL") return null;
-    const r = rng(`${c.seed}|reunion|${c.crewKey}|${c.year}`); if (r() > (c.level === "MLB" ? 0.5 : 0.28)) return null;
-    const f = pick(r, L), gap = c.year - f.y, seat = f.role === "mate" ? (gap >= 6 ? "coach" : "mate") : f.role === "coach" && gap >= 4 && r() < 0.4 ? "mgr" : f.role; c.crew[seat] = f.name; f.met++; f.role = seat; f.y = c.year;
-    const warm = f.bond >= 0.5, cold = f.bond <= -0.8, d = warm ? 0.4 : cold ? -0.4 : 0.1; if (seat === "mgr") c.trust = cl(c.trust + d, -3, 3); else c.chem = cl(c.chem + d, -3, 3);
+    if (c.level === "COL") return null; const team = (c.crewInfo || {}).name, still = (f) => f.team === team && c.year - f.y <= 2;
+    const L = (c.folk || []).filter(working(c)).filter((f) => still(f) || (c.year > f.y && (f.club === c.club || f.met > 1 || Math.abs(f.bond) >= 1))); if (!L.length) return null;
+    const r = rng(`${c.seed}|reunion|${c.crewKey}|${c.year}`), home = L.filter(still); if (r() > (home.length ? 0.9 : c.level === "MLB" ? 0.5 : 0.28)) return null;
+    const tie = (f) => (f.club === c.club ? 2 : 0) + Math.abs(f.bond) + f.met, best = (home.length ? home : L).slice().sort((x, y) => tie(y) - tie(x)).slice(0, 3);
+    const f = pick(r, best), gap = c.year - f.y, seat = f.role === "mate" ? (gap >= 6 ? "coach" : "mate") : f.role === "coach" && gap >= 4 && r() < 0.4 ? "mgr" : f.role, from = f.team; c.crew[seat] = f.name; f.met++; f.role = seat; f.y = c.year;
+    const warm = f.bond >= 0.5, cold = f.bond <= -0.8, d = !gap ? 0 : warm ? 0.4 : cold ? -0.4 : 0.1; if (seat === "mgr") c.trust = cl(c.trust + d, -3, 3); else c.chem = cl(c.chem + d, -3, 3);
     const saw = f.saw && seat === "mgr" ? ` He still brings up the time with "${f.saw[0].toLowerCase()}".` : "";
-    return { f, seat, text: warm ? `A familiar face at the new stop: ${f.name}, ${gap} year${gap === 1 ? "" : "s"} after the ${f.team}, is the ${ROLE[seat]} here. He'd saved ${c.p.name.split(" ")[0]} a chair.${saw}` : cold ? `${f.name} is the ${ROLE[seat]} here. He and ${c.p.name} left things badly with the ${f.team}. Both of them say it's forgotten, in the voice people use for that.${saw}` : `${c.p.name}'s new ${ROLE[seat]} is an old one: ${f.name}, from the ${f.team}. "You got taller," he said. Nobody got taller.${saw}` };
+    if (from === team) return { f, seat, text: `${f.name} is still the ${ROLE[seat]} here. ${gap ? `${gap} year${gap === 1 ? "" : "s"} on, ` : ""}${warm ? `${c.p.name}'s old coffee mug was on the same hook.` : cold ? `The handshake with ${c.p.name} was short, and both of them meant it.` : `He nodded at ${c.p.name} and pointed at the same locker.`}${saw}` };
+    return { f, seat, text: warm ? `A familiar face at the new stop: ${f.name}, ${gap} year${gap === 1 ? "" : "s"} after the ${from}, is the ${ROLE[seat]} here. He'd saved ${c.p.name.split(" ")[0]} a chair.${saw}` : cold ? `${f.name} is the ${ROLE[seat]} here. He and ${c.p.name} left things badly with the ${from}. Both of them say it's forgotten, in the voice people use for that.${saw}` : `${c.p.name}'s new ${ROLE[seat]} is an old one: ${f.name}, from the ${from}. "You got taller," he said. Nobody got taller.${saw}` };
   }
-  // the other dugout: an old teammate or manager is over there tonight
-  function across(c, g) { if (c.level !== "MLB" || (c.cool && c.cool.across > c.n)) return null; const L = (c.folk || []).filter((f) => c.year - f.y >= 2 && c.crew && ![c.crew.mgr, c.crew.coach, c.crew.mate].includes(f.name)); const r = rng(`${c.seed}|across|${g.key}`); return L.length && r() < 0.07 ? pick(r, L) : null; }
+  // the other dugout: somebody you worked with is there only if it's the club you left them at, and not long ago
+  function across(c, g) {
+    const o = g && g.opp; if (!o || o.college || c.level === "COL") return null;
+    const name = o.mlb ? K && K.teamFor ? K.teamFor({ club: o.club || o.id }, "MLB").name : null : o.name; if (!name || name === (c.crewInfo || {}).name) return null;
+    const L = (c.folk || []).filter(working(c)).filter((f) => f.team === name && c.year - f.y <= 3); return L.sort((x, y) => Math.abs(y.bond) - Math.abs(x.bond) || y.y - x.y)[0] || null;
+  }
+  // after the game, one old face has a word. Once a season each, and only with tonight's line or the two of you's real numbers
+  const PAST = {
+    warm: ["{line} against us tonight. I taught {last} that, and I’d like it back.", "Hugged {last} by the cage, then watched {line}. I’ve had easier friends.", "Kept an old {team} photo in my bag for this. {last} is in the back row, laughing. {line} tonight."],
+    cold: ["{last} went {line}. We said hello. That’s the whole report.", "{line}. I’ve got nothing to add, and neither did {last}.", "Same stare as the {team} days. {line} tonight."],
+    even: ["Strange, seeing {last} from this side. {line} tonight.", "I still know {last}’s coffee order. I don’t know how to get {last} out. {line}.", "{last} and I rode the same {team} bus. {line} tonight, and we both got on different ones."],
+    october: ["Of all the Octobers, we get {last}. {line} tonight. See you at the handshake line.", "{last} and I used to talk about October on the {team} bus. Now it’s {line}, and we’re in different dugouts."],
+    arm: ["{last} again. We first did this in {lv}. All told, {h2h}. I’ve been counting.", "New level, same batter’s box, same {last}. Lifetime off me: {h2h}.", "I left {lv} to get away from {last}. Since we met: {h2h}."],
+    club: ["Changed clubs, unpacked, looked up, and there’s {last}. Lifetime off me: {h2h}.", "New cap, old problem. {last} against me, lifetime: {h2h}."],
+  };
+  function greet(c, g, rc) {
+    const R = c.recalls && typeof c.recalls === "object" ? c.recalls : (c.recalls = {}); if (c.n - (R.past ?? -99) < 5 && !rc.post) return null; // old faces are a treat, not a habit
+    const last = c.p.name.split(" ").slice(-1)[0], r = rng(`${c.seed}|greet|${g.key}`), at = (n) => "@" + n.replace(/[^A-Za-z]/g, "");
+    const fill = (k, d) => pick(r, PAST[k]).replace(/\{(\w+)\}/g, (m, x) => d[x]);
+    const l = rc.line, line = `${l.h} for ${l.ab}${l.hr ? `, ${s(l.hr, "homer")}` : ""}`, f = l.ab && across(c, g);
+    if (f && f.hi !== c.year) { f.hi = c.year; R.past = c.n; return { who: at(f.name), kind: "mate", about: "past", t: fill(rc.post ? "october" : f.bond >= 0.5 ? "warm" : f.bond <= -0.8 ? "cold" : "even", { last, line, team: f.team }) }; }
+    for (const a of g.arms) { const o = a.from && !a.ace && find(c, a), k = o && `${o.lv}|${o.club}`; if (o && o.pa >= 6 && o.hi !== k && o.y === c.year && o.n === c.n && (!a.from.lv || STEP[a.from.lv] != null)) { o.hi = k; R.past = c.n; return { who: at(o.name), kind: "rival", about: "past", t: fill(a.from.lv ? "arm" : "club", { last, h2h: line2(o), lv: a.from.lv ? K.LV[a.from.lv].name : "" }) }; } }
+    return null;
+  }
+  const line2 = (f) => `${f.h} for ${f.ab}${f.hr ? `, ${s(f.hr, "homer")}` : ""}`;
   function clean(c) { if (c.foes && !Array.isArray(c.foes)) delete c.foes; if (c.folk && !Array.isArray(c.folk)) delete c.folk; if (c.foes) { c.foes = c.foes.filter((f) => f && f.name && f.id && Number.isFinite(f.pa)); for (const f of c.foes) { if (!Array.isArray(f.log)) f.log = []; for (const k of ["ab", "h", "hr", "k", "bb", "g", "heat"]) if (!Number.isFinite(f[k])) f[k] = 0; } } if (c.folk) c.folk = c.folk.filter((f) => f && f.name && ROLE[f.role] && Number.isFinite(f.bond)); }
 
-  const api = { bind, nameArms, afterGame, settle, resolve, winter, say, list, active, line, leave, reunion, across, clean, ROLE, find };
+  const api = { bind, nameArms, afterGame, settle, resolve, winter, say, list, active, line, leave, reunion, across, greet, clean, ROLE, find };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DingersCareerTies = api;
 })(typeof self !== "undefined" ? self : globalThis);
