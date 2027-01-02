@@ -716,7 +716,9 @@
   }
   function renderGame() {
     const g = car.game, t = P.myTeam(car), live = car.live;
-    const k = g.i < C.PAS ? g.inns[g.i] : 9, sc = C.scoreAt(g, Math.min(9, k));
+    // Resolve a skipped bottom ninth before building either the score or the inning list.
+    const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
+    const sc = sc2 || C.scoreAt(g, 9);
     // a home side with the lead doesn't bat in the bottom of the 9th, so that at-bat may come in the 8th
     const innWord = (inn) => inn === 9 && g.home ? "8th or 9th inning" : `${esc(C.ord(inn))} inning`;
     const rows = (g.debut ? [7] : g.inns).map((inn, i) => {
@@ -726,7 +728,6 @@
         return `<li class="is-now"><span class="cr-pa-n">${i + 1}</span><span><b>Up next</b><small>${innWord(inn)}${gap}</small></span></li>`; }
       return `<li><span class="cr-pa-n">${i + 1}</span><span><b>Later</b><small>${innWord(inn)}</small></span></li>`;
     }).join("");
-    const done = g.i >= C.PAS, sc2 = done ? null : C.moment(car, g);
     const kick = g.debut ? "Major league debut" : g.label || (car.level === "COL" ? `Showcase game ${car.season.played + 1} of ${car.season.feat}` : `${C.LV[car.level].name} · game ${car.season.played + 1} of ${car.season.feat}`);
     body().innerHTML = `${head(`${g.home ? "vs" : "at"} ${g.opp.mlb ? P.clubFull(g.opp.club) : g.opp.full}`, kick)}
       ${(() => { const us = [esc(t.tag || t.id || car.club || ""), sc.us], them = [esc(g.opp.tag || (g.opp.complex && g.opp.club) || g.opp.id), sc.them], [v, h] = g.home ? [them, us] : [us, them]; return `<p class="cr-score" aria-label="${v[0]} ${v[1]}, ${h[0]} ${h[1]}"><span>${v[0]}</span> <b>${v[1]}</b> <span class="cr-dash">–</span> <b>${h[1]}</b> <span>${h[0]}</span></p>`; })() /* the visitors first, the home team second, like the scoreboard */}
@@ -1663,12 +1664,12 @@ ${line.h} for ${line.ab} · ${line.hr} HR · ${line.rbi} RBI`:"";
     if (a === "resume") return play(car.live);
     if (a === "simLive" || a === "simPA") {
       if (!car.game || car.game.i >= C.PAS) return;
+      C.simPA(car, car.game, car.live?.gs);
       car.live = null;
-      C.simPA(car, car.game);
       if (car.game.debut) C.finishDebut(car);
       save();
       return render();
-    } // a fresh simulated at-bat: the sim plays it safe, so this is never a way around a tough count
+    }
     if (a === "final") return finish();
     if (a === "hub") { view = car.game ? "hub" : null; tab = "home"; return render(); }
     if(a==="summerBat"){const live=C.J.pitch(car);save();return play(live);}

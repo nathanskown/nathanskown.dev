@@ -520,7 +520,7 @@
     const gs = game.gs, m = game.mode;
     if (gs.over) { if (!game.counted) m === "innings" ? countInnings(gs.end === "win") : countDerby(); return drop(m, game.key); } // it's over: count it even if you leave before the final card
     if (!(m === "innings" ? gs.tn : gs.n)) return; // nothing has happened yet
-    store.held = Object.assign({}, store.held, { [m]: { driveClip:m==="derby" && game.drives?.every(d=>!d.hr||d.n>=0) ? undefined : game.driveClip, key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
+    store.held = Object.assign({}, store.held, { [m]: { rival: m === "derby" && matchKey === game.key ? beat : undefined, driveClip:m==="derby" && game.drives?.every(d=>!d.hr||d.n>=0) ? undefined : game.driveClip, key: game.key, entered: game.entered, gs, log: m === "innings" ? game.log : [], tape: m === "derby" ? tapeNow() : null, drives:m==="derby"?game.drives:undefined, pace:game.pace, bat: !!game.bat, rookie: usedRookie(), aim: game.aim, h0: game.h0, at: Date.now() } }); save();
   }
   // key: only that game (another tab may have left a different one here)
   function drop(m, key) {
@@ -543,6 +543,10 @@
   function pickUp(m) {
     const h = heldOf(m); if (!h) return renderHome();
     const derby = m === "derby", sc = derby ? PIT.derby.setup(h.key) : I.setup(h.key);
+    if (derby && Number.isInteger(h.rival) && h.rival > 0 && h.rival <= 999999) {
+      matchKey = h.key;
+      beat = h.rival;
+    }
     game = { driveClip:h.driveClip, pace:Array.isArray(h.pace)?h.pace.slice(0,10):[], drives:h.drives||[], mode: m, key: h.key, entered: h.entered, sc, gs: h.gs, log: h.log || [], day: null, aim: h.aim, h0: h.h0, tape: h.tape || null, bat: !!h.bat, rookie: !!h.rookie, auto: false, idle: 0 };
     setNo(derby ? (derbyDate(h.key) ? "Daily derby" : "Derby") : "Three innings", S.parks.byId[sc.park].name); $("dots").innerHTML = "";
     if (field) { field.setDay(derby ? "DERBY" : "3 INNINGS"); field.jersey = String(jerseyNum()); }
@@ -1150,7 +1154,7 @@
     $("day").focus({ preventScroll: true }); say(`Home Run Derby over. Score ${gs.score}. ${end.textContent}.`);
   }
   /* ---------- the derby's menu, leaderboard and sharing ---------- */
-  // a friend's link (?derby=<their score>) opens the menu with the score to beat. Kept for this visit only
+  // a friend's link (?derby=<their score>) opens the menu with the score to beat. Saved with a matching unfinished round
   let derbyShown = "", matchKey = null, beat = null, boardTab = "today", boardData = null;
   const derbyUrl = (n) => `https://nathanskown.dev/wip/dingers/?derby=${n}&round=${encodeURIComponent(game.key)}&dv=1`;
   function openDerby() {

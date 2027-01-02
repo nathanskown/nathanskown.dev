@@ -612,8 +612,10 @@
     if (g.post && res.kind === "HR") trophy(car, "postHR");
   }
   // you didn't want to play this at-bat: the sim plays it from your ratings
-  function simPA(car, g) {
-    const r = rnd(`${g.key}|sim|${g.i}`), sc = moment(car, g), o = outcome(car, r, null, DEEP.late(car, sc)), line = simLine(car, o, r), k = g.inns[g.i];
+  function simPA(car, g, live) {
+    const r = rnd(`${g.key}|sim|${g.i}`), sc = moment(car, g);
+    let o = outcome(car, r, null, DEEP.late(car, sc), live);
+    const line = simLine(car, o, r), k = g.inns[g.i];
     // Featured games have actual baserunners. Use those even when skipping a PA.
     const [first, second, third] = sc.runners;
     const count = first + second + third;
@@ -627,6 +629,15 @@
     const walkoff = sc.walkOff && sc.us + runs > sc.them;
     if (walkoff && o !== "HR") {
       runs = sc.them + 1 - sc.us;
+      // Credit only the bases the winning runner needed, as in the played game.
+      if (o === "2B" || o === "3B") {
+        const need = 3 - [2, 1, 0].filter(b => sc.runners[b])[runs - 1];
+        if (need < Number(o[0])) {
+          line[STAT[o]] = 0;
+          o = need + "B";
+          line[STAT[o]] = 1;
+        }
+      }
       line.r = line.sb = 0;
     }
     line.rbi = runs;
@@ -679,9 +690,18 @@
     if (s > 0) { base.K = clamp(base.K + 0.075 * s, 0, 0.5); base.BB *= 1 - 0.15 * s; base["1B"] *= 1 - 0.25 * s; base["2B"] *= 1 - 0.35 * s; base["3B"] *= 1 - 0.35 * s; base.HR *= 1 - 0.4 * s; }
     return base;
   }
-  function outcome(car, r, level, clutch) {
+  function outcome(car, r, level, clutch, live) {
     const p = rates(car, level || car.level); let x = r();
     if (clutch) { p.K = Math.max(0.05, p.K - clutch); p["1B"] += clutch * 0.7; p.HR += clutch * 0.3; } // the clutch specialty, late in a close game
+    // Only mid-appearance handoffs. Weight walks and strikeouts relative to
+    // balls in play, preserving hit mix, the original draw and all fresh sims.
+    if (live && (live.b || live.s)) {
+      const walk = p.BB * [1, 1.6, 3, 8][live.b] * [1, .8, .55][live.s];
+      const strikeout = p.K * [1, .9, .7, .4][live.b] * [1, 1.6, 3][live.s];
+      x *= 1 + walk - p.BB + strikeout - p.K;
+      p.BB = walk;
+      p.K = strikeout;
+    }
     for (const k of ["HR", "3B", "2B", "1B", "BB", "K"]) { if (x < p[k]) return k; x -= p[k]; }
     return "OUT";
   }
@@ -2049,6 +2069,15 @@
   // a career saved by an older version: fill in what it's missing, keep everything it has
   function migrate(car) {
     if (!car || typeof car !== "object" || !car.p || !car.r) return null;
+    if (car.armNotes != null) {
+      const notes = Array.isArray(car.armNotes) ? car.armNotes : [];
+      car.armNotes = notes.filter(x => x && typeof x.id === "string" && typeof x.name === "string" &&
+        [x.h,x.ab,x.pa,x.year].every(Number.isSafeInteger) && typeof x.result === "string").slice(0,48);
+      for (const x of car.armNotes) {
+        const p = x.finish;
+        if (p && (!Object.hasOwn(S.PITCHES,p.t) || ![p.x,p.z,p.mph].every(Number.isFinite))) x.finish = null;
+      }
+    }
     if(car.plan&&(!["con","eye","pow","spd"].includes(car.plan.k)||![1,2,3].includes(car.plan.left)))return null;
     if(car.summer?.active){
       const d=car.summer;
