@@ -474,7 +474,7 @@ class Component extends DCLogic {
       weather: sig.length ? JSON.stringify(sig.map(function (s) { return { n: s.n, status: s.status, kind: s.kind }; })) : '', weatherAlt: sig.map(function (s) { return s.n + ': ' + s.status; }).join('. '),
       signals: sig.map(function (s) { return { n: s.n, id: s.id, detail: s.detail, status: s.status, badgeStyle: badge(s.kind) }; }), bottomLine: bottom,
       targetPct: 50 + 100 / scale, infl: infl, inflNote: inflNote, labor: L.map(function (x) { return { n: x.n, now: x.now, prev: x.prev, id: x.id, asOf: x.period && x.id === 'CCSA' ? 'Wk ending ' + F.day(x.period) : x.period ? new Date(x.period + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—' }; }), laborNote: laborNote,
-      calendar: calendar, calNote: calendar.length < 3 ? 'Partial calendar. Some releases in the next three weeks have not been confirmed.' : M.keyed ? 'Market-moving releases, Treasury note and bond auctions, and quarterly options expiration, next three weeks · release dates from FRED, auctions from TreasuryDirect, usual times' : 'Connect a FRED API key to show the release calendar'
+      calendar: calendar, calNote: calendar.length < 3 ? 'Partial calendar. Some releases in the next three weeks have not been confirmed.' : M.keyed ? 'Market-moving releases, Treasury note and bond auctions, and quarterly options expiration, next three weeks · release dates from FRED and the White House schedule of federal indicators, auctions from TreasuryDirect, usual times' : 'Connect a FRED API key to show the release calendar'
     };
   }
 }

@@ -119,7 +119,7 @@ The owner is not a programmer: explain changes in plain words, one sentence each
     with a source link beside them and the date it was written shown on the page. The study tool (`/study/`): practice
     questions use made-up company figures, and every study page says they are fictional (see Study tool). The ownership
     example on Career (`#case`): one made-up company, labeled as made up above the figures. Never base it on a client or a real company.
-- Approved sources: SEC EDGAR, FRED, Yahoo Finance, U.S. Treasury, Nasdaq, Kalshi, iShares, Wikipedia (index lists),
+- Approved sources: SEC EDGAR, FRED, the White House (OMB) release schedule, Yahoo Finance, U.S. Treasury, Nasdaq, Kalshi, iShares, Wikipedia (index lists),
   ESPN public API, MLB Stats API, NHL API (api-web.nhle.com, api.nhle.com), MoneyPuck, nflverse, CollegeFootballData, The Odds API, SportsGameOdds,
   Deezer, Last.fm, MusicBrainz, Federal Reserve, CNBC, MarketWatch, PR Newswire (headlines),
   OpenFIGI, Open-Meteo. X only as its own embedded list on `/finance/wire/`, loaded after a click.
