@@ -255,8 +255,22 @@
     return `<svg class="dg-inn-arw" viewBox="0 0 10 8" aria-hidden="true"><path d="${top ? "M5 0 10 8H0z" : "M0 0h10L5 8z"}"/></svg><span aria-hidden="true">${n}</span><span class="dg-sr">${top ? "Top" : "Bottom"} of the ${n}${["th", "st", "nd", "rd"][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]}</span>`; };
   const ordinal = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 
+  // The phone's Back (a button, or a swipe from the edge) goes home first, the way the logo does, instead of off the site mid-game.
+  // One step is added to the browser's history on the way in, and taken out again on the way home.
+  let stepping = false, hashNow = location.hash;
+  const guard = () => { try { if (!history.state?.dingers) history.pushState({ dingers: 1 }, ""); } catch (e) { /* a browser that won't: Back leaves, as it always did */ } };
+  addEventListener("popstate", () => {
+    if (stepping) { stepping = false; if (app.dataset.screen !== "home") guard(); return; }
+    if (location.hash !== hashNow) { hashNow = location.hash; if (app.dataset.screen !== "home") guard(); return; } // "Skip to content", not Back
+    if (app.dataset.screen === "home") return;
+    const open = [...document.querySelectorAll("dialog[open]")].pop();
+    if (open) { if (open.requestClose) open.requestClose(); else open.close(); } else goHome();
+    if (app.dataset.screen !== "home") guard(); // still here: a window closed, a pitch to finish, or the game is paused
+  });
   function show(screen) {
     for (const id of ["home", "play", "day", "club", "career"]) $(id).hidden = id !== screen;
+    const from = app.dataset.screen;
+    if (screen !== "home") guard(); else if (from && from !== "home" && history.state?.dingers) { stepping = true; history.back(); }
     app.dataset.screen = screen; app.dataset.game = (screen === "play" || screen === "day") && game ? game.mode : "";
     if (screen !== "play") { app.dataset.side = ""; app.dataset.summer = ""; }
     // leaving the at-bat: drop the two-strike badge, so its text isn't left behind for screen readers
@@ -2992,6 +3006,9 @@
   $("jName").addEventListener("input", jerseyChanged);
   $("jNum").addEventListener("input", jerseyChanged);
   $("homeBtn").addEventListener("click", goHome);
+  const arrow = document.querySelector(".dg-back"); // the arrow goes up one step: to this game's menu from inside it, and to Games only from the menu
+  arrow.addEventListener("click", (e) => { if (app.dataset.screen === "home" || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); goHome(); });
+  new MutationObserver(() => { const home = app.dataset.screen === "home"; arrow.setAttribute("aria-label", home ? "Back to Games on nathanskown.dev" : "Back to the Dingers menu"); arrow.title = home ? "Back to Games" : "Back to the menu"; }).observe(app, { attributes: true, attributeFilter: ["data-screen"] });
   $("dHomeBtn").addEventListener("click", goHome);
   $("shareBtn").addEventListener("click", share);
   $("dLadder").addEventListener("toggle", () => { // open on your rung

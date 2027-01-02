@@ -555,8 +555,8 @@ kbd { font: 700 var(--fs-xs)/1 var(--body); padding: 3px 5px; border-radius: 3px
   .dg-bug { left: max(10px, env(safe-area-inset-left)); top: 6px; height: 38px; font-size: 15px; }
   .dg-matchup { left: max(10px, env(safe-area-inset-left)); top: 50px; }
   .dg-pstrip.dg-pstrip { left: max(10px, env(safe-area-inset-left)); top: 78px; }
-  .dg-abtag { right: 320px; top: 46px; }
-  [data-phase="result"] .dg-abtag { right: 360px; }
+  .dg-abtag { right: calc(312px + max(8px, env(safe-area-inset-right))); top: 46px; }
+  [data-phase="result"] .dg-abtag { right: calc(352px + max(8px, env(safe-area-inset-right))); }
   /* coach notes sit over the control column, so the plate and the ball stay in full view */
   .dg-coach, .dg-pause { left: auto; right: max(8px, env(safe-area-inset-right)); top: 4px; bottom: auto; width: 300px; max-height: calc(100% - 148px); overflow-y: auto; padding: 10px 12px; gap: 6px; }
   [data-phase="windup"] .dg-coach, [data-phase="flight"] .dg-coach, .dg-pause { top: auto; bottom: 6px; }
@@ -1762,7 +1762,7 @@ i[data-pitch="SL"] { border-top-style: dotted; }
   #home .dg-feature-links button:hover {text-decoration:underline}
 }
 @media(min-width:850px){
-  #home {grid-template-columns:minmax(0,620px) minmax(330px,390px);gap:clamp(26px,4vw,64px);justify-content:center;padding:4vh 5vw}
+  #home {grid-template-columns:minmax(0,620px) minmax(330px,390px);gap:clamp(26px,4vw,64px);justify-content:center;padding:4vh max(5vw,env(safe-area-inset-right)) 4vh max(5vw,env(safe-area-inset-left))}
   #home .dg-hero {max-width:none}
   #home .dg-logo {font-size:clamp(86px,10vw,130px);padding-bottom:24px}
   #home #careerHero {font-size:clamp(40px,4vw,60px);margin-top:58px}
@@ -2273,4 +2273,21 @@ body:has(#dsTheater[open]) #app {visibility:hidden}
 }
 #result:has(#rDay:not([hidden])) {
   background:linear-gradient(115deg,#142c48,#071428 70%);
+}
+/* A phone held sideways inside Safari, with its bars and tabs showing, leaves barely 260px: what you have to pick comes before pictures and tips */
+@media (orientation:landscape) and (max-height:320px) and (min-width:560px) {
+  [data-side="pitch"] .dg-panel #sitQ {display:none}
+  [data-side="pitch"] .dg-panel {padding-block:6px}
+  [data-side="pitch"] .dg-panel .dg-arm {display:grid;gap:2px}
+  [data-side="pitch"] .dg-panel .dg-ptypes {gap:4px}
+  [data-side="pitch"] .dg-panel .dg-pt {min-height:44px;padding-block:3px}
+  [data-side="pitch"] .dg-panel .dg-go {padding-block:4px 6px;margin-top:4px}
+  [data-side="pitch"] .dg-panel .dg-pitch {min-height:44px}
+  .dg-career .cr-card,.dg-career.is-scene .cr-card {max-height:100%}
+  .dg-career .cr-body .cr-art {display:none}
+  #career.dg-career {padding-top:4px}
+  .dg-career .cr-body .cr-head .cr-kick {display:none}
+  .dg-career .cr-body .cr-head {margin-bottom:4px;padding-bottom:4px}
+  .dg-career .cr-body {padding-block:8px}
+  .dg-career .cr-body .cr-lead {margin-block:4px 6px}
 }
