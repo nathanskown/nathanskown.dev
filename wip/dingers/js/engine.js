@@ -159,7 +159,7 @@
     float groupTone=h21(floor(c/vec2(3.,2.))+4.8);
     return mix(s,A*.95+.02,.24*step(.76,groupTone))*(.53+.49*b+.26*groupTone); }
   // whose colours a fan came in: most of the park is the home club's, with a block or two of visitors and a few scattered about
-  vec3 fanSide(vec2 c, vec3 A, vec3 opp){ float sec=floor(c.x/18.), v=step(h21(vec2(sec*1.7,floor(c.y/14.)*3.1)+5.3),.085)*step(c.y,41.); return mix(A,opp*1.1+.02,step(h21(c+37.9),.045+.74*v)); }
+  vec3 fanSide(vec2 c, vec3 A, vec3 opp){ float sec=floor(c.x/18.), v=step(h21(vec2(sec*1.7,floor(c.y/14.)*3.1)+5.3),.085)*step(c.y,41.); v=max(v,1.2*step(252.,c.x)*step(c.x,279.)*step(c.y,10.)); /* the travelling party sits over its own dugout */ return mix(A,opp*1.1+.02,step(h21(c+37.9),.045+.74*v)); }
   vec3 fanSkin(vec2 c){ return mix(vec3(.24,.115,.06),vec3(.82,.54,.4),h21(c+11.)); }
   float h31(vec3 p){p=fract(p*0.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);

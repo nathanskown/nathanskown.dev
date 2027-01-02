@@ -40,18 +40,18 @@
     const x = C.Y.chase(car); if (!x) return ""; const N = x.n.toLocaleString("en-US");
     return `<section class="cr-box"><h3 class="cr-h3">${N} career ${x.word} <small>${x.left} to go</small></h3><div class="cr-ready">${meter(x.pct, 100, "", `${x.v} of ${x.n} career ${x.word}`)}<b>${x.v.toLocaleString("en-US")}</b></div><p class="cr-note">Regular-season big league ${x.word}. They'll stop the game when you get there.</p>${formLine(car)}</section>`;
   }
-  // the last few featured games in one line, for the boxes about where you're headed
+  // the last few featured games in one line, for the boxes about where you're headed. October gets a line of its own, and never a share of a season total
   function formLine(car) {
-    const f = AI && AI.form(car); if (!f) return "";
-    return `<p class="cr-note"><b>Lately: ${f.h} for ${f.ab}${f.hr ? `, ${f.hr} ${f.hr === 1 ? "homer" : "homers"}` : ""}${f.rbi ? `, ${f.rbi} RBI` : ""}</b> in your last ${f.g === 1 ? "featured game" : `${f.g} featured games`} here.</p>`;
+    if (!AI || car.stage === "retired") return ""; const row = (f, lead, tail) => { if (!f) return ""; const [did, where] = AI.lately(f); return `<p class="cr-note"><b>${lead}: ${esc(did)}</b> ${esc(where)}${tail}</p>`; };
+    return row(AI.form(car), "Lately", "") + row(AI.form(car, true), "October", " These never count toward a regular-season total.");
   }
   // the long goal: what's left, how you've been going, your best. The goals themselves are picked just above this
   function road(car) {
-    const x = AI && car.stage !== "retired" && AI.trail(car, C); if (!x) return "";
+    const x = AI && AI.trail(car, C); if (!x) return ""; const N = (n) => n.toLocaleString("en-US");
+    const top = x.step ? `<p class="cr-lead"><b>${esc(x.step[0])}.</b></p><p class="cr-note">${esc(x.step[1])}</p>` : `<p class="cr-lead"><b>${N(x.left)} ${esc(x.unit)} to go.</b>${x.lines.length ? " " + esc(x.lines[0]) : ""}</p>
+      ${x.n > 1 ? `<div class="cr-ready">${meter(x.v, x.n, "", `${x.scope}: ${N(x.v)} of ${N(x.n)}`)}<b>${N(x.v)}</b></div><p class="cr-note">${esc(x.scope)}: ${N(x.v)} of ${N(x.n)}.${x.since ? " " + esc(x.since) : ""}</p>` : ""}`;
     return `<section class="cr-box" aria-labelledby="crRoad"><h3 class="cr-h3" id="crRoad">The long road <small>${esc(x.t)}</small></h3>
-      <p class="cr-lead"><b>${x.left.toLocaleString("en-US")} ${esc(x.unit)} to go.</b>${x.lines.length ? " " + esc(x.lines[0]) : ""}</p>
-      ${x.n > 1 ? `<div class="cr-ready">${meter(x.v, x.n, "", `${x.v} of ${x.n}`)}<b>${x.v.toLocaleString("en-US")}</b></div>` : ""}
-      ${formLine(car)}${x.best.map((b) => `<p class="cr-note">${esc(b)}</p>`).join("")}
+      ${top}${formLine(car)}${x.moved ? `<p class="cr-note">${esc(x.moved)}</p>` : ""}${x.best.map((b) => `<p class="cr-note">${esc(b)}</p>`).join("")}
       ${x.fresh ? '<p class="cr-note">After your first featured game, your last five games and your personal bests show up here.</p>' : ""}</section>`;
   }
   // the standings table: your division in the majors; in the minors your league, then the big league club's division

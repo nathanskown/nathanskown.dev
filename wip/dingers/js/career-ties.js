@@ -110,6 +110,22 @@
   /* ---------- the people you worked with ---------- */
   const ROLE = { mgr: "manager", coach: "hitting coach", mate: "roommate" };
   const atClub = (c, lv, id) => { const t = K && K.teamFor && STEP[lv] != null && K.teamFor(c, lv); return !!t && t.id === id; };
+  // did you play for one club, at one level, this year?
+  const oneStop = (c) => { const y = Object.keys(c.stints || {}).filter((k) => k.startsWith(`${c.year} · `)); return y.length ? y.length === 1 : Object.keys((c.season || {}).byLevel || {}).length <= 1; };
+  /* Something the two of you were both there for: a page of your book from the year and the club you last shared. The book
+     is the proof. No page, no story. */
+  const BOOK = { proHit: 5, proHR: 7, promo1: 4, debut: 9, mlbHit: 6, mlbHR: 8, walkoff: 7, slam: 7, postHit: 8, allstarMLB: 6, m100hr: 7, m500h: 6, m1000h: 8 };
+  function shared(c, f) {
+    const FN = need("DingersCareerFans", "./career-fans.js"); if (!FN || !f || !f.team) return null;
+    const both = (m) => m && m.y === f.y && m.level === f.lv && m.team && (m.team === f.team || m.team.endsWith(" " + f.team)) && (BOOK[m.id] || /^champ\d/.test(m.id));
+    const m = (c.book || []).filter(both).sort((x, y) => (BOOK[y.id] || 10) - (BOOK[x.id] || 10))[0]; return m ? { id: m.id, y: m.y, w: FN.phrase(m) } : null;
+  }
+  // each job remembers it from where it stood
+  const THERE = {
+    mgr: (f, m, nm) => ` ${f.name} filled out the lineup card the day of ${m.w}, in ${m.y}, and kept the carbon. It’s on the office wall. ${nm} pretended not to see it.`,
+    coach: (f, m, nm) => ` ${f.name} was on the top step for ${m.w}, in ${m.y}. Neither of them said so. ${nm} got a tap on the cap in the same spot as that day.`,
+    mate: (f, m, nm) => ` The two of them were in the same clubhouse for ${m.w}, in ${m.y}. ${f.name} still does an impression of ${nm}’s face.`,
+  };
   // leaving a stop: remember who was there, and how you parted
   function leave(c) {
     if (!c.crew || c.level === "COL" || !c.crewInfo) return;
@@ -119,7 +135,7 @@
       const name = c.crew[k]; if (!name) continue; let f = L.find((x) => x.name === name);
       const bond = Math.round(cl(k === "mgr" ? c.trust : k === "mate" ? c.chem + 0.4 : (c.trust + c.chem) / 2 + 0.3, -3, 3) * 10) / 10;
       if (!f) { f = { name, role: k, y: c.year, lv: STEP[lv] != null || lv === "COL" ? lv : c.level, team: c.crewInfo.name, club: was, bond, met: 1 }; L.push(f); } else { f.bond = Math.round((f.bond + bond) * 5) / 10; f.role = k; f.y = c.year; if (STEP[lv] != null) f.lv = lv; f.team = c.crewInfo.name; f.club = was; }
-      if (last && k === "mgr") f.saw = [last.title, last.choice];
+      if (last && k === "mgr" && oneStop(c)) f.saw = [last.title, last.choice]; // a year split between two clubs can't say which manager it was
     }
     while (L.length > 18) { const i = L.findIndex((x) => x.met < 2 && Math.abs(x.bond) < 1.5); L.splice(Math.max(0, i), 1); }
   }
@@ -131,9 +147,9 @@
     const L = (c.folk || []).filter(working(c)).filter((f) => still(f) || (c.year > f.y && (f.club === c.club || f.met > 1 || Math.abs(f.bond) >= 1))); if (!L.length) return null;
     const r = rng(`${c.seed}|reunion|${c.crewKey}|${c.year}`), home = L.filter(still); if (r() > (home.length ? 0.9 : c.level === "MLB" ? 0.5 : 0.28)) return null;
     const tie = (f) => (f.club === c.club ? 2 : 0) + Math.abs(f.bond) + f.met, best = (home.length ? home : L).slice().sort((x, y) => tie(y) - tie(x)).slice(0, 3);
-    const f = pick(r, best), gap = c.year - f.y, seat = f.role === "mate" ? (gap >= 6 ? "coach" : "mate") : f.role === "coach" && gap >= 4 && r() < 0.4 ? "mgr" : f.role, from = f.team; c.crew[seat] = f.name; f.met++; f.role = seat; f.y = c.year;
+    const f = pick(r, best), gap = c.year - f.y, seat = f.role === "mate" ? (gap >= 6 ? "coach" : "mate") : f.role === "coach" && gap >= 4 && r() < 0.4 ? "mgr" : f.role, from = f.team, was = f.role, both = shared(c, f); c.crew[seat] = f.name; f.met++; f.role = seat; f.y = c.year;
     const warm = f.bond >= 0.5, cold = f.bond <= -0.8, d = !gap ? 0 : warm ? 0.4 : cold ? -0.4 : 0.1; if (seat === "mgr") c.trust = cl(c.trust + d, -3, 3); else c.chem = cl(c.chem + d, -3, 3);
-    const saw = f.saw && seat === "mgr" ? ` He still brings up the time with "${f.saw[0].toLowerCase()}".` : "";
+    const nm = c.p.name.split(" ").slice(-1)[0], saw = both ? THERE[was](f, both, nm) : f.saw && was === "mgr" ? ` He still brings up “${f.saw[0]}”${f.saw[1] ? `, and that ${nm}’s answer was “${f.saw[1]}”` : ""}.` : "";
     if (from === team) return { f, seat, text: `${f.name} is still the ${ROLE[seat]} here. ${gap ? `${gap} year${gap === 1 ? "" : "s"} on, ` : ""}${warm ? `${c.p.name}'s old coffee mug was on the same hook.` : cold ? `The handshake with ${c.p.name} was short, and both of them meant it.` : `He nodded at ${c.p.name} and pointed at the same locker.`}${saw}` };
     return { f, seat, text: warm ? `A familiar face at the new stop: ${f.name}, ${gap} year${gap === 1 ? "" : "s"} after the ${from}, is the ${ROLE[seat]} here. He'd saved ${c.p.name.split(" ")[0]} a chair.${saw}` : cold ? `${f.name} is the ${ROLE[seat]} here. He and ${c.p.name} left things badly with the ${from}. Both of them say it's forgotten, in the voice people use for that.${saw}` : `${c.p.name}'s new ${ROLE[seat]} is an old one: ${f.name}, from the ${from}. "You got taller," he said. Nobody got taller.${saw}` };
   }
@@ -149,7 +165,7 @@
     cold: ["{last} went {line}. We said hello. That’s the whole report.", "{line}. I’ve got nothing to add, and neither did {last}.", "Same stare as the {team} days. {line} tonight."],
     even: ["Strange, seeing {last} from this side. {line} tonight.", "I still know {last}’s coffee order. I don’t know how to get {last} out. {line}.", "{last} and I rode the same {team} bus. {line} tonight, and we both got on different ones."],
     october: ["Of all the Octobers, we get {last}. {line} tonight. See you at the handshake line.", "{last} and I used to talk about October on the {team} bus. Now it’s {line}, and we’re in different dugouts."],
-    arm: ["{last} again. We first did this in {lv}. All told, {h2h}. I’ve been counting.", "New level, same batter’s box, same {last}. Lifetime off me: {h2h}.", "I left {lv} to get away from {last}. Since we met: {h2h}."],
+    arm: ["{last} again. Last we did this it was {lv}. All told, {h2h}. I’ve been counting.", "New level, same batter’s box, same {last}. Lifetime off me: {h2h}.", "I left {lv} to get away from {last}. Since we met: {h2h}."],
     club: ["Changed clubs, unpacked, looked up, and there’s {last}. Lifetime off me: {h2h}.", "New cap, old problem. {last} against me, lifetime: {h2h}."],
   };
   function greet(c, g, rc) {
@@ -164,7 +180,7 @@
   const line2 = (f) => `${f.h} for ${f.ab}${f.hr ? `, ${s(f.hr, "homer")}` : ""}`;
   function clean(c) { if (c.foes && !Array.isArray(c.foes)) delete c.foes; if (c.folk && !Array.isArray(c.folk)) delete c.folk; if (c.foes) { c.foes = c.foes.filter((f) => f && f.name && f.id && Number.isFinite(f.pa)); for (const f of c.foes) { if (!Array.isArray(f.log)) f.log = []; for (const k of ["ab", "h", "hr", "k", "bb", "g", "heat"]) if (!Number.isFinite(f[k])) f[k] = 0; } } if (c.folk) c.folk = c.folk.filter((f) => f && f.name && ROLE[f.role] && Number.isFinite(f.bond)); }
 
-  const api = { bind, nameArms, afterGame, settle, resolve, winter, say, list, active, line, leave, reunion, across, greet, clean, ROLE, find };
+  const api = { bind, nameArms, afterGame, settle, resolve, winter, say, list, active, line, leave, shared, reunion, across, greet, clean, ROLE, find };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DingersCareerTies = api;
 })(typeof self !== "undefined" ? self : globalThis);

@@ -61,10 +61,17 @@
     dugout(u, t, v) { const g = lerp(u, sm(u), 0.5), far = v % 2;
       return { eye: inBowl(far ? lerp(99.5, 99.8, g) : lerp(101, 100, g), lerp(114.6, 113.2, g), 5.5), at: far ? P(-4, 22, 12) : P(4, 6, 11.5), fov: 40 }; },
     // turned round on the crowd, from the front of the seats
+    // the visitors' dugout from the infield grass, with the seats behind it: his own bench up, the home crowd down
+    welcome(u, t, v, aspect) { const g = sm(u), tall = aspect < 1;
+      return { eye: P(lerp(-65, -67.5, g), lerp(21, 17.5, g), lerp(5.6, 5, g)), at: P(-89, 2, tall ? 6.2 : 5), fov: tall ? 29 : 27 }; },
     fans(u, t, v) { const a = [140, 217, 128, 231][v % 4], d = v % 2 ? -1 : 1;
       return { eye: inBowl(a + d * lerp(-3, -2, u), 110, lerp(10.8, 11.4, u)), at: seat(a + d * lerp(4, 4.8, u), 3.2, 3.5), fov: 19 }; },
   };
   SP.shot = function (name, o) {
+    if ((name === "fans" || name === "orbit") && this.mood?.wall && o?.sad !== 0 && !this.shotState?.glove) { // a catch at the wall: the seats first, then the man who made it
+      if (!this.roofed()) name = "glove"; else if (name === "orbit") { name = "fans"; o = { v: 1, sad: 1 }; }
+      o = { ...o, glove: this.play?.who };
+    }
     // already on the plate view (the Pitch button asks for it again): keep going, a restart would jolt the camera
     if ((name === "plate" || name === "pitch") && !o && this.shotState && this.shotState.name === name) return;
     // start from the camera as the shot itself set it, before the screen-shape zoom and plate framing: those are
@@ -136,7 +143,10 @@
       if (t >= d) this.shotState = { name: "plate", t0: this.time };
     } else if (s.name === "opener") { // a game's intro: the park, the pitcher, the batter, each its own cut
       const { i, t: u0 } = this.beat(), b = s.beats[i], u = clamp(u0 / b.d, 0, 1), g = lerp(u, sm(u), 0.5);
-      if (STAND[b.cam]) ({ eye, at, fov } = STAND[b.cam](u, u0, b.v || 0, st.reducedMotion));
+      if (STAND[b.cam]) {
+        ({ eye, at, fov } = STAND[b.cam](u, u0, b.v || 0, st.reducedMotion));
+        if (b.cam === "dugout" && this.visiting) { eye = [-eye[0], eye[1], eye[2]]; at = [-at[0], at[1], at[2]]; } // your own bench is the third-base one on the road
+      }
       else if (b.cam === "chalk") {
         // A low tracking lens just outside the foul line rises to reveal the diamond.
         const side = b.v ? -1 : 1, k = st.reducedMotion ? .6 : g;
@@ -161,6 +171,11 @@
       if (b.cam === "arm" || b.cam === "bat") { const dn = this.view.h < 420 ? 0.95 : 0.35; at = V.add(at, [0, -dn, 0]); eye = V.add(eye, [0, -dn * 0.4, 0]); } // faces sit above the caption
     } else if (s.name === "fans") { // the crowd takes it in, behind the result card
       ({ eye, at, fov } = STAND.fans(st.reducedMotion ? .5 : sm(t / 9), t, s.v || 0));
+      if (s.glove != null && t > 2.6 && !st.reducedMotion) { const who = s.glove; this.shot("glove", { glove: who }); }
+    } else if (s.name === "glove" && this.fielders?.[s.glove]?.pos) { // the outfielder on his way back to his spot, the wall behind him
+      const p = this.fielders[s.glove].pos, far = Math.hypot(p[0], p[2]) || 1, out = [p[0] / far, 0, p[2] / far], side = V.cross(out, [0, 1, 0]), sd = p[0] >= 0 ? 1 : -1, g = st.reducedMotion ? 1 : sm(t / 4);
+      s.man = s.man ? V.lerp(s.man, p, 1 - Math.exp(-dt * 6)) : p.slice(); // he walks, the lens keeps up with him
+      at = V.add(s.man, [0, 3.5, 0]); eye = V.add(at, V.add(V.mul(out, -lerp(19, 15.5, g)), V.add(V.mul(side, sd * lerp(7, 5, g)), [0, .7, 0]))); fov = 29;
     } else if (s.name === "mound") {
       // Long lens from the first/third-base well. Pitch immediately overrides it.
       const side = this.ab?.ph === "L" ? -1 : 1;
@@ -229,9 +244,11 @@
           fov-=3*arc;
         }
       } else if(this.bRun?.exit>58 && st.mode==="result"){
-        // Down the steps: at home the picture goes in with him, past his own bench on the rail. On the road, or in a small
-        // park with no such dugout, it rests on the beaten pitcher.
-        if(this.roofed() && !this.visiting && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.dugout(st.reducedMotion?.5:clamp((t-s.bench)/7,0,1),t,0)); }
+        // Down the steps: at home the picture goes in with him, past his own bench on the rail. On the road it waits on the grass
+        // up the third-base line: his teammates out to meet him, the few who travelled up behind them, everybody else in their
+        // seats. When the other club hit it, or in a small park with no such dugout, it rests on the pitcher.
+        if(this.roofed() && !this.ab?.top && this.visiting && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.welcome(st.reducedMotion?1:clamp((t-s.bench)/5,0,1),t,0,aspect)); }
+        else if(this.roofed() && !this.ab?.top && !this.visiting && this.reserves?.length) { s.bench ??= t; ({eye,at,fov}=STAND.dugout(st.reducedMotion?.5:clamp((t-s.bench)/7,0,1),t,0)); }
         else { at=V.add(this.pitcher.pos,[0,3,0]); eye=V.add(at,[14,1,12]); fov=30; }
       } else if(s.base){
         // Fixed sideline orientation prevents a whip-pan as the runner turns.
