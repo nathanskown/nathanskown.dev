@@ -602,7 +602,7 @@
     const nm = car.p.name, t = myTeam(car), src = kind === "retire" ? C.tally(car).line : car.mlb?.pa ? car.mlb : car.career, cs = C.slash(src);
     if (kind === "mem" && m) return `${m.title}: ${m.head.replace(/([.!?])$/, "")}${/[!?]$/.test(m.head) ? m.head.slice(-1) : "."} ${m.y}${m.team ? `, ${m.team}` : ""}. Dingers Career mode`;
     if (kind === "retire") return C.tidy(car.debut ? `${nm} retires: ${car.svc} big league season${car.svc === 1 ? "" : "s"}, ${car.mlb.h} hits, ${car.mlb.hr} homers` : `${nm} retires: reached ${C.LV[C.topLevel(car)].name}, ${src.h} hits, ${src.hr} homers`) + `${car.retired && car.retired.hof && car.retired.hof.inducted ? ", Hall of Famer" : ""}. Dingers Career mode`;
-    return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${src.hr} homers${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
+    return `${nm}, number ${car.p.num}, ${teamName(t)}: ${pct(cs.avg)} with ${C.tidy(`${src.hr} homers`)}${car.mlb && car.mlb.pa ? " in the majors" : ""}. Dingers Career mode`;
   }
   // draws the card (career-cards.js) or a story page at 1080 by 1350 in the team's colours. Returns a canvas
   function shareCanvas(car, kind, m, back=false, photo=null) {

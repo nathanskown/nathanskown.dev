@@ -40,8 +40,8 @@
     float stand=extra?1.:clamp(max(max(keen,wv),max(tense*smoothstep(h5*.6,h5*.6+.4,uTense),near)),0.,1.); stand=stand*stand*(3.-2.*stand);
     float hop=vendor?0.:keen*step(.35,h6)*abs(sin(uTime*(5.2+h3*1.6)+h*20.))*.34*smoothstep(.45,1.,ex);
     // the few who made the trip sit together and jump together: they came for this
-    float trip=away&&!mate&&uVisit>0.?smoothstep(.4,.8,ex):0., chant=abs(sin(uTime*6.1+floor(c.x/5.)*.35)); hop=mix(hop,chant*.4,trip*step(.18,h6));
-    float sway=sin(uTime*(.6+h3*.9)+h*40.)*(.03+.05*stand), kid=mate?1.12+.06*h6:!extra&&h5>.9?.76:.94+.12*h6;
+    float trip=away&&!mate&&uVisit>0.?smoothstep(.4,.8,ex):0., chant=abs(sin(uTime*6.1+floor(c.x/5.)*.35)); hop=mix(hop,chant*.4,trip*step(.18,h6)); if(mate) hop*=.35; // there's a roof over the bench
+    float sway=sin(uTime*(.6+h3*.9)+h*40.)*(.03+.05*stand), kid=mate?.97+.05*h6:!extra&&h5>.9?.76:.94+.12*h6;
     // Brief, staggered leans in the quiet gaps between big plays.
     float leanIn=smoothstep(.72,.99,sin(uTime*(.73+.55*h5)+h6*42.))*(1.-keen);
     vec3 p=mix(aP,aQ,stand), n=aN;

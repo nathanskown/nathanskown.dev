@@ -1032,7 +1032,7 @@
     const parts = [
       ["Longevity", Math.min(30, yrs * 2), `${yrs} big league season${yrs === 1 ? "" : "s"}`],
       // a long career at a so-so bat no longer walks in: below an .840 OPS, the rate costs points
-      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.84) * 130 : 0), 0, 50)), `${m.h.toLocaleString("en-US")} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`],
+      ["Production", Math.round(clamp(m.h / 75 + m.hr / 16 + (m.pa >= 1500 ? (o.ops - 0.84) * 130 : 0), 0, 50)), K.tidy(`${m.h.toLocaleString("en-US")} hits, ${m.hr} homers, ${K.f3(o.ops)} OPS in the majors`)],
       ["Awards", Math.min(45, cnt(/^(AL|NL) Most Valuable Player/) * 12 + cnt(/^(AL|NL) All-Star/) * 2 + cnt(/^(AL|NL) Rookie of the Year/) * 4 + cnt(/batting champion/i) * 5 + cnt(/home run leader/i) * 4 + cnt(/RBI leader/i) * 3 + cnt(/World Series MVP/) * 5), `${aw.filter((a) => /^(AL|NL) |World Series/.test(a.name)).length} big league awards`],
       ["Championships", Math.min(12, (car.titles || 0) * 3), `${car.titles || 0} title${car.titles === 1 ? "" : "s"}`],
       ["Milestones", (m.h >= 2000 ? 8 : m.h >= 1500 ? 4 : 0) + (m.hr >= 350 ? 8 : m.hr >= 250 ? 4 : 0), "2,000 hits and 350 homers count most"],

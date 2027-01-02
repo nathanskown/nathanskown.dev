@@ -1204,7 +1204,7 @@
     $("dkBeat").hidden = beat == null; if (beat != null) $("dkBeat").innerHTML = `A friend scored <b>${beat}</b>. Beat it.`;
     if (pendingInvite) {
       $("dkBeat").hidden = false;
-      $("dkBeat").textContent = `Friend challenge · ${pendingInvite.score} points. Opens ${fromKey(pendingInvite.day).toLocaleDateString(undefined, {month:"short", day:"numeric"})} at midnight in your time zone. Come back to Derby then.`;
+      $("dkBeat").textContent = `Friend challenge · ${pendingInvite.score} point${pendingInvite.score === 1 ? "" : "s"}. Opens ${fromKey(pendingInvite.day).toLocaleDateString(undefined, {month:"short", day:"numeric"})} at midnight in your time zone. Come back to Derby then.`;
     }
     $("dkPark").textContent = pk.name; $("dkMine").textContent = d ? `Your best today: ${pts(d.best)}` : "You haven't played today's yet.";
     $("dkParks").innerHTML = parkTiles((p) => ({ got: !!best[p.id], line: best[p.id] ? `Played · Best ${best[p.id].best}` : `${Math.round(S.parks.wall(p.id, 0))} ft to center` }));
@@ -2085,10 +2085,12 @@
       const following=stage?.shotState?.name==="follow" || $("call").firstElementChild?.textContent==="Replay"; // small and up top, so the card never covers the batter
       $("call").classList.toggle("on-base",following);
       let room = v.h, card = $("result");
+      const low = following && !cur?.rep && innerWidth > innerHeight && innerHeight <= 520 && $("broadcast").hidden; // a phone held sideways: the top of the picture is the score bar's, so the call goes near the foot of it
+      if (low) room = v.h - 56; // above the skip button
       if (!card.hidden && $("call").classList.contains("is-on")) { // the result card has come up: the call moves above it, or bows out when a small phone has no room (the card says the same words)
         const c = card.getBoundingClientRect(); if (c.left < v.x + v.w && c.right > v.x && c.height) { room = Math.min(room, c.top - v.y); if (room < callH + 8) clearCall(); }
       }
-      call.top = v.y - m.top + Math.max(4, Math.min(v.h * (following ? .045 : cur?.boardUp ? .58 : .26), room - (callH || 90) - ($("booth").classList.contains("is-on") ? 48 : 8))) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
+      call.top = v.y - m.top + Math.max(4, Math.min(v.h * (low ? 1 : following ? .045 : cur?.boardUp ? .58 : .26), room - (callH || 90) - ($("booth").classList.contains("is-on") ? 48 : 8))) + "px"; call.left = v.x - m.left + "px"; call.right = "auto"; call.width = v.w + "px"; // while DINGER! is up on the big screen, the call sits below it
       if (callH && $("booth").classList.contains("is-on")) { // the booth's line sits right under the call, over the picture, wherever the call has gone
         const b = $("booth").style;
         b.top = Math.min(parseFloat(call.top) + callH + 8, v.y - m.top + v.h - 44) + "px"; b.left = v.x - m.left + 8 + "px"; b.right = "auto"; b.width = "fit-content"; b.maxWidth = Math.min(320, v.w - 16) + "px"; b.marginLeft = Math.max(0, (v.w - 16 - boothW) / 2) + "px";
@@ -2218,6 +2220,7 @@
     const on = out && cur && app.dataset.screen === "play" && (phase === "idle" || phase === "windup" || phase === "flight") && $("result").hidden
       && !(stage && stage.shotState && (stage.shotState.name === "walkup" || stage.shotState.name === "intro" || stage.shotState.name === "opener" || stage.shotState.name === "mound")); // not over the batter's back on the walk-up
     z.classList.toggle("is-on", !!on);
+    z.classList.toggle("is-cut", !!(stage && stage.shotState) && !["plate", "pitch"].includes(stage.shotState.name)); // the picture has cut away: the box goes with it, no slow fade over the wrong view
     if (!on) return;
     const Z = S.ZONE, mr = $("main").getBoundingClientRect(), cv = field && $("cv").getBoundingClientRect();
     // Use the same crossing plane as worldTarget and touch aim.
@@ -2419,7 +2422,7 @@
       }
     }
     $("result").focus({ preventScroll: true });
-    say(`${banner.textContent}. ${isInn() || inSummer() ? "" : `${pts} points. `}${r.label}. ${left}`);
+    say(`${banner.textContent}. ${isInn() || inSummer() ? "" : `${pts} point${pts === 1 ? "" : "s"}. `}${r.label}. ${left}`);
   }
   function film() {
     cancelAnimationFrame(filmT);
@@ -2814,7 +2817,7 @@
         else SND.play(sum && sum.end === "lose" ? "groan" : "roar", false);
       }
       $("day").focus({ preventScroll: true });
-      say(`${$("dTitle").textContent}. ${tut ? "Tutorial complete." : inns ? `${inningsLine(game.gs)}, ${game.gs.us} to ${game.gs.them}.` : `${resultLine(sum)}. ${sum.pts} points. ${sum.rank}.`}`);
+      say(`${$("dTitle").textContent}. ${tut ? "Tutorial complete." : inns ? `${inningsLine(game.gs)}, ${game.gs.us} to ${game.gs.them}.` : `${resultLine(sum)}. ${sum.pts} point${sum.pts === 1 ? "" : "s"}. ${sum.rank}.`}`);
     };
     if (app.dataset.screen === "play") wipe("Final", game.mode === "tutorial" ? "Tutorial" : modeName(), go);
     else go();
@@ -2854,7 +2857,7 @@
     $("passN").textContent = `${n} of ${PK.PARKS.length}`;
     $("passport").innerHTML = PK.PARKS.map((p) => {
       const k = got[p.id], f = typeof k === "string" ? fromKey(k) : null;
-      return `<li class="${k ? "is-got" : ""}">${parkShape(p.id)}<b>${esc(p.name)}</b><span>${f ? `${MON[f.getMonth()]} ${f.getDate()}` : k ? "Won" : "No win yet"}</span>${p.id in top ? `<span class="pts">Best ${top[p.id]} runs</span>` : ""}</li>`;
+      return `<li class="${k ? "is-got" : ""}">${parkShape(p.id)}<b>${esc(p.name)}</b><span>${f ? `${MON[f.getMonth()]} ${f.getDate()}` : k ? "Won" : "No win yet"}</span>${p.id in top ? `<span class="pts">Best ${top[p.id]} run${top[p.id] === 1 ? "" : "s"}</span>` : ""}</li>`;
     }).join("");
   }
   function openStats() {
