@@ -1,6 +1,10 @@
 {
- "updated": "2027-01-02T01:49:39+00:00",
+ "updated": "2027-01-02T02:27:37+00:00",
  "items": [
+  {
+   "at": "2027-01-02T02:22:35+00:00",
+   "msg": "Dingers Career: film, October replay, photo and long-goal pass"
+  },
   {
    "at": "2027-01-02T01:49:21+00:00",
    "msg": "Correct Career scoring and sim handoffs, protect goal cards and notebook recovery, restore Derby targets"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-31T03:20:47+00:00",
    "msg": "Dingers: Three Innings matchup board, lineups, due up and Player of the Game card"
-  },
-  {
-   "at": "2026-12-31T03:17:48+00:00",
-   "msg": "Dingers: side panels fit their contents, whole count shows on the smallest sideways phone"
   }
  ]
 }
