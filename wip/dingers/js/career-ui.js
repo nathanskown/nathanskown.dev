@@ -1471,7 +1471,7 @@
     body().innerHTML = `${head("Share", s.kind==="timeline" ? "Career timeline" : s.kind === "mem" && s.m ? s.m.title : "Your card")}
       ${s.kind==="timeline" ? '<button type="button" class="dg-btn" data-a="editTimeline">Edit years</button>' : `<label for="crEdition" class="cr-lbl">Choose a card</label>
       <select class="cr-sel" id="crEdition"><option value="">Current player</option>${car.retired ? `<option value="retired" ${s.kind==="retire"?"selected":""}>Career summary</option>` : ""}
-      ${car.book.slice().reverse().map(m=>`<option value="${esc(m.id)}" ${m.id===s.m?.id ? "selected":""}>${m.y} · ${esc(m.title)}${m.card ? "" : " · Story"}</option>`).join("")}</select>`}
+      ${car.book.slice().reverse().map(m=>`<option value="${esc(m.id)}" ${m.id===s.m?.id ? "selected":""}>${m.y} · ${esc(m.title.replace(`${m.y} · `, ""))}${m.card ? "" : " · Story"}</option>`).join("")}</select>`}
       <div class="cr-grid2"><button type="button" class="dg-btn" data-a="maskCard" aria-pressed="${!!s.mask}">${s.mask?"Show name":"Hide name & hometown"}</button>
       ${["stage","card"].includes(s.kind)?`<button type="button" class="dg-btn" data-a="flipCard">${s.back?"Show jersey":"Show stats"}</button>`:""}</div>
       ${s.url ? `<img class="cr-share-img" src="${s.url}" alt="${esc(s.text)}" width="540" height="675">` : ""}

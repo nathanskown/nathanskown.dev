@@ -20,6 +20,23 @@
     return Object.assign({}, p, { id: t.id, tag: t.tag || (t.complex ? t.club : undefined), city: t.city, name: t.name, hw: t.name, rw: t.city, st: "affiliate", cap: t.city[0], house: false });
   }
   const myTeam = (car) => (car.level === "COL" ? Object.assign({ college: true }, C.teamFor(car, "COL")) : car.level === "MLB" ? { mlb: true, club: car.club } : C.affiliate(car.club, car.level));
+  // the team a memory happened with, found by its name: the card keeps that club's colours after you move on
+  function teamOf(car, m) {
+    if (m.level === "COL") return Object.assign({ college: true }, C.teamFor(car, "COL"));
+    for (const club of C.CLUBS) {
+      if (clubFull(club) === m.team) return { mlb: true, club };
+      for (const lv of ["AAA", "AA", "A+", "A"]) { const t = C.affiliate(club, lv); if (t.full === m.team) return t; }
+    }
+    return myTeam(car);
+  }
+  // a team's second colour for small words on its dark card: lightened until it can be read (4.5 to 1)
+  function inkOn(c, bg) {
+    const rgb = (h) => { const s = h.slice(1), f = s.length === 3 ? s.replace(/./g, "$&$&") : s; return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16)); };
+    const lum = (v) => v.map((x) => x / 255).reduce((n, x, i) => n + [0.2126, 0.7152, 0.0722][i] * (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4), 0);
+    const from = rgb(c), back = lum(rgb(bg).map((x) => x * 0.65)); let now = from;
+    for (let k = 1; k <= 20 && (lum(now) + 0.05) / (back + 0.05) < 4.5; k++) now = from.map((x) => Math.round(x + (255 - x) * k / 20));
+    return `rgb(${now.join(",")})`;
+  }
   const teamName = (t) => (t.mlb ? clubFull(t.club) : t.full);
   const meter = (v, max, cls, label) => `<span class="cr-meter${cls ? " " + cls : ""}" role="img" aria-label="${esc(label || `${Math.round(v)} of ${max}`)}"><i style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></i></span>`;
   // a section that opens on a tap, and stays the way you left it when the page redraws. open: how it starts
@@ -607,7 +624,7 @@
   // draws the card (career-cards.js) or a story page at 1080 by 1350 in the team's colours. Returns a canvas
   function shareCanvas(car, kind, m, back=false, photo=null) {
     const W0 = 1080, H0 = 1350, cv = document.createElement("canvas"); cv.width = W0; cv.height = H0;
-    const g = cv.getContext("2d"), t = lookOf(myTeam(car)), a = A.fillOf(t.a) || "#123", b = t.b || "#fc3";
+    const g = cv.getContext("2d"), t = lookOf(kind === "mem" && m ? teamOf(car, m) : myTeam(car)), a = A.fillOf(t.a) || "#112233", b = t.b || "#ffcc33", ink = inkOn(b, a);
     const font = (w, s) => `${w} ${s}px "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif`;
     if (kind === "stage" || kind === "card" || (kind === "retire" && self.DingersCareerCards)) {
       const CD = self.DingersCareerCards, s = m?.card, player = m || car.p, major = car.mlb?.pa > 0;
@@ -625,15 +642,15 @@
     g.textAlign = "center"; g.fillStyle = "#fff";
     const wrap = (txt, x, y, max, lh, f) => { g.font = f; const words = String(txt).split(/\s+/); let line = "", yy = y; for (const w of words) { const test = line ? line + " " + w : w; if (g.measureText(test).width > max && line) { g.fillText(line, x, yy); line = w; yy += lh; } else line = test; } if (line) g.fillText(line, x, yy); return yy + lh; };
     if (kind === "mem" && m) {
-      g.font = font(700, 40); g.fillStyle = b; g.fillText(`${m.y}${m.team ? "  ·  " + m.team.toUpperCase() : ""}`, W0 / 2, 200);
+      g.font = font(700, 40); g.fillStyle = ink; g.fillText(`${m.y}${m.team ? "  ·  " + m.team.toUpperCase() : ""}`, W0 / 2, 200);
       g.fillStyle = "#fff"; let y = wrap(m.title.toUpperCase(), W0 / 2, 320, 860, 96, `italic ${font(900, 92)}`);
       y = wrap(m.head, W0 / 2, y + 30, 860, 62, font(700, 52));
       g.fillStyle = "rgba(255,255,255,.85)"; y = wrap(m.text || "", W0 / 2, y + 30, 820, 50, font(400, 40));
-      if (m.stats) { g.fillStyle = b; g.font = font(800, 56); g.fillText(m.stats, W0 / 2, Math.min(y + 70, H0 - 300)); }
+      if (m.stats) { g.fillStyle = ink; g.font = font(800, 56); g.fillText(m.stats, W0 / 2, Math.min(y + 70, H0 - 300)); }
     } else {
       const src = kind === "retire" ? C.tally(car).line : car.mlb && car.mlb.pa ? car.mlb : car.career, cs = C.slash(src);
       g.font = font(900, 360); g.fillStyle = "rgba(255,255,255,.16)"; g.fillText(String(car.p.num), W0 / 2, 560);
-      g.fillStyle = b; g.font = font(800, 44); g.fillText(`${car.p.pos}  ·  ${String(teamName(myTeam(car))).toUpperCase()}`, W0 / 2, 200);
+      g.fillStyle = ink; g.font = font(800, 44); g.fillText(`${car.p.pos}  ·  ${String(teamName(myTeam(car))).toUpperCase()}`, W0 / 2, 200);
       g.fillStyle = "#fff"; let y = wrap(car.p.name.toUpperCase(), W0 / 2, 700, 900, 120, `italic ${font(900, 120)}`);
       if (car.p.nick) { g.font = `italic ${font(700, 52)}`; g.fillText(`"${car.p.nick}"`, W0 / 2, y); y += 70; }
       g.font = font(800, 64); g.fillText(`${pct(cs.avg)}  ·  ${src.hr} HR  ·  ${src.rbi} RBI`, W0 / 2, y + 40);
@@ -646,5 +663,5 @@
   }
 
   R.bind({ fold, meter });
-  self.DingersCareerPanes = { readNotes, route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, timelineCanvas, shareText, shareCanvas };
+  self.DingersCareerPanes = { readNotes, route, jersey, fold, home, goals, octoberArt, postPath, player, stats, club, more, card, paper, feed, ready, lookOf, myTeam, teamName, clubFull, cash, lineWord, feet, pct, meter, timelineCanvas, shareText, shareCanvas, teamOf, inkOn };
 })();
