@@ -1,6 +1,10 @@
 {
- "updated": "2027-01-02T17:00:54+00:00",
+ "updated": "2027-01-02T17:11:09+00:00",
  "items": [
+  {
+   "at": "2027-01-02T17:10:50+00:00",
+   "msg": "Match Career crowd reactions to the home side and keep Derby invitations through refresh"
+  },
   {
    "at": "2027-01-02T16:59:20+00:00",
    "msg": "Dingers: the home crowd no longer roars for your road homers"
@@ -76,10 +80,6 @@
   {
    "at": "2026-12-31T03:46:47+00:00",
    "msg": "Dingers: your own 3D photo on the Player tab"
-  },
-  {
-   "at": "2026-12-31T03:43:12+00:00",
-   "msg": "Dingers: what you're playing for (optional long aims) and a chapter at each corner of a big league career"
   }
  ]
 }
