@@ -247,6 +247,8 @@
   function setNo(a, b) { $("dayNo").innerHTML = a + (b ? `<span class="dg-no-d"> · ${b}</span>` : ""); }
   // Career's Summer Derby: only homers count. Its game state carries a stand-in score (0-99) that must never be shown or said
   const inSummer = () => isCareer() && !!game.sc?.summer;
+  // The host is a game fact, including when the 3D stage is unavailable.
+  const roadAtBat = () => isCareer() && !inSummer() && game.sc?.home === false;
   const innLabel = (ab) => (ab.inning[0] === "T" ? "TOP " : "BOT ") + ab.inning.slice(1);
   // the score bug's inning: an arrow (up = top, down = bottom) and the number, said in words for screen readers
   const innBug = (ab) => { const top = ab.inning[0] === "T", n = ab.inning.slice(1);
@@ -1168,6 +1170,21 @@
         !Number.isInteger(score) || score < 1 || score > 999999) return null;
     return { key, day, score };
   }
+  // Keep an opened challenge across refreshes in this tab. A different tab
+  // may have a different opponent. A played round still uses its held save.
+  const activeInviteSlot = "dingers.activeDerby";
+  function validRound(key) {
+    return typeof key === "string" && /^derby-[a-z0-9-]{1,40}@[a-zA-Z0-9_-]+$/.test(key) &&
+      Object.hasOwn(S.parks.byId, key.split("@")[1]);
+  }
+  function activateInvite(key, score) {
+    matchKey = key;
+    beat = score;
+    try {
+      if (key) sessionStorage.setItem(activeInviteSlot, JSON.stringify({key,score}));
+      else sessionStorage.removeItem(activeInviteSlot);
+    } catch { /* The challenge is still playable with storage disabled. */ }
+  }
   function rememberInvite(invite) {
     pendingInvite = invite;
     try {
@@ -1177,8 +1194,7 @@
   }
   function openDerby() {
     if (pendingInvite && pendingInvite.day <= today()) {
-      matchKey = pendingInvite.key;
-      beat = pendingInvite.score;
+      activateInvite(pendingInvite.key, pendingInvite.score);
       rememberInvite(null);
     }
     $("dkEligibility").textContent = store.rookie ? "Assisted · Personal records only. Turn off Rookie timing in Settings to compete." : "Ranked · Post a positive score to compete today.";
@@ -1645,7 +1661,7 @@
         }
       }
       const t = (ang * Math.PI) / 180;
-      cur.bb = { u: 0, walkoff: !!r.walkoff, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", at: r.at || null, over: !derby && cur.out.gs.outs >= 3, stay: derby, sad: top, calm: top || (derby && !ab.gold), foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
+      cur.bb = { u: 0, walkoff: !!r.walkoff, from, to: { x: dist * Math.sin(t), y: dist * Math.cos(t), z }, h, ground, hr: r.kind === "HR", out: r.kind === "OUT" || r.kind === "DP", dp: r.kind === "DP", at: r.at || null, over: !derby && cur.out.gs.outs >= 3, stay: derby, sad: top, calm: top || roadAtBat() || (derby && !ab.gold), foul: r.kind === "F", rb: (ab.runners || [0, 0, 0]).slice(), ra: (cur.out.gs.runners || [0, 0, 0]).slice(), runs: r.runs || 0, reach: !!S.HIT[r.kind], bk: r.kind, dur: reduceMQ.matches ? 0 : Math.max(900, Math.min(2600, dist * 5.2)), trot: game.mode === "showcase" && r.kind === "HR" };
       if(cur.bb.hr) {
         const fence=ab.park && S.parks ? S.parks.simWall(ab.park,ang) : S.wall(ang);
         cur.bb.uW=Math.min(1,fence/Math.max(1,dist));
@@ -1681,8 +1697,13 @@
     }
     else if (derby && r.kind === "HR" && !ab.gold) SND.play("roar", "homer");
     else if (cur.deep) SND.play("suspense");
-    else if ((r.kind === "HR" || r.walkoff) && !cur.walk && !cur.bb?.dur) { SND.play("roar", stage?.visiting ? false : r.walkoff ? true : "homer"); playLater("organ", 900); }
+    else if (roadAtBat() && (r.hit || r.kind === "BB")) SND.play("groan");
+    else if ((r.kind === "HR" || r.walkoff) && !cur.walk && !cur.bb?.dur) { SND.play("roar", r.walkoff ? true : "homer"); playLater("organ", 900); }
     else if (r.hit && !r.walkoff) SND.play("roar", ["2B", "3B"].includes(r.kind) ? "extra" : false);
+    else if (roadAtBat() && ["K", "KL", "DP"].includes(r.kind)) {
+      if (r.kind === "KL") SND.play("ump");
+      SND.play("roar", r.kind === "DP" ? "extra" : false);
+    }
     else if (r.kind === "KL" || r.kind === "CS") SND.play("ump");
     else if (r.kind === "K" || r.kind === "DP") SND.play("groan");
     cur.feature = !!(!top && !derby && (featured() || game.mode === "practice" || game.mode === "career") && stage && !reduceMQ.matches && !store.shortReplay && cur.bb?.dur &&
@@ -1884,9 +1905,12 @@
               if (cur.bb.ground) SND.play("skid");
               if (cur.deep && !cur.out.res.walkoff) {
                 const r = cur.out.res;
-                if (r.hit || r.walkoff) SND.play("roar", stage?.visiting && !cur.top ? false : r.walkoff || cur.homer?.tier > 2 ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
+                if (roadAtBat()) {
+                  if (r.hit) SND.play("groan");
+                  else SND.play("roar", cur.bb.rob ? true : "extra");
+                } else if (r.hit) SND.play("roar", cur.homer?.tier > 2 ? true : cur.bb.hr ? "homer" : r.kind === "1B" ? false : "extra");
                 else SND.play("groan", cur.bb.rob || r.dist >= 340 ? 1 : 0);
-                if (r.walkoff || cur.bb.hr) playLater("organ", 510);
+                if (cur.bb.hr && !roadAtBat()) playLater("organ", 510);
               }
             }
           }
@@ -3138,17 +3162,26 @@
       const saved = JSON.parse(localStorage.getItem(inviteSlot));
       if (typeof saved?.key === "string") pendingInvite = dailyInvite(saved.key, saved.score);
     } catch { /* An unreadable invite must not prevent startup. */ }
+    if (v == null && !pendingInvite) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(activeInviteSlot));
+        if (validRound(saved?.key) && Number.isInteger(saved.score) && saved.score > 0 && saved.score <= 999999) {
+          if (!derbyDate(saved.key)) activateInvite(saved.key, saved.score);
+          else pendingInvite = dailyInvite(saved.key, saved.score);
+        }
+      } catch { /* A damaged optional target cannot block the menu. */ }
+    }
     if (v != null) {
       const score = /^\d{1,6}$/.test(v) ? +v : 0;
       const key = q.get("round") || "";
-      if (q.get("dv") === "1" && /^derby-[a-z0-9-]{1,40}@[a-zA-Z0-9_-]+$/.test(key) && Object.hasOwn(S.parks.byId,key.split("@")[1])) {
+      if (q.get("dv") === "1" && validRound(key)) {
         const day = derbyDate(key);
         const invite = dailyInvite(key, score);
         if (invite && day > today()) rememberInvite(invite);
         else if (invite || (!day && score)) matchKey = key;
       }
       q.delete("round"); q.delete("dv");
-      if ((!key || matchKey) && score) { beat = score; rememberInvite(null); }
+      if ((!key || matchKey) && score) { activateInvite(matchKey, score); rememberInvite(null); }
       q.delete("derby"); if (!pendingInvite) history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); openDerby();
     } }
   // Career mode (career-ui.js) plays its at-bats through the same screen as every other mode

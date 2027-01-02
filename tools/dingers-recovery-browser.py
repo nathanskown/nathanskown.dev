@@ -71,6 +71,45 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert not page.is_visible('#coachGo')
         assert page.evaluate('DingersCareerUI.car.game.pas.length')==1
 
+        # Stage one identical homer on each side. Record effect requests even
+        # with audio muted, including the delayed organ and second firework.
+        for home in (False, True):
+            page.evaluate("""([key,raw,home])=>{
+              const C=DingersCareer,c=C.migrate(JSON.parse(raw)),g=C.startGame(c);
+              g.home=home;
+              const sc=C.moment(c,g);
+              c.live={sc,gs:DingersSim.newState(sc),log:[]}; c.pending=[]; c.scenes=[];
+              localStorage.setItem(key,JSON.stringify(c));
+            }""",[key,raw,home])
+            page.reload()
+            page.evaluate("()=>DingersCareerLoad()")
+            page.click("#careerBtn")
+            if page.is_visible('[data-a=play]'):
+                page.click('[data-a=play]')
+            page.click('[data-a=resume]')
+            page.click('#coachGo')
+            page.evaluate("""()=>{
+              window.effects=[];
+              DingersSound.play=name=>effects.push(name);
+              const rules=DingersCareer.rules, play=rules.play;
+              rules.play=(...args)=>{
+                const o=play(...args);
+                Object.assign(o.res,{banner:"Home run",label:"Home run",kind:"HR",ev:108,
+                  dist:435,la:30,spray:2,hit:true,runs:1,paEnd:true,contact:{x:0,z:.5}});
+                o.gs.over=true;
+                return o;
+              };
+            }""")
+            page.click('#pitchBtn')
+            page.evaluate("""()=>{const c=__dg.cur; for(const t of ["releaseAt","endAt","resultAt"]) __dg.frame(c[t]+30)}""")
+            page.wait_for_timeout(1100)
+            effects=set(page.evaluate("effects"))
+            celebration={"boom","organ","roar"}
+            if home:
+                assert celebration <= effects, effects
+            else:
+                assert "groan" in effects and not effects.intersection(celebration), effects
+
         invite=page.evaluate("DingersPitching.derby.daily('2027-01-03')")
         for zone in ["Asia/Tokyo","America/Los_Angeles"]:
             tab=browser.new_page(timezone_id=zone)
@@ -85,8 +124,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 tab.clock.set_fixed_time("2027-01-03T08:01:00Z")
                 tab.click('#derbyBtn')
             assert tab.is_visible('#matchDerby') and "12" in tab.inner_text('#dkBeat')
+            # Refresh after unlocking but before the first swing. The URL
+            # has been consumed and there is no held round to restore yet.
+            tab.reload()
+            tab.click('#derbyBtn')
+            assert tab.is_visible('#matchDerby') and "12" in tab.inner_text('#dkBeat')
             tab.close()
         assert not errors,errors
-        print("Passed save recovery, mobile results, next at-bat and Derby invitations")
+        print("Passed save recovery, mobile results, next at-bat, home/road reactions and Derby invitations")
     finally:
         server.shutdown()
